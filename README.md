@@ -29,7 +29,7 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
 
 - Một file `index.html` duy nhất, dựng từ các phần trong `src/` bằng `node build.js`.
 - Dùng [Three.js](https://threejs.org/) r160 tải từ CDN jsDelivr (kể cả phần phụ trợ `three/addons/` cho hậu kỳ);
-  không có tệp ảnh hay phông chữ ngoài. Mọi hình khối, tranh phông và biểu tượng đều vẽ bằng mã, trừ mô hình 3D và ảnh gạch của tường bao do chủ chùa chọn:
+  không có tệp ảnh hay phông chữ ngoài. Mọi hình khối, tranh phông và biểu tượng đều vẽ bằng mã, trừ mô hình 3D, ảnh gạch của tường bao, ảnh trời và ảnh bề mặt do chủ chùa chọn:
   tượng Quan Âm nghìn mắt nghìn tay ở Quan Âm Các là bản quét 3D pho tượng chùa Bút Tháp
   ([Tuong Phat Ba 5K](https://sketchfab.com/3d-models/tuong-phat-ba-5k-da1a8fe064df40bf892adb03fa115e3d) của vudn54,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giảm số mặt, cắt phần nền, thu nhỏ ảnh bề mặt và chỉnh vật liệu),
@@ -118,6 +118,14 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   Bốn mẫu đầu (cụ bà, cụ ông, chàng trai, thiếu nữ đầm sao) cử động tay được nên người chơi cũng chọn được (`cu-ba.glb`, `cu-ong.glb`, `chang-trai.glb`, `dam-sao.glb`);
   bốn mẫu sau có tay dính vào thân trong mô hình nên chỉ dùng cho khách AI (đi lại, cúi lạy, ngồi; tay đứng yên), mẫu sư chỉ ngồi tụng kinh / thiền trong chính điện.
   Mỗi mẫu có một bản nhẹ `*-nhe.glb` (0,13 đến 0,35 MB) cho khách AI, tải dần sau hai mẫu gốc.
+- Bầu trời, bề mặt, dáng đi (2026-11-29), đều giấy phép [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (dùng tự do; game vẫn ghi nguồn trong *Cài đặt*):
+  bầu trời hoàng hôn → đêm là bốn ảnh trời 360° bản "Pure Sky" của [Poly Haven](https://polyhaven.com/hdris/skies) — Evening Road 01 (Jarod Guest, Sergej Majboroda),
+  Belfast Sunset (Greg Zaal, Dimitrios Savva, Jarod Guest), Qwantani Dusk 2 và Qwantani Night (Greg Zaal, Jarod Guest) — đã xoay cho khớp hướng mặt trời, chỉnh màu theo giờ trong game,
+  lưu ở `assets/troi/` (0,65 MB máy tính, 0,18 MB điện thoại); mái ngói, gỗ, tường vữa, đá, cỏ, sân lát và lối đi dùng ảnh của [ambientCG](https://ambientcg.com/)
+  (Roofing Tiles 002, Wood 062, Painted Plaster 018, Concrete 035, Grass 004, Tiles 143, Tiles 084), đã đổi thành ảnh độ chi tiết phủ lên màu cũ hoặc kéo màu về màu cũ,
+  lưu ở `assets/be-mat/` (2,1 MB máy tính, 0,57 MB điện thoại); dáng đi (đùi, gối, vặn vai, vung tay) và nhịp thở khi đứng lấy số đo từ thư viện động tác
+  [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) của Quaternius (chỉ là bảng số trong mã, không thêm file).
+  Ảnh tải sau khi game chạy vài giây; máy bật tiết kiệm dữ liệu hoặc tải lỗi thì giữ trời vẽ bằng mã và màu phẳng như cũ. Núi xa dựng lại bằng mã (sườn, khe, đỉnh) thay cho các khối chóp.
 - Hậu kỳ trong chính điện: khử răng cưa MSAA, GTAO, bloom, đường cong màu mềm; tự hạ mức trên máy yếu
   hoặc khi trình duyệt không hỗ trợ, và vẫn chạy ở chế độ vẽ thường nếu phần phụ trợ không tải được.
 - Yêu cầu trình duyệt: Chrome / Edge 89+, Safari 16.4+, Firefox 108+ (cần import map và WebGL2).

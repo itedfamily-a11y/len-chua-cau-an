@@ -16,6 +16,8 @@ function buildWorld(G) {
     gold: new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 40, specular: 0x8a6a30, emissive: 0x2a1a06, flatShading: true }),
     lantern: new THREE.MeshBasicMaterial({ vertexColors: true }),
   };
+  const BM = typeof beMat === 'function' ? beMat(G) : null; // 2026-11-29: ảnh bề mặt (19-be-mat.js): ngói, gỗ, vữa, đá, cỏ cho mọi lưới tô màu đỉnh dùng G.mats.vc; sân lát, lối đi
+  if (BM) BM.ganVatLieu(G.mats.vc);
   const C = {
     ochre: 0xd6b06c, ochreD: 0xb98f4f, stone: 0xa89d8b, stoneD: 0x8a8070, stoneL: 0xc2b8a5,
     wood: 0x8e2a22, woodD: 0x5a2418, gold: 0xd9a84a, goldD: 0xa87c2c, roof: 0xa8432d, ridge: 0x6e2a1c,
@@ -175,25 +177,37 @@ function buildWorld(G) {
   // =====================================================================
   //  BẦU TRỜI + SAO + THỜI GIAN TRONG NGÀY (hoàng hôn → đêm)
   // =====================================================================
+  // 2026-11-29: ảnh trời chụp thật (19-bau-troi-anh.js): anhA / anhB = hai ảnh của cặp mốc giờ đang qua, anhF = mức trộn, anhOn = 0 khi chưa có ảnh (trời y như cũ)
+  const anhTrong = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); anhTrong.needsUpdate = true;
   const skyU = {
     top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, bot: { value: new THREE.Color() },
     sunDir: { value: new V3() }, sunCol: { value: new THREE.Color() }, sunVis: { value: 1 },
     moonDir: { value: new V3(0.35, 0.62, 0.7).normalize() }, moonA: { value: 0 },
+    anhA: { value: anhTrong }, anhB: { value: anhTrong }, anhF: { value: 0 }, anhOn: { value: 0 }, anhTint: { value: new THREE.Color(1, 1, 1) },
   };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), new THREE.ShaderMaterial({
-    uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false, extensions: { derivatives: true },
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }`,
     fragmentShader: `uniform vec3 top, hor, bot, sunCol; uniform vec3 sunDir, moonDir; uniform float sunVis, moonA; varying vec3 vDir;
+      uniform sampler2D anhA, anhB; uniform float anhF, anhOn; uniform vec3 anhTint;
       void main(){ vec3 d = normalize(vDir); float h = d.y;
         vec3 c = mix(hor, top, pow(smoothstep(-0.02, 0.62, h), 0.75));
         c = mix(c, bot, smoothstep(0.0, -0.3, h));
+        if (anhOn > 0.001) { // ảnh nửa trên: cột = phương vị atan(x, −z), hàng = độ cao (đỉnh trời ở trên); chọn một trong hai cách đánh số cột cho khỏi đường nối (Tarini)
+          float u = atan(d.x, -d.z) * 0.15915494 + 0.5, u2 = fract(u + 0.5) - 0.5;
+          u = fwidth(u) <= fwidth(u2) + 0.0001 ? u : u2;
+          vec2 uv = vec2(u, asin(clamp(h, 0.0, 1.0)) * 0.63661977);
+          vec3 im = mix(texture2D(anhA, uv).rgb, texture2D(anhB, uv).rgb, anhF) * anhTint;
+          c = mix(c, im, anhOn * smoothstep(0.0, 0.16, h));
+        }
         float s = max(dot(d, sunDir), 0.0);
-        c += sunCol * (pow(s, 6.0) * 0.32 + pow(s, 40.0) * 0.35) ;
+        c += sunCol * (pow(s, 6.0) * 0.32 + pow(s, 40.0) * 0.35) * (1.0 - 0.6 * anhOn);
         c += sunCol * sunVis * smoothstep(0.9986, 0.9992, s) * 1.6;
         float m = max(dot(d, moonDir), 0.0);
         c += vec3(0.92, 0.94, 1.0) * moonA * (smoothstep(0.99935, 0.99962, m) * 1.2 + pow(m, 120.0) * 0.18);
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
+        gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0; // rung nhẹ: đỡ vệt bậc thang của dải màu
       }`,
   }));
   sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
@@ -224,8 +238,8 @@ function buildWorld(G) {
   W.lights = { hemi, sun, hall: hallLight, burner: burnerLight };
 
   const KEYS = [
-    { t: 0.0, top: 0x4b6fb2, hor: 0xffbc7c, bot: 0x6b4a3a, sun: 0xffc884, sunI: 2.5, hs: 0xffe2bc, hg: 0x7a5a40, hI: 1.25, fog: 0xf2b484, el: 12 },
-    { t: 0.38, top: 0x44569a, hor: 0xff8d5c, bot: 0x5a3a34, sun: 0xff9a58, sunI: 1.9, hs: 0xf7b896, hg: 0x6a4038, hI: 1.05, fog: 0xea9070, el: 3 },
+    { t: 0.0, top: 0x4b6fb2, hor: 0xffbc7c, bot: 0x6b4a3a, sun: 0xffc884, sunI: 2.5, hs: 0xffe2bc, hg: 0x7a5a40, hI: 1.25, fog: 0xf2b484, el: 10 }, // el 2026-11-29: 12 → 10, 3 → 2: đĩa mặt trời trùng mặt trời trong ảnh trời (19-bau-troi-anh.js); ánh sáng vẫn nâng lên ≥ 26° nên bóng không đổi
+    { t: 0.38, top: 0x44569a, hor: 0xff8d5c, bot: 0x5a3a34, sun: 0xff9a58, sunI: 1.9, hs: 0xf7b896, hg: 0x6a4038, hI: 1.05, fog: 0xea9070, el: 2 },
     { t: 0.64, top: 0x262b60, hor: 0xa65c7a, bot: 0x2a2030, sun: 0xb07aa8, sunI: 0.35, hs: 0xa494c8, hg: 0x3a2a38, hI: 0.85, fog: 0x6c4c6e, el: -4 },
     { t: 1.0, top: 0x0c1436, hor: 0x2c3a6c, bot: 0x10121c, sun: 0xa8bcff, sunI: 0.75, hs: 0x7486c4, hg: 0x2e2834, hI: 0.75, fog: 0x1e2a54, el: -12 },
   ].map((k) => {
@@ -280,6 +294,7 @@ function buildWorld(G) {
     if (Math.abs(t - tod.lastShadowT) > 0.012 && G.time - tod.lastShadowTime > 2) { tod.lastShadowT = t; tod.lastShadowTime = G.time; G.renderer.shadowMap.needsUpdate = true; }
   }
   G.onUpdate(updateTod, 5);
+  if (typeof bauTroiAnh === 'function') bauTroiAnh(G, skyU, W); // 2026-11-29: ảnh trời chụp thật, cập nhật ở thứ tự 6 (ngay sau updateTod)
   { // ảnh chụp chia sẻ: dời vùng bóng về chỗ chính điện rồi trả lại
     const saved = new V3();
     G.events.on('snapshot:before', (sc) => { // sc: máy quay chụp. Vùng bóng đi theo máy quay (bước 12 m, −160…−96) để ảnh chụp trong vườn sau chùa vẫn có bóng; ảnh bưu thiếp / sân trước vẫn −96
@@ -313,6 +328,7 @@ function buildWorld(G) {
     }
     g.setAttribute('color', new THREE.BufferAttribute(cArr, 3)); g.computeVertexNormals();
     const grass = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
+    if (BM) BM.ganVatLieu(grass.material); // vân cỏ (19-be-mat.js)
     grass.receiveShadow = true; grass.matrixAutoUpdate = false; scene.add(grass);
   }
   const tileTex = U.canvasTex(256, 256, (g, w, h) => {
@@ -344,6 +360,7 @@ function buildWorld(G) {
   path1.rotation.x = -PI / 2; path1.position.set(0, 0.012, 8.6); path1.receiveShadow = true; path1.matrixAutoUpdate = false; path1.updateMatrix(); scene.add(path1);
   const path2 = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 46), pathMat(11));
   path2.rotation.x = -PI / 2; path2.position.set(0, 0.012, 54); path2.receiveShadow = true; path2.matrixAutoUpdate = false; path2.updateMatrix(); scene.add(path2);
+  if (BM) { BM.san(court.material); BM.loi(path1.material, 4.4, 44); BM.loi(path2.material, 4.2, 46); } // 2026-11-29: ảnh đá lát thật thay hoạ tiết canvas khi tải xong (19-be-mat.js)
 
   // =====================================================================
   //  TƯỜNG BAO
@@ -850,8 +867,25 @@ function buildWorld(G) {
       let k = 1, q;
       while (k < 1.8 && !clear(k, r * k)) k += 0.02; // 2026-11-28: trần 1,6 → 1,8 vì sông sau vườn lùi thêm VUON_DAI
       q = r * k; while (q > r * k * 0.6 && !clear(k, q)) q *= 0.96;
-      W.farCones.push({ i, x: Math.cos(a) * d * k, z: Math.sin(a) * d * k + 15, h: h * k, k, q, foot: q * (1 - 3 / (h * k)) }); FAR.add(new THREE.ConeGeometry(q, h * k, 5 + (i % 3)), i % 2 ? 0x6a4a62 : 0x55405a, { p: [Math.cos(a) * d * k, (h * k) / 2 - 3, Math.sin(a) * d * k + 15], r: [0, rnd() * 3, 0], j: 0.1 });
+      W.farCones.push({ i, x: Math.cos(a) * d * k, z: Math.sin(a) * d * k + 15, h: h * k, k, q, foot: q * (1 - 3 / (h * k)) });
+      const g = nuiGeo(q, h * k, i), gp = U.piece(g, i % 2 ? 0x6a4a62 : 0x55405a, { p: [Math.cos(a) * d * k, (h * k) / 2 - 3, Math.sin(a) * d * k + 15], r: [0, rnd() * 3, 0], j: 0.1 }); g.dispose();
+      { const cy = (h * k) / 2 - 3, pp = gp.attributes.position, cc = gp.attributes.color; for (let v = 0; v < pp.count; v++) { const f = 0.8 + 0.32 * U.clamp((pp.getY(v) - cy) / (h * k) + 0.5, 0, 1); cc.setXYZ(v, cc.getX(v) * f, cc.getY(v) * f, cc.getZ(v) * f); } } // chân núi tối, đỉnh sáng
+      FAR.addGeo(gp);
     }
+  }
+  // 2026-11-29: núi xa dựng lại cho ra khối núi (trước là chóp 5–7 mặt trơn, nhìn như hình phẳng): sườn lõm (chân rộng, đỉnh nhọn), sống núi và khe chạy từ đỉnh xuống,
+  // đỉnh lệch, đỉnh phụ. Bán kính lớn nhất vẫn ≤ q nên chân núi không lấn sông / khuôn viên hơn nón cũ (KEEP ở trên). Mỗi núi 26 × 9 ô (≈ 470 tam giác), mặt phẳng như cũ.
+  function nuiGeo(R, H, seed) {
+    const r2 = U.rng(9100 + seed), ph = [r2() * 6.283, r2() * 6.283, r2() * 6.283], lech = r2() * 0.5 - 0.25;
+    const g = new THREE.ConeGeometry(1, 1, 26, 9, true), p = g.attributes.position; // hở đáy (chân chìm 3 m dưới đất)
+    for (let v = 0; v < p.count; v++) {
+      const x = p.getX(v), z = p.getZ(v), t = p.getY(v) + 0.5, rr = Math.hypot(x, z);
+      if (rr < 1e-6) { p.setXYZ(v, lech * R * 0.25, H / 2, 0); continue; } // đỉnh
+      const a = Math.atan2(z, x), song = 0.16 * Math.sin(a * 4 + ph[0]) + 0.09 * Math.sin(a * 9 + ph[1]) + 0.05 * Math.sin(a * 17 + ph[2]);
+      const rad = 0.9 * R * Math.pow(1 - t, 1.35) * (1 + song * (0.35 + 0.65 * t));
+      p.setXYZ(v, Math.cos(a) * rad + lech * R * 0.25 * t * t, t * H * (1 + 0.1 * Math.sin(a * 3 + ph[1]) * t * t) - H / 2, Math.sin(a) * rad);
+    }
+    return g;
   }
 
   // =====================================================================

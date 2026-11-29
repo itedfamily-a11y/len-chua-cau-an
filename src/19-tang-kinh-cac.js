@@ -223,6 +223,7 @@ function buildTangKinhCac(G) {
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(w / 2.4, d / 2.4); tex.anisotropy = Math.min(8, G.renderer.capabilities.getMaxAnisotropy());
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ map: tex }));
     m.rotation.x = -PI / 2; m.position.set((x0 + x1) / 2, 0.012, (z0 + z1) / 2); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tkc:san'; scene.add(m);
+    if (G.beMat) G.beMat.san(m.material); // 2026-11-29: ảnh đá lát thật khi tải xong (19-be-mat.js)
     V.paved = { x0, x1, z0, z1 };
   });
   safe('cây, đèn đá, bia', () => {

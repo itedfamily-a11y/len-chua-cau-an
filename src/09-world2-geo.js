@@ -181,6 +181,7 @@ function buildWorld2Geo(G) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     const ground = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tileTex }));
     ground.receiveShadow = true; ground.matrixAutoUpdate = false; ground.updateMatrix(); scene.add(ground); W.ground2 = ground;
+    if (G.beMat) G.beMat.san(ground.material); // 2026-11-29: ảnh đá lát thật khi tải xong (19-be-mat.js); uv thế giới 2,4 m / ô giữ nguyên
   }
   // lối đi phiến đá dọc trục: sau cầu → bậc, trên tầng nền → Tích Thiện Am (đoạn sân sau → cầu do lối đi giữa của 05-world.js kéo dài tới đầu cầu)
   slabPath(-2.2, 2.2, L.stairsFront.z1 + 0.0, L.bridge.z0, 0.02);

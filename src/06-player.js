@@ -194,7 +194,9 @@ function installPlayer(G) {
     if (walking) {
       phase += sp * dt * 2.6;
       const s = Math.sin(phase);
-      Tg.lx = s * 0.6; Tg.rx = -s * 0.6; Tg.lz = 0.3; Tg.rz = -0.3;
+      if (typeof NV_TOAN !== 'undefined' && NV_TOAN.vungTay) { const vt = NV_TOAN.vungTay(phase); Tg.lx = -vt[0] * 0.6; Tg.rx = -vt[1] * 0.6; } // 2026-11-29: nhịp vung tay theo động tác đi của Quaternius (06-nhan-vat.js)
+      else { Tg.lx = s * 0.6; Tg.rx = -s * 0.6; }
+      Tg.lz = 0.3; Tg.rz = -0.3;
       if (Math.sign(s) !== lastStepSign) { lastStepSign = Math.sign(s); G.events.emit('footstep', P.pos); }
     }
     P.than.di = walking; P.than.pha = phase;

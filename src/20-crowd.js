@@ -774,8 +774,9 @@ function installCrowd(G) {
     T.hip = 0; T.head = Math.sin(time * 0.7 + ph) * 0.03; T.hyaw = 0; T.roll = 0; T.sit = 0; T.phone = 0;
     const walking = (p.mode === M_WALK || p.mode === M_GROUP) && p.speedNow > 0.3;
     if (walking) { // đi bộ: tay vung ngược chân
-      const s = Math.sin(p.phase) * p.swing * p.walkAmt * clamp(p.speedNow, 0.5, 1.2);
-      arms(s, 0.3, -s, -0.3);
+      const kv = p.swing * p.walkAmt * clamp(p.speedNow, 0.5, 1.2);
+      if (typeof NV_TOAN !== 'undefined' && NV_TOAN.vungTay) { const vt = NV_TOAN.vungTay(p.phase); arms(-vt[0] * kv, 0.3, -vt[1] * kv, -0.3); } // 2026-11-29: nhịp vung tay theo động tác đi của Quaternius (06-nhan-vat.js)
+      else { const s = Math.sin(p.phase) * kv; arms(s, 0.3, -s, -0.3); }
       if (p.kind === 1) T.roll = Math.sin(p.phase) * 0.05 * p.walkAmt;
       if (p.kind === 2) T.head = 0.05;
       T.hyaw = Math.sin(time * 0.5 + ph) * 0.18;

@@ -1022,7 +1022,11 @@ function installDiChuaChung(G) {
       // tư thế
       p.poseT += dt; p.gestT += dt;
       poseTargets(p, time);
-      if (moving && (p.pose === 'idle' || p.pose === 'wave') && !p.gest) { const s = Math.sin(p.phase); T.lx = s * 0.6; T.rx = -s * 0.6; T.lz = 0.3; T.rz = -0.3; }
+      if (moving && (p.pose === 'idle' || p.pose === 'wave') && !p.gest) { // 2026-11-29: nhịp vung tay theo động tác đi của Quaternius (06-nhan-vat.js)
+        if (typeof NV_TOAN !== 'undefined' && NV_TOAN.vungTay) { const vt = NV_TOAN.vungTay(p.phase); T.lx = -vt[0] * 0.6; T.rx = -vt[1] * 0.6; }
+        else { const s = Math.sin(p.phase); T.lx = s * 0.6; T.rx = -s * 0.6; }
+        T.lz = 0.3; T.rz = -0.3;
+      }
       const a = p.a;
       a.lx = damp(a.lx, T.lx, 12, dt); a.lz = damp(a.lz, T.lz, 12, dt); a.rx = damp(a.rx, T.rx, 12, dt); a.rz = damp(a.rz, T.rz, 12, dt);
       a.hip = damp(a.hip, T.hip, 12, dt); a.head = damp(a.head, T.head, 12, dt); a.sit = damp(a.sit, T.sit, 6, dt);

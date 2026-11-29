@@ -694,6 +694,7 @@ function buildVuonSau(G) {
     gNear.name = 'vuonSau:near'; gFar.name = 'vuonSau:far';
     const addMesh = (m, name, hideable) => { m.name = 'vuonSau:' + name; (hideable ? gNear : gFar).add(m); tris += m.geometry.attributes.position.count / 3; meshes++; };
     const pathMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); // lối đá không nhấp nháy với thảm cỏ
+    if (G.beMat) G.beMat.ganVatLieu(pathMat); // 2026-11-29: vân đá (19-be-mat.js)
     if (S.list.length) addMesh(S.mesh(G.mats.vc, { cast: true, receive: true }), 'than');
     if (TG) { const m = TG.mesh('vuon'); if (m) addMesh(m, 'tuong-gach'); }                                         // thân tường vườn gạch cũ (19-tuong-gach.js)
     if (Fl.list.length) addMesh(Fl.mesh(G.mats.vc, { cast: false, receive: true }), 'phang');

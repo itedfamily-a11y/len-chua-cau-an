@@ -1,6 +1,6 @@
 // =====================================================================
 //  TƯỢNG ĐỊA TẠNG VƯƠNG BỒ TÁT — MÔ HÌNH 3D TẢI VỀ (2026-11-27)
-//  Thay tượng dựng bằng mã ở Điện Địa Tạng (17-dien-phu.js, hàm diaTang, dựng riêng nhờ spec solo: 'diaTang') bằng mô hình
+//  Thay tượng dựng bằng mã ở Điện Địa Tạng (hàm diaTang của 17-dien-phu.js; từ 2026-11-30 do 17-dia-tang-dien.js dựng thành mesh riêng và ghi W.ext.diaTang) bằng mô hình
 //  "diZangPuSa_v2022-HiPory-4K-MaterialTest" của chiwei trên Sketchfab, giấy phép CC BY 4.0: Bồ Tát ngồi trên tảng đá, một chân buông,
 //  tay phải cầm tích trượng, tay trái nâng minh châu, vầng hào quang lửa sau đầu; thếp vàng cũ.
 //  File trong game đã giảm số mặt (610 nghìn → 150 / 70 nghìn), chỉ giữ ảnh màu (bỏ ảnh pháp tuyến gần như phẳng và ảnh kim loại – nhám),

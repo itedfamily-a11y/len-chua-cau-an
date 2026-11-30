@@ -321,7 +321,7 @@ function buildDienPhu(G) {
   // ---------- Dựng ----------
   const specs = [
     { id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', name: 'ĐIỆN DƯỢC SƯ', x0: 11.5, x1: 19.5, z0: -26, z1: -18, face: 'S', floorH: 0.45, tiers: 1, deity: drugBuddha, scale: 0.62, haloY: 1.8, extra: [[16.8, -27.4, 'dsBack']] },
-    { id: 'dia-tang', title: 'Địa Tạng Vương Bồ Tát', name: 'ĐIỆN ĐỊA TẠNG', x0: -19.5, x1: -11.5, z0: -26, z1: -18, face: 'S', floorH: 0.45, tiers: 1, deity: diaTang, solo: 'diaTang', scale: 0.6, haloY: 1.8, extra: [[-16.8, -27.4, 'dtBack']] },
+    // Điện Địa Tạng (2026-11-30): toà điện nhỏ 8 × 8 m ở x −19,5…−11,5, z −26…−18 đã bỏ; lầu bát giác mới do buildDiaTangDien (17-dia-tang-dien.js) dựng, gọi dưới chỗ `const built`
     // Quan Âm Các (2026-11-27): toà điện nhỏ 9 × 8,2 m ở x 12,5…21,5, z −1…7,2 đã bỏ; toà mới do buildQuanAmCac (17-quan-am-cac.js) dựng, gọi ngay dưới chỗ `const built`
   ];
   // dọn nút dẫn đường / chỗ đứng cũ nằm trong khuôn viên các toà mới (phải làm trước khi thêm nút mới)
@@ -335,6 +335,10 @@ function buildDienPhu(G) {
   if (typeof buildQuanAmCac === 'function') { // Quan Âm Các mới (17-quan-am-cac.js): điện lớn theo mô hình 3D; trả về bản ghi điện cùng dạng với dien(). Lỗi thì không có điện này, các điện khác không ảnh hưởng
     try { const hq = buildQuanAmCac(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt }); if (hq) { built.push(hq); hallsLe[hq.id] = hq; } }
     catch (e) { console.error('[Quan Âm Các]', e); if (G.errors) G.errors.push('Quan Âm Các: ' + (e && e.message)); }
+  }
+  if (typeof buildDiaTangDien === 'function') { // Điện Địa Tạng mới (17-dia-tang-dien.js): lầu bát giác ba tầng mái theo mô hình 3D; trả về bản ghi điện cùng dạng với dien(). Lỗi thì không có điện này, các điện khác không ảnh hưởng
+    try { const hd = buildDiaTangDien(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, diaTang }); if (hd) { built.push(hd); hallsLe[hd.id] = hd; } }
+    catch (e) { console.error('[Điện Địa Tạng]', e); if (G.errors) G.errors.push('Điện Địa Tạng: ' + (e && e.message)); }
   }
   // độ cao nền: quanh các toà (cầu thang, bệ, sàn)
   const baseH = G.heightAt;
@@ -408,7 +412,7 @@ function buildDienPhu(G) {
       for (const t of info.intro) body.append(U.el('p', 'small', t));
       { // Quan Âm Các / Điện Địa Tạng đang hiển thị mô hình 3D tải về (17-quan-am-quet.js, 17-dia-tang-quet.js): ghi công tác giả mô hình theo giấy phép CC BY 4.0
         const X = W.ext || {}, cr0 = (h.id === 'quan-am-cac' && X.quanAm && X.quanAm.credit) || (h.id === 'dia-tang' && X.diaTang && X.diaTang.credit);
-        for (const cr of [cr0, h.id === 'quan-am-cac' && X.quanAm && X.quanAm.creditHall].filter(Boolean)) { // creditHall: mô hình toà điện (17-quan-am-cac.js)
+        for (const cr of [cr0, h.id === 'quan-am-cac' && X.quanAm && X.quanAm.creditHall, h.id === 'dia-tang' && X.diaTang && X.diaTang.creditHall].filter(Boolean)) { // creditHall: mô hình toà điện (17-quan-am-cac.js, 17-dia-tang-dien.js)
           const p = U.el('p', 'muted small', cr.text + ' ');
           [['Xem mô hình gốc', cr.href], ['Giấy phép CC BY 4.0', cr.licence]].filter((l) => l[1]).forEach(([label, href], i) => {
             const a = U.el('a', null, label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';

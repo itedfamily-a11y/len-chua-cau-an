@@ -38,7 +38,11 @@ function buildQuanAmCac(G, A) {
   // 2026-11-28: góc đông nam sân trước, mặt chính quay về tây. Đầu bậc cách mặt trong tường 1,7 m (tường đông 36,0, tường trước 30,7):
   // bậc sau tới x OX + SZ = 34,31, bậc đầu hồi nam tới z OZ + SX = 29,01 — còn rãnh 0,7 m cho đường dẫn (bán kính kiểm tra 0,45) giữa đầu tay vịn và tường.
   // Nền thế giới x 17,25…32,45, z 7,92…27,18 (bậc trước tới x 15,39, bậc đầu hồi bắc tới z 6,09). Trước đó (23,25; −0,95), không xoay.
-  const OX = 24.85, OZ = 17.55, YAW = -Math.PI / 2, FY = 1.0;   // gốc mô hình trong sân; sàn điện cao 1 m
+  // 2026-11-30, chủ chùa (sau khi mở vườn Địa Tạng): "làm tương tự với Quan Âm Các" → toà điện rời góc đông nam sân trước, ra đứng trong VƯỜN QUAN ÂM mới mở
+  // ngoài tường trước (19-quan-am-vien.js, QA_SITE): tâm (40,3; 53), mặt chính vẫn quay về TÂY, nhìn ra hồ sen. Nền thế giới x 32,7…47,9, z 43,37…62,63.
+  // Không có QA_SITE thì đứng ở góc đông nam như cũ.
+  const QS = typeof QA_SITE !== 'undefined' ? QA_SITE : null;
+  const OX = QS ? QS.ox : 24.85, OZ = QS ? QS.oz : 17.55, YAW = QS ? QS.yaw : -Math.PI / 2, FY = 1.0;   // gốc mô hình; sàn điện cao 1 m
   const PX = 9.63, PZ = 7.6, RX = 9.42, RZ = 7.42, SX = 11.46, SZ = 9.46, SW = 1.2;
   const fr = A.frame(OX, OZ, YAW);
   const wx = (x, z) => fr.X(x, z), wz = (x, z) => fr.Z(x, z);   // điểm cục bộ → thế giới
@@ -101,7 +105,7 @@ function buildQuanAmCac(G, A) {
   for (const [x0, z0, x1, z1] of WALLS) { const outer = (Math.abs(z0) > 5.9 && Math.abs(z1) > 5.9) || (Math.abs(x0) > 7.9 && Math.abs(x1) > 7.9); blk(x0 - 0.1, FY, z0 - 0.1, x1 + 0.1, outer ? 6.5 : 4.0, z1 + 0.1); }
   blk(-10.3, 4.3, -8.3, 10.3, 10.4, 8.3);                                   // khối hai tầng mái
   blk(-PX, 0, -PZ, PX, FY - 0.05, PZ);                                      // khối nền đá
-  (G.decorBans = G.decorBans || []).push(wbox(-SX - 1.2, -SZ - 1.0, SX + 1.0, SZ + 2.4)); // chừa thêm 2,4 m trước mặt chính
+  if (!QS) (G.decorBans = G.decorBans || []).push(wbox(-SX - 1.2, -SZ - 1.0, SX + 1.0, SZ + 2.4)); // chừa thêm 2,4 m trước mặt chính (chỉ khi còn đứng trong sân trước)
 
   // ---------- nội thất dựng bằng mã (gom chung lưới với các điện phụ): bệ tượng, bàn thờ, đồ cúng, thảm, bồ đoàn ----------
   const T = A.locals(), g0 = W.glows.length, s0 = (W.smokeSpots || []).length;

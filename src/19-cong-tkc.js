@@ -34,9 +34,12 @@ function buildCongTKC(G, T, O) {
   O = O || {};
   const { C, boxMM, addRoof, addSign } = KB;
   const PI = Math.PI;
-  const SG = O.tay ? -1 : 1, TEN = O.ten || 'cổng Tàng Kinh Các', MA = O.tay ? 'cong-dia-tang' : 'cong-tkc';
-  const GX = SG * 36.3, GZ = (T.gate.z0 + T.gate.z1) / 2, YAW = -SG * PI / 2, BH = 0.18; // tâm cổng trên tim tường đông (hoặc tường tây); nền đá cao 0,18
-  const wx = (x, z) => GX - SG * z, wz = (x, z) => GZ + SG * x;                           // cục bộ → thế giới (YAW = −π/2 ở tường đông, +π/2 ở tường tây)
+  // (cùng ngày, cổng thứ ba cho vườn Quan Âm trên tường TRƯỚC, 19-quan-am-vien.js: thêm O.gx / O.gz (tâm cổng), O.yaw (bội số 90°; π = mặt trước quay về BẮC),
+  //  O.ma (tên lưới), O.phu (cổng phụ: không gắn dòng ghi công riêng), O.lech (lệch mẫu nhiễu vết loang))
+  const SG = O.tay ? -1 : 1, TEN = O.ten || 'cổng Tàng Kinh Các', MA = O.ma || (O.tay ? 'cong-dia-tang' : 'cong-tkc'), PHU = !!(O.tay || O.phu);
+  const YAW = O.yaw != null ? O.yaw : -SG * PI / 2, CY = Math.round(Math.cos(YAW)), SY = Math.round(Math.sin(YAW)), BH = 0.18; // nền đá cao 0,18
+  const GX = O.gx != null ? O.gx : SG * 36.3, GZ = O.gz != null ? O.gz : (T.gate.z0 + T.gate.z1) / 2;   // tâm cổng trên tim tường (mặc định: tường đông, hoặc tường tây khi O.tay)
+  const wx = (x, z) => GX + x * CY + z * SY, wz = (x, z) => GZ - x * SY + z * CY;         // cục bộ → thế giới (YAW = −π/2 ở tường đông, +π/2 ở tường tây, π ở tường trước)
   const wbox = (x0, z0, x1, z1) => { const a = [wx(x0, z0), wx(x1, z1)], b = [wz(x0, z0), wz(x1, z1)]; return [Math.min(...a), Math.max(...a), Math.min(...b), Math.max(...b)]; };
   const POSTS = [[-1.53, -0.77], [-1.53, 0.77], [1.53, -0.77], [1.53, 0.77], [-2.88, -0.77], [-2.88, 0.77], [2.88, -0.77], [2.88, 0.77]];
   // Bảng màu cổ: đo từ màu đỉnh của mô hình Tàng Kinh Các (gỗ son sẫm #682622 / #7c261c, gỗ nâu #603d2a, ngói #494f58 / #555860, bờ nóc #383d45,
@@ -50,7 +53,7 @@ function buildCongTKC(G, T, O) {
   // ---------- độ cao: nền đá 0,18 m, vuốt 0,25 m ở hai mép trước / sau cho chân khỏi giật ----------
   const baseH = G.heightAt;
   G.heightAt = (x, z) => {
-    const lx = z - GZ, lz = GX - x;
+    const dx = x - GX, dz = z - GZ, lx = dx * CY - dz * SY, lz = dx * SY + dz * CY;
     if (Math.abs(lx) <= 3.02 && Math.abs(lz) <= 0.9) return Math.max(BH * U.clamp((0.9 - Math.abs(lz)) / 0.25, 0, 1), baseH(x, z));
     return baseH(x, z);
   };
@@ -59,7 +62,7 @@ function buildCongTKC(G, T, O) {
   const blk = (x0, y0, z0, x1, y1, z1) => { const b = wbox(x0, z0, x1, z1); G.cam.blockers.push(new THREE.Box3(new THREE.Vector3(b[0], y0, b[2]), new THREE.Vector3(b[1], y1, b[3]))); };
   blk(-2.3, 3.34, -1.0, 2.3, 4.9, 1.0);
   for (const s of [-1, 1]) { blk(s * 1.6, 2.2, -1.0, s * 3.4, 3.6, 1.0); blk(s * 1.62, BH, -0.1, s * 2.79, 2.25, 0.1); }
-  (G.decorBans = G.decorBans || []).push([Math.min(GX - SG * 3.3, GX + SG * 0.7), Math.max(GX - SG * 3.3, GX + SG * 0.7), GZ - 4.4, GZ + 4.4]); // 12-decor-inside.js không đặt chậu, đèn, bồn hoa sát cổng (mái vươn tới |x| 3,66)
+  (G.decorBans = G.decorBans || []).push(wbox(-4.4, -0.7, 4.4, 3.3)); // (cục bộ: 3,3 m trước mặt cổng, 0,7 m sau tim tường, 4,4 m sang hai bên) 12-decor-inside.js không đặt chậu, đèn, bồn hoa sát cổng (mái vươn tới |x| 3,66)
 
   // ---------- biển "TÀNG KINH CÁC" ở mặt trước bảng giữa (chữ gốc của file đã gỡ lúc chuyển đổi) ----------
   const [B1, B2, BF] = MAU_CO.bien; // nền sơn then cũ, chữ vàng ngả đồng
@@ -101,7 +104,7 @@ function buildCongTKC(G, T, O) {
   //  MÔ HÌNH: tải sau khi game chạy; lỗi thì giữ bản tạm
   // =====================================================================
   const CREDIT = {
-    text: 'Cổng sân Tàng Kinh Các và cổng vườn Địa Tạng là mô hình "Vietnam Temple Gate" của ptdtch trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, đổi sang màu gỗ cổ hợp với Tàng Kinh Các, thay chữ trên bảng giữa bằng biển tên và đôi câu đối chữ Hán bằng câu đối tiếng Việt).',
+    text: 'Cổng sân Tàng Kinh Các, cổng vườn Địa Tạng và cổng vườn Quan Âm là mô hình "Vietnam Temple Gate" của ptdtch trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, đổi sang màu gỗ cổ hợp với Tàng Kinh Các, thay chữ trên bảng giữa bằng biển tên và đôi câu đối chữ Hán bằng câu đối tiếng Việt).',
     href: 'https://sketchfab.com/3d-models/vietnam-temple-gate-4fad9643769f4ff5b71ea66d7f42b8c5',
     licence: 'https://creativecommons.org/licenses/by/4.0/',
   };
@@ -125,7 +128,7 @@ function buildCongTKC(G, T, O) {
     const P = geo.attributes.position, n = P.count, col = new Float32Array(n * 3), cu = CU[name] || { k: 0.15, f: 2 };
     for (let i = 0; i < n; i++) {
       _lv.fromBufferAttribute(P, i).applyMatrix4(mw);
-      const x = _lv.x + (O.tay ? 37.3 : 0), y = _lv.y, z = _lv.z; // cổng thứ hai lệch mẫu nhiễu để vết loang không giống hệt cổng kia
+      const x = _lv.x + (O.lech || (O.tay ? 37.3 : 0)), y = _lv.y, z = _lv.z; // cổng thứ hai lệch mẫu nhiễu để vết loang không giống hệt cổng kia
       let s = 1 + 2 * cu.k * (fbm(x * cu.f, y * cu.f, z * cu.f) - 0.5);
       if (cu.vet) s *= 1 + 2 * cu.vet * (vnoise(x * 5 + 3, y * 0.35, z * 5) - 0.5);
       if (y < 1.0) s *= 0.8 + 0.2 * Math.max(0, y);
@@ -206,8 +209,8 @@ function buildCongTKC(G, T, O) {
 
   // ghi công tác giả (CC BY 4.0) ở cuối bảng Cài đặt, khi mô hình đang hiện
   // (2026-11-30: hai cổng cùng một mô hình nên chỉ cổng Tàng Kinh Các gắn dòng ghi công; dòng hiện khi ít nhất một trong hai cổng đang hiện mô hình)
-  if (!O.tay && G.events && G.events.on) G.events.on('ui:settings', (box) => {
-    const cr = V.credit || (W.congDiaTang && W.congDiaTang.credit);
+  if (!PHU && G.events && G.events.on) G.events.on('ui:settings', (box) => {
+    const cr = V.credit || (W.congDiaTang && W.congDiaTang.credit) || (W.congQuanAm && W.congQuanAm.credit);
     if (!box || !box.appendChild || !cr) return;
     const p = U.el('p', 'muted small', cr.text + ' ');
     [['Xem mô hình gốc', cr.href], ['Giấy phép CC BY 4.0', cr.licence]].forEach(([label, href], i) => {

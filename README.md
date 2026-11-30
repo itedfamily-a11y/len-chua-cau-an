@@ -46,10 +46,10 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   và tô lại màu gỗ cổ, ngói xám cho hợp với Tàng Kinh Các,
   lưu thành `assets/mo-hinh/dien-dia-tang.glb` (0,9 MB, máy tính) và `assets/mo-hinh/dien-dia-tang-nhe.glb` (0,5 MB, điện thoại);
   tải sau khi game chạy vài giây, chưa có file hoặc tải lỗi thì game hiện bản dựng tạm bằng khối.
-  Cổng ba gian sang sân Tàng Kinh Các (trên tường đông sân trước) và cổng vườn Địa Tạng (trên tường tây, đối diện) dựng từ mô hình
+  Cổng ba gian sang sân Tàng Kinh Các (trên tường đông sân trước), cổng vườn Địa Tạng (trên tường tây, đối diện) và cổng vườn Quan Âm (trên cánh đông của tường trước) dựng từ mô hình
   [Vietnam Temple Gate](https://sketchfab.com/3d-models/vietnam-temple-gate-4fad9643769f4ff5b71ea66d7f42b8c5) của ptdtch,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (giảm từ 490 nghìn xuống 67 nghìn / 27 nghìn tam giác, đổi sang màu gỗ cổ, ngói xám hợp với Tàng Kinh Các,
-  gỡ chữ Hán trên bảng giữa và đôi câu đối để treo biển tên ("Tàng Kinh Các", "Vườn Địa Tạng") và câu đối tiếng Việt), lưu thành `assets/mo-hinh/cong-tkc.glb` (0,22 MB, máy tính) và `assets/mo-hinh/cong-tkc-nhe.glb` (0,10 MB, điện thoại);
+  gỡ chữ Hán trên bảng giữa và đôi câu đối để treo biển tên ("Tàng Kinh Các", "Vườn Địa Tạng", "Vườn Quan Âm") và câu đối tiếng Việt), lưu thành `assets/mo-hinh/cong-tkc.glb` (0,22 MB, máy tính) và `assets/mo-hinh/cong-tkc-nhe.glb` (0,10 MB, điện thoại);
   tải sau khi game chạy vài giây, chưa có file hoặc tải lỗi thì game hiện cổng dựng tạm bằng khối.
   Thân tường bao (sân trước, sân Tàng Kinh Các, vườn sau) dán ảnh gạch cũ lấy từ mẫu
   [Grungy Brick Wall](https://sketchfab.com/3d-models/grungy-brick-wall-9534ee78eb3746fa893d8a80cee9c1bb) của James Candy,
@@ -59,7 +59,7 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   [Procedural asian architecture test 11](https://sketchfab.com/3d-models/procedural-asian-architecture-test-11-fea52a7cf45a4f5893c872c84da501e0) của ghostnoface,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giản lược từ 410 nghìn xuống 63 nghìn tam giác (vách cửa và lan can thành tấm phẳng dán ảnh),
   lưu ở `assets/mo-hinh/tang-kinh-cac.glb`, tải sau khi game chạy vài giây; chưa có file hoặc tải lỗi thì game hiện bản dựng tạm bằng khối hộp.
-  Quan Âm Các (toà điện hai tầng mái ở góc đông nam sân trước, cửa quay ra lối giữa sân) dựng từ mô hình
+  Quan Âm Các (toà điện hai tầng mái trong vườn Quan Âm ngoài cánh đông tường trước, cửa quay ra hồ sen) dựng từ mô hình
   [Procedural asian architecture test 3](https://sketchfab.com/3d-models/procedural-asian-architecture-test-3-0384ffc832f44e979770b98a6d124f64) của ghostnoface,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (bỏ tấm trần, mở ba gian cửa, lan can và cửa thành tấm phẳng dán ảnh, giảm từ 429 nghìn xuống 133 nghìn tam giác, thu nhỏ ảnh bề mặt),
   lưu thành `assets/mo-hinh/quan-am-cac.glb` (2,3 MB, máy tính) và `assets/mo-hinh/quan-am-cac-nhe.glb` (1,1 MB, điện thoại);

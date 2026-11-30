@@ -18,6 +18,7 @@
     ['tượng Quan Âm giữa hồ (mô hình 3D)', typeof installQuanAmHo === 'function' ? installQuanAmHo : null], // 19-quan-am-ho.js: sau vườn sau chùa (đọc bệ tượng của G.vuonSau): thay thân tượng dựng bằng mã bằng mô hình tải về khi người chơi tới gần, lỗi thì giữ tượng cũ
     ['Tàng Kinh Các (sân đông)', typeof buildTangKinhCac === 'function' ? buildTangKinhCac : null], // 19-tang-kinh-cac.js: sân mới ngoài tường đông, cổng nách, lầu hai tầng (mô hình tải sau); trước 12 và 13 vì hai nơi này đọc vật cản, nút dẫn đường, vùng chừa lúc dựng
     ['vườn Địa Tạng (khu tây)', typeof buildDiaTangVien === 'function' ? buildDiaTangVien : null], // 19-dia-tang-vien.js: khu đất mới ngoài tường tây quanh lầu Địa Tạng (tường bao, cổng ba gian cùng mẫu cổng Tàng Kinh Các, lối lát, bia đại nguyện, non bộ, đài minh châu, đèn tưởng niệm, vườn hồng); trước 12 và 13 như Tàng Kinh Các
+    ['vườn Quan Âm (khu đông nam)', typeof buildQuanAmVien === 'function' ? buildQuanAmVien : null], // 19-quan-am-vien.js: khu đất mới ngoài cánh đông tường trước quanh Quan Âm Các (tường bao, cổng ba gian, hồ Cam Lồ với sáu phiến đá, bia Đại Bi, rừng trúc, liễu, luống huệ trắng); trước 12 và 13
     ['trang trí sân chùa', typeof buildDecorInside === 'function' ? buildDecorInside : null],
     ['biển báo trước cổng', typeof buildGateSign === 'function' ? buildGateSign : null], // trước cảnh vật: quầy hàng tự lùi chỗ
     ['cảnh vật quanh chùa', typeof buildScenery === 'function' ? buildScenery : null],

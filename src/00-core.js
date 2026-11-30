@@ -753,7 +753,7 @@ function updateCamera(dt) {
 const actionBtn = $('#actionBtn'), poiLabelsEl = $('#poiLabels');
 const ringGeo = new THREE.RingGeometry(0.85, 1.12, 40); ringGeo.rotateX(-Math.PI / 2);
 const ringMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-const MAX_RINGS = 24; // số vòng sáng tối đa dưới đất (v5: 17 điểm hoạt động — vườn sau chùa thêm "Ngồi ngắm hồ sen"; trước đó 16)
+const MAX_RINGS = 32; // (2026-11-30: 24 → 32, vườn Địa Tạng và vườn Quan Âm thêm bảy điểm dừng) // số vòng sáng tối đa dưới đất (v5: 17 điểm hoạt động — vườn sau chùa thêm "Ngồi ngắm hồ sen"; trước đó 16)
 const rings = new THREE.InstancedMesh(ringGeo, ringMat, MAX_RINGS); rings.count = 0; rings.frustumCulled = false; rings.renderOrder = 2;
 scene.add(rings);
 G.poi = {

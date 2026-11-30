@@ -192,7 +192,7 @@ function buildDienPhu(G) {
   // ---------- Điện nhỏ: dựng một toà theo spec ----------
   function dien(sp) {
     const S_ = sp.face === 'S', Wd = S_ ? sp.x1 - sp.x0 : sp.z1 - sp.z0, D = S_ ? sp.z1 - sp.z0 : sp.x1 - sp.x0;
-    const fr = S_ ? frame((sp.x0 + sp.x1) / 2, sp.z1, 0) : frame(sp.x0, (sp.z0 + sp.z1) / 2, -PI / 2);
+    const fr = S_ ? frame((sp.x0 + sp.x1) / 2, sp.z1, 0) : sp.face === 'E' ? frame(sp.x1, (sp.z0 + sp.z1) / 2, PI / 2) : frame(sp.x0, (sp.z0 + sp.z1) / 2, -PI / 2); // face 'E' (2026-11-30): mặt chính ở mép x1, quay về đông
     const fh = sp.floorH, two = sp.tiers === 2, HW = two ? 5.2 : 4.3, wt = fh + HW, hx = Wd / 2, bay = 1.75, cx = hx - 0.5, stepH = 2.6;
     const T = locals(), g0 = W.glows.length, s0 = W.smokeSpots.length;
     // bệ đá + ba bậc + nền gạch + thảm
@@ -319,8 +319,14 @@ function buildDienPhu(G) {
   }
 
   // ---------- Dựng ----------
+  // Điện Dược Sư (2026-11-30, chủ chùa: "làm tương tự với điện dược sư"): rời chỗ cũ bên đông ao Long Trì (x 11,5…19,5, z −26…−18, mặt nam, một tầng mái),
+  // ra đứng trong vườn Dược Sư ngoài cánh tây tường trước (19-duoc-su-vien.js, DS_SITE.hall): toà rộng hơn (11,5 × 9,5 m), hai tầng mái cho xứng với khu vườn,
+  // mặt chính quay về ĐÔNG (cõi Tịnh Lưu Ly của Phật Dược Sư ở phương Đông), tượng lớn hơn (0,8). Không có DS_SITE thì dựng ở chỗ cũ như trước.
+  const DSH = typeof DS_SITE !== 'undefined' ? DS_SITE.hall : null;
   const specs = [
-    { id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', name: 'ĐIỆN DƯỢC SƯ', x0: 11.5, x1: 19.5, z0: -26, z1: -18, face: 'S', floorH: 0.45, tiers: 1, deity: drugBuddha, scale: 0.62, haloY: 1.8, extra: [[16.8, -27.4, 'dsBack']] },
+    Object.assign({ id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', name: 'ĐIỆN DƯỢC SƯ', deity: drugBuddha },
+      DSH ? { x0: DSH.x0, x1: DSH.x1, z0: DSH.z0, z1: DSH.z1, face: 'E', floorH: 0.6, tiers: 2, scale: 0.8, haloY: 2.3, extra: [] }
+        : { x0: 11.5, x1: 19.5, z0: -26, z1: -18, face: 'S', floorH: 0.45, tiers: 1, scale: 0.62, haloY: 1.8, extra: [[16.8, -27.4, 'dsBack']] }),
     // Điện Địa Tạng (2026-11-30): toà điện nhỏ 8 × 8 m ở x −19,5…−11,5, z −26…−18 đã bỏ; lầu bát giác mới do buildDiaTangDien (17-dia-tang-dien.js) dựng, gọi dưới chỗ `const built`
     // Quan Âm Các (2026-11-27): toà điện nhỏ 9 × 8,2 m ở x 12,5…21,5, z −1…7,2 đã bỏ; toà mới do buildQuanAmCac (17-quan-am-cac.js) dựng, gọi ngay dưới chỗ `const built`
   ];

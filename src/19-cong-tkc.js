@@ -104,7 +104,7 @@ function buildCongTKC(G, T, O) {
   //  MÔ HÌNH: tải sau khi game chạy; lỗi thì giữ bản tạm
   // =====================================================================
   const CREDIT = {
-    text: 'Cổng sân Tàng Kinh Các, cổng vườn Địa Tạng và cổng vườn Quan Âm là mô hình "Vietnam Temple Gate" của ptdtch trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, đổi sang màu gỗ cổ hợp với Tàng Kinh Các, thay chữ trên bảng giữa bằng biển tên và đôi câu đối chữ Hán bằng câu đối tiếng Việt).',
+    text: 'Cổng sân Tàng Kinh Các và cổng ba khu vườn Địa Tạng, Quan Âm, Dược Sư là mô hình "Vietnam Temple Gate" của ptdtch trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, đổi sang màu gỗ cổ hợp với Tàng Kinh Các, thay chữ trên bảng giữa bằng biển tên và đôi câu đối chữ Hán bằng câu đối tiếng Việt).',
     href: 'https://sketchfab.com/3d-models/vietnam-temple-gate-4fad9643769f4ff5b71ea66d7f42b8c5',
     licence: 'https://creativecommons.org/licenses/by/4.0/',
   };
@@ -210,7 +210,7 @@ function buildCongTKC(G, T, O) {
   // ghi công tác giả (CC BY 4.0) ở cuối bảng Cài đặt, khi mô hình đang hiện
   // (2026-11-30: hai cổng cùng một mô hình nên chỉ cổng Tàng Kinh Các gắn dòng ghi công; dòng hiện khi ít nhất một trong hai cổng đang hiện mô hình)
   if (!PHU && G.events && G.events.on) G.events.on('ui:settings', (box) => {
-    const cr = V.credit || (W.congDiaTang && W.congDiaTang.credit) || (W.congQuanAm && W.congQuanAm.credit);
+    const cr = V.credit || (W.congDiaTang && W.congDiaTang.credit) || (W.congQuanAm && W.congQuanAm.credit) || (W.congDuocSu && W.congDuocSu.credit);
     if (!box || !box.appendChild || !cr) return;
     const p = U.el('p', 'muted small', cr.text + ' ');
     [['Xem mô hình gốc', cr.href], ['Giấy phép CC BY 4.0', cr.licence]].forEach(([label, href], i) => {

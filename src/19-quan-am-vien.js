@@ -92,21 +92,21 @@ function buildQuanAmVien(G) {
   const TR = U.batch();  // cây tán tròn dựng bằng mã → lưới 'qav:cay' (G.cayCu); chỗ đứng ghi vào G.cayDat. Liễu và trúc không có mô hình nên nằm ở lưới 'qav:than'
   const ICO = new THREE.IcosahedronGeometry(1, 0), ICO1 = new THREE.IcosahedronGeometry(1, 1), OCT = new THREE.OctahedronGeometry(1, 0); own.push(ICO, ICO1, OCT);
   const TG = typeof tuongGach === 'function' ? tuongGach(G) : null;
-  function wall(x0, z0, x1, z1, boDau) { // như tường bao của 05-world.js; boDau: không dựng cột ở đầu mút nhỏ (đã có cột của tường khác)
+  function wall(x0, z0, x1, z1, bo) { // như tường bao của 05-world.js; bo = 'dau': không dựng cột ở đầu mút nhỏ (đã có cột của tường khác); 'cuoi': không dựng cột cuối (cột góc ngay cạnh)
     const lx = Math.abs(x1 - x0), lz = Math.abs(z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, alongX = lx > lz, L = Math.max(lx, lz);
     const sz = (a, b) => (alongX ? [a, b] : [b, a]);
     const s1 = sz(L, 0.45), s2 = sz(L + 0.1, 0.62), s3 = sz(L + 0.2, 0.8), s4 = sz(L + 0.2, 0.22);
     box(S, cx, 0.2, cz, s2[0], 0.4, s2[1], C.stoneD); if (TG) TG.than(x0, z0, x1, z1); else box(S, cx, 1.05, cz, s1[0], 1.3, s1[1], C.ochre);
     box(S, cx, 1.78, cz, s3[0], 0.18, s3[1], C.roof); box(S, cx, 1.93, cz, s4[0], 0.14, s4[1], C.ridge);
     const lo = alongX ? Math.min(x0, x1) : Math.min(z0, z1);
-    for (let t = boDau ? 6 : 0; t <= L + 0.01; t += 6) { const q = Math.min(lo + t, lo + L), px = alongX ? q : cx, pz = alongX ? cz : q; box(S, px, 1.0, pz, 0.62, 2.0, 0.62, C.ochreD); box(S, px, 2.08, pz, 0.78, 0.16, 0.78, C.ridge); }
+    for (let t = bo === 'dau' ? 6 : 0; t <= L + 0.01 - (bo === 'cuoi' ? 3 : 0); t += 6) { const q = Math.min(lo + t, lo + L), px = alongX ? q : cx, pz = alongX ? cz : q; box(S, px, 1.0, pz, 0.62, 2.0, 0.62, C.ochreD); box(S, px, 2.08, pz, 0.78, 0.16, 0.78, C.ridge); }
     col.box(Math.min(x0, x1) - (alongX ? 0 : 0.3), Math.min(z0, z1) - (alongX ? 0.3 : 0), Math.max(x0, x1) + (alongX ? 0 : 0.3), Math.max(z0, z1) + (alongX ? 0.3 : 0), 'wall');
   }
   safe('tường vườn', () => {
-    wall(T.wallXW, GZ + 0.3, T.wallXW, T.wallZS);                 // tường tây: từ mặt ngoài tường trước xuống nam
+    wall(T.wallXW, GZ + 0.3, T.wallXW, T.wallZS, 'cuoi');         // tường tây: từ mặt ngoài tường trước xuống nam; cột cuối nhường cột góc tây nam (cột đầu của tường nam)
     wall(T.wallXW, T.wallZS, T.wallXE, T.wallZS);                 // tường nam
-    wall(T.wallXE, GZ, T.wallXE, T.wallZS);                       // tường đông
-    wall(36.6, GZ, T.wallXE, GZ, true);                           // đoạn nối tường bắc, từ góc đông nam của sân chùa
+    wall(T.wallXE, GZ, T.wallXE, T.wallZS, 'cuoi');               // tường đông; cột cuối nhường cột góc đông nam
+    wall(36.6, GZ, T.wallXE, GZ, 'dau');                          // đoạn nối tường bắc, từ góc đông nam của sân chùa
     box(S, T.wallXE, 1.0, T.wallZS, 0.62, 2.0, 0.62, C.ochreD); box(S, T.wallXE, 2.08, T.wallZS, 0.78, 0.16, 0.78, C.ridge); // cột góc đông nam
   });
   safe('cổng', () => { // cùng mô hình, cùng màu gỗ cổ với cổng Tàng Kinh Các; mặt chính quay về bắc; vế trên ở tấm trái (đứng trong sân trước nhìn ra), kết vần trắc

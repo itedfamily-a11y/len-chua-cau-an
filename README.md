@@ -46,10 +46,10 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   và tô lại màu gỗ cổ, ngói xám cho hợp với Tàng Kinh Các,
   lưu thành `assets/mo-hinh/dien-dia-tang.glb` (0,9 MB, máy tính) và `assets/mo-hinh/dien-dia-tang-nhe.glb` (0,5 MB, điện thoại);
   tải sau khi game chạy vài giây, chưa có file hoặc tải lỗi thì game hiện bản dựng tạm bằng khối.
-  Cổng ba gian sang sân Tàng Kinh Các (trên tường đông sân trước), cổng vườn Địa Tạng (trên tường tây, đối diện) và cổng vườn Quan Âm (trên cánh đông của tường trước) dựng từ mô hình
+  Cổng ba gian sang sân Tàng Kinh Các (trên tường đông sân trước), cổng vườn Địa Tạng (trên tường tây, đối diện) cổng vườn Quan Âm và cổng vườn Dược Sư (trên cánh đông và cánh tây của tường trước) dựng từ mô hình
   [Vietnam Temple Gate](https://sketchfab.com/3d-models/vietnam-temple-gate-4fad9643769f4ff5b71ea66d7f42b8c5) của ptdtch,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (giảm từ 490 nghìn xuống 67 nghìn / 27 nghìn tam giác, đổi sang màu gỗ cổ, ngói xám hợp với Tàng Kinh Các,
-  gỡ chữ Hán trên bảng giữa và đôi câu đối để treo biển tên ("Tàng Kinh Các", "Vườn Địa Tạng", "Vườn Quan Âm") và câu đối tiếng Việt), lưu thành `assets/mo-hinh/cong-tkc.glb` (0,22 MB, máy tính) và `assets/mo-hinh/cong-tkc-nhe.glb` (0,10 MB, điện thoại);
+  gỡ chữ Hán trên bảng giữa và đôi câu đối để treo biển tên ("Tàng Kinh Các", "Vườn Địa Tạng", "Vườn Quan Âm", "Vườn Dược Sư") và câu đối tiếng Việt), lưu thành `assets/mo-hinh/cong-tkc.glb` (0,22 MB, máy tính) và `assets/mo-hinh/cong-tkc-nhe.glb` (0,10 MB, điện thoại);
   tải sau khi game chạy vài giây, chưa có file hoặc tải lỗi thì game hiện cổng dựng tạm bằng khối.
   Thân tường bao (sân trước, sân Tàng Kinh Các, vườn sau) dán ảnh gạch cũ lấy từ mẫu
   [Grungy Brick Wall](https://sketchfab.com/3d-models/grungy-brick-wall-9534ee78eb3746fa893d8a80cee9c1bb) của James Candy,

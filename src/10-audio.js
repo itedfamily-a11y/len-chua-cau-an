@@ -796,6 +796,8 @@ function installAudio(G) {
     if (dv && dv.surfaceAt) { const s = dv.surfaceAt(p.x, p.z); if (s) return s; }
     const qv = G.world && G.world.quanAmVien; // 2026-11-30: vườn Quan Âm phía đông nam (19-quan-am-vien.js), cùng cách
     if (qv && qv.surfaceAt) { const s = qv.surfaceAt(p.x, p.z); if (s) return s; }
+    const sv = G.world && G.world.duocSuVien; // 2026-11-30: vườn Dược Sư phía tây nam (19-duoc-su-vien.js), cùng cách
+    if (sv && sv.surfaceAt) { const s = sv.surfaceAt(p.x, p.z); if (s) return s; }
     if ((ax < 36.3 && p.z > -118.3 && p.z < 31) || (ax < 2.4 && p.z >= 31)) return 'stone'; // 2026-11-26: sân chùa rộng ra tới tường bên x ±36,3 (trước ±24); tường bao sau ở z = −118 (v4; v3: −100); −118,3 = mép vườn sau chùa (G.vuonSau.inside), kể cả ngưỡng đá trong hai cổng nách
     return 'grass';
   }

@@ -20,12 +20,15 @@
 //  - Số liệu bố cục: DS_SITE (đầu file; 05-world.js, 13-scenery.js, 17-dien-phu.js cùng đọc). Chạy sau vườn Quan Âm, trước 12 và 13 (99-boot.js).
 //  - Trạng thái: W.duocSuVien = { site, inside(x, z), surfaceAt(x, z) → 'stone' | 'grass' | null, lat }; cổng: W.congDuocSu.
 // =====================================================================
+// 2026-11-30 (cùng ngày, chủ chùa gửi mô hình bảo tháp chín tầng: "thay điện dược sư hiện tại bằng điện này"): toà điện dựng bằng mã nhường chỗ cho THÁP DƯỢC SƯ
+// (17-duoc-su-thap.js, DS_SITE.thap). Chân tháp rộng 25,5 m nên vườn nới về tây 8 m (tường tây x −52,3 → −60,3); đường làng và con diều phía tây lùi theo (13-scenery.js).
 const DS_SITE = {
-  hall: { x0: -46.5, x1: -37.0, z0: 47.25, z1: 58.75 },   // điện Dược Sư: sâu 9,5 m (x), rộng 11,5 m (z); mặt chính ở mép x1, quay về đông
-  court: { x0: -52.0, x1: -14.2, z0: 31.3, z1: 74.0 },    // lòng vườn
-  wallXW: -52.3, wallXE: -13.9, wallZS: 74.3,             // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 và đoạn nối x −52,3…−36,6
+  thap: { ox: -44.6, oz: 53.0 },                          // trục Tháp Dược Sư (17-duoc-su-thap.js): chân bậc đông ở x −31,85, chân bậc tây ở x −57,35
+  hall: { x0: -46.5, x1: -37.0, z0: 47.25, z1: 58.75 },   // toà điện dựng bằng mã (chỉ dùng khi không có 17-duoc-su-thap.js): sâu 9,5 m (x), rộng 11,5 m (z); mặt chính ở mép x1, quay về đông
+  court: { x0: -60.0, x1: -14.2, z0: 31.3, z1: 74.0 },    // lòng vườn (45,8 × 42,7 m)
+  wallXW: -60.3, wallXE: -13.9, wallZS: 74.3,             // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 và đoạn nối x −60,3…−36,6
   gate: { x0: -25.02, x1: -18.98 },                       // khoảng trống trên tường trước = bề ngang nền đá của cổng ba gian (tâm x −22)
-  keep: { x0: -54.6, x1: -13.4, z0: 29.0, z1: 76.6 },     // vùng cảnh vật ngoài tường phải chừa (mép đông chỉ chừa 0,5 m, như vườn Quan Âm)
+  keep: { x0: -62.6, x1: -13.4, z0: 29.0, z1: 76.6 },     // vùng cảnh vật ngoài tường phải chừa (mép đông chỉ chừa 0,5 m, như vườn Quan Âm)
 };
 function buildDuocSuVien(G) {
   const { THREE, util: U, scene } = G;
@@ -36,6 +39,7 @@ function buildDuocSuVien(G) {
   const GX = (T.gate.x0 + T.gate.x1) / 2, GZ = 31;          // tâm cổng
   const HX = GX, HZ = (HL.z0 + HL.z1) / 2, RL = 7.3;         // sân tròn: tâm (trên trục cổng và trục điện), bán kính
   const BZ = 62.9;                                           // z của bia
+  const TH = typeof buildDuocSuThap === 'function' && T.thap ? T.thap : null, TR0 = 14.4; // Tháp Dược Sư (17-duoc-su-thap.js) và bán kính sân lát quanh chân tháp
   const LAM = 0x8fc4ff, LAMG = [0.5, 0.72, 1.0];             // màu lưu ly: hộp đèn và quầng sáng
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[vườn Dược Sư]', name, e); if (G.errors) G.errors.push('Vườn Dược Sư/' + name + ': ' + (e && e.message)); } };
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
@@ -62,11 +66,13 @@ function buildDuocSuVien(G) {
     N(GX, 28.9, 'CongNgoai'); N(GX, 33.3, 'CongTrong'); N(GX, 40.0, 'Loi');
     N(HX, HZ - 7.7, 'SanBac'); N(HX - 7.7, HZ, 'SanTay'); N(HX, HZ + 7.6, 'SanNam');                          // ba cửa của sân tròn (giữa hai trụ đèn)
     N(HX, HZ - 4.2, 'DaiBac'); N(HX + 4.2, HZ, 'DaiDong'); N(HX, HZ + 4.2, 'DaiNam'); N(HX - 4.2, HZ, 'DaiTay'); // vòng trong, giữa đài đèn và hàng trụ
-    N(HL.x1 + 4.4, HZ, 'TruocDien');
+    if (!TH) N(HL.x1 + 4.4, HZ, 'TruocDien');
     N(GX, 61.0, 'Bia'); N(GX + 3.5, 61.2, 'ThuocDau'); N(GX + 4.6, 65.3, 'Thuoc1'); N(GX + 2.0, 68.4, 'Thuoc2'); N(GX - 0.2, 68.0, 'Gieng');
     N(-30.5, 37.5, 'BacGiua'); N(-43.0, 36.5, 'TayBac'); N(-33.0, 68.6, 'NamGiua'); N(-44.0, 69.6, 'TayNam');
-    N(HL.x0 - 3.0, HZ, 'SauDien'); N(-42.0, HL.z0 - 2.2, 'HoiBac'); N(-42.0, HL.z1 + 2.2, 'HoiNam'); N(HL.x1 + 1.6, HL.z0 - 2.2, 'GocDB'); N(HL.x1 + 1.6, HL.z1 + 2.2, 'GocDN');
-    W.places.push({ label: 'Vườn Dược Sư', desc: 'Khu vườn phía tây nam quanh điện Dược Sư, qua cổng ba gian trên cánh tây của tường trước', icon: 'gate', x: GX, z: 34.4 },
+    if (TH) { // quanh chân tháp: bảy nút trên sân lát (bán kính 14,7; phía đông là nút SanTay của sân đài đèn), nối với chân bốn bậc của tháp
+      for (let k = 1; k < 8; k++) { const a = (k / 8) * TAU, r = k === 4 ? 14.5 : 14.7; N(TH.ox + Math.cos(a) * r, TH.oz + Math.sin(a) * r, 'Thap' + k); }
+    } else { N(HL.x0 - 3.0, HZ, 'SauDien'); N(-42.0, HL.z0 - 2.2, 'HoiBac'); N(-42.0, HL.z1 + 2.2, 'HoiNam'); N(HL.x1 + 1.6, HL.z0 - 2.2, 'GocDB'); N(HL.x1 + 1.6, HL.z1 + 2.2, 'GocDN'); }
+    W.places.push({ label: 'Vườn Dược Sư', desc: 'Khu vườn phía tây nam quanh Tháp Dược Sư, qua cổng ba gian trên cánh tây của tường trước', icon: 'gate', x: GX, z: 34.4 },
       { label: 'Đài đèn Dược Sư', desc: 'Cây đèn bảy tầng, bốn mươi chín ngọn, giữa mười hai trụ đèn lưu ly', icon: 'lantern', x: HX, z: HZ - 4.4 },
       { label: 'Bia Tiêu tai Diên thọ', desc: 'Câu niệm danh hiệu Đức Phật Dược Sư', icon: 'lotus', x: GX, z: 61.0 },
       { label: 'Vườn thuốc nam', desc: 'Giếng Lưu Ly và câu “Nam dược trị Nam nhân” của Thiền sư Tuệ Tĩnh', icon: 'lotus', x: GX - 0.2, z: 68.0 });
@@ -115,7 +121,8 @@ function buildDuocSuVien(G) {
     };
     rect(GX - 2.0, GZ + 0.95, GX + 2.0, HZ - RL + 0.2);   // lối chính: cổng → sân tròn
     disc(HX, HZ, RL, 64);                                 // sân tròn quanh đài đèn
-    rect(HL.x1 + 1.0, HZ - 2.6, HX - RL + 0.3, HZ + 2.6); // lối từ sân tròn tới bậc điện (chân bậc ở x −35,8)
+    if (TH) { disc(TH.ox, TH.oz, TR0, 72); rect(TH.ox + TR0 - 0.4, HZ - 2.6, HX - RL + 0.3, HZ + 2.6); } // sân lát tròn quanh chân tháp (chân bốn bậc ở bán kính 12,75) và lối nối sang sân đài đèn
+    else rect(HL.x1 + 1.0, HZ - 2.6, HX - RL + 0.3, HZ + 2.6); // lối từ sân tròn tới bậc điện (chân bậc ở x −35,8)
     rect(GX - 2.6, HZ + RL - 0.2, GX + 2.6, BZ - 0.75);   // sân trước bia
     const tex = U.canvasTex(256, 256, (g, w, h) => {
       g.fillStyle = '#7f7566'; g.fillRect(0, 0, w, h);
@@ -273,7 +280,7 @@ function buildDuocSuVien(G) {
 
   // ---------- Trước điện: trụ Nhật Quang (bắc, bên trái Phật) và trụ Nguyệt Quang (nam), đôi đèn đá ----------
   safe('nhật quang, nguyệt quang', () => {
-    const px = HL.x1 + 3.6;
+    const px = TH ? TH.ox + 13.6 : HL.x1 + 3.6; // hai bên chân bậc đông của tháp (hoặc trước bậc toà điện dựng bằng mã)
     const DIA = new THREE.CylinderGeometry(0.36, 0.36, 0.06, 22), VANH = new THREE.TorusGeometry(0.43, 0.022, 4, 22); own.push(DIA, VANH);
     [[-1, ['Nhật', 'Quang'], 0xffd66a, [1, 0.82, 0.42], C.gold], [1, ['Nguyệt', 'Quang'], 0xe2ecf8, [0.75, 0.86, 1.0], 0xb9c4d2]].forEach(([s, ten, mau, sang, vien]) => {
       const z = HZ + s * 3.5;
@@ -284,7 +291,7 @@ function buildDuocSuVien(G) {
       glow(px, 2.6, z, 1.5, sang, true);
       col.circle(px, z, 0.3, 'pillar');
     });
-    for (const s of [-1, 1]) denDa(HX - RL - 0.9, HZ + s * 3.3);
+    if (!TH) for (const s of [-1, 1]) denDa(HX - RL - 0.9, HZ + s * 3.3); // (có tháp thì hai trụ đã đứng đúng chỗ ấy)
   });
 
   // ---------- Phía nam: bia Tiêu tai Diên thọ, vườn cây thuốc, giếng Lưu Ly, bia câu của Thiền sư Tuệ Tĩnh ----------
@@ -321,7 +328,8 @@ function buildDuocSuVien(G) {
   // ---------- Thảm cỏ bắc và nam của điện: cây tán tròn, tùng cao sau điện ----------
   safe('cây', () => {
     cayTron(-34.6, 35.6, 1.0); cayTron(-47.6, 36.2, 1.04); cayTron(-36.4, 70.6, 1.02); cayTron(-48.2, 70.2, 1.0);
-    thong(-50.2, 45.6, 7.6, 'du'); thong(-50.3, 60.4, 8.0, 'du');
+    if (TH) { thong(-57.4, 34.4, 7.6, 'du'); thong(-57.6, 71.4, 8.0, 'du'); thong(-33.2, 38.8, 4.8, 'tung'); thong(-31.6, 65.6, 5.0, 'tung'); } // bốn góc quanh sân tháp
+    else { thong(-50.2, 45.6, 7.6, 'du'); thong(-50.3, 60.4, 8.0, 'du'); }
   });
 
   // ---------- Ba điểm dừng ----------
@@ -341,7 +349,7 @@ function buildDuocSuVien(G) {
     G.poi.add({ id: 'dsv-bia', label: 'Đọc bia Tiêu tai Diên thọ', icon: 'lotus', x: GX, z: 61.0, r: 2.0, desc: 'Câu niệm danh hiệu Đức Phật Dược Sư',
       onAction: () => bang('Bia Tiêu tai Diên thọ', [
         '“Nam mô Tiêu tai Diên thọ Dược Sư Phật” là câu niệm quen thuộc trong các khoá lễ cầu an. Tiêu tai là mong tai ương qua đi; diên thọ là mong sống lâu, sống khoẻ.',
-        'Điện Dược Sư quay mặt về hướng đông: theo kinh, cõi Tịnh Lưu Ly của Ngài ở phương Đông. Hai trụ trước điện mang tên Nhật Quang và Nguyệt Quang, hai vị Bồ Tát thường đứng hai bên Ngài.',
+        (TH ? 'Tháp Dược Sư mở lối chính về hướng đông, tượng Phật ngồi trong khám ở gian cửa đông' : 'Điện Dược Sư quay mặt về hướng đông') + ': theo kinh, cõi Tịnh Lưu Ly của Ngài ở phương Đông. Hai trụ ' + (TH ? 'dưới chân bậc' : 'trước điện') + ' mang tên Nhật Quang và Nguyệt Quang, hai vị Bồ Tát thường đứng hai bên Ngài.',
         'Lời cầu an là để lòng mình yên và nhớ chăm sóc sức khoẻ cho mình, cho người thân.',
       ]) });
     G.poi.add({ id: 'dsv-thuoc-nam', label: 'Vườn thuốc nam', icon: 'lotus', x: GX - 0.2, z: 68.0, r: 2.0, desc: 'Giếng Lưu Ly và lời của Thiền sư Tuệ Tĩnh',

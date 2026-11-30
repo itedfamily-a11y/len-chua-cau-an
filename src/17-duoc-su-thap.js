@@ -1,0 +1,226 @@
+// =====================================================================
+//  THÁP DƯỢC SƯ (2026-11-30) — bảo tháp chín tầng thay toà điện Dược Sư dựng bằng mã
+//  Chủ chùa: "thay điện dược sư hiện tại bằng điện này", kèm file "Dasheng Tower (大聖塔)" của Metazeon trên Sketchfab (CC BY 4.0): bản QUÉT ẢNH một bảo tháp
+//  bát giác chín tầng có thật, đứng trên nền đá trắng hai cấp, bốn mặt có bậc với phù điêu rồng. Là bản quét nên chỉ có vỏ ngoài, không có lòng tháp.
+//
+//  CỠ VÀ CHỖ ĐẶT. File gốc theo cỡ thật (tháp cao gần 84 m, nền rộng 51 m): quá lớn so với khu vườn 46 × 43 m. Dựng ở MỘT NỬA cỡ thật: tháp cao 42 m,
+//  chân bốn bậc cách trục 12,75 m. Trục tháp ở DS_SITE.thap (−44,6; 53), nửa tây của vườn Dược Sư (19-duoc-su-vien.js), thẳng trục với đài đèn bảy tầng;
+//  bốn bậc quay đúng đông, tây, nam, bắc (file không xoay). Lối chính là bậc ĐÔNG, nhìn ra đài đèn: cõi Tịnh Lưu Ly của Phật Dược Sư ở phương Đông.
+//
+//  HỆ TOẠ ĐỘ CỤC BỘ (mét): gốc ở trục tháp trên mặt đất, x về đông, z về nam, y lên (trùng hướng thế giới). SỐ ĐO lấy từ hình khối của file đã chuyển đổi
+//  (tests-local/thap-duoc-su-tools: phan-tich.mjs, cat-doc.mjs, soi-gian.mjs trên file gốc; do-dac.mjs trên file trong game), không ước lượng:
+//    chân bậc ±12,75; chiếu nghỉ (cao 0,92) ở ±9,9…10,9; đầu bậc trên ±7,05; nền trên (vòng quanh tháp) cao 2,29, rộng 1,7 m; sàn hiên cao 2,385;
+//    hàng cột hiên bát giác, trung đoạn 5,23 (hai cột giữa mặt đông ở x 5,2, z ±0,85); vách lõi tháp ở 3,63; mép mái tầng một ở bán kính 6,1, cao 4,5;
+//    nền dưới (bốn đoạn chéo, cao 1,46) chỉ thông với chiếu nghỉ qua mấy bậc phụ hẹp 0,7 m: người chơi không đi lọt, coi như chỗ ngắm.
+//  ĐÃ SỬA trong file lúc chuyển đổi (quan-am-tools/convert.mjs, lệnh ở tests-local/thap-duoc-su-tools/LENH-THAP-DUOC-SU.md): cắt bỏ nền sân và cây quanh tháp;
+//  gỡ lớp màng dưới mái ở gian giữa mặt đông (bản quét không chụp được gầm mái nên phủ một lớp màng thấp) để lộ gian cửa; giảm 1 000 000 → 181 000 tam giác;
+//  ảnh bề mặt 8192 → 4096 px (máy tính) / 2048 px (máy cảm ứng, máy yếu). Không giảm sâu hơn được: bản đồ ảnh của bản quét vỡ thành hàng nghìn mảnh,
+//  gộp qua mép mảnh thì ảnh lan can nhoè loang (đã thử, bỏ). Hai file cùng hình khối, chỉ khác cỡ ảnh.
+//
+//  TƯỢNG VÀ LỄ. Lòng tháp không vào được nên tượng Phật Dược Sư (dựng bằng mã, như điện cũ) ngồi trong một KHÁM gỗ dựng ở gian giữa mặt đông của hiên,
+//  giữa hai cột, tựa cửa tháp: lưng khám, hai vách bên, trần khám che phần rỗng dưới mái. Bàn thờ nhỏ và bồ đoàn ở vòng nền trên, ngay đầu bậc đông.
+//  Điểm "Lễ Dược Sư" ở chân bậc đông; người chơi tự đi lên bậc. Vòng nền trên đi được trọn một vòng quanh tháp (đi nhiễu).
+//
+//  ĐỘ CAO và VẬT CẢN là hai bảng đo (khối "bảng đo", do do-dac.mjs ghi): lưới độ cao 0,25 m (nội suy song tuyến: bậc thành dốc) và các vật cản tròn phủ lan can,
+//  vách nền, mép vực. Lòng tháp (trong hàng cột hiên) chặn bằng một vòng tròn bán kính 5,5. Đổi cỡ hay đổi file thì chạy lại do-dac.mjs (nó ghi đè khối ấy).
+//
+//  Hàm này được 17-dien-phu.js gọi (không có bước khởi động riêng) và trả về bản ghi điện cùng dạng với dien(), id 'duoc-su'.
+//  A = bộ hàm mượn của 17-dien-phu.js: { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, duocSu }.
+//  - Bản dựng tạm bằng khối hiện ngay; mô hình tải sau khi game chạy 3 giây (máy bật "tiết kiệm dữ liệu": chỉ khi tới gần 60 m), tải được thì ẩn bản tạm.
+//  - Trạng thái: W.thapDuocSu = { site, state: 'idle' | 'loading' | 'ready' | 'failed', url, error, tris, credit, show(bool), heightAt(lx, lz) }.
+//    W.ext.duocSu = { creditHall } để bảng Lễ ghi công tác giả (CC BY 4.0) khi mô hình đang hiện.
+// =====================================================================
+function buildDuocSuThap(G, A) {
+  const { THREE, util: U, scene } = G;
+  const W = G.world, col = G.collide, KB = G.build;
+  if (!W || !KB || !A || !G.nav || !G.cam || typeof DS_SITE === 'undefined' || !DS_SITE.thap) return null;
+  const { C, box, boxMM, cyl, addSign, glow } = KB;
+  const PI = Math.PI, TAU = PI * 2;
+
+  // <bảng đo> do tests-local/thap-duoc-su-tools/do-dac.mjs ghi (đừng sửa tay): TRUC = trục tháp trong hệ của file mô hình (m); NEN = lưới độ cao nền 107 × 107 nút, bước 0.25 m, mỗi ký tự một nấc 0.03 m theo NEN_ABC; CAN = 496 vật cản tròn x, z, r (cm, tính từ trục tháp)
+  const TRUC = [0.022, -0.011];
+  const NEN_N = 107, NEN_BUOC = 0.25, NEN_NUA = 13.25, NEN_NAC = 0.03, NEN_ABC = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz#$%()*+,./:;=?@[]^_{|}~';
+  const NEN = '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091121111111460000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000D76777777778700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003D6DAAAAAAAAAACB0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000277GFFFFFFFFFFGD0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000027JIIIIJJJJIIKH0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006NMMMMMMMMMNOK0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006RQQQQQQRQQQSM00000000000000000000000000000000000000000000000000000000000000000000000000000000AVbcaZXVUSJEEHWUUUUUUUUVUVSEEFZcfgcohfgS0000000000000000000000000000000000000000000000000000000000000000002jbObhmjgdZaZZYWXWWWWWWXXXYZXZZacfiloppnpA00000000000000000000000000000000000000000000000000000000000000002dnppppmifcaZZYYYYYYXXXXXXYYYYYZZbehknppppnI000000000000000000000000000000000000000000000000000000000000002cnnppppmifcZYYYYYYYYYYYYYYZZYYYYYaehknopppqqG0000000000000000000000000000000000000000000000000000000000002appppppqomkkkdYYZZZYYYYYYYYaaZYYYlopppqpppqqqoG00000000000000000000000000000000000000000000000000000000000YppppppporrslqibaaaaabbbbbbbbcbbbcpkhnqqppppqqqpK000000000000000000000000000000000000000000000000000000006YpppppppppqqrrskfeeeeeefffffeeeeeefqssrqppooppppqpQ0000000000000000000000000000000000000000000000000000002ippppppppppqqrrsmjiihiiiiiiiiiiiiijjrsrrqppoooopppppQ00000000000000000000000000000000000000000000000000000UppppppppppqqqqrqmnmllllllmmmmmmmmmmnpsrrqqppoooooppppI000000000000000000000000000000000000000000000000000UpppppppppqqqqqqrlkqpoopppppqqqqqppppqssrrqqppoooooooppoK0000000000000000000000000000000000000000000000002UopppppppppqqqqqqqjttssstttttuuuuuttttuqsrrqqppoooooooooooK00000000000000000000000000000000000000000000000VppppppppppppqqqqqqtxxwwwwxxxxyyyyxxxxxxyurrrqqppoooooooooooG000000000000000000000000000000000000000000006Wnppppppppppppppqqqqn$$$###$$$$%%$$$$$$$$%wrrrqqppooooooooooooS2000000000000000000000000000000000000000000hpppppppppppppppppqqq#*))))*************)*+yrrrqqppoooooooooookoQ00000000000000000000000000000000000000000Unpppppppppppppppppppq*..,...///////......::%qqqqqqppoooooooooooooM000000000000000000000000000000000000000Ulnpppppppppppppppppppy.=;;=====????======??;+rqqqqqppoooooooooooomoT0000000000000000000000000000000000000Upppppppppppppppppppppvvl[[[[[[[[[[[[[[[[[]]],imtpqqpppoooooooooooooonK00000000000000000000000000000000000Spppppppppppppppppppppv.^]]]]]]]]][[[[[[[[]]]^^^@+wpppppooooooooooooooonT000000000000000000000000000000000Mpppppppppppppppppppppr=?]]]]]]]]]]]][[[[[[[]]]^}|^:rppppooooooooooooooookW4000000000000000000000000000000eppppppppppppppppppppps;^]]]]]]]]]]]]]]]]]]]]]]]]__^^:spppoooooooooooooooookc00000000000000000000000000000Opnppppppppppppppppppqs/_;]]]]]]]]]]]]]]]]]]]]]]]]^^]]]=tpppoooooooooooooooookO000000000000000000000000000Kppppppppppppppppppppps.]]?]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],rppppoooooooooooooooomO0000000000000000000000000Kplppppppppppppppppppps,]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],sppppoooooooooooooooooU00000000000000000000000Kpppppppppppppppppppppr+]]]]]]]]]_____{{___{{={{{{{_]]]]]]]]];spppppooooooooooooooooU000000000000000000000Kpppppppppppppppppppppr.]]]]]]]]]~~||||||{{{{||{{{{{{{]]]]]]]]]=sppppppoooooooooooooooU0000000000000000000Wpooppopppppppppppppppq+]]]]]]]]]~~}||||||||{{|||{{{{{|{^^^^]]]]];tppppppoooooooooooppppc000000000000000002olnopooopppppppppppppq+]]]]]]]]]~~~{{||^unn#+?qdt?{{{{{~~_^^^^^]]];tpppppoooooooooooopphd000000000000000002oilnoooopppppppppppps)]]]]]]]]]~ar|{{xX70000000000Nn?{{|~~_^^^]]]]];wppppoooooppoooonnoec000000000000000000olkmppoopppppppppppw:]]]]]^^]]~@0kdN30000000000At(d00GXTL~~_^]]]]]]]:wppppooooppppoppmndb000000000000000000ljjmpqopppppppppppq,]]]]]^^^^~_iK000000000YpH00Nnnj300000M}~^]]]]]]]]=upppooppppqqphpkkjZ000000000000000000ihikqqpppppppppppq,]]]]]^^^^~_E;r000000000H{l3000000000000B^~]]]]]]]]]:#ppppppppqqqfohhiZ000000000000000000gfhhqqppppppppppr.{]]]]^^^^~~Bu}N0000000000^700000003rK0000H~~^]]]][[]^]yppppppqqrrpodefe000000000000000000defeprppppppppprq?~|]]]]^^~~#n|X00Ud000000Du000000000nr00000Y~~^]]][[_~^swpppppqqrrrobbcc000000000000000000bcbbprqpnhqosrt,P^{^]]]]^~~hKrK000qU00000000000000000QK00000m{~~^]][[^{]x*ohaWnqqrrslYZaZ000000000000000000YaZYnqssirry%+/,x]]]]]]]~~~;70000030000000000000000000000000W{{~~^][[[[[=,/x$xtqnjkieWXYP000000000000000000FZYXYcgjnruy%+/?[[[]]]]{~~||N00000000000000000000000000000003]{{~[][[[[[[?.)#wtolheaWWXYI000000000000000000EZYXXbfimqux$*/=[[[]]]]{{{|)300000000000000000000000000000000q{{{]][[[[[[?.(#wsolgdaWVWXD000000000000000000EYYXXaeilqtx#*.=[[[[]]]{{{|h000000000000000000000000000000000G{{{_[[[[[@[=.(#wsolgdZWVWXG544310000003469DEHOXYXXaeilptx#*.=[[[[]]]{{{|X0000000000000000000000000000000000#{{_][[[[@@=.)#wsolgdZWVWUUQMJFB85000049DGKORVXWWXZeimqtw$*.;[[[[]]]{{{{D00000000000000000000000000000003Qd(|{_][[[@@@=.)#wsolhdZWWWVTOKGC840000017BFINQTVWWXaeimptx$*.=[[[]]]^{{|(00000000000000000000000000000000X|||||{][[[@@@=.)#xtplheaWWVUTOKGC840000017BEINQTVWWXbeimptx$*.=[[[]]]^|||:00000000000000000000000000000000X{||||/][[@@@@=.)#xtplieaWVVUTOKGD840000017BEIMQTVWXXbeimptx$*.=[[[]]]^{||x00000000000000000000000000000000q{{{{{{][[@@@?=.)#xuqlifaWVUUTOKGD840000017BEIMPTWWXYbeilptx$).=[[[]]]^{{|:00000000000000000000000000000000{{{{{{{][[@@@?=.)#xuqmifaWVUUTOKGD840000017BEIMPTWWXYaehlptx$).=[[[[]]]{{{{00000000000000000000000000000000{{{{{{{][[@@??=.)#xuqmieaWVUUTOKGD840000017BEIMPTVWXYaehlptx#).=@[[[]]]{{{{00000000000000000000000000000000{{{{{{_][[@@@?=.)#xuqmieaWVUUTOKGC840000017BEIMPTVWXYaeilptx#).=@[[[]]]{{{{00000000000000000000000000000000#{{{{{_][[@@@?=.)#xuqlieaXWVUTOKGC740000017AEIMPTVXYZbeilptw#).=@[[[]]]{{{{00000000000000000000000000000000X{{{{{{][[@@??=.)#xtplieaXWWVTOKGC740000017AEIMPTVXYabeilptx#).=@[[[[]](#{{00000000000000000000000000000000X]/{{__][[@@??=.)$xtolhdaXXWVTOKGC840000017AEIMQTWXZabehlptw#),;@[[[[]]{{{{30000000000000000000000000000000Tg6{__^][[@@??=.)$xsplgdZXXWVTOLHD951000048CGKORUWXZabehlpsw#(,;@[[[[]]_{{{Q000000000000000000000000000000000J___^][[@@??=.)#xsplgdZXWWVUSNJD9640000235789BJXXYZbehlpswz(,;@[[[[[]_{{{a000000000000000000000000000000000Z{___][[@@@?=,)#xtplgdaXWWWD0000000000000000007XXXZaehlprwz(,;@[[[[[]_{{{n000000000000000000000000000000000w{___][[[@@@=,)$xtpmhdaWVVWD0000000000000000007XXXYaehlpswz).;@@[[[[]|~|{+000073000000000000000000000AbR000={{~|][[[@@@=.*$xtqmiebXVWXD000000000000000000DZYXaehknpsw#).=[[[[[]]^~~||:T00t?700000000000000000000v+A00N{{~~][[[[@[%ru%wmsodhRPdVWXS000000000000000000LZYXjssqhsstmrqzh]]][]]]^~~]{/000300000000000000000000000000+{|}][[[[]{^b;$zurZSUjjoqXYZZ000000000000000000McbakYppppppppptZ^~|]]]][^~h#j000000000000000000000003000000j#~][[[[[]};Tzpoooooooopobbcd000000000000000000NeedlVppppppppppx]{]]]]]][^=vB0000000000000000000000A%300004+~^[[[[[[[[(woooooooooopgefgd000000000000000000OhhhlXpppppppppopv@]]]]]][[^~^B000000000000000000000tt00000s~_[[[[[[[[#xoooooonnnoomoiiig000000000000000000Skkkmlpppppppppooov?[]]][[[[^~^B0000000000Y~~p000000000004v~_[[[[[[[[[)oooooonnnnnnmqlllk000000000000000000bmnnoppppppppppoooow?[][[[[[[^~^k=wA000000HYR300000000004+~_[[[[[[[[=)oooooonnnnnnnnpnnnl700000000000000000Vfpooppppppppppoooopv=][[[[[[[^~~{{]wW600000000000G00004r~_[[[[[[[[[$ooooonnnnnnnnnnnnnkm900000000000000000Sfpoppppppppoooooooppt?][[[[[[[]~~|{{{{wjZggZWWn+]{/A04+~^[[[[[[[[=%ooooonnnnnnnnnnnnnnen900000000000000000Ulpopppppppoooooooooppu?[[[[[[[[]~~|{{______{{{{{{{{:Gs~_[[[[[[[[@xoooooonnnnnnnnnnnnnlid800000000000000000Ccoooppppppooooooooooppu*[[[[[[[[]~~{____[___{{{__{{{~~_[[[[[[[[:ypoooooonnnnnnnnnnnnnnU000000000000000000004iooopppppoooooooooooppv:[[[[[[[[]~}____*_____{_____~_[[[[[[[[@woooooooonnnnnnnnnnnnnZ00000000000000000000002coooooooooooooooooooppv?[[[[[[[[]]]]]]]]]]]]]]][[[[[[[[[@@@;yoooooonnnnnnnnnnnnnnnZ0000000000000000000000002cooooooooooooooooooooox:[[[[[[[[[[[[[[[[[[[[[[[[[[[@@@@@@.ypoooonnnnnnnnnnnnnnnnb200000000000000000000000002cooooooooooooooooooooou:[[[[[[[[[[[[[[[[[[[[[[[[[[@@@@@@uoooonnnnnnnnnnnnnnnnnZ00000000000000000000000000002cimooooooooooooooooooos,[[[[[[[[[[[[[[[[[[[[[[[[[@[[[@#ooonnnnnnnnnnnnnnnnljj4000000000000000000000000000006imoooooooooooooooooooow/[}{[[[[[[[[[[@@@@@@@@@@@@{~_yooonnnnnnnnnnnnnnnnnlb200000000000000000000000000000002cooooooooooooooooooooos?}_[[[[[[[@@@@@@@@@@@@@@[]_#oooonnnnnnnnnnnnnnnnnZ20000000000000000000000000000000002Uooooooooooooooooooooo#$,=[[[[@@@@@@@@@@@@@@@@nz$roooonnnnnnnnnnnnnnnnZ0000000000000000000000000000000000000aooooooooooooooppppoooqvt????===========;;;;=kyqooooonnnnnnnnnnnnnnnb200000000000000000000000000000000000000Voooooooooooooopppppppxy/......///.....,,,..,roooooonnnnnnnnnnnnnnb20000000000000000000000000000000000000000Xooooooooooooopppppppwt*************)))(()*)poooooonnnnnnnnnnnnnd2000000000000000000000000000000000000000002dooooooooooooopppqqqtp$##$$$$$$$$$$$#####$#poooooonnnnnnnnnnnnb600000000000000000000000000000000000000000000Uiooooooooooooppqqqsmyxxxxyyyxxxxyxxwwxxxwqoooooonnnnnnnnnnnb20000000000000000000000000000000000000000000000Tnooooooooooopppqqoouuuuuuuuuuuuuuttttttsrqooooonnnnnnnnnnb2000000000000000000000000000000000000000000000000Toooooooooooopppqqsrqqqqqqqqqqqqqqppppqkqqpooooonnnnnnnnb200000000000000000000000000000000000000000000000000Smmooooooooooppqqsnmmllmnnnmmmmmmmmmmomqqpooooonnnnnnnb20000000000000000000000000000000000000000000000000000Ukmooooooooopppqsjiiihhjjjjjiiiiiiiimqpppooooonnnnnnb2000000000000000000000000000000000000000000000000000000Ymmooooonoooppqnfeeddefgffffffeeeddkrppppoooonnnnnd800000000000000000000000000000000000000000000000000000000QoooooonnooggqrcbaaaabcbbbbbbaaaZahrfffnoooonnnnb20000000000000000000000000000000000000000000000000000000000TnoooonpiglrrpYYXXXXXYXXXXXWWWWXXeojdmopnnnnnnb2000000000000000000000000000000000000000000000000000000000000RnooonnlifcZXWXXXXWXWWWWVVVVVWWWWXadgjmnnnnnh200000000000000000000000000000000000000000000000000000000000000LooonnmigdZXXXWWWWWWVVVVVVVVWVWWYbdgjmnnnnd20000000000000000000000000000000000000000000000000000000000000000KooonnkheaYXXXWVWVVVVVVVVVUWWWWZbdgjmkSYf4000000000000000000000000000000000000000000000000000000000000000000TjckljgdaXMLHQVUUUUTTTTTTUKDDLZcfjlomejA00000000000000000000000000000000000000000000000000000000000000000004A99888777057GSQQQQQQQQPPSB00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006DFOMMLLLLMMMMO9000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000024DKIIIIIIIIIIL8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000AGEEEEEEEEEFG70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005B999999989AC3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000285554554456920000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001510111111114100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000';
+  const CAN = [758,-272,14, 953,253,14, 893,258,14, -982,338,14, 648,358,14, 613,393,14, 578,428,14, 318,-677,11, -367,-632,11, -502,-492,11, -527,-467,11, -552,-442,11, -612,-392,11, 988,253,11, -547,453,11, -522,478,11, 523,478,11, -497,503,11, 498,503,11, 473,528,11, -442,558,11, -262,843,11, 338,-1097,10, -442,-1082,10, -412,-1082,10, -257,-992,10, 273,-987,10, 303,-987,10, -297,-982,10, -262,-887,10, -282,-812,10, -327,-672,10, 393,-607,10, 493,-507,10, 548,-452,10, 1083,-452,10, -1087,-442,10, 1083,-422,10, 1083,-392,10, 983,-377,10, 648,-352,10, 983,-347,10, -657,-342,10, 703,-282,10, 798,-277,10, 828,-277,10, -887,-267,10, -707,-262,10, 528,-222,10, -1277,-142,10, -1092,183,10, -522,228,10, 738,253,10, 813,258,10, -812,268,10, -722,268,10, 848,268,10, -912,273,10, -777,273,10, -982,293,10, 988,313,10, -1082,413,10, -587,413,10, 1083,433,10, -1082,443,10, 228,523,10, 448,553,10, 423,578,10, 398,608,10, -272,713,10, -252,748,10, -262,788,10, 263,878,10, -327,983,10, 293,983,10, 323,983,10, 353,983,10, -377,988,10, 433,1083,10, -442,1088,10, 178,1093,10, 473,-1112,10, -257,-1107,10, 443,-1107,10, -497,-1102,10, 388,-1092,10, 168,-1087,10, -152,-1082,10, -477,-1072,10, 493,-1072,10, -507,-1042,10, 243,-1007,10, -587,-997,10, -392,-987,10, -637,-947,10, 253,-912,10, 668,-902,10, -267,-857,10, 258,-847,10, -742,-842,10, -747,-797,10, 753,-787,10, 798,-777,10, -802,-742,10, 808,-732,10, -307,-722,10, -827,-717,10, 343,-657,10, 923,-657,10, 888,-652,10, -932,-647,10, 913,-627,10, -972,-607,10, -932,-607,10, -397,-602,10, -352,-602,10, 938,-602,10, 988,-587,10, 413,-582,10, -422,-577,10, -977,-562,10, 438,-557,10, -447,-552,10, 463,-537,10, -467,-527,10, -227,-522,10, 1103,-487,10, -1112,-477,10, 523,-477,10, 568,-427,10, -577,-417,10, 608,-392,10, -992,-377,10, -632,-362,10, 673,-332,10, -702,-307,10, -762,-277,10, -837,-267,10, 993,-267,10, 913,-262,10, -987,-257,10, -1112,-242,10, -1092,-217,10, 1098,-172,10, -1102,-157,10, -532,-77,10, 1098,163,10, -1092,213,10, 528,223,10, 1098,238,10, 703,253,10, 923,253,10, -1002,258,10, -492,258,10, 783,258,10, 713,298,10, -442,308,10, -692,313,10, 438,313,10, 673,328,10, 1088,328,10, -417,333,10, 398,353,10, 983,358,10, -642,363,10, 373,378,10, -617,383,10, 323,428,10, -312,438,10, 548,448,10, 1073,468,10, 273,478,10, 1113,478,10, -1102,493,10, -472,523,10, -217,533,10, -82,533,10, -417,578,10, 988,588,10, -397,603,10, -927,618,10, -372,623,10, 918,623,10, 373,628,10, 953,633,10, -942,648,10, 353,653,10, -337,663,10, 318,688,10, -302,708,10, 273,718,10, -832,748,10, 798,788,10, -787,798,10, -727,813,10, -642,898,10, -612,928,10, 643,943,10, -587,953,10, -257,953,10, -592,983,10, -297,983,10, -257,993,10, -517,1058,10, 473,1068,10, -137,1083,10, -412,1088,10, -252,1088,10, 368,1088,10, 248,1098,10, 403,1103,10, 488,1103,10, -472,1113,10, -157,-1282,10, 143,-1282,10, -217,-1242,10, 133,-1242,10, -147,-1217,10, 153,-1207,10, -212,-1197,10, -152,-1187,10, 143,-1177,10, -172,-1162,10, 153,-1147,10, -172,-1132,10, 153,-1117,10, 243,-1117,10, 273,-1117,10, 303,-1117,10, 363,-1117,10, -457,-1112,10, -427,-1112,10, -397,-1112,10, -367,-1112,10, -337,-1112,10, -307,-1112,10, 413,-1112,10, 208,-1102,10, -227,-1097,10, -197,-1097,10, 253,-1087,10, -517,-1077,10, 138,-1077,10, 453,-1077,10, -537,-1052,10, 518,-1052,10, 543,-1032,10, -562,-1027,10, 563,-1007,10, 533,-1002,10, -357,-992,10, -557,-987,10, 588,-987,10, 238,-977,10, -612,-972,10, -582,-962,10, 608,-962,10, 633,-942,10, -272,-932,10, -662,-927,10, -627,-917,10, -682,-902,10, 693,-882,10, -707,-877,10, -672,-872,10, 713,-857,10, -697,-847,10, 738,-837,10, -777,-807,10, -807,-792,10, -282,-782,10, 268,-782,10, -777,-762,10, -832,-752,10, -287,-752,10, 273,-752,10, 838,-742,10, -857,-727,10, -267,-722,10, 253,-722,10, 858,-717,10, 283,-712,10, -882,-702,10, -287,-697,10, 878,-692,10, -907,-677,10, -357,-667,10, -882,-657,10, 948,-637,10, 363,-632,10, 968,-612,10, 958,-577,10, -1007,-572,10, 1013,-567,10, -1032,-547,10, 1033,-542,10, 83,-532,10, 208,-532,10, -1057,-522,10, 1058,-522,10, -1027,-512,10, -1082,-497,10, -252,-497,10, 1053,-492,10, -282,-467,10, 298,-452,10, -1117,-447,10, -307,-442,10, 323,-427,10, 603,-422,10, -1117,-417,10, -357,-392,10, 358,-392,10, -1117,-387,10, 638,-387,10, 1108,-372,10, -382,-367,10, 383,-367,10, -1117,-357,10, 1083,-342,10, -997,-332,10, 418,-332,10, -1117,-327,10, -427,-322,10, 703,-322,10, 1108,-322,10, 1003,-312,10, 443,-307,10, -1012,-302,10, -1117,-297,10, 1108,-292,10, -732,-282,10, 468,-282,10, -1097,-272,10, -482,-267,10, -917,-262,10, 728,-262,10, 1108,-262,10, 493,-257,10, 1098,-232,10, -527,-222,10, 1093,-202,10, -1097,-187,10, 1128,-172,10, 1158,-172,10, 1188,-172,10, 1218,-167,10, 1258,-162,10, -1187,-157,10, -1157,-157,10, 1073,-152,10, -1237,-142,10, -1207,-132,10, -1137,-132,10, -1082,-132,10, 533,-87,10, 533,73,10, -532,83,10, 1258,133,10, 1078,138,10, 1118,138,10, 1148,138,10, 1178,138,10, 1213,148,10, -1187,153,10, -1137,153,10, -1212,173,10, -1162,173,10, 1093,193,10, -1092,243,10, 503,248,10, -972,253,10, 1108,268,10, -1107,273,10, 1013,273,10, -692,278,10, 473,278,10, 758,278,10, -472,283,10, 683,288,10, 1108,298,10, -1107,303,10, -1107,333,10, -672,338,10, 1113,348,10, -392,358,10, -1107,363,10, -982,368,10, 1088,368,10, -367,383,10, 1113,388,10, -1107,393,10, 348,403,10, -342,408,10, 1113,418,10, 1113,448,10, 298,453,10, -1107,463,10, -287,463,10, -1077,473,10, -262,488,10, -1052,498,10, 1058,498,10, 253,503,10, 1028,513,10, -1027,518,10, -1062,528,10, 83,533,10, 1003,538,10, -1002,543,10, 1033,543,10, -1037,548,10, -472,553,10, 1013,568,10, -1012,573,10, -972,588,10, -967,618,10, -902,638,10, 893,648,10, -372,653,10, 923,653,10, -882,663,10, -917,668,10, 893,678,10, -892,693,10, -332,693,10, 873,703,10, -867,713,10, 828,713,10, -802,743,10, 293,743,10, 833,743,10, 798,758,10, -807,773,10, -767,773,10, 758,783,10, 263,808,10, 733,808,10, 763,813,10, -762,818,10, -702,838,10, 738,838,10, -737,843,10, -677,863,10, 713,863,10, -712,868,10, 673,873,10, -687,893,10, 673,903,10, -652,928,10, 613,943,10, -632,953,10, 568,973,10, 603,973,10, 248,978,10, -547,993,10, 573,1003,10, 253,1008,10, -297,1013,10, -557,1023,10, -517,1023,10, 553,1028,10, 513,1033,10, -482,1058,10, 513,1063,10, 218,1073,10, 148,1078,10, 278,1083,10, -327,1088,10, -192,1088,10, -297,1098,10, -222,1098,10, 458,1103,10, -157,1108,10, 148,1108,10, 298,1108,10, 328,1108,10, -392,1113,10, -362,1113,10, -442,1118,10, -332,1118,10, -272,1118,10, -197,1123,10, -132,1128,10, 173,1128,10, -172,1143,10, 148,1153,10, -142,1158,10, 168,1178,10, -152,1188,10, 158,1208,10, -132,1213,10, 128,1213,10, 148,1238,10, -142,1263,10, 148,1278,10];
+  // </bảng đo>
+
+  // ---------- số đo ----------
+  const OX = DS_SITE.thap.ox, OZ = DS_SITE.thap.oz, CAO = 41.97, RB = 12.87, LUN = 0.06;   // trục tháp; chiều cao file; nửa bề ngang file; file chìm 6 cm (mép cắt chân nền lởm chởm)
+  const FT = 2.29 - LUN, FH = 2.385 - LUN, RLOI = 5.5;                                       // nền trên, sàn hiên (mặt thế giới); bán kính chặn lòng tháp
+  const fe = A.frame(OX, OZ, PI / 2);            // hệ của KHÁM: +z cục bộ = đông (mặt tượng), +x cục bộ = bắc. Nội thất và tượng dựng trong hệ này
+  const ex = (z, x = 0) => fe.X(x, z), ez = (z, x = 0) => fe.Z(x, z);   // (z = ra phía đông, x = sang bắc) → thế giới
+  const SITE = { ox: OX, oz: OZ, floor: FT, r: RB, bbox: [OX - RB, OX + RB, OZ - RB, OZ + RB], url: 'assets/mo-hinh/thap-duoc-su.glb', urlLo: 'assets/mo-hinh/thap-duoc-su-nhe.glb' };
+  if (NEN.length !== NEN_N * NEN_N || CAN.length % 3) throw new Error('bảng đo của Tháp Dược Sư hỏng');
+  // khám: lưng 3,68; tượng 4,25; hai cột 5,2; bàn thờ ngoài cột 5,55…5,95; bồ đoàn 6,6
+  const KZ0 = 3.68, KZ1 = 5.05, KW = 0.78, KY1 = 4.42 - LUN, TZC = 4.25, BZ0 = 5.5, BZ1 = 5.92, BH = 0.72, CZ1 = 6.62;
+  const maroon = 0x7a2418;
+
+  // ---------- dọn nút dẫn đường / chỗ đứng cũ nằm trong chân tháp ----------
+  const inFoot = (x, z, m = 0.6) => Math.hypot(x - OX, z - OZ) < RB + m;
+  G.nav.nodes = G.nav.nodes.filter((n) => !inFoot(n.x, n.z)); G.nav.built = false;
+  for (const k of Object.keys(G.spots || {})) { const a = G.spots[k]; if (Array.isArray(a)) for (let i = a.length - 1; i >= 0; i--) if (a[i] && inFoot(a[i].x, a[i].z)) a.splice(i, 1); }
+
+  // ---------- vật cản: bảng CAN (lan can, vách nền, mép vực) + lòng tháp + bàn thờ ----------
+  for (let i = 0; i < CAN.length; i += 3) col.circle(OX + CAN[i] / 100, OZ + CAN[i + 1] / 100, CAN[i + 2] / 100, 'dst');
+  col.circle(OX, OZ, RLOI, 'dst');
+  col.box(ex(BZ0), ez(0, 0.62), ex(BZ1), ez(0, -0.62), 'altar');
+
+  // ---------- độ cao: nội suy song tuyến trên lưới NEN; ngoài chân tháp trả null để mặt vườn lo ----------
+  const HN = new Float32Array(NEN.length);
+  for (let i = 0; i < HN.length; i++) HN[i] = Math.max(0, NEN_ABC.indexOf(NEN[i])) * NEN_NAC;
+  const caoNen = (lx, lz) => {
+    const fx = (lx + NEN_NUA) / NEN_BUOC, fz = (lz + NEN_NUA) / NEN_BUOC, m = NEN_N - 1;
+    if (!(fx >= 0 && fz >= 0 && fx <= m && fz <= m)) return null;
+    const i = Math.min(m - 1, fx | 0), j = Math.min(m - 1, fz | 0), u = fx - i, v = fz - j, k = j * NEN_N + i;
+    const hh = (HN[k] * (1 - u) + HN[k + 1] * u) * (1 - v) + (HN[k + NEN_N] * (1 - u) + HN[k + NEN_N + 1] * u) * v - LUN;
+    return hh > 0.01 ? hh : null;
+  };
+  A.floors.push((x, z) => caoNen(x - OX, z - OZ));
+
+  // ---------- máy quay: thân tháp, mái tầng một, hai khối nền chắn tia ngắm ----------
+  const blk = (r, y0, y1) => G.cam.blockers.push(new THREE.Box3(new THREE.Vector3(OX - r, y0, OZ - r), new THREE.Vector3(OX + r, y1, OZ + r)));
+  blk(5.25, 0, CAO); blk(6.0, 4.45, 8.2); blk(4.9, 0, FT - 0.05); blk(8.0, 0, 1.3);
+
+  // ---------- khám thờ ở gian giữa mặt đông: lưng, hai vách bên, trần; bệ sen thấp; tượng; bàn thờ và bồ đoàn ở vòng nền trên ----------
+  const T = A.locals(), g0 = W.glows.length, s0 = (W.smokeSpots || []).length;
+  boxMM(T.S, -KW - 0.04, FH, KZ0 - 0.05, KW + 0.04, KY1, KZ0, 0x5e1a12);                                       // lưng khám (che cửa tháp)
+  boxMM(T.S, -KW + 0.08, FH + 0.22, KZ0, KW - 0.08, FH + 0.28, KZ0 + 0.02, C.gold); boxMM(T.S, -KW + 0.08, KY1 - 0.26, KZ0, KW - 0.08, KY1 - 0.2, KZ0 + 0.02, C.gold);
+  for (const s of [-1, 1]) { boxMM(T.S, s * KW, FH, KZ0 - 0.05, s * (KW + 0.04), KY1, KZ1, 0x4a1a14); boxMM(T.S, s * (KW - 0.02), FH + 0.22, KZ0, s * KW, FH + 0.28, KZ1, C.goldD); }
+  boxMM(T.S, -KW - 0.1, KY1, KZ0 - 0.05, KW + 0.1, KY1 + 0.06, 5.62, 0x3a1410);                                // trần khám, vươn ra tới sát mép mái
+  boxMM(T.S, -KW - 0.06, KY1 - 0.2, KZ1 - 0.04, KW + 0.06, KY1, KZ1 + 0.03, 0x5a2418); boxMM(T.S, -KW + 0.1, KY1 - 0.16, KZ1 + 0.03, KW - 0.1, KY1 - 0.06, KZ1 + 0.045, C.gold); // diềm trước khám
+  boxMM(T.S, -0.62, FH, TZC - 0.5, 0.62, FH + 0.12, TZC + 0.5, maroon); boxMM(T.S, -0.66, FH + 0.12, TZC - 0.54, 0.66, FH + 0.16, TZC + 0.54, C.gold); // bệ thấp
+  const sy = FH + 0.16, SS = 0.55;
+  A.putFigure(T, A.duocSu, 0, sy, TZC, SS);
+  glow(0, sy + 1.05, TZC + 0.25, 2.3, [0.62, 0.8, 1.0], false);                                                // quầng lưu ly trong khám
+  boxMM(T.S, -0.6, FT, BZ0, 0.6, FT + BH, BZ1, maroon); boxMM(T.S, -0.64, FT + BH, BZ0 - 0.03, 0.64, FT + BH + 0.05, BZ1 + 0.03, C.gold); boxMM(T.S, -0.5, FT + 0.14, BZ1, 0.5, FT + BH - 0.12, BZ1 + 0.02, C.goldD);
+  A.bowlAt(T, 0, FT + BH + 0.05, (BZ0 + BZ1) / 2, 0.9); A.candleAt(T, -0.42, FT + BH + 0.05, (BZ0 + BZ1) / 2); A.candleAt(T, 0.42, FT + BH + 0.05, (BZ0 + BZ1) / 2);
+  A.cushion(T, 0, FT, CZ1, true);
+  A.flush(T, fe); A.toWorldFx(fe, g0, s0);
+  glow(OX, 39.3, OZ, 3.2, [1, 0.82, 0.45], true);                                                              // đốm sáng ở quả cầu vàng trên chóp tháp (đêm tháp chỉ còn là bóng tối, cần một điểm sáng để nhận ra đỉnh)
+  const alt = { x: ex(TZC), z: ez(TZC) };
+  W.ext = W.ext || {};
+  const D = (W.ext.duocSu = { hall: 'duoc-su', seat: { x: alt.x, y: sy, z: alt.z, yaw: fe.yaw }, creditHall: null });
+  { // bia tên bên chân bậc đông, mặt chữ quay về đông (bản quét không có chỗ phẳng nào trông thấy được để treo biển). Hình ở toạ độ thế giới nên gom riêng một lưới
+    const x = OX + 13.4, z = OZ - 6.3, B = U.batch(); // phía bắc trụ Nhật Quang (19-duoc-su-vien.js đặt hai trụ ở z ±3,5)
+    box(B, x, 0.2, z, 0.74, 0.4, 2.3, C.stoneD); box(B, x, 1.05, z, 0.32, 1.3, 2.0, C.stone); box(B, x, 1.78, z, 0.52, 0.16, 2.3, C.stoneD);
+    addSign(['THÁP DƯỢC SƯ', 'Dược Sư Lưu Ly Quang Vương Phật'], 1.8, 1.0, x + 0.17, 1.05, z, PI / 2, { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' });
+    col.box(x - 0.38, z - 1.16, x + 0.38, z + 1.16, 'stele');
+    const m = B.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dst:bia'; scene.add(m);
+  }
+
+  // ---------- nút dẫn đường (17-dien-phu.js thêm vào đồ thị) và chỗ đứng cho khách ----------
+  // Bốn bậc: chân bậc (13,45), chiếu nghỉ (10,4), đầu bậc trên vòng nền (6,35). Vòng nền trên: 16 nút mỗi 22,5° ở bán kính 6,35 (dây cung giữa hai nút kề nhau
+  // không chạm vòng chặn lòng tháp 5,5 lẫn lan can ngoài). Nút nào rơi vào vật cản thì bỏ.
+  const NW = (dx, dz, id) => ({ x: OX + dx, z: OZ + dz, id });
+  const nodes = [];
+  for (const [cx, cz, ten] of [[1, 0, 'Dong'], [0, 1, 'Nam'], [-1, 0, 'Tay'], [0, -1, 'Bac']]) { nodes.push(NW(cx * 13.45, cz * 13.45, 'dst' + ten), NW(cx * 10.4, cz * 10.4, 'dstNghi' + ten), NW(cx * 8.5, cz * 8.5)); }
+  for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU, r = k ? 6.35 : 6.8; nodes.push(NW(Math.cos(a) * r, Math.sin(a) * r, k === 0 ? 'duoc-suDoor' : undefined)); } // nút đông lùi ra 6,8: bàn thờ chiếm tới 5,92
+  nodes.push(NW(CZ1 + 0.1, 0.9, 'duoc-suIn'));
+  const ok = nodes.filter((n) => !col.hit(n.x, n.z, 0.4));
+  const spots = [[6.5, -1.0], [6.5, 1.0], [10.4, 0.7]].map(([dx, dz]) => ({ x: OX + dx, z: OZ + dz, yaw: U.yawTo(OX + dx, OZ + dz, alt.x, alt.z) }));
+  const h = {
+    id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', extra: [], lamp: [ex(4.7), FH + 1.5, ez(4.7)], lampK: 0.45,                // đèn điểm dùng chung của 17: trong khám, trước tượng
+    cushion: { x: ex(CZ1), z: ez(CZ1), y: FT + 0.16, yaw: U.yawTo(ex(CZ1), ez(CZ1), alt.x, alt.z) }, altar: alt,
+    front: { x: OX + 13.6, z: OZ },                                                                                                  // điểm "Lễ Dược Sư": dưới sân, ngay chân bậc đông
+    nodes: ok, spots,
+    cam: { pos: [ex(9.8, 0.3), FT + 1.85, ez(9.8, 0.3)], look: [ex(TZC, -0.8), sy + SS * 1.45, ez(TZC, -0.8)] },                      // trên bậc đông, sau lưng người lễ hơn 3 m (gần hơn 2 m thì game ẩn nhân vật), tia ngắm lọt dưới mép mái (cao 4,44 ở bán kính 6,1); nhìn lệch phải cho tượng nằm bên trái bảng
+    camP: { pos: [ex(10.2), FT + 1.3, ez(10.2)], look: [ex(TZC), FT - 0.2, ez(TZC)] },                                                // màn hình dọc hẹp: đứng ở chiếu nghỉ nhìn lên khám
+  };
+
+  // =====================================================================
+  //  BẢN DỰNG TẠM bằng khối (hiện ngay; ẩn khi mô hình tải xong; ở lại nếu tải lỗi): hai cấp nền, bốn bậc, thân bát giác chín tầng, chóp
+  // =====================================================================
+  const standIn = new THREE.Group(); standIn.name = 'dst:tam';
+  {
+    const SB = U.batch(), FB = U.batch(), DA = 0xd8d4cc, TUONG = 0xc9a574, NGOI = 0x4b5059, GO = 0x8a3a2e, VANG = 0xc9a23a, o8 = { r: [0, PI / 8, 0] };
+    const R8 = (a) => a / Math.cos(PI / 8);
+    cyl(FB, 0, 0.73, 0, R8(11.2), R8(11.2), 1.46, DA, 8, o8); cyl(FB, 0, 1.87, 0, R8(7.1), R8(7.1), 0.84, DA, 8, o8);             // nền dưới, nền trên
+    for (let k = 0; k < 6; k++) { // bốn bậc: sáu cấp từ chân bậc (12,75) lên đầu bậc (7,05)
+      const a0 = k / 6, a1 = (k + 1) / 6, d = (a) => 12.75 - a * 5.7, y = FT * (k + 0.6) / 6, w = k < 2 ? 1.2 : 2.3;
+      for (const s of [-1, 1]) { boxMM(FB, s * d(a1), 0, -w, s * d(a0), y, w, DA); boxMM(FB, -w, 0, s * d(a1), w, y, s * d(a0), DA); }
+    }
+    cyl(SB, 0, FH + 1.0, 0, R8(3.6), R8(3.6), 2.0, TUONG, 8, o8);                                                                // tầng một (lõi)
+    for (let k = 0; k < 8; k++) { const a = PI / 8 + k * PI / 4; cyl(SB, Math.sin(a) * R8(5.2), FH + 1.0, Math.cos(a) * R8(5.2), 0.11, 0.12, 2.0, GO, 6); }
+    cyl(SB, 0, 5.0, 0, R8(4.0), R8(6.1), 1.2, NGOI, 8, o8);                                                                      // mái tầng một
+    for (let k = 1; k < 9; k++) { const y = 5.6 + (k - 1) * 3.72, r = 3.75 - k * 0.07; cyl(SB, 0, y + 1.2, 0, R8(r), R8(r), 2.4, TUONG, 8, o8); cyl(SB, 0, y + 3.0, 0, R8(r + 0.2), R8(r + 1.9), 1.2, NGOI, 8, o8); }
+    cyl(SB, 0, 37.2, 0, 0.4, R8(3.2), 3.6, NGOI, 8, o8); cyl(SB, 0, 39.2, 0, 0.45, 0.45, 0.7, VANG, 8); cyl(SB, 0, 40.8, 0, 0.05, 0.2, 2.4, VANG, 6);
+    const mv = (B, o) => { if (!B.list.length) return; const m = B.mesh(G.mats.vc, o); m.name = 'dst:tam'; m.position.set(OX, 0, OZ); m.matrixAutoUpdate = false; m.updateMatrix(); standIn.add(m); };
+    mv(SB, { cast: true, receive: true }); mv(FB, { cast: false, receive: true });
+  }
+  scene.add(standIn);
+
+  // =====================================================================
+  //  MÔ HÌNH: tải sau khi game chạy; lỗi thì giữ bản tạm
+  // =====================================================================
+  const CREDIT = {
+    text: 'Tháp Dược Sư là bản quét 3D "Dasheng Tower (大聖塔)" của Metazeon trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ, giảm số mặt, thu nhỏ ảnh bề mặt, dựng ở một nửa cỡ thật).',
+    href: 'https://sketchfab.com/3d-models/dasheng-tower-a48f83ca59ef4714abb0959c4e0eb578',
+    licence: 'https://creativecommons.org/licenses/by/4.0/',
+  };
+  const V = (W.thapDuocSu = { site: SITE, state: 'idle', url: SITE.url, error: null, tris: 0, tries: 0, next: 3.0, credit: CREDIT, mesh: null, standIn, show: null, heightAt: caoNen });
+  let Loader = null, Decoder = null, now = 0;
+  const pickUrl = () => {
+    const lowSaved = (() => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; })();
+    return (G.isTouch || lowSaved || (G.quality && G.quality.low) || !!(navigator.connection && navigator.connection.saveData)) ? SITE.urlLo : SITE.url;
+  };
+  function place(gltf) {
+    const root = gltf && (gltf.scene || (gltf.scenes && gltf.scenes[0]));
+    if (!root) throw new Error('mô hình không có cảnh');
+    root.updateMatrixWorld(true);
+    const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
+    // file đã đúng cỡ (25,7 × 42 × 25,7 m): lệch quá 0,6 m nghĩa là file sai, thà giữ bản tạm còn hơn lệch với bảng vật cản
+    if (!(Math.abs(size.x - 2 * RB) < 0.6 && Math.abs(size.z - 2 * RB) < 0.6 && Math.abs(size.y - CAO) < 0.6)) throw new Error('mô hình sai cỡ: ' + [size.x, size.y, size.z].map((v) => v.toFixed(2)).join(' × '));
+    const aniso = Math.min(8, G.renderer.capabilities.getMaxAnisotropy());
+    const old = new Set(), mats = new Map(); let tris = 0, coAnh = 0;
+    root.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+      const src = Array.isArray(o.material) ? o.material[0] : o.material;
+      if (src) old.add(src);
+      if (!mats.has(src)) { // ảnh chụp đã có sẵn sáng tối: tô Lambert theo pháp tuyến mịn của file, hai mặt (gian đã mở nhìn thấy mặt trong của mái)
+        const map = src && src.map; if (map) { map.anisotropy = aniso; map.needsUpdate = true; coAnh++; }
+        mats.set(src, new THREE.MeshLambertMaterial({ map: map || null, color: map ? 0xffffff : 0xb9b2a4, side: THREE.DoubleSide, flatShading: !o.geometry.attributes.normal }));
+      }
+      o.material = mats.get(src); o.castShadow = true; o.receiveShadow = true;
+    });
+    if (tris < 1000) throw new Error('mô hình quá ít mặt: ' + tris);
+    if (!coAnh) throw new Error('mô hình không có ảnh bề mặt');
+    for (const m of old) m.dispose();                                              // vật liệu PBR của file (ảnh giữ lại, đã chuyển sang vật liệu mới)
+    const hold = new THREE.Group(); hold.name = 'dst:mo-hinh'; hold.position.set(OX - TRUC[0], -LUN, OZ - TRUC[1]); hold.add(root);
+    scene.add(hold); hold.updateMatrixWorld(true);
+    hold.traverse((o) => { o.matrixAutoUpdate = false; });
+    V.mesh = hold; V.tris = Math.round(tris);
+    V.show = (model) => { hold.visible = !!model; standIn.visible = !model; D.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
+    V.show(true);
+  }
+  async function load() {
+    V.state = 'loading'; V.tries++;
+    try {
+      if (!Loader || !Decoder) {
+        try {
+          const [L, M] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
+          Loader = L.GLTFLoader; Decoder = M.MeshoptDecoder || M.default;
+        } catch (e) { V.tries = 99; throw e; }
+        if (!Loader || !Decoder || Decoder.supported === false) { V.tries = 99; throw new Error(Loader && Decoder ? 'trình duyệt không chạy được WebAssembly (MeshoptDecoder không dùng được)' : 'addon không có GLTFLoader / MeshoptDecoder'); }
+      }
+      V.url = (V.tries > 1 && V.url === SITE.url) ? SITE.urlLo : pickUrl(); // lần thử lại: bản nét hỏng thì lùi về bản nhẹ
+      const loader = new Loader(); loader.setMeshoptDecoder(Decoder);
+      const gltf = await loader.loadAsync(V.url);
+      try { place(gltf); } catch (e) { V.tries = 99; throw e; }
+      V.state = 'ready'; V.error = null;
+    } catch (e) {
+      V.error = (e && e.message) || String(e);
+      if (V.tries < 2) { V.state = 'idle'; V.next = now + 45; }
+      else { V.state = 'failed'; console.warn('[Tháp Dược Sư] không tải được mô hình — giữ bản dựng tạm: ' + V.error); }
+    }
+  }
+  G.onUpdate((dt, t) => {
+    now = t || 0;
+    if (V.state !== 'idle' || now < V.next) return;
+    const conn = navigator.connection;
+    if (conn && conn.saveData) { const P = G.player; if (!P || !P.pos || Math.hypot(P.pos.x - OX, P.pos.z - OZ) > 60) return; } // tiết kiệm dữ liệu: chỉ tải khi tới gần
+    load();
+  }, 57);
+
+  return h;
+}

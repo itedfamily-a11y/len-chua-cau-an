@@ -322,8 +322,11 @@ function buildDienPhu(G) {
   // Điện Dược Sư (2026-11-30, chủ chùa: "làm tương tự với điện dược sư"): rời chỗ cũ bên đông ao Long Trì (x 11,5…19,5, z −26…−18, mặt nam, một tầng mái),
   // ra đứng trong vườn Dược Sư ngoài cánh tây tường trước (19-duoc-su-vien.js, DS_SITE.hall): toà rộng hơn (11,5 × 9,5 m), hai tầng mái cho xứng với khu vườn,
   // mặt chính quay về ĐÔNG (cõi Tịnh Lưu Ly của Phật Dược Sư ở phương Đông), tượng lớn hơn (0,8). Không có DS_SITE thì dựng ở chỗ cũ như trước.
+  // Cùng ngày, chủ chùa gửi mô hình bảo tháp chín tầng: "thay điện dược sư hiện tại bằng điện này" → khi có DS_SITE.thap và 17-duoc-su-thap.js thì KHÔNG dựng toà điện
+  // bằng mã nữa; buildDuocSuThap (gọi dưới chỗ `const built`) dựng tháp, khám thờ, tượng và trả về bản ghi điện 'duoc-su'. Toà dựng bằng mã chỉ còn là dự phòng.
   const DSH = typeof DS_SITE !== 'undefined' ? DS_SITE.hall : null;
-  const specs = [
+  const DST = typeof DS_SITE !== 'undefined' && DS_SITE.thap && typeof buildDuocSuThap === 'function';
+  const specs = DST ? [] : [
     Object.assign({ id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', name: 'ĐIỆN DƯỢC SƯ', deity: drugBuddha },
       DSH ? { x0: DSH.x0, x1: DSH.x1, z0: DSH.z0, z1: DSH.z1, face: 'E', floorH: 0.6, tiers: 2, scale: 0.8, haloY: 2.3, extra: [] }
         : { x0: 11.5, x1: 19.5, z0: -26, z1: -18, face: 'S', floorH: 0.45, tiers: 1, scale: 0.62, haloY: 1.8, extra: [[16.8, -27.4, 'dsBack']] }),
@@ -345,6 +348,10 @@ function buildDienPhu(G) {
   if (typeof buildDiaTangDien === 'function') { // Điện Địa Tạng mới (17-dia-tang-dien.js): lầu bát giác ba tầng mái theo mô hình 3D; trả về bản ghi điện cùng dạng với dien(). Lỗi thì không có điện này, các điện khác không ảnh hưởng
     try { const hd = buildDiaTangDien(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, diaTang }); if (hd) { built.push(hd); hallsLe[hd.id] = hd; } }
     catch (e) { console.error('[Điện Địa Tạng]', e); if (G.errors) G.errors.push('Điện Địa Tạng: ' + (e && e.message)); }
+  }
+  if (DST) { // Tháp Dược Sư (17-duoc-su-thap.js): bản quét bảo tháp chín tầng; trả về bản ghi điện 'duoc-su'. Lỗi thì không có điện này, các điện khác không ảnh hưởng
+    try { const ht = buildDuocSuThap(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, duocSu: drugBuddha }); if (ht) { built.unshift(ht); hallsLe[ht.id] = ht; } }
+    catch (e) { console.error('[Tháp Dược Sư]', e); if (G.errors) G.errors.push('Tháp Dược Sư: ' + (e && e.message)); }
   }
   // độ cao nền: quanh các toà (cầu thang, bệ, sàn)
   const baseH = G.heightAt;
@@ -371,7 +378,10 @@ function buildDienPhu(G) {
 
   // ---------- Bản đồ chùa + điểm hoạt động ----------
   const LE = {
-    'duoc-su': { short: 'Dược Sư', desc: 'Vào Điện Dược Sư, lễ Phật Dược Sư Lưu Ly Quang Vương', place: 'Điện Dược Sư',
+    'duoc-su': DST ? { short: 'Dược Sư', desc: 'Lên thềm Tháp Dược Sư, lễ Phật Dược Sư Lưu Ly Quang Vương', place: 'Tháp Dược Sư',
+      intro: ['Dược Sư Lưu Ly Quang Vương Phật là vị Phật được nhắc đến trong kinh Dược Sư, gắn với lời nguyện làm vơi bớt bệnh khổ của thân và tâm.', 'Người con Phật thường hướng về Ngài để nuôi lòng thương yêu, biết chăm sóc sức khỏe của mình và của người xung quanh.'],
+      wishes: ['Mong người thân mạnh khỏe', 'Mong tâm được an', 'Mong ai đang đau ốm sớm nhẹ bớt'] }
+    : { short: 'Dược Sư', desc: 'Vào Điện Dược Sư, lễ Phật Dược Sư Lưu Ly Quang Vương', place: 'Điện Dược Sư',
       intro: ['Dược Sư Lưu Ly Quang Vương Phật là vị Phật được nhắc đến trong kinh Dược Sư, gắn với lời nguyện làm vơi bớt bệnh khổ của thân và tâm.', 'Người con Phật thường hướng về Ngài để nuôi lòng thương yêu, biết chăm sóc sức khỏe của mình và của người xung quanh.'],
       wishes: ['Mong người thân mạnh khỏe', 'Mong tâm được an', 'Mong ai đang đau ốm sớm nhẹ bớt'] },
     'dia-tang': { short: 'Địa Tạng', desc: 'Vào Điện Địa Tạng, lễ Địa Tạng Vương Bồ Tát', place: 'Điện Địa Tạng',
@@ -418,7 +428,7 @@ function buildDienPhu(G) {
       for (const t of info.intro) body.append(U.el('p', 'small', t));
       { // Quan Âm Các / Điện Địa Tạng đang hiển thị mô hình 3D tải về (17-quan-am-quet.js, 17-dia-tang-quet.js): ghi công tác giả mô hình theo giấy phép CC BY 4.0
         const X = W.ext || {}, cr0 = (h.id === 'quan-am-cac' && X.quanAm && X.quanAm.credit) || (h.id === 'dia-tang' && X.diaTang && X.diaTang.credit);
-        for (const cr of [cr0, h.id === 'quan-am-cac' && X.quanAm && X.quanAm.creditHall, h.id === 'dia-tang' && X.diaTang && X.diaTang.creditHall].filter(Boolean)) { // creditHall: mô hình toà điện (17-quan-am-cac.js, 17-dia-tang-dien.js)
+        for (const cr of [cr0, h.id === 'quan-am-cac' && X.quanAm && X.quanAm.creditHall, h.id === 'dia-tang' && X.diaTang && X.diaTang.creditHall, h.id === 'duoc-su' && X.duocSu && X.duocSu.creditHall].filter(Boolean)) { // creditHall: mô hình toà điện (17-quan-am-cac.js, 17-dia-tang-dien.js)
           const p = U.el('p', 'muted small', cr.text + ' ');
           [['Xem mô hình gốc', cr.href], ['Giấy phép CC BY 4.0', cr.licence]].filter((l) => l[1]).forEach(([label, href], i) => {
             const a = U.el('a', null, label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';

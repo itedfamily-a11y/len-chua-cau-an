@@ -429,7 +429,7 @@ function buildScenery(G) {
   //  ĐƯỜNG LÀNG, XÓM LÀNG
   // =====================================================================
   const ROADS = [
-    { w: 2.6, pts: [[-106, 24], [-93, 25], [-77, 26], [-64, 34.5], /* 2026-11-30: bốn điểm đầu dời theo sông và cầu (sông lùi ra x ≈ −84 nhường đất cho vườn Địa Tạng); trước: (−96; 24), (−84; 25), (−72; 26), (−60; 34) */ [-60, 52], [-58, 76], [-44, 88], [-14, 92], /* cùng ngày: bốn điểm này vòng ra ngoài vườn Dược Sư (tường tây x −52,3, tường nam z 74,3); trước: (−52; 52), (−42; 70), (−26; 84), (−12; 91) */ [-2, 94]] },
+    { w: 2.6, pts: [[-106, 24], [-93, 25], [-77, 26], [-68, 36], /* 2026-11-30: bốn điểm đầu dời theo sông và cầu (sông lùi ra x ≈ −84 nhường đất cho vườn Địa Tạng); trước: (−96; 24), (−84; 25), (−72; 26), (−60; 34) */ [-66, 54], [-64, 77], [-48, 89], [-14, 92], /* cùng ngày: bốn điểm này vòng ra ngoài vườn Dược Sư (tường tây x −60,3 từ khi dựng Tháp Dược Sư, tường nam z 74,3); trước: (−52; 52), (−42; 70), (−26; 84), (−12; 91) */ [-2, 94]] },
     { w: 2.6, pts: [[60, 48], [59, 62], [56, 76], [40, 88], [14, 93], [2, 96]] }, // 2026-11-30: ba điểm giữa lùi ra đông / nam nhường đất cho vườn Quan Âm (tường đông x 52,3, tường nam z 74,3); trước: (54; 62), (44; 76), (30; 87)
   ];
   const roadDist = (x, z, roads) => { let m = 1e9; for (const r of roads) for (let i = 0; i < r.pts.length - 1; i++) m = Math.min(m, Math.sqrt(segD2(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1])) - r.w / 2); return m; };
@@ -819,7 +819,7 @@ function buildScenery(G) {
   const endPart = (p) => { p.n = SB.w.length - p.s; };
   safe('trời', () => {
     // diều: ba chiếc ở xa, đuôi dài
-    [[-46, 24, 46, 0xc8302a, 0xe6b43a], [58, 19, 30, 0x2f6aa0, 0xf3e3c3], [-12, 31, 96, 0x3f7a4a, 0xe6b43a]].forEach(([x, y, z, c1, c2], i) => {
+    [[-80, 24, 98, 0xc8302a, 0xe6b43a], /* 2026-11-30: con diều này trước bay ở (−46; 24; 46), nay là chỗ Tháp Dược Sư cao 42 m nên dời ra cánh đồng tây nam */ [58, 19, 30, 0x2f6aa0, 0xf3e3c3], [-12, 31, 96, 0x3f7a4a, 0xe6b43a]].forEach(([x, y, z, c1, c2], i) => {
       const p = newPart('kite', x, y, z, i * 2.1, { yaw: rr(0, TAU) });
       const hw = 1.15, hh = 1.55;
       sp(0, hh, 0, 0, -hw, 0, 0, 0, 0, 0, 0.0, 0, c1); sp(0, hh, 0, 0, 0, 0, 0, 0, hw, 0, 0, 0, c2);

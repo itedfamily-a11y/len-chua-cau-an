@@ -40,7 +40,7 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giảm số mặt, thu nhỏ ảnh bề mặt và chỉnh vật liệu,
   lưu thành `assets/mo-hinh/dia-tang-4k.glb` (4,1 MB, máy tính) và `assets/mo-hinh/dia-tang.glb` (1,1 MB, điện thoại);
   cũng chỉ tải một bản khi người chơi tới gần, lỗi thì giữ tượng dựng bằng mã.
-  Điện Địa Tạng (lầu bát giác ba tầng mái ở sân tây, cạnh hành lang) dựng từ mô hình
+  Điện Địa Tạng (lầu bát giác ba tầng mái ở góc tây nam sân trước, cửa quay ra lối giữa sân) dựng từ mô hình
   [Chinese Temple – Sacred Peak Shrine](https://sketchfab.com/3d-models/chinese-temple-sacred-peak-shrine-fe474ef5e0ee4e8d808f6a65516da008) của ARTEL_3D,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giảm số mặt, bỏ tấm trần tầng trệt, mở lan can đầu bốn bậc chính
   và tô lại màu gỗ cổ, ngói xám cho hợp với Tàng Kinh Các,

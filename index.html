@@ -5912,7 +5912,9 @@ function buildDecorInside(G) {
   const E = [], adj = new Float32Array(NN * NN), cutAll = [];
   // 2026-11-26: tường bên ra ±36,3: đường đi nối với nút ở dải mới (|x| ≥ 26,5: sân trước ±30, sân hông ±27, hành lang ±34,5) không tính vào việc chọn chỗ đặt đồ.
   // Các đường ấy dài, chéo qua sân cũ mà không có lối vòng 2 chặng, nên trước đây chặn mất hòn non bộ và đẩy lệch hoa sứ, bồn hoa. Đồ đặt xong, G.nav dựng lại theo vật cản mới nên nút ở dải mới vẫn nối được.
-  const wideNode = (n) => Math.abs(n.x) >= 26.5;
+  // 2026-11-30: các nút quanh Điện Địa Tạng ở góc tây nam sân trước (id bắt đầu bằng 'dtd', 17-dia-tang-dien.js) cũng không tính: tia từ nút góc đông nam của lầu
+  // sang các nút sát cổng chạy xuyên chỗ tượng Di Lặc, làm tượng mất chỗ đặt.
+  const wideNode = (n) => Math.abs(n.x) >= 26.5 || (typeof n.id === 'string' && n.id.startsWith('dtd'));
   for (let i = 0; i < NN; i++) for (const e of NODES[i].n) if (e.i > i && !wideNode(NODES[i]) && !wideNode(NODES[e.i])) {
     const a = NODES[i], b = NODES[e.i];
     E.push({ a: i, b: e.i, ax: a.x, az: a.z, dx: b.x - a.x, dz: b.z - a.z, l2: (b.x - a.x) ** 2 + (b.z - a.z) ** 2, len: e.d,
@@ -6388,9 +6390,10 @@ function buildDecorInside(G) {
     for (const [dx, dz] of [[-0.9, 2.6], [0.9, 2.6], [0, 3.1]]) { const d = rot(yaw, dx, dz), sx = p.x + d[0], sz = p.z + d[1]; if (standOK(sx, sz)) prayAdd.push(stand(sx, sz, U.yawTo(sx, sz, p.x, p.z))); }
     W.decor = Object.assign(W.decor || {}, { diLac: { x: p.x, z: p.z, yaw } });
   });
-  // 2. Hòn non bộ ở sân phía tây (quay mặt về lối giữa)
+  // 2. Hòn non bộ. 2026-11-30: dời khỏi góc tây nam sân trước (chỗ cũ quanh (−19,4; 18), nay là Điện Địa Tạng, 17-dia-tang-dien.js) sang khoảng sân trống giữa
+  //    hành lang tây và nền cao, nơi điện Địa Tạng cũ từng đứng; vẫn quay mặt về đông (phía nền cao và lối giữa), người xem đứng ở phía đông
   safe('honNonBo', () => {
-    const yaw = PI / 2, p = find(-19.4, 18.0, footHon(yaw), 6.0, 0.4);
+    const yaw = PI / 2, p = find(-21.5, -24.0, footHon(yaw), 6.0, 0.4);
     if (!p) return;
     honNonBo(p.x, p.z, yaw); mark(p.x, p.z, 2.3);
     for (const [dx, dz] of [[2.9, -1.0], [2.9, 1.1], [3.1, 0]]) if (standOK(p.x + dx, p.z + dz)) { const w = { x: p.x + dx, z: p.z + dz }; wanderAdd.push(w); honView.push(w); }
@@ -8988,15 +8991,19 @@ function buildHallAltar(G) {
 //  tầng trệt là hiên cột để trống, hai tầng trên là khối kín. Ảnh bề mặt của file gốc chỉ một màu be.
 //
 //  CHỖ ĐẶT. Lầu rộng hơn điện cũ nhiều (đĩa nền đường kính 19,3 m) nên không đứng vừa chỗ cũ (x −19,5…−11,5, z −26…−18: sát tường nền cao ở x −11,3
-//  và ao sen nhỏ ở x −10,4). Tâm lầu dời sang tây bắc 6 m tới (−21,5; −24), giữa khoảng sân trống giữa hành lang tây (cột ở x −33,1) và nền cao:
-//  đĩa nền x −31,1…−11,9, z −33,6…−14,4. Mặt chính quay về NAM như điện cũ.
+//  và ao sen nhỏ ở x −10,4). Bản đầu (30/11) đặt tâm lầu ở (−21,5; −24), khoảng sân trống giữa hành lang tây và nền cao, mặt chính quay về nam.
+//  Cùng ngày, chủ chùa: "Chuyển điện địa tạng sang góc này, xóa hoặc di chuyển hòn non bộ sang khu khác" (ảnh chụp góc TÂY NAM sân trước: nhà xin quẻ, hòn non bộ,
+//  hàng chậu mai dọc tường). Lầu dời vào sát góc ấy, tâm (−25,4; 20,1), và xoay cho mặt chính quay về ĐÔNG, ra lối giữa sân — đối xứng với Quan Âm Các ở góc đông nam
+//  (17-quan-am-cac.js). Hòn non bộ sang khoảng sân lầu vừa rời đi (12-decor-inside.js). Nhà xin quẻ, tượng Di Lặc, cây hoa sứ giữ nguyên chỗ; chậu mai, ghế đá, đèn đá
+//  nằm trong vùng chừa của lầu thì 12-decor-inside.js tự bỏ hoặc xê dịch.
 //
-//  HỆ TOẠ ĐỘ CỤC BỘ (mét): gốc ở tâm lầu trên mặt sân, x sang đông, z ra phía mặt chính (nam), y lên; ra thế giới qua fr = A.frame(OX, OZ, 0).
+//  HỆ TOẠ ĐỘ CỤC BỘ (mét): gốc ở tâm lầu trên mặt sân, z ra phía mặt chính, x sang tay trái người đứng trong lầu nhìn ra, y lên; ra thế giới qua
+//  fr = A.frame(OX, OZ, YAW), YAW = π/2: thế giới x = OX + z, thế giới z = OZ − x (mặt chính +z → đông, +x → bắc).
 //  File mô hình đã ở sẵn hệ này và đúng cỡ (cao 15 m). SỐ ĐO lấy từ hình khối của mô hình (tests-local/dia-tang-dien-tools: phan-tich.mjs, do-dac.mjs), không ước lượng:
 //    đĩa nền bán kính 9,63, cao 0,165; nền lầu cao 1,365 (FY); gờ ngưỡng đá dưới hàng cột cao thêm 0,22;
-//    hàng cột bát giác, tim cạnh cách tâm 4,73; cửa nam / bắc: hai cột giữa cách nhau 2,04 (lọt 1,66 m); cửa đông / tây: 1,35 (lọt 0,97 m, người chơi lách được,
+//    hàng cột bát giác, tim cạnh cách tâm 4,73; cửa trước / sau (±z): hai cột giữa cách nhau 2,04 (lọt 1,66 m); hai cửa bên (±x): 1,35 (lọt 0,97 m, người chơi lách được,
 //    khách AI không đi lối này); các gian còn lại có lan can thấp giữa cột;
-//    bậc nam / bắc: đầu bậc z ±5,8, chân bậc ±8,25; bậc đông / tây: thềm nhô tới x ±6,83, chân bậc ±9,1; bốn bậc chéo dẫn lên bốn đoạn hiên cụt;
+//    bậc trước / sau: đầu bậc z ±5,8, chân bậc ±8,25; hai bậc bên: thềm nhô tới x ±6,83, chân bậc ±9,1; bốn bậc chéo dẫn lên bốn đoạn hiên cụt;
 //    dầm quanh hàng cột: mặt dưới ở y 3,81; sàn tầng hai: mặt dưới ở y 5,64; mái dưới vươn tới 6,3 m; đỉnh quả cầu 15,0.
 //  BA CHỖ ĐÃ SỬA trong mô hình lúc chuyển đổi (convert-dien.mjs): (1) gỡ tấm trần tầng trệt (trần cũ chỉ cách nền 2,44 m; tượng cao 2,5 m trên bệ 0,33 m),
 //  lòng lầu nay thông lên tới sàn tầng hai; (2) mở lan can chắn ngang đầu bốn bậc chính (file gốc chỉ để ngỏ bốn bậc chéo) và vá mặt nền ở đó;
@@ -9028,7 +9035,9 @@ function buildDiaTangDien(G, A) {
   // </bảng đo>
 
   // ---------- số đo ----------
-  const OX = -21.5, OZ = -24.0, YAW = 0, FY = 1.365, RD = 9.63, CAO = 15;
+  // 2026-11-30 (lần hai): góc tây nam sân trước, mặt chính quay về ĐÔNG. Vành đĩa nền cách mặt trong tường tây (x −36,0) và tường trước (z 30,7) 0,97 m.
+  // Đĩa nền thế giới x −35,03…−15,77, z 10,47…29,73. Trước đó (−21,5; −24), không xoay.
+  const OX = -25.4, OZ = 20.1, YAW = PI / 2, FY = 1.365, RD = 9.63, CAO = 15;
   const fr = A.frame(OX, OZ, YAW);
   const wx = (x, z) => fr.X(x, z), wz = (x, z) => fr.Z(x, z);   // điểm cục bộ → thế giới
   const wbox = (x0, z0, x1, z1) => { // hộp cục bộ → hộp thế giới [x0, x1, z0, z1]
@@ -9038,7 +9047,7 @@ function buildDiaTangDien(G, A) {
   const cbox = (x0, z0, x1, z1, tag) => { const b = wbox(x0, z0, x1, z1); col.box(b[0], b[2], b[1], b[3], tag); };
   const SITE = { ox: OX, oz: OZ, yaw: YAW, floor: FY, r: RD, bbox: wbox(-RD, -RD, RD, RD), url: 'assets/mo-hinh/dien-dia-tang.glb', urlLo: 'assets/mo-hinh/dien-dia-tang-nhe.glb' };
   if (NEN.length !== NEN_N * NEN_N || CAN.length % 3) throw new Error('bảng đo của Điện Địa Tạng hỏng');
-  // nội thất dọc trục z: lối sau tượng (cửa bắc) → bệ tượng → bàn thờ → hai hàng bồ đoàn → cửa nam (hàng cột ở z 4,73)
+  // nội thất dọc trục z: lối sau tượng (cửa sau) → bệ tượng → bàn thờ → hai hàng bồ đoàn → cửa chính (hàng cột ở z 4,73)
   const PW = 2.4, PD = 1.5, PH = 0.25, PZ0 = -2.95, PZC = PZ0 + PD / 2;      // bệ tượng rất thấp: tượng mới ngồi sẵn trên tảng đá, và mặt tượng (cách bệ 1,8 m) phải nằm dưới mặt dầm cửa (3,81) thì đứng ngoài sân mới thấy
   const TZ = PZ0 + PD + 0.75, TF = TZ + 0.4, TH = 0.95;                       // bàn thờ
   const C1 = TF + 1.4, C2 = C1 + 1.3;                                         // bồ đoàn
@@ -9072,7 +9081,10 @@ function buildDiaTangDien(G, A) {
   blk(-6.3, 5.6, -6.3, 6.3, CAO, 6.3);                                      // sàn tầng hai trở lên
   blk(-6.3, 3.85, 4.4, 6.3, 5.6, 6.3); blk(-6.3, 3.85, -6.3, 6.3, 5.6, -4.4); // vành dầm + mái dưới quanh lòng lầu (lòng lầu |x|, |z| < 4,4 thông lên sàn tầng hai)
   blk(4.4, 3.85, -4.4, 6.3, 5.6, 4.4); blk(-6.3, 3.85, -4.4, -4.4, 5.6, 4.4);
-  (G.decorBans = G.decorBans || []).push(wbox(-RD - 1.2, -RD - 1.2, RD + 1.2, RD + 2.6)); // chừa thêm trước mặt chính
+  // vùng chừa cho 12-decor-inside.js: hai hộp bắt chéo phủ vừa kín đĩa nền tròn (bán kính + 0,5 m; một hộp vuông sẽ ăn cả bốn góc, nơi còn cây, tượng Di Lặc, nhà xin quẻ)
+  // và một dải lối vào trước bậc chính, từ vành đĩa ra gần lối giữa sân
+  G.decorBans = G.decorBans || [];
+  G.decorBans.push(wbox(-RD - 0.5, -7.3, RD + 0.5, 7.3), wbox(-7.3, -RD - 0.5, 7.3, RD + 0.5), wbox(-1.6, RD, 1.6, 18.5));
 
   // ---------- nội thất dựng bằng mã (gom chung lưới với các điện phụ): bệ tượng, bàn thờ, đồ cúng, thảm, bồ đoàn ----------
   const T = A.locals(), g0 = W.glows.length, s0 = (W.smokeSpots || []).length;
@@ -9082,7 +9094,7 @@ function buildDiaTangDien(G, A) {
   boxMM(T.S, -1.1, FY + 0.18, TF, 1.1, FY + TH - 0.16, TF + 0.03, C.goldD);
   A.bowlAt(T, 0, FY + TH + 0.06, TZ, 1.4); A.candleAt(T, -0.85, FY + TH + 0.06, TZ); A.candleAt(T, 0.85, FY + TH + 0.06, TZ);
   A.vaseAt(T, -1.15, FY + TH + 0.06, TZ, 0x3a64a0); A.vaseAt(T, 1.15, FY + TH + 0.06, TZ, 0x3a64a0);
-  boxMM(T.F, -0.9, FY + 0.012, TF, 0.9, FY + 0.03, 4.3, maroon);              // thảm đỏ từ bàn thờ ra tới ngưỡng cửa nam
+  boxMM(T.F, -0.9, FY + 0.012, TF, 0.9, FY + 0.03, 4.3, maroon);              // thảm đỏ từ bàn thờ ra tới ngưỡng cửa chính
   A.cushion(T, 0, FY, C1, true); A.cushion(T, -1.7, FY, C1); A.cushion(T, 1.7, FY, C1); A.cushion(T, 0, FY, C2);
   // tượng dựng bằng mã (dự phòng) thành mesh riêng để 17-dia-tang-quet.js ẩn được; quầng minh châu của tượng và quầng sáng lớn của điện đi theo W.ext.diaTang
   const sy = FY + PH + 0.08, solo = { G: U.batch(), L: U.batch() }, gF = W.glows.length;
@@ -9101,26 +9113,27 @@ function buildDiaTangDien(G, A) {
   const alt = { x: wx(0, PZC), z: wz(0, PZC) };
   W.ext = W.ext || {};
   const D = (W.ext.diaTang = { statue: tuong, hall: 'dia-tang', seat: { x: alt.x, y: sy, z: alt.z, yaw: fr.yaw }, glows: figGlows, hallGlow, credit: null, creditHall: null }); // glows, hallGlow: toạ độ thế giới (toWorldFx đã đổi)
-  addSign(['ĐIỆN ĐỊA TẠNG'], 2.3, 0.52, wx(0, 3.5), 6.62, wz(0, 3.5), YAW, { ppu: 260 }); // biển treo trên vách nam tầng hai (mặt vách ở z 3,3…3,4, đo bằng soi.mjs), trên tay vịn ban công (y 6,12), dưới diềm mái giữa (7,18): không che tượng khi nhìn qua cửa
+  addSign(['ĐIỆN ĐỊA TẠNG'], 2.3, 0.52, wx(0, 3.5), 6.62, wz(0, 3.5), YAW, { ppu: 260 }); // biển treo trên vách mặt chính của tầng hai (mặt vách ở z 3,3…3,4, đo bằng soi.mjs), trên tay vịn ban công (y 6,12), dưới diềm mái giữa (7,18): không che tượng khi nhìn qua cửa
 
   // ---------- nút dẫn đường (17-dien-phu.js thêm vào đồ thị) và chỗ đứng cho khách ----------
-  // dtdNam / dtdBac / dtdDong / dtdTay: chân bốn bậc chính, trên vành đĩa nền; dtdDN…: bốn góc chéo ngoài đĩa nền để đi vòng quanh lầu (tia nối hai chân bậc kề nhau
-  // bị tay vịn bậc chéo chắn). Cửa đông / tây hẹp nên không có nút nối qua: hai thềm ấy là ngõ cụt với khách AI.
+  // Tên nút theo hướng thế giới của chỗ đặt hiện nay (mặt chính quay đông): dtdDong = chân bậc trước, dtdTay = chân bậc sau (sát tường tây), dtdBac / dtdNam = chân hai bậc
+  // bên (cửa hẹp), đều trên vành đĩa nền; dtdDB, dtdDN, dtdTB, dtdTN: bốn góc chéo ngoài đĩa nền để đi vòng quanh lầu (tia nối hai chân bậc kề nhau bị tay vịn bậc chéo chắn).
+  // Hai cửa bên hẹp nên không có nút nối qua: hai thềm ấy là ngõ cụt với khách AI. Nút nào rơi vào vật cản có sẵn (cây tròn ở góc tường tây nam) thì bỏ.
   const N = (x, z, id) => ({ x: wx(x, z), z: wz(x, z), id });
   const nodes = [
-    N(0, 9.3, 'dtdNam'), N(0, -9.3, 'dtdBac'), N(9.9, 0, 'dtdDong'), N(-9.9, 0, 'dtdTay'),
-    N(7.4, 7.4, 'dtdDN'), N(-7.4, 7.4, 'dtdTN'), N(7.4, -7.4, 'dtdDB'), N(-7.4, -7.4, 'dtdTB'),
+    N(0, 9.3, 'dtdDong'), N(0, -9.3, 'dtdTay'), N(9.9, 0, 'dtdBac'), N(-9.9, 0, 'dtdNam'),
+    N(7.4, 7.4, 'dtdDB'), N(-7.4, 7.4, 'dtdDN'), N(7.4, -7.4, 'dtdTB'), N(-7.4, -7.4, 'dtdTN'),
     N(0, 5.3, 'dia-tangDoor'), N(0, -5.3), N(5.9, 0), N(-5.9, 0),                                   // bốn thềm, giữa đầu bậc và cửa
-    N(0, 3.7), N(0, (C1 + C2) / 2, 'dia-tangIn'), N(-2.9, 0.4), N(2.9, 0.4), N(0, -3.95), // trong lầu: sau cửa nam, giữa hai hàng bồ đoàn, hai bên bàn thờ, sau bệ tượng (nối ra cửa bắc; lối vòng quanh bệ quá sát lan can chéo nên không đặt nút)
-  ];
+    N(0, 3.7), N(0, (C1 + C2) / 2, 'dia-tangIn'), N(-2.9, 0.4), N(2.9, 0.4), N(0, -3.95), // trong lầu: sau cửa chính, giữa hai hàng bồ đoàn, hai bên bàn thờ, sau bệ tượng (nối ra cửa sau; lối vòng quanh bệ quá sát lan can chéo nên không đặt nút)
+  ].filter((n) => !col.hit(n.x, n.z, 0.5));
   const spots = [[-1.7, C1], [1.7, C1], [0, C2]].map(([x, z]) => ({ x: wx(x, z), z: wz(x, z), yaw: U.yawTo(wx(x, z), wz(x, z), alt.x, alt.z) }));
   const h = {
     id: 'dia-tang', title: 'Địa Tạng Vương Bồ Tát', extra: [], lamp: [wx(0, 0.8), FY + 3.3, wz(0, 0.8)], lampK: 0.9, // đèn điểm dùng chung của 17: giữa lòng lầu, dưới sàn tầng hai
     cushion: { x: wx(0, C1), z: wz(0, C1), y: FY + 0.16, yaw: U.yawTo(wx(0, C1), wz(0, C1), alt.x, alt.z) }, altar: alt,
-    front: { x: wx(0, 10.7), z: wz(0, 10.7) },                                                          // điểm "Lễ Địa Tạng": trên sân, ngay trước bậc nam
+    front: { x: wx(0, 6.3), z: wz(0, 6.3) },                                                            // điểm "Lễ Địa Tạng": trên thềm trước cửa chính, ngay đầu bậc (bán kính 2,4 m phủ tới chân bậc). Không đặt dưới sân: ở đó vòng này chồng lên vòng "Xin quẻ đầu năm" cách 3,8 m
     nodes, spots,
-    cam: { pos: [wx(0.3, 3.9), FY + 2.3, wz(0.3, 3.9)], look: [wx(1.8, PZC), sy + 0.75, wz(1.8, PZC)] }, // trong lầu, sát cửa nam, máy dưới mặt dầm (3,81) để khi lõi máy quay kéo lùi ra thềm vẫn nhìn lọt; nhìn lệch phải cho tượng nằm bên trái bảng
-    camP: { pos: [wx(0, 11.5), FY + 1.6, wz(0, 11.5)], look: [wx(0, 0), FY - 1.6, wz(0, 0)] },           // màn hình dọc hẹp: đứng ngoài sân nhìn qua cửa nam, tượng ở nửa trên, nhường nửa dưới cho bảng
+    cam: { pos: [wx(0.3, 3.9), FY + 2.3, wz(0.3, 3.9)], look: [wx(1.8, PZC), sy + 0.75, wz(1.8, PZC)] }, // trong lầu, sát cửa chính, máy dưới mặt dầm (3,81) để khi lõi máy quay kéo lùi ra thềm vẫn nhìn lọt; nhìn lệch phải cho tượng nằm bên trái bảng
+    camP: { pos: [wx(0, 11.5), FY + 1.6, wz(0, 11.5)], look: [wx(0, 0), FY - 1.6, wz(0, 0)] },           // màn hình dọc hẹp: đứng ngoài sân nhìn qua cửa chính, tượng ở nửa trên, nhường nửa dưới cho bảng
   };
 
   // =====================================================================

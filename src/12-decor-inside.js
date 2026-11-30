@@ -48,7 +48,9 @@ function buildDecorInside(G) {
   const E = [], adj = new Float32Array(NN * NN), cutAll = [];
   // 2026-11-26: tường bên ra ±36,3: đường đi nối với nút ở dải mới (|x| ≥ 26,5: sân trước ±30, sân hông ±27, hành lang ±34,5) không tính vào việc chọn chỗ đặt đồ.
   // Các đường ấy dài, chéo qua sân cũ mà không có lối vòng 2 chặng, nên trước đây chặn mất hòn non bộ và đẩy lệch hoa sứ, bồn hoa. Đồ đặt xong, G.nav dựng lại theo vật cản mới nên nút ở dải mới vẫn nối được.
-  const wideNode = (n) => Math.abs(n.x) >= 26.5;
+  // 2026-11-30: các nút quanh Điện Địa Tạng ở góc tây nam sân trước (id bắt đầu bằng 'dtd', 17-dia-tang-dien.js) cũng không tính: tia từ nút góc đông nam của lầu
+  // sang các nút sát cổng chạy xuyên chỗ tượng Di Lặc, làm tượng mất chỗ đặt.
+  const wideNode = (n) => Math.abs(n.x) >= 26.5 || (typeof n.id === 'string' && n.id.startsWith('dtd'));
   for (let i = 0; i < NN; i++) for (const e of NODES[i].n) if (e.i > i && !wideNode(NODES[i]) && !wideNode(NODES[e.i])) {
     const a = NODES[i], b = NODES[e.i];
     E.push({ a: i, b: e.i, ax: a.x, az: a.z, dx: b.x - a.x, dz: b.z - a.z, l2: (b.x - a.x) ** 2 + (b.z - a.z) ** 2, len: e.d,
@@ -524,9 +526,10 @@ function buildDecorInside(G) {
     for (const [dx, dz] of [[-0.9, 2.6], [0.9, 2.6], [0, 3.1]]) { const d = rot(yaw, dx, dz), sx = p.x + d[0], sz = p.z + d[1]; if (standOK(sx, sz)) prayAdd.push(stand(sx, sz, U.yawTo(sx, sz, p.x, p.z))); }
     W.decor = Object.assign(W.decor || {}, { diLac: { x: p.x, z: p.z, yaw } });
   });
-  // 2. Hòn non bộ ở sân phía tây (quay mặt về lối giữa)
+  // 2. Hòn non bộ. 2026-11-30: dời khỏi góc tây nam sân trước (chỗ cũ quanh (−19,4; 18), nay là Điện Địa Tạng, 17-dia-tang-dien.js) sang khoảng sân trống giữa
+  //    hành lang tây và nền cao, nơi điện Địa Tạng cũ từng đứng; vẫn quay mặt về đông (phía nền cao và lối giữa), người xem đứng ở phía đông
   safe('honNonBo', () => {
-    const yaw = PI / 2, p = find(-19.4, 18.0, footHon(yaw), 6.0, 0.4);
+    const yaw = PI / 2, p = find(-21.5, -24.0, footHon(yaw), 6.0, 0.4);
     if (!p) return;
     honNonBo(p.x, p.z, yaw); mark(p.x, p.z, 2.3);
     for (const [dx, dz] of [[2.9, -1.0], [2.9, 1.1], [3.1, 0]]) if (standOK(p.x + dx, p.z + dz)) { const w = { x: p.x + dx, z: p.z + dz }; wanderAdd.push(w); honView.push(w); }

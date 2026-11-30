@@ -38,10 +38,16 @@
 //    Hai cỡ: dien-dia-tang.glb (140 nghìn mặt, 0,9 MB) và dien-dia-tang-nhe.glb (70 nghìn mặt, 0,5 MB). File nén meshopt, không pháp tuyến (tô phẳng trong shader).
 //  - Trạng thái: W.dienDiaTang = { site, state: 'idle' | 'loading' | 'ready' | 'failed', url, error, tris, credit, show(bool) }.
 // =====================================================================
-function buildDiaTangDien(G, A) {
+// 2026-11-30 (tối), chủ chùa: "Đổi điện địa tạng và điện dược sư cho nhau" → hai TOÀ đổi chỗ cho nhau, mỗi vườn giữ nguyên vị Phật của mình: lầu bát giác này sang
+// vườn Dược Sư làm ĐIỆN DƯỢC SƯ, bảo tháp chín tầng (17-duoc-su-thap.js) sang vườn Địa Tạng làm THÁP ĐỊA TẠNG. Vì thế hàm nhận thêm O (17-dien-phu.js soạn):
+//   O = { id, title, bien (chữ trên biển), ext (tên trong W.ext), fig (hàm dựng tượng bằng mã), solo (true: tượng thành lưới riêng cho bộ tải tượng quét ẩn được),
+//         tiLe (cỡ tượng dựng bằng mã), site: { ox, oz } }. Không có O: Địa Tạng ở chỗ ghi trong DT_SITE như trước. Tên file và tên hàm giữ nguyên cho khỏi xáo trộn.
+function buildDiaTangDien(G, A, O) {
   const { THREE, util: U, scene } = G;
   const W = G.world, col = G.collide, KB = G.build;
   if (!W || !KB || !A || !G.nav || !G.cam) return null;
+  O = O || {};
+  const CHU = O.id || 'dia-tang', TEN = O.title || 'Địa Tạng Vương Bồ Tát', BIEN = O.bien || 'ĐIỆN ĐỊA TẠNG', EXT = O.ext || 'diaTang', FIG = O.fig || A.diaTang, SOLO = O.solo != null ? !!O.solo : true, TL = O.tiLe || 0.6;
   const { C, boxMM, cyl, addSign, glow } = KB;
   const PI = Math.PI;
 
@@ -56,7 +62,7 @@ function buildDiaTangDien(G, A) {
   // Đĩa nền thế giới x −35,03…−15,77, z 10,47…29,73. Trước đó (−21,5; −24), không xoay.
   // 2026-11-30 (lần ba), chủ chùa: "Mở 1 khu đất rộng cho Địa Tạng Vương Bồ Tát…" → lầu ra đứng giữa vườn Địa Tạng ngoài tường TÂY (19-dia-tang-vien.js, DT_SITE):
   // tâm (−56; −3,4), mặt chính vẫn quay về ĐÔNG, thẳng trục cổng vườn. Đĩa nền thế giới x −65,63…−46,37, z −13,03…6,23. Không có DT_SITE thì đứng ở góc tây nam như lần hai.
-  const DS = typeof DT_SITE !== 'undefined' ? DT_SITE : null;
+  const DS = O.site || (typeof DT_SITE !== 'undefined' ? DT_SITE : null); // O.site: chỗ đặt do 17-dien-phu.js chỉ định (từ khi hai toà đổi chỗ: DS_SITE.lau)
   const OX = DS ? DS.ox : -25.4, OZ = DS ? DS.oz : 20.1, YAW = PI / 2, FY = 1.365, RD = 9.63, CAO = 15;
   const fr = A.frame(OX, OZ, YAW);
   const wx = (x, z) => fr.X(x, z), wz = (x, z) => fr.Z(x, z);   // điểm cục bộ → thế giới
@@ -117,23 +123,26 @@ function buildDiaTangDien(G, A) {
   boxMM(T.F, -0.9, FY + 0.012, TF, 0.9, FY + 0.03, 4.3, maroon);              // thảm đỏ từ bàn thờ ra tới ngưỡng cửa chính
   A.cushion(T, 0, FY, C1, true); A.cushion(T, -1.7, FY, C1); A.cushion(T, 1.7, FY, C1); A.cushion(T, 0, FY, C2);
   // tượng dựng bằng mã (dự phòng) thành mesh riêng để 17-dia-tang-quet.js ẩn được; quầng minh châu của tượng và quầng sáng lớn của điện đi theo W.ext.diaTang
-  const sy = FY + PH + 0.08, solo = { G: U.batch(), L: U.batch() }, gF = W.glows.length;
-  A.putFigure(solo, A.diaTang, 0, sy, PZC, 0.6);
+  const sy = FY + PH + 0.08, solo = SOLO ? { G: U.batch(), L: U.batch() } : null, gF = W.glows.length; // không solo (Phật Dược Sư: không có tượng quét): tượng gom chung lưới với nội thất
+  A.putFigure(solo || T, FIG, 0, sy, PZC, TL);
   const figGlows = W.glows.slice(gF);
   glow(0, sy + 1.8, PZC + 0.3, 3.0, [1.0, 0.78, 0.36], false);
   const hallGlow = W.glows[W.glows.length - 1];
   A.flush(T, fr); A.toWorldFx(fr, g0, s0);
-  const tuong = new THREE.Group(); tuong.name = 'dienPhu:dia-tang';
-  for (const [B, mat, o] of [[solo.G, G.mats.gold, { cast: false, receive: true }], [solo.L, G.mats.lantern, { cast: false, receive: false }]]) {
-    if (!B.list.length) continue;
-    for (const g of B.list) g.applyMatrix4(fr.mat);
-    const m = B.mesh(mat, o); m.name = 'dienPhu:dia-tang'; tuong.add(m);
+  const tuong = new THREE.Group(); tuong.name = 'dienPhu:' + CHU;
+  if (solo) {
+    for (const [B, mat, o] of [[solo.G, G.mats.gold, { cast: false, receive: true }], [solo.L, G.mats.lantern, { cast: false, receive: false }]]) {
+      if (!B.list.length) continue;
+      for (const g of B.list) g.applyMatrix4(fr.mat);
+      const m = B.mesh(mat, o); m.name = 'dienPhu:' + CHU; tuong.add(m);
+    }
+    scene.add(tuong);
   }
-  scene.add(tuong);
   const alt = { x: wx(0, PZC), z: wz(0, PZC) };
   W.ext = W.ext || {};
-  const D = (W.ext.diaTang = { statue: tuong, hall: 'dia-tang', seat: { x: alt.x, y: sy, z: alt.z, yaw: fr.yaw }, glows: figGlows, hallGlow, credit: null, creditHall: null }); // glows, hallGlow: toạ độ thế giới (toWorldFx đã đổi)
-  addSign(['ĐIỆN ĐỊA TẠNG'], 2.3, 0.52, wx(0, 3.5), 6.62, wz(0, 3.5), YAW, { ppu: 260 }); // biển treo trên vách mặt chính của tầng hai (mặt vách ở z 3,3…3,4, đo bằng soi.mjs), trên tay vịn ban công (y 6,12), dưới diềm mái giữa (7,18): không che tượng khi nhìn qua cửa
+  const seat = { x: alt.x, y: sy, z: alt.z, yaw: fr.yaw };
+  const D = (W.ext[EXT] = SOLO ? { statue: tuong, hall: CHU, seat, glows: figGlows, hallGlow, credit: null, creditHall: null } : Object.assign(W.ext[EXT] || {}, { hall: CHU, seat, creditHall: null })); // glows, hallGlow: toạ độ thế giới (toWorldFx đã đổi)
+  addSign([BIEN], 2.3, 0.52, wx(0, 3.5), 6.62, wz(0, 3.5), YAW, { ppu: 260 }); // biển treo trên vách mặt chính của tầng hai (mặt vách ở z 3,3…3,4, đo bằng soi.mjs), trên tay vịn ban công (y 6,12), dưới diềm mái giữa (7,18): không che tượng khi nhìn qua cửa
 
   // ---------- nút dẫn đường (17-dien-phu.js thêm vào đồ thị) và chỗ đứng cho khách ----------
   // Tên nút theo hướng thế giới của chỗ đặt hiện nay (mặt chính quay đông): dtdDong = chân bậc trước, dtdTay = chân bậc sau (sát tường tây), dtdBac / dtdNam = chân hai bậc
@@ -143,12 +152,12 @@ function buildDiaTangDien(G, A) {
   const nodes = [
     N(0, 9.3, 'dtdDong'), N(0, -9.3, 'dtdTay'), N(9.9, 0, 'dtdBac'), N(-9.9, 0, 'dtdNam'),
     N(7.4, 7.4, 'dtdDB'), N(-7.4, 7.4, 'dtdDN'), N(7.4, -7.4, 'dtdTB'), N(-7.4, -7.4, 'dtdTN'),
-    N(0, 5.3, 'dia-tangDoor'), N(0, -5.3), N(5.9, 0), N(-5.9, 0),                                   // bốn thềm, giữa đầu bậc và cửa
-    N(0, 3.7), N(0, (C1 + C2) / 2, 'dia-tangIn'), N(-2.9, 0.4), N(2.9, 0.4), N(0, -3.95), // trong lầu: sau cửa chính, giữa hai hàng bồ đoàn, hai bên bàn thờ, sau bệ tượng (nối ra cửa sau; lối vòng quanh bệ quá sát lan can chéo nên không đặt nút)
+    N(0, 5.3, CHU + 'Door'), N(0, -5.3), N(5.9, 0), N(-5.9, 0),                                  // bốn thềm, giữa đầu bậc và cửa
+    N(0, 3.7), N(0, (C1 + C2) / 2, CHU + 'In'), N(-2.9, 0.4), N(2.9, 0.4), N(0, -3.95), // trong lầu: sau cửa chính, giữa hai hàng bồ đoàn, hai bên bàn thờ, sau bệ tượng (nối ra cửa sau; lối vòng quanh bệ quá sát lan can chéo nên không đặt nút)
   ].filter((n) => !col.hit(n.x, n.z, 0.5));
   const spots = [[-1.7, C1], [1.7, C1], [0, C2]].map(([x, z]) => ({ x: wx(x, z), z: wz(x, z), yaw: U.yawTo(wx(x, z), wz(x, z), alt.x, alt.z) }));
   const h = {
-    id: 'dia-tang', title: 'Địa Tạng Vương Bồ Tát', extra: [], lamp: [wx(0, 0.8), FY + 3.3, wz(0, 0.8)], lampK: 0.9, // đèn điểm dùng chung của 17: giữa lòng lầu, dưới sàn tầng hai
+    id: CHU, title: TEN, extra: [], lamp: [wx(0, 0.8), FY + 3.3, wz(0, 0.8)], lampK: 0.9, // đèn điểm dùng chung của 17: giữa lòng lầu, dưới sàn tầng hai
     cushion: { x: wx(0, C1), z: wz(0, C1), y: FY + 0.16, yaw: U.yawTo(wx(0, C1), wz(0, C1), alt.x, alt.z) }, altar: alt,
     front: { x: wx(0, 6.3), z: wz(0, 6.3) },                                                            // điểm "Lễ Địa Tạng": trên thềm trước cửa chính, ngay đầu bậc (bán kính 2,4 m phủ tới chân bậc). Không đặt dưới sân: ở đó vòng này chồng lên vòng "Xin quẻ đầu năm" cách 3,8 m
     nodes, spots,
@@ -190,7 +199,7 @@ function buildDiaTangDien(G, A) {
     href: 'https://sketchfab.com/3d-models/chinese-temple-sacred-peak-shrine-fe474ef5e0ee4e8d808f6a65516da008',
     licence: 'https://creativecommons.org/licenses/by/4.0/',
   };
-  const V = (W.dienDiaTang = { site: SITE, state: 'idle', url: SITE.url, error: null, tris: 0, tries: 0, next: 2.5, credit: CREDIT, mesh: null, standIn, show: null, heightAt: caoNen });
+  const V = (W.dienDiaTang = W.lauBatGiac = { chu: CHU, site: SITE, state: 'idle', url: SITE.url, error: null, tris: 0, tries: 0, next: 2.5, credit: CREDIT, mesh: null, standIn, show: null, heightAt: caoNen });
   let Loader = null, Decoder = null, now = 0;
   const pickUrl = () => {
     const lowSaved = (() => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; })();
@@ -240,7 +249,7 @@ function buildDiaTangDien(G, A) {
     } catch (e) {
       V.error = (e && e.message) || String(e);
       if (V.tries < 2) { V.state = 'idle'; V.next = now + 45; }
-      else { V.state = 'failed'; console.warn('[Điện Địa Tạng] không tải được mô hình toà điện — giữ bản dựng tạm: ' + V.error); }
+      else { V.state = 'failed'; console.warn('[lầu bát giác, ' + TEN + '] không tải được mô hình toà điện — giữ bản dựng tạm: ' + V.error); }
     }
   }
   G.onUpdate((dt, t) => {

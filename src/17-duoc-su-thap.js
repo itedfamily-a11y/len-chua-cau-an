@@ -30,10 +30,18 @@
 //  - Trạng thái: W.thapDuocSu = { site, state: 'idle' | 'loading' | 'ready' | 'failed', url, error, tris, credit, show(bool), heightAt(lx, lz) }.
 //    W.ext.duocSu = { creditHall } để bảng Lễ ghi công tác giả (CC BY 4.0) khi mô hình đang hiện.
 // =====================================================================
-function buildDuocSuThap(G, A) {
+// 2026-11-30 (tối), chủ chùa: "Đổi điện địa tạng và điện dược sư cho nhau" → hai TOÀ đổi chỗ cho nhau, mỗi vườn giữ nguyên vị Phật của mình: bảo tháp này sang
+// vườn Địa Tạng làm THÁP ĐỊA TẠNG (trục DT_SITE.thap, (−56; −3,4)), lầu bát giác (17-dia-tang-dien.js) sang vườn Dược Sư làm điện Dược Sư. Hàm nhận thêm O:
+//   O = { id, title, bia (hai dòng chữ trên bia tên), ext (tên trong W.ext), fig (hàm dựng tượng bằng mã), solo (true: tượng thành lưới riêng, W.ext[ext] có statue /
+//         seat / glows / hallGlow / cao cho bộ tải tượng quét 17-dia-tang-quet.js), tiLe (cỡ tượng dựng bằng mã), cao (chiều cao tượng quét cho vừa khám, m),
+//         sang (màu quầng sáng trong khám), site: { ox, oz } }. Không có O: Phật Dược Sư ở DS_SITE.thap như lúc mới dựng. Tên file và tên hàm giữ nguyên.
+function buildDuocSuThap(G, A, O) {
   const { THREE, util: U, scene } = G;
   const W = G.world, col = G.collide, KB = G.build;
-  if (!W || !KB || !A || !G.nav || !G.cam || typeof DS_SITE === 'undefined' || !DS_SITE.thap) return null;
+  O = O || {};
+  const ST = O.site || (typeof DS_SITE !== 'undefined' ? DS_SITE.thap : null);
+  if (!W || !KB || !A || !G.nav || !G.cam || !ST) return null;
+  const CHU = O.id || 'duoc-su', TEN = O.title || 'Dược Sư Lưu Ly Quang Vương Phật', BIA = O.bia || ['THÁP DƯỢC SƯ', 'Dược Sư Lưu Ly Quang Vương Phật'], EXT = O.ext || 'duocSu', FIG = O.fig || A.duocSu, SOLO = !!O.solo;
   const { C, box, boxMM, cyl, addSign, glow } = KB;
   const PI = Math.PI, TAU = PI * 2;
 
@@ -45,7 +53,7 @@ function buildDuocSuThap(G, A) {
   // </bảng đo>
 
   // ---------- số đo ----------
-  const OX = DS_SITE.thap.ox, OZ = DS_SITE.thap.oz, CAO = 41.97, RB = 12.87, LUN = 0.06;   // trục tháp; chiều cao file; nửa bề ngang file; file chìm 6 cm (mép cắt chân nền lởm chởm)
+  const OX = ST.ox, OZ = ST.oz, CAO = 41.97, RB = 12.87, LUN = 0.06;   // trục tháp; chiều cao file; nửa bề ngang file; file chìm 6 cm (mép cắt chân nền lởm chởm)
   const FT = 2.29 - LUN, FH = 2.385 - LUN, RLOI = 5.5;                                       // nền trên, sàn hiên (mặt thế giới); bán kính chặn lòng tháp
   const fe = A.frame(OX, OZ, PI / 2);            // hệ của KHÁM: +z cục bộ = đông (mặt tượng), +x cục bộ = bắc. Nội thất và tượng dựng trong hệ này
   const ex = (z, x = 0) => fe.X(x, z), ez = (z, x = 0) => fe.Z(x, z);   // (z = ra phía đông, x = sang bắc) → thế giới
@@ -89,21 +97,34 @@ function buildDuocSuThap(G, A) {
   boxMM(T.S, -KW - 0.1, KY1, KZ0 - 0.05, KW + 0.1, KY1 + 0.06, 5.62, 0x3a1410);                                // trần khám, vươn ra tới sát mép mái
   boxMM(T.S, -KW - 0.06, KY1 - 0.2, KZ1 - 0.04, KW + 0.06, KY1, KZ1 + 0.03, 0x5a2418); boxMM(T.S, -KW + 0.1, KY1 - 0.16, KZ1 + 0.03, KW - 0.1, KY1 - 0.06, KZ1 + 0.045, C.gold); // diềm trước khám
   boxMM(T.S, -0.62, FH, TZC - 0.5, 0.62, FH + 0.12, TZC + 0.5, maroon); boxMM(T.S, -0.66, FH + 0.12, TZC - 0.54, 0.66, FH + 0.16, TZC + 0.54, C.gold); // bệ thấp
-  const sy = FH + 0.16, SS = 0.55;
-  A.putFigure(T, A.duocSu, 0, sy, TZC, SS);
-  glow(0, sy + 1.05, TZC + 0.25, 2.3, [0.62, 0.8, 1.0], false);                                                // quầng lưu ly trong khám
+  const sy = FH + 0.16, SS = O.tiLe || 0.55;
+  const solo = SOLO ? { G: U.batch(), L: U.batch() } : null, gF = W.glows.length;                              // solo: tượng dựng bằng mã thành lưới riêng để bộ tải tượng quét ẩn được
+  A.putFigure(solo || T, FIG, 0, sy, TZC, SS);
+  const figGlows = W.glows.slice(gF);
+  glow(0, sy + 1.05, TZC + 0.25, 2.3, O.sang || [0.62, 0.8, 1.0], false);                                      // quầng sáng trong khám (mặc định: màu lưu ly)
+  const hallGlow = W.glows[W.glows.length - 1];
   boxMM(T.S, -0.6, FT, BZ0, 0.6, FT + BH, BZ1, maroon); boxMM(T.S, -0.64, FT + BH, BZ0 - 0.03, 0.64, FT + BH + 0.05, BZ1 + 0.03, C.gold); boxMM(T.S, -0.5, FT + 0.14, BZ1, 0.5, FT + BH - 0.12, BZ1 + 0.02, C.goldD);
   A.bowlAt(T, 0, FT + BH + 0.05, (BZ0 + BZ1) / 2, 0.9); A.candleAt(T, -0.42, FT + BH + 0.05, (BZ0 + BZ1) / 2); A.candleAt(T, 0.42, FT + BH + 0.05, (BZ0 + BZ1) / 2);
   A.cushion(T, 0, FT, CZ1, true);
   A.flush(T, fe); A.toWorldFx(fe, g0, s0);
   glow(OX, 39.3, OZ, 3.2, [1, 0.82, 0.45], true);                                                              // đốm sáng ở quả cầu vàng trên chóp tháp (đêm tháp chỉ còn là bóng tối, cần một điểm sáng để nhận ra đỉnh)
   const alt = { x: ex(TZC), z: ez(TZC) };
+  const tuong = new THREE.Group(); tuong.name = 'dienPhu:' + CHU;
+  if (solo) {
+    for (const [B, mat, o] of [[solo.G, G.mats.gold, { cast: false, receive: true }], [solo.L, G.mats.lantern, { cast: false, receive: false }]]) {
+      if (!B.list.length) continue;
+      for (const g of B.list) g.applyMatrix4(fe.mat);
+      const m = B.mesh(mat, o); m.name = 'dienPhu:' + CHU; tuong.add(m);
+    }
+    scene.add(tuong);
+  }
   W.ext = W.ext || {};
-  const D = (W.ext.duocSu = { hall: 'duoc-su', seat: { x: alt.x, y: sy, z: alt.z, yaw: fe.yaw }, creditHall: null });
+  const seat = { x: alt.x, y: sy, z: alt.z, yaw: fe.yaw };
+  const D = (W.ext[EXT] = SOLO ? { statue: tuong, hall: CHU, seat, glows: figGlows, hallGlow, credit: null, creditHall: null, cao: O.cao || 1.7 } : Object.assign(W.ext[EXT] || {}, { hall: CHU, seat, creditHall: null })); // cao: tượng quét thu lại cho vừa khám (cao 2,03 m)
   { // bia tên bên chân bậc đông, mặt chữ quay về đông (bản quét không có chỗ phẳng nào trông thấy được để treo biển). Hình ở toạ độ thế giới nên gom riêng một lưới
     const x = OX + 13.4, z = OZ - 6.3, B = U.batch(); // phía bắc trụ Nhật Quang (19-duoc-su-vien.js đặt hai trụ ở z ±3,5)
     box(B, x, 0.2, z, 0.74, 0.4, 2.3, C.stoneD); box(B, x, 1.05, z, 0.32, 1.3, 2.0, C.stone); box(B, x, 1.78, z, 0.52, 0.16, 2.3, C.stoneD);
-    addSign(['THÁP DƯỢC SƯ', 'Dược Sư Lưu Ly Quang Vương Phật'], 1.8, 1.0, x + 0.17, 1.05, z, PI / 2, { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' });
+    addSign(BIA, 1.8, 1.0, x + 0.17, 1.05, z, PI / 2, { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' });
     col.box(x - 0.38, z - 1.16, x + 0.38, z + 1.16, 'stele');
     const m = B.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dst:bia'; scene.add(m);
   }
@@ -114,12 +135,12 @@ function buildDuocSuThap(G, A) {
   const NW = (dx, dz, id) => ({ x: OX + dx, z: OZ + dz, id });
   const nodes = [];
   for (const [cx, cz, ten] of [[1, 0, 'Dong'], [0, 1, 'Nam'], [-1, 0, 'Tay'], [0, -1, 'Bac']]) { nodes.push(NW(cx * 13.45, cz * 13.45, 'dst' + ten), NW(cx * 10.4, cz * 10.4, 'dstNghi' + ten), NW(cx * 8.5, cz * 8.5)); }
-  for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU, r = k ? 6.35 : 6.8; nodes.push(NW(Math.cos(a) * r, Math.sin(a) * r, k === 0 ? 'duoc-suDoor' : undefined)); } // nút đông lùi ra 6,8: bàn thờ chiếm tới 5,92
-  nodes.push(NW(CZ1 + 0.1, 0.9, 'duoc-suIn'));
+  for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU, r = k ? 6.35 : 6.8; nodes.push(NW(Math.cos(a) * r, Math.sin(a) * r, k === 0 ? CHU + 'Door' : undefined)); } // nút đông lùi ra 6,8: bàn thờ chiếm tới 5,92
+  nodes.push(NW(CZ1 + 0.1, 0.9, CHU + 'In'));
   const ok = nodes.filter((n) => !col.hit(n.x, n.z, 0.4));
   const spots = [[6.5, -1.0], [6.5, 1.0], [10.4, 0.7]].map(([dx, dz]) => ({ x: OX + dx, z: OZ + dz, yaw: U.yawTo(OX + dx, OZ + dz, alt.x, alt.z) }));
   const h = {
-    id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', extra: [], lamp: [ex(4.7), FH + 1.5, ez(4.7)], lampK: 0.45,                // đèn điểm dùng chung của 17: trong khám, trước tượng
+    id: CHU, title: TEN, extra: [], lamp: [ex(4.7), FH + 1.5, ez(4.7)], lampK: 0.45,                // đèn điểm dùng chung của 17: trong khám, trước tượng
     cushion: { x: ex(CZ1), z: ez(CZ1), y: FT + 0.16, yaw: U.yawTo(ex(CZ1), ez(CZ1), alt.x, alt.z) }, altar: alt,
     front: { x: OX + 13.6, z: OZ },                                                                                                  // điểm "Lễ Dược Sư": dưới sân, ngay chân bậc đông
     nodes: ok, spots,
@@ -153,11 +174,11 @@ function buildDuocSuThap(G, A) {
   //  MÔ HÌNH: tải sau khi game chạy; lỗi thì giữ bản tạm
   // =====================================================================
   const CREDIT = {
-    text: 'Tháp Dược Sư là bản quét 3D "Dasheng Tower (大聖塔)" của Metazeon trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ, giảm số mặt, thu nhỏ ảnh bề mặt, dựng ở một nửa cỡ thật).',
+    text: 'Toà tháp là bản quét 3D "Dasheng Tower (大聖塔)" của Metazeon trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ, giảm số mặt, thu nhỏ ảnh bề mặt, dựng ở một nửa cỡ thật).',
     href: 'https://sketchfab.com/3d-models/dasheng-tower-a48f83ca59ef4714abb0959c4e0eb578',
     licence: 'https://creativecommons.org/licenses/by/4.0/',
   };
-  const V = (W.thapDuocSu = { site: SITE, state: 'idle', url: SITE.url, error: null, tris: 0, tries: 0, next: 3.0, credit: CREDIT, mesh: null, standIn, show: null, heightAt: caoNen });
+  const V = (W.thapDuocSu = W.thapChinTang = { chu: CHU, site: SITE, state: 'idle', url: SITE.url, error: null, tris: 0, tries: 0, next: 3.0, credit: CREDIT, mesh: null, standIn, show: null, heightAt: caoNen });
   let Loader = null, Decoder = null, now = 0;
   const pickUrl = () => {
     const lowSaved = (() => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; })();
@@ -211,7 +232,7 @@ function buildDuocSuThap(G, A) {
     } catch (e) {
       V.error = (e && e.message) || String(e);
       if (V.tries < 2) { V.state = 'idle'; V.next = now + 45; }
-      else { V.state = 'failed'; console.warn('[Tháp Dược Sư] không tải được mô hình — giữ bản dựng tạm: ' + V.error); }
+      else { V.state = 'failed'; console.warn('[tháp chín tầng, ' + TEN + '] không tải được mô hình — giữ bản dựng tạm: ' + V.error); }
     }
   }
   G.onUpdate((dt, t) => {

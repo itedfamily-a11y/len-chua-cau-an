@@ -22,8 +22,11 @@
 //  - Chạy sau Tàng Kinh Các, trước 12-decor-inside.js và 13-scenery.js (99-boot.js): hai nơi ấy đọc vật cản, nút dẫn đường, vùng chừa lúc dựng.
 //  - Trạng thái: W.diaTangVien = { site, inside(x, z), surfaceAt(x, z) → 'stone' | 'grass' | null, lat: { rect, ring } }; cổng: W.congDiaTang (như W.congTKC).
 // =====================================================================
+// 2026-11-30 (tối), chủ chùa: "Đổi điện địa tạng và điện dược sư cho nhau" → hai toà đổi chỗ: vườn này nay có BẢO THÁP chín tầng (17-duoc-su-thap.js) làm Tháp Địa Tạng,
+// lầu bát giác sang vườn Dược Sư. `toa` nói toà nào đứng ở đây ('thap' | 'lau'), 17-dien-phu.js đọc; chỗ đặt ở `thap` / `lau` (cùng một tâm, trên trục cổng).
 const DT_SITE = {
-  ox: -56.0, oz: -3.4,                                   // tâm lầu Địa Tạng: trên trục cổng (z −3,4), bậc chính cách cổng 9 m, vành nền cách tường tây 5,4 m
+  toa: 'thap', thap: { ox: -56.0, oz: -3.4 }, lau: { ox: -56.0, oz: -3.4 },
+  ox: -56.0, oz: -3.4,                                // tâm lầu Địa Tạng: trên trục cổng (z −3,4), bậc chính cách cổng 9 m, vành nền cách tường tây 5,4 m
   court: { x0: -71.0, x1: -36.6, z0: -31.0, z1: 23.0 },  // lòng vườn (mép đông = mặt ngoài tường tây của sân chùa)
   wallX: -71.3, wallZN: -31.3, wallZS: 23.3,             // tim ba bức tường mới (tây, bắc, nam)
   gate: { z0: -6.42, z1: -0.38 },                        // khoảng trống trên tường tây x −36,3 = bề ngang nền đá của cổng ba gian; cùng z với TKC_SITE.gate
@@ -37,6 +40,7 @@ function buildDiaTangVien(G) {
   const { C, BOX, box, boxMM, cyl, lathe, addSign, glow } = GB;
   const PI = Math.PI, TAU = PI * 2, T = DT_SITE, CT = T.court, CX = T.ox, CZ = T.oz;
   const PZ = 19.2;                                       // z của đài Minh Châu và lối ngang phía nam
+  const THAP = T.toa === 'thap' && typeof buildDuocSuThap === 'function', RS = 14.4; // có bảo tháp chín tầng đứng giữa vườn (chân bốn bậc cách trục 12,75 m): sân lát tròn bán kính RS thay vòng lối nhiễu của lầu bát giác
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[vườn Địa Tạng]', name, e); if (G.errors) G.errors.push('Vườn Địa Tạng/' + name + ': ' + (e && e.message)); } };
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const LAT = { rect: [], ring: [] };
@@ -61,12 +65,15 @@ function buildDiaTangVien(G) {
     const N = (x, z, id) => G.nav.add(x, z, 'dtv' + id);
     N(-34.4, CZ, 'CongTrong'); N(-38.6, CZ, 'CongNgoai'); N(-42.6, CZ, 'Loi');
     N(-41.4, -9.4, 'DongBac'); N(-41.4, 3.2, 'DongNam');                                                          // hai thảm cỏ cạnh cổng
-    N(-47.6, -11.8, 'VongDB'); N(-47.6, 5.0, 'VongDN'); N(-64.4, -11.8, 'VongTB'); N(-64.4, 5.0, 'VongTN');       // lối nhiễu quanh lầu (bán kính 11)
-    N(CX, -14.6, 'VongBac'); N(CX, 7.8, 'VongNam'); N(-67.2, CZ, 'VongTay');
+    if (THAP) { for (let k = 1; k < 8; k++) { const a = (k / 8) * TAU, r = k === 4 ? RS : RS + 0.3; N(CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 'Thap' + k); } } // quanh chân tháp: bảy nút trên sân lát (phía đông là nút Loi trên lối chính)
+    else {
+      N(-47.6, -11.8, 'VongDB'); N(-47.6, 5.0, 'VongDN'); N(-64.4, -11.8, 'VongTB'); N(-64.4, 5.0, 'VongTN');     // lối nhiễu quanh lầu (bán kính 11)
+      N(CX, -14.6, 'VongBac'); N(CX, 7.8, 'VongNam'); N(-67.2, CZ, 'VongTay');
+    }
     N(CX, -23.6, 'Bia'); N(-47.6, -23.6, 'DaiDen'); N(-65.8, -23.6, 'TayBac'); N(-50.6, -19.2, 'BacDong'); N(-62.0, -19.2, 'BacTay');
     N(CX, 12.4, 'LucDao'); N(CX - 2.5, PZ - 1.0, 'ChauTay'); N(CX + 2.5, PZ - 1.0, 'ChauDong'); N(-48.6, PZ, 'Hong'); N(-43.6, PZ, 'HongTrong'); N(-63.2, PZ, 'TayNam');
     N(-49.6, 11.6, 'NamDong'); N(-63.0, 11.6, 'NamTay');
-    W.places.push({ label: 'Vườn Địa Tạng', desc: 'Khu vườn phía tây quanh lầu Địa Tạng, qua cổng ba gian trên tường tây sân trước', icon: 'gate', x: -40.4, z: CZ },
+    W.places.push({ label: 'Vườn Địa Tạng', desc: 'Khu vườn phía tây quanh ' + (THAP ? 'Tháp' : 'lầu') + ' Địa Tạng, qua cổng ba gian trên tường tây sân trước', icon: 'gate', x: -40.4, z: CZ },
       { label: 'Bia Đại Nguyện', desc: 'Hai câu đại nguyện của Bồ Tát Địa Tạng, trước dãy non bộ chín ngọn', icon: 'lotus', x: CX, z: -23.6 },
       { label: 'Đài Minh Châu', desc: 'Viên ngọc sáng trên đài sen, cuối lối sáu trụ đèn Lục Đạo', icon: 'lantern', x: CX, z: PZ - 2.3 },
       { label: 'Đài đèn tưởng niệm', desc: 'Những ngọn đèn nhỏ tưởng nhớ ông bà, người đi trước', icon: 'lantern', x: -47.4, z: -23.6 },
@@ -116,7 +123,8 @@ function buildDiaTangVien(G) {
       LAT.ring.push([cx, cz, r0, r1]);
     };
     rect(-46.7, CZ - 2.2, -37.15, CZ + 2.2);            // lối chính: cổng → bậc chính của lầu
-    ring(CX, CZ, 9.3, 12.6, 72);                        // lối nhiễu quanh lầu (đĩa nền của lầu bán kính 9,63)
+    if (THAP) ring(CX, CZ, 0, RS, 72);                  // sân lát tròn quanh chân tháp (chân bốn bậc ở bán kính 12,75)
+    else ring(CX, CZ, 9.3, 12.6, 72);                   // lối nhiễu quanh lầu (đĩa nền của lầu bán kính 9,63)
     rect(CX - 1.5, -22.1, CX + 1.5, CZ - 12.3);         // lối bắc → sân bia
     rect(-67.0, -25.2, -45.9, -22.0);                   // sân bia: ghế đá phía tây … đài đèn phía đông
     rect(CX - 1.5, CZ + 12.3, CX + 1.5, PZ - 3.0);      // lối Lục Đạo
@@ -193,7 +201,7 @@ function buildDiaTangVien(G) {
   // ---------- Trục chính: đôi đèn đá sau cổng, bia tên vườn, hai cây tán tròn ----------
   safe('trục chính', () => {
     for (const s of [-1, 1]) denDa(-39.7, CZ + s * 3.0);
-    bia(-43.6, CZ + 4.7, 'dong', 1.7, 1.4, ['VƯỜN ĐỊA TẠNG', 'Đại nguyện · Hiếu hạnh', 'Tưởng niệm'], 1.5, 1.2); // bên trái lối vào, mặt chữ quay ra cổng
+    bia(THAP ? -39.6 : -43.6, CZ + (THAP ? 5.6 : 4.7), 'dong', 1.7, 1.4, ['VƯỜN ĐỊA TẠNG', 'Đại nguyện · Hiếu hạnh', 'Tưởng niệm'], 1.5, 1.2); // bên trái lối vào, mặt chữ quay ra cổng (có tháp thì lùi ra khỏi chân nền tháp)
     cayTron(-41.6, -13.2, 1.0); cayTron(-41.4, 7.4, 1.04);
   });
 

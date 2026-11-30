@@ -38,7 +38,7 @@ function installDiaTangQuet(G) {
     retryAfter: 45,           // giây
   };
   const CREDIT = {
-    text: 'Tượng trong điện là mô hình 3D "diZangPuSa_v2022-HiPory-4K-MaterialTest" của chiwei trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, thu nhỏ ảnh bề mặt, chỉnh vật liệu).',
+    text: 'Tượng Bồ Tát Địa Tạng là mô hình 3D "diZangPuSa_v2022-HiPory-4K-MaterialTest" của chiwei trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, thu nhỏ ảnh bề mặt, chỉnh vật liệu).',
     href: 'https://sketchfab.com/3d-models/dizangpusa-v2022-hipory-4k-materialtest-c65b04e74d5843b6898b2918c2969d73',
     licence: 'https://creativecommons.org/licenses/by/4.0/', // CC BY 4.0: nêu tên tác giả, nguồn, giấy phép (kèm đường dẫn) và việc đã chỉnh sửa
   };
@@ -94,14 +94,15 @@ function installDiaTangQuet(G) {
       m.needsUpdate = true;
     }
     // đưa tâm đáy về gốc, co cho vừa chiều cao, đặt lên bệ, quay mặt ra cửa
-    const k = CFG.height / size.y;
+    const cao = D.cao > 0 ? D.cao : CFG.height, kq = cao / CFG.height; // D.cao (2026-11-30): toà đang thờ tượng chỉ định chiều cao tượng (khám của tháp chín tầng chỉ cao 2 m); kq thu quầng sáng theo
+    const k = cao / size.y;
     const hold = new THREE.Group(); hold.name = 'diaTangQuet';
     root.position.x -= c.x; root.position.y -= box.min.y; root.position.z -= c.z;
     hold.add(root); hold.scale.setScalar(k);
     const p0 = toW(CFG.x, CFG.y, CFG.z); hold.position.set(p0[0], p0[1], p0[2]); hold.rotation.y = seat.yaw + CFG.yaw;
     G.scene.add(hold); hold.updateMatrixWorld(true);
     const pv = root.localToWorld(new THREE.Vector3(CFG.pearl[0], CFG.pearl[1], CFG.pearl[2])); // root giữ hệ của file (đã chuẩn hoá cao 1)
-    const pq = D.glows && D.glows[0], hq = D.hallGlow, hg = CFG.hallGlow, hp = toW(0, hg.y, hg.z);
+    const pq = D.glows && D.glows[0], hq = D.hallGlow, hg = { y: CFG.hallGlow.y, z: CFG.hallGlow.z * kq, r: CFG.hallGlow.r * kq, c: CFG.hallGlow.c }, hp = toW(0, hg.y, hg.z);
     const old = st.children.slice();
     S.mesh = hold; S.tris = Math.round(tris);
     S.show = (scan) => { // true: mô hình tải về; false: tượng dựng bằng mã (để so sánh / gỡ lỗi)

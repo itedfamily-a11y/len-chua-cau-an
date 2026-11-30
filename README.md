@@ -35,18 +35,18 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giảm số mặt, cắt phần nền, thu nhỏ ảnh bề mặt và chỉnh vật liệu),
   lưu thành hai bản trong `assets/mo-hinh/`: `quan-am-but-thap-4k.glb` (3,6 MB, máy tính) và `quan-am-but-thap.glb` (1,9 MB, điện thoại);
   game chỉ tải một bản, khi người chơi tới gần; thiếu file hoặc tải lỗi thì game dùng tượng dựng bằng mã.
-  Tượng Địa Tạng Vương Bồ Tát ở Điện Địa Tạng là mô hình
+  Tượng Địa Tạng Vương Bồ Tát ở Tháp Địa Tạng là mô hình
   [diZangPuSa_v2022-HiPory-4K-MaterialTest](https://sketchfab.com/3d-models/dizangpusa-v2022-hipory-4k-materialtest-c65b04e74d5843b6898b2918c2969d73) của chiwei,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giảm số mặt, thu nhỏ ảnh bề mặt và chỉnh vật liệu,
   lưu thành `assets/mo-hinh/dia-tang-4k.glb` (4,1 MB, máy tính) và `assets/mo-hinh/dia-tang.glb` (1,1 MB, điện thoại);
   cũng chỉ tải một bản khi người chơi tới gần, lỗi thì giữ tượng dựng bằng mã.
-  Điện Địa Tạng (lầu bát giác ba tầng mái ở giữa vườn Địa Tạng ngoài tường tây, cửa quay ra cổng vườn) dựng từ mô hình
+  Điện Dược Sư (lầu bát giác ba tầng mái trong vườn Dược Sư ngoài cánh tây tường trước, cửa quay về đông; trước ngày 30/11/2026 buổi tối là điện Địa Tạng) dựng từ mô hình
   [Chinese Temple – Sacred Peak Shrine](https://sketchfab.com/3d-models/chinese-temple-sacred-peak-shrine-fe474ef5e0ee4e8d808f6a65516da008) của ARTEL_3D,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giảm số mặt, bỏ tấm trần tầng trệt, mở lan can đầu bốn bậc chính
   và tô lại màu gỗ cổ, ngói xám cho hợp với Tàng Kinh Các,
   lưu thành `assets/mo-hinh/dien-dia-tang.glb` (0,9 MB, máy tính) và `assets/mo-hinh/dien-dia-tang-nhe.glb` (0,5 MB, điện thoại);
   tải sau khi game chạy vài giây, chưa có file hoặc tải lỗi thì game hiện bản dựng tạm bằng khối.
-  Tháp Dược Sư (bảo tháp chín tầng trong vườn Dược Sư ngoài cánh tây tường trước, lối chính quay về đông) là bản quét 3D
+  Tháp Địa Tạng (bảo tháp chín tầng giữa vườn Địa Tạng ngoài tường tây, lối chính quay ra cổng vườn; lúc mới dựng là Tháp Dược Sư) là bản quét 3D
   [Dasheng Tower (大聖塔)](https://sketchfab.com/3d-models/dasheng-tower-a48f83ca59ef4714abb0959c4e0eb578) của Metazeon,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ,
   giảm từ 1 triệu xuống 181 nghìn tam giác, thu nhỏ ảnh bề mặt, dựng ở một nửa cỡ thật: cao 42 m),

@@ -9051,10 +9051,16 @@ function buildHallAltar(G) {
 //    Hai cỡ: dien-dia-tang.glb (140 nghìn mặt, 0,9 MB) và dien-dia-tang-nhe.glb (70 nghìn mặt, 0,5 MB). File nén meshopt, không pháp tuyến (tô phẳng trong shader).
 //  - Trạng thái: W.dienDiaTang = { site, state: 'idle' | 'loading' | 'ready' | 'failed', url, error, tris, credit, show(bool) }.
 // =====================================================================
-function buildDiaTangDien(G, A) {
+// 2026-11-30 (tối), chủ chùa: "Đổi điện địa tạng và điện dược sư cho nhau" → hai TOÀ đổi chỗ cho nhau, mỗi vườn giữ nguyên vị Phật của mình: lầu bát giác này sang
+// vườn Dược Sư làm ĐIỆN DƯỢC SƯ, bảo tháp chín tầng (17-duoc-su-thap.js) sang vườn Địa Tạng làm THÁP ĐỊA TẠNG. Vì thế hàm nhận thêm O (17-dien-phu.js soạn):
+//   O = { id, title, bien (chữ trên biển), ext (tên trong W.ext), fig (hàm dựng tượng bằng mã), solo (true: tượng thành lưới riêng cho bộ tải tượng quét ẩn được),
+//         tiLe (cỡ tượng dựng bằng mã), site: { ox, oz } }. Không có O: Địa Tạng ở chỗ ghi trong DT_SITE như trước. Tên file và tên hàm giữ nguyên cho khỏi xáo trộn.
+function buildDiaTangDien(G, A, O) {
   const { THREE, util: U, scene } = G;
   const W = G.world, col = G.collide, KB = G.build;
   if (!W || !KB || !A || !G.nav || !G.cam) return null;
+  O = O || {};
+  const CHU = O.id || 'dia-tang', TEN = O.title || 'Địa Tạng Vương Bồ Tát', BIEN = O.bien || 'ĐIỆN ĐỊA TẠNG', EXT = O.ext || 'diaTang', FIG = O.fig || A.diaTang, SOLO = O.solo != null ? !!O.solo : true, TL = O.tiLe || 0.6;
   const { C, boxMM, cyl, addSign, glow } = KB;
   const PI = Math.PI;
 
@@ -9069,7 +9075,7 @@ function buildDiaTangDien(G, A) {
   // Đĩa nền thế giới x −35,03…−15,77, z 10,47…29,73. Trước đó (−21,5; −24), không xoay.
   // 2026-11-30 (lần ba), chủ chùa: "Mở 1 khu đất rộng cho Địa Tạng Vương Bồ Tát…" → lầu ra đứng giữa vườn Địa Tạng ngoài tường TÂY (19-dia-tang-vien.js, DT_SITE):
   // tâm (−56; −3,4), mặt chính vẫn quay về ĐÔNG, thẳng trục cổng vườn. Đĩa nền thế giới x −65,63…−46,37, z −13,03…6,23. Không có DT_SITE thì đứng ở góc tây nam như lần hai.
-  const DS = typeof DT_SITE !== 'undefined' ? DT_SITE : null;
+  const DS = O.site || (typeof DT_SITE !== 'undefined' ? DT_SITE : null); // O.site: chỗ đặt do 17-dien-phu.js chỉ định (từ khi hai toà đổi chỗ: DS_SITE.lau)
   const OX = DS ? DS.ox : -25.4, OZ = DS ? DS.oz : 20.1, YAW = PI / 2, FY = 1.365, RD = 9.63, CAO = 15;
   const fr = A.frame(OX, OZ, YAW);
   const wx = (x, z) => fr.X(x, z), wz = (x, z) => fr.Z(x, z);   // điểm cục bộ → thế giới
@@ -9130,23 +9136,26 @@ function buildDiaTangDien(G, A) {
   boxMM(T.F, -0.9, FY + 0.012, TF, 0.9, FY + 0.03, 4.3, maroon);              // thảm đỏ từ bàn thờ ra tới ngưỡng cửa chính
   A.cushion(T, 0, FY, C1, true); A.cushion(T, -1.7, FY, C1); A.cushion(T, 1.7, FY, C1); A.cushion(T, 0, FY, C2);
   // tượng dựng bằng mã (dự phòng) thành mesh riêng để 17-dia-tang-quet.js ẩn được; quầng minh châu của tượng và quầng sáng lớn của điện đi theo W.ext.diaTang
-  const sy = FY + PH + 0.08, solo = { G: U.batch(), L: U.batch() }, gF = W.glows.length;
-  A.putFigure(solo, A.diaTang, 0, sy, PZC, 0.6);
+  const sy = FY + PH + 0.08, solo = SOLO ? { G: U.batch(), L: U.batch() } : null, gF = W.glows.length; // không solo (Phật Dược Sư: không có tượng quét): tượng gom chung lưới với nội thất
+  A.putFigure(solo || T, FIG, 0, sy, PZC, TL);
   const figGlows = W.glows.slice(gF);
   glow(0, sy + 1.8, PZC + 0.3, 3.0, [1.0, 0.78, 0.36], false);
   const hallGlow = W.glows[W.glows.length - 1];
   A.flush(T, fr); A.toWorldFx(fr, g0, s0);
-  const tuong = new THREE.Group(); tuong.name = 'dienPhu:dia-tang';
-  for (const [B, mat, o] of [[solo.G, G.mats.gold, { cast: false, receive: true }], [solo.L, G.mats.lantern, { cast: false, receive: false }]]) {
-    if (!B.list.length) continue;
-    for (const g of B.list) g.applyMatrix4(fr.mat);
-    const m = B.mesh(mat, o); m.name = 'dienPhu:dia-tang'; tuong.add(m);
+  const tuong = new THREE.Group(); tuong.name = 'dienPhu:' + CHU;
+  if (solo) {
+    for (const [B, mat, o] of [[solo.G, G.mats.gold, { cast: false, receive: true }], [solo.L, G.mats.lantern, { cast: false, receive: false }]]) {
+      if (!B.list.length) continue;
+      for (const g of B.list) g.applyMatrix4(fr.mat);
+      const m = B.mesh(mat, o); m.name = 'dienPhu:' + CHU; tuong.add(m);
+    }
+    scene.add(tuong);
   }
-  scene.add(tuong);
   const alt = { x: wx(0, PZC), z: wz(0, PZC) };
   W.ext = W.ext || {};
-  const D = (W.ext.diaTang = { statue: tuong, hall: 'dia-tang', seat: { x: alt.x, y: sy, z: alt.z, yaw: fr.yaw }, glows: figGlows, hallGlow, credit: null, creditHall: null }); // glows, hallGlow: toạ độ thế giới (toWorldFx đã đổi)
-  addSign(['ĐIỆN ĐỊA TẠNG'], 2.3, 0.52, wx(0, 3.5), 6.62, wz(0, 3.5), YAW, { ppu: 260 }); // biển treo trên vách mặt chính của tầng hai (mặt vách ở z 3,3…3,4, đo bằng soi.mjs), trên tay vịn ban công (y 6,12), dưới diềm mái giữa (7,18): không che tượng khi nhìn qua cửa
+  const seat = { x: alt.x, y: sy, z: alt.z, yaw: fr.yaw };
+  const D = (W.ext[EXT] = SOLO ? { statue: tuong, hall: CHU, seat, glows: figGlows, hallGlow, credit: null, creditHall: null } : Object.assign(W.ext[EXT] || {}, { hall: CHU, seat, creditHall: null })); // glows, hallGlow: toạ độ thế giới (toWorldFx đã đổi)
+  addSign([BIEN], 2.3, 0.52, wx(0, 3.5), 6.62, wz(0, 3.5), YAW, { ppu: 260 }); // biển treo trên vách mặt chính của tầng hai (mặt vách ở z 3,3…3,4, đo bằng soi.mjs), trên tay vịn ban công (y 6,12), dưới diềm mái giữa (7,18): không che tượng khi nhìn qua cửa
 
   // ---------- nút dẫn đường (17-dien-phu.js thêm vào đồ thị) và chỗ đứng cho khách ----------
   // Tên nút theo hướng thế giới của chỗ đặt hiện nay (mặt chính quay đông): dtdDong = chân bậc trước, dtdTay = chân bậc sau (sát tường tây), dtdBac / dtdNam = chân hai bậc
@@ -9156,12 +9165,12 @@ function buildDiaTangDien(G, A) {
   const nodes = [
     N(0, 9.3, 'dtdDong'), N(0, -9.3, 'dtdTay'), N(9.9, 0, 'dtdBac'), N(-9.9, 0, 'dtdNam'),
     N(7.4, 7.4, 'dtdDB'), N(-7.4, 7.4, 'dtdDN'), N(7.4, -7.4, 'dtdTB'), N(-7.4, -7.4, 'dtdTN'),
-    N(0, 5.3, 'dia-tangDoor'), N(0, -5.3), N(5.9, 0), N(-5.9, 0),                                   // bốn thềm, giữa đầu bậc và cửa
-    N(0, 3.7), N(0, (C1 + C2) / 2, 'dia-tangIn'), N(-2.9, 0.4), N(2.9, 0.4), N(0, -3.95), // trong lầu: sau cửa chính, giữa hai hàng bồ đoàn, hai bên bàn thờ, sau bệ tượng (nối ra cửa sau; lối vòng quanh bệ quá sát lan can chéo nên không đặt nút)
+    N(0, 5.3, CHU + 'Door'), N(0, -5.3), N(5.9, 0), N(-5.9, 0),                                  // bốn thềm, giữa đầu bậc và cửa
+    N(0, 3.7), N(0, (C1 + C2) / 2, CHU + 'In'), N(-2.9, 0.4), N(2.9, 0.4), N(0, -3.95), // trong lầu: sau cửa chính, giữa hai hàng bồ đoàn, hai bên bàn thờ, sau bệ tượng (nối ra cửa sau; lối vòng quanh bệ quá sát lan can chéo nên không đặt nút)
   ].filter((n) => !col.hit(n.x, n.z, 0.5));
   const spots = [[-1.7, C1], [1.7, C1], [0, C2]].map(([x, z]) => ({ x: wx(x, z), z: wz(x, z), yaw: U.yawTo(wx(x, z), wz(x, z), alt.x, alt.z) }));
   const h = {
-    id: 'dia-tang', title: 'Địa Tạng Vương Bồ Tát', extra: [], lamp: [wx(0, 0.8), FY + 3.3, wz(0, 0.8)], lampK: 0.9, // đèn điểm dùng chung của 17: giữa lòng lầu, dưới sàn tầng hai
+    id: CHU, title: TEN, extra: [], lamp: [wx(0, 0.8), FY + 3.3, wz(0, 0.8)], lampK: 0.9, // đèn điểm dùng chung của 17: giữa lòng lầu, dưới sàn tầng hai
     cushion: { x: wx(0, C1), z: wz(0, C1), y: FY + 0.16, yaw: U.yawTo(wx(0, C1), wz(0, C1), alt.x, alt.z) }, altar: alt,
     front: { x: wx(0, 6.3), z: wz(0, 6.3) },                                                            // điểm "Lễ Địa Tạng": trên thềm trước cửa chính, ngay đầu bậc (bán kính 2,4 m phủ tới chân bậc). Không đặt dưới sân: ở đó vòng này chồng lên vòng "Xin quẻ đầu năm" cách 3,8 m
     nodes, spots,
@@ -9203,7 +9212,7 @@ function buildDiaTangDien(G, A) {
     href: 'https://sketchfab.com/3d-models/chinese-temple-sacred-peak-shrine-fe474ef5e0ee4e8d808f6a65516da008',
     licence: 'https://creativecommons.org/licenses/by/4.0/',
   };
-  const V = (W.dienDiaTang = { site: SITE, state: 'idle', url: SITE.url, error: null, tris: 0, tries: 0, next: 2.5, credit: CREDIT, mesh: null, standIn, show: null, heightAt: caoNen });
+  const V = (W.dienDiaTang = W.lauBatGiac = { chu: CHU, site: SITE, state: 'idle', url: SITE.url, error: null, tris: 0, tries: 0, next: 2.5, credit: CREDIT, mesh: null, standIn, show: null, heightAt: caoNen });
   let Loader = null, Decoder = null, now = 0;
   const pickUrl = () => {
     const lowSaved = (() => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; })();
@@ -9253,7 +9262,7 @@ function buildDiaTangDien(G, A) {
     } catch (e) {
       V.error = (e && e.message) || String(e);
       if (V.tries < 2) { V.state = 'idle'; V.next = now + 45; }
-      else { V.state = 'failed'; console.warn('[Điện Địa Tạng] không tải được mô hình toà điện — giữ bản dựng tạm: ' + V.error); }
+      else { V.state = 'failed'; console.warn('[lầu bát giác, ' + TEN + '] không tải được mô hình toà điện — giữ bản dựng tạm: ' + V.error); }
     }
   }
   G.onUpdate((dt, t) => {
@@ -9308,7 +9317,7 @@ function installDiaTangQuet(G) {
     retryAfter: 45,           // giây
   };
   const CREDIT = {
-    text: 'Tượng trong điện là mô hình 3D "diZangPuSa_v2022-HiPory-4K-MaterialTest" của chiwei trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, thu nhỏ ảnh bề mặt, chỉnh vật liệu).',
+    text: 'Tượng Bồ Tát Địa Tạng là mô hình 3D "diZangPuSa_v2022-HiPory-4K-MaterialTest" của chiwei trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, thu nhỏ ảnh bề mặt, chỉnh vật liệu).',
     href: 'https://sketchfab.com/3d-models/dizangpusa-v2022-hipory-4k-materialtest-c65b04e74d5843b6898b2918c2969d73',
     licence: 'https://creativecommons.org/licenses/by/4.0/', // CC BY 4.0: nêu tên tác giả, nguồn, giấy phép (kèm đường dẫn) và việc đã chỉnh sửa
   };
@@ -9364,14 +9373,15 @@ function installDiaTangQuet(G) {
       m.needsUpdate = true;
     }
     // đưa tâm đáy về gốc, co cho vừa chiều cao, đặt lên bệ, quay mặt ra cửa
-    const k = CFG.height / size.y;
+    const cao = D.cao > 0 ? D.cao : CFG.height, kq = cao / CFG.height; // D.cao (2026-11-30): toà đang thờ tượng chỉ định chiều cao tượng (khám của tháp chín tầng chỉ cao 2 m); kq thu quầng sáng theo
+    const k = cao / size.y;
     const hold = new THREE.Group(); hold.name = 'diaTangQuet';
     root.position.x -= c.x; root.position.y -= box.min.y; root.position.z -= c.z;
     hold.add(root); hold.scale.setScalar(k);
     const p0 = toW(CFG.x, CFG.y, CFG.z); hold.position.set(p0[0], p0[1], p0[2]); hold.rotation.y = seat.yaw + CFG.yaw;
     G.scene.add(hold); hold.updateMatrixWorld(true);
     const pv = root.localToWorld(new THREE.Vector3(CFG.pearl[0], CFG.pearl[1], CFG.pearl[2])); // root giữ hệ của file (đã chuẩn hoá cao 1)
-    const pq = D.glows && D.glows[0], hq = D.hallGlow, hg = CFG.hallGlow, hp = toW(0, hg.y, hg.z);
+    const pq = D.glows && D.glows[0], hq = D.hallGlow, hg = { y: CFG.hallGlow.y, z: CFG.hallGlow.z * kq, r: CFG.hallGlow.r * kq, c: CFG.hallGlow.c }, hp = toW(0, hg.y, hg.z);
     const old = st.children.slice();
     S.mesh = hold; S.tris = Math.round(tris);
     S.show = (scan) => { // true: mô hình tải về; false: tượng dựng bằng mã (để so sánh / gỡ lỗi)
@@ -9746,9 +9756,19 @@ function buildDienPhu(G) {
   // mặt chính quay về ĐÔNG (cõi Tịnh Lưu Ly của Phật Dược Sư ở phương Đông), tượng lớn hơn (0,8). Không có DS_SITE thì dựng ở chỗ cũ như trước.
   // Cùng ngày, chủ chùa gửi mô hình bảo tháp chín tầng: "thay điện dược sư hiện tại bằng điện này" → khi có DS_SITE.thap và 17-duoc-su-thap.js thì KHÔNG dựng toà điện
   // bằng mã nữa; buildDuocSuThap (gọi dưới chỗ `const built`) dựng tháp, khám thờ, tượng và trả về bản ghi điện 'duoc-su'. Toà dựng bằng mã chỉ còn là dự phòng.
-  const DSH = typeof DS_SITE !== 'undefined' ? DS_SITE.hall : null;
-  const DST = typeof DS_SITE !== 'undefined' && DS_SITE.thap && typeof buildDuocSuThap === 'function';
-  const specs = DST ? [] : [
+  // 2026-11-30 (tối), chủ chùa: "Đổi điện địa tạng và điện dược sư cho nhau" → AI Ở TOÀ NÀO do hai hằng bố cục quyết định: DT_SITE.toa và DS_SITE.toa
+  // ('thap' = bảo tháp chín tầng, 17-duoc-su-thap.js; 'lau' = lầu bát giác, 17-dia-tang-dien.js), chỗ đặt ở DT_SITE[toa] / DS_SITE[toa]. Hiện nay: Địa Tạng ở tháp,
+  // Dược Sư ở lầu. Muốn đổi lại chỉ cần đổi hai chữ ấy trong 19-dia-tang-vien.js và 19-duoc-su-vien.js (hai vườn tự bày lại quanh toà mới).
+  const DTS = typeof DT_SITE !== 'undefined' ? DT_SITE : null, DSS = typeof DS_SITE !== 'undefined' ? DS_SITE : null;
+  const DSH = DSS ? DSS.hall : null;
+  const O_DT = { id: 'dia-tang', title: 'Địa Tạng Vương Bồ Tát', ext: 'diaTang', fig: diaTang, solo: true, bien: 'ĐIỆN ĐỊA TẠNG', bia: ['THÁP ĐỊA TẠNG', 'Địa Tạng Vương Bồ Tát'], tiLeLau: 0.6, tiLeThap: 0.44, cao: 1.7, sang: [1.0, 0.78, 0.36] };
+  const O_DS = { id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', ext: 'duocSu', fig: drugBuddha, solo: false, bien: 'ĐIỆN DƯỢC SƯ', bia: ['THÁP DƯỢC SƯ', 'Dược Sư Lưu Ly Quang Vương Phật'], tiLeLau: 0.78, tiLeThap: 0.55, sang: [0.62, 0.8, 1.0] };
+  const oToa = (kieu) => { for (const [S, o] of [[DTS, O_DT], [DSS, O_DS]]) if (S && S.toa === kieu && S[kieu]) return Object.assign({ site: S[kieu], tiLe: kieu === 'thap' ? o.tiLeThap : o.tiLeLau }, o); return null; };
+  const O_THAP = typeof buildDuocSuThap === 'function' ? oToa('thap') : null;
+  const O_LAU = typeof buildDiaTangDien !== 'function' ? null : oToa('lau') || (DTS && DTS.toa ? null : Object.assign({ site: DTS ? { ox: DTS.ox, oz: DTS.oz } : null, tiLe: 0.6 }, O_DT)); // bố cục cũ không ghi toa: lầu bát giác thờ Địa Tạng như trước
+  const DST = !!(O_THAP && O_THAP.id === 'duoc-su'), DTT = !!(O_THAP && O_THAP.id === 'dia-tang');   // Dược Sư / Địa Tạng đang ở tháp
+  const coDS = DST || !!(O_LAU && O_LAU.id === 'duoc-su');                                             // Dược Sư đã có toà theo mô hình: không dựng toà bằng mã nữa
+  const specs = coDS ? [] : [
     Object.assign({ id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', name: 'ĐIỆN DƯỢC SƯ', deity: drugBuddha },
       DSH ? { x0: DSH.x0, x1: DSH.x1, z0: DSH.z0, z1: DSH.z1, face: 'E', floorH: 0.6, tiers: 2, scale: 0.8, haloY: 2.3, extra: [] }
         : { x0: 11.5, x1: 19.5, z0: -26, z1: -18, face: 'S', floorH: 0.45, tiers: 1, scale: 0.62, haloY: 1.8, extra: [[16.8, -27.4, 'dsBack']] }),
@@ -9767,12 +9787,12 @@ function buildDienPhu(G) {
     try { const hq = buildQuanAmCac(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt }); if (hq) { built.push(hq); hallsLe[hq.id] = hq; } }
     catch (e) { console.error('[Quan Âm Các]', e); if (G.errors) G.errors.push('Quan Âm Các: ' + (e && e.message)); }
   }
-  if (typeof buildDiaTangDien === 'function') { // Điện Địa Tạng mới (17-dia-tang-dien.js): lầu bát giác ba tầng mái theo mô hình 3D; trả về bản ghi điện cùng dạng với dien(). Lỗi thì không có điện này, các điện khác không ảnh hưởng
-    try { const hd = buildDiaTangDien(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, diaTang }); if (hd) { built.push(hd); hallsLe[hd.id] = hd; } }
+  if (O_LAU) { // lầu bát giác (từ tối 2026-11-30 thờ vị nào là do O_LAU). Ghi chú cũ: Điện Địa Tạng mới (17-dia-tang-dien.js): lầu bát giác ba tầng mái theo mô hình 3D; trả về bản ghi điện cùng dạng với dien(). Lỗi thì không có điện này, các điện khác không ảnh hưởng
+    try { const hd = buildDiaTangDien(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, diaTang }, O_LAU); if (hd) { built.push(hd); hallsLe[hd.id] = hd; } }
     catch (e) { console.error('[Điện Địa Tạng]', e); if (G.errors) G.errors.push('Điện Địa Tạng: ' + (e && e.message)); }
   }
-  if (DST) { // Tháp Dược Sư (17-duoc-su-thap.js): bản quét bảo tháp chín tầng; trả về bản ghi điện 'duoc-su'. Lỗi thì không có điện này, các điện khác không ảnh hưởng
-    try { const ht = buildDuocSuThap(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, duocSu: drugBuddha }); if (ht) { built.unshift(ht); hallsLe[ht.id] = ht; } }
+  if (O_THAP) { // bảo tháp chín tầng (17-duoc-su-thap.js): bản quét; trả về bản ghi điện của vị đang ở tháp (O_THAP.id). Lỗi thì không có điện này, các điện khác không ảnh hưởng
+    try { const ht = buildDuocSuThap(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, duocSu: drugBuddha }, O_THAP); if (ht) { built.unshift(ht); hallsLe[ht.id] = ht; } }
     catch (e) { console.error('[Tháp Dược Sư]', e); if (G.errors) G.errors.push('Tháp Dược Sư: ' + (e && e.message)); }
   }
   // độ cao nền: quanh các toà (cầu thang, bệ, sàn)
@@ -9806,7 +9826,7 @@ function buildDienPhu(G) {
     : { short: 'Dược Sư', desc: 'Vào Điện Dược Sư, lễ Phật Dược Sư Lưu Ly Quang Vương', place: 'Điện Dược Sư',
       intro: ['Dược Sư Lưu Ly Quang Vương Phật là vị Phật được nhắc đến trong kinh Dược Sư, gắn với lời nguyện làm vơi bớt bệnh khổ của thân và tâm.', 'Người con Phật thường hướng về Ngài để nuôi lòng thương yêu, biết chăm sóc sức khỏe của mình và của người xung quanh.'],
       wishes: ['Mong người thân mạnh khỏe', 'Mong tâm được an', 'Mong ai đang đau ốm sớm nhẹ bớt'] },
-    'dia-tang': { short: 'Địa Tạng', desc: 'Vào Điện Địa Tạng, lễ Địa Tạng Vương Bồ Tát', place: 'Điện Địa Tạng',
+    'dia-tang': { short: 'Địa Tạng', desc: DTT ? 'Lên thềm Tháp Địa Tạng, lễ Địa Tạng Vương Bồ Tát' : 'Vào Điện Địa Tạng, lễ Địa Tạng Vương Bồ Tát', place: DTT ? 'Tháp Địa Tạng' : 'Điện Địa Tạng',
       intro: ['Địa Tạng Vương Bồ Tát được biết đến với đại nguyện ở lại cùng chúng sinh trong cảnh khổ đau, cho đến khi tất cả được thoát khổ.', 'Nhiều người cũng nhớ đến Ngài khi hướng về ông bà, tổ tiên. Tích trượng và viên minh châu tượng trưng cho sự thức tỉnh và ánh sáng soi đường.'],
       wishes: ['Mong ông bà tổ tiên được an ổn', 'Mong mình biết ơn và sống tử tế', 'Mong ai gặp hoạn nạn sớm qua khó khăn'] },
     'quan-am-cac': { short: 'Quan Âm', desc: 'Vào Quan Âm Các, lễ Quan Thế Âm Bồ Tát', place: 'Quan Âm Các',
@@ -9927,10 +9947,18 @@ function buildDienPhu(G) {
 //  - Trạng thái: W.thapDuocSu = { site, state: 'idle' | 'loading' | 'ready' | 'failed', url, error, tris, credit, show(bool), heightAt(lx, lz) }.
 //    W.ext.duocSu = { creditHall } để bảng Lễ ghi công tác giả (CC BY 4.0) khi mô hình đang hiện.
 // =====================================================================
-function buildDuocSuThap(G, A) {
+// 2026-11-30 (tối), chủ chùa: "Đổi điện địa tạng và điện dược sư cho nhau" → hai TOÀ đổi chỗ cho nhau, mỗi vườn giữ nguyên vị Phật của mình: bảo tháp này sang
+// vườn Địa Tạng làm THÁP ĐỊA TẠNG (trục DT_SITE.thap, (−56; −3,4)), lầu bát giác (17-dia-tang-dien.js) sang vườn Dược Sư làm điện Dược Sư. Hàm nhận thêm O:
+//   O = { id, title, bia (hai dòng chữ trên bia tên), ext (tên trong W.ext), fig (hàm dựng tượng bằng mã), solo (true: tượng thành lưới riêng, W.ext[ext] có statue /
+//         seat / glows / hallGlow / cao cho bộ tải tượng quét 17-dia-tang-quet.js), tiLe (cỡ tượng dựng bằng mã), cao (chiều cao tượng quét cho vừa khám, m),
+//         sang (màu quầng sáng trong khám), site: { ox, oz } }. Không có O: Phật Dược Sư ở DS_SITE.thap như lúc mới dựng. Tên file và tên hàm giữ nguyên.
+function buildDuocSuThap(G, A, O) {
   const { THREE, util: U, scene } = G;
   const W = G.world, col = G.collide, KB = G.build;
-  if (!W || !KB || !A || !G.nav || !G.cam || typeof DS_SITE === 'undefined' || !DS_SITE.thap) return null;
+  O = O || {};
+  const ST = O.site || (typeof DS_SITE !== 'undefined' ? DS_SITE.thap : null);
+  if (!W || !KB || !A || !G.nav || !G.cam || !ST) return null;
+  const CHU = O.id || 'duoc-su', TEN = O.title || 'Dược Sư Lưu Ly Quang Vương Phật', BIA = O.bia || ['THÁP DƯỢC SƯ', 'Dược Sư Lưu Ly Quang Vương Phật'], EXT = O.ext || 'duocSu', FIG = O.fig || A.duocSu, SOLO = !!O.solo;
   const { C, box, boxMM, cyl, addSign, glow } = KB;
   const PI = Math.PI, TAU = PI * 2;
 
@@ -9942,7 +9970,7 @@ function buildDuocSuThap(G, A) {
   // </bảng đo>
 
   // ---------- số đo ----------
-  const OX = DS_SITE.thap.ox, OZ = DS_SITE.thap.oz, CAO = 41.97, RB = 12.87, LUN = 0.06;   // trục tháp; chiều cao file; nửa bề ngang file; file chìm 6 cm (mép cắt chân nền lởm chởm)
+  const OX = ST.ox, OZ = ST.oz, CAO = 41.97, RB = 12.87, LUN = 0.06;   // trục tháp; chiều cao file; nửa bề ngang file; file chìm 6 cm (mép cắt chân nền lởm chởm)
   const FT = 2.29 - LUN, FH = 2.385 - LUN, RLOI = 5.5;                                       // nền trên, sàn hiên (mặt thế giới); bán kính chặn lòng tháp
   const fe = A.frame(OX, OZ, PI / 2);            // hệ của KHÁM: +z cục bộ = đông (mặt tượng), +x cục bộ = bắc. Nội thất và tượng dựng trong hệ này
   const ex = (z, x = 0) => fe.X(x, z), ez = (z, x = 0) => fe.Z(x, z);   // (z = ra phía đông, x = sang bắc) → thế giới
@@ -9986,21 +10014,34 @@ function buildDuocSuThap(G, A) {
   boxMM(T.S, -KW - 0.1, KY1, KZ0 - 0.05, KW + 0.1, KY1 + 0.06, 5.62, 0x3a1410);                                // trần khám, vươn ra tới sát mép mái
   boxMM(T.S, -KW - 0.06, KY1 - 0.2, KZ1 - 0.04, KW + 0.06, KY1, KZ1 + 0.03, 0x5a2418); boxMM(T.S, -KW + 0.1, KY1 - 0.16, KZ1 + 0.03, KW - 0.1, KY1 - 0.06, KZ1 + 0.045, C.gold); // diềm trước khám
   boxMM(T.S, -0.62, FH, TZC - 0.5, 0.62, FH + 0.12, TZC + 0.5, maroon); boxMM(T.S, -0.66, FH + 0.12, TZC - 0.54, 0.66, FH + 0.16, TZC + 0.54, C.gold); // bệ thấp
-  const sy = FH + 0.16, SS = 0.55;
-  A.putFigure(T, A.duocSu, 0, sy, TZC, SS);
-  glow(0, sy + 1.05, TZC + 0.25, 2.3, [0.62, 0.8, 1.0], false);                                                // quầng lưu ly trong khám
+  const sy = FH + 0.16, SS = O.tiLe || 0.55;
+  const solo = SOLO ? { G: U.batch(), L: U.batch() } : null, gF = W.glows.length;                              // solo: tượng dựng bằng mã thành lưới riêng để bộ tải tượng quét ẩn được
+  A.putFigure(solo || T, FIG, 0, sy, TZC, SS);
+  const figGlows = W.glows.slice(gF);
+  glow(0, sy + 1.05, TZC + 0.25, 2.3, O.sang || [0.62, 0.8, 1.0], false);                                      // quầng sáng trong khám (mặc định: màu lưu ly)
+  const hallGlow = W.glows[W.glows.length - 1];
   boxMM(T.S, -0.6, FT, BZ0, 0.6, FT + BH, BZ1, maroon); boxMM(T.S, -0.64, FT + BH, BZ0 - 0.03, 0.64, FT + BH + 0.05, BZ1 + 0.03, C.gold); boxMM(T.S, -0.5, FT + 0.14, BZ1, 0.5, FT + BH - 0.12, BZ1 + 0.02, C.goldD);
   A.bowlAt(T, 0, FT + BH + 0.05, (BZ0 + BZ1) / 2, 0.9); A.candleAt(T, -0.42, FT + BH + 0.05, (BZ0 + BZ1) / 2); A.candleAt(T, 0.42, FT + BH + 0.05, (BZ0 + BZ1) / 2);
   A.cushion(T, 0, FT, CZ1, true);
   A.flush(T, fe); A.toWorldFx(fe, g0, s0);
   glow(OX, 39.3, OZ, 3.2, [1, 0.82, 0.45], true);                                                              // đốm sáng ở quả cầu vàng trên chóp tháp (đêm tháp chỉ còn là bóng tối, cần một điểm sáng để nhận ra đỉnh)
   const alt = { x: ex(TZC), z: ez(TZC) };
+  const tuong = new THREE.Group(); tuong.name = 'dienPhu:' + CHU;
+  if (solo) {
+    for (const [B, mat, o] of [[solo.G, G.mats.gold, { cast: false, receive: true }], [solo.L, G.mats.lantern, { cast: false, receive: false }]]) {
+      if (!B.list.length) continue;
+      for (const g of B.list) g.applyMatrix4(fe.mat);
+      const m = B.mesh(mat, o); m.name = 'dienPhu:' + CHU; tuong.add(m);
+    }
+    scene.add(tuong);
+  }
   W.ext = W.ext || {};
-  const D = (W.ext.duocSu = { hall: 'duoc-su', seat: { x: alt.x, y: sy, z: alt.z, yaw: fe.yaw }, creditHall: null });
+  const seat = { x: alt.x, y: sy, z: alt.z, yaw: fe.yaw };
+  const D = (W.ext[EXT] = SOLO ? { statue: tuong, hall: CHU, seat, glows: figGlows, hallGlow, credit: null, creditHall: null, cao: O.cao || 1.7 } : Object.assign(W.ext[EXT] || {}, { hall: CHU, seat, creditHall: null })); // cao: tượng quét thu lại cho vừa khám (cao 2,03 m)
   { // bia tên bên chân bậc đông, mặt chữ quay về đông (bản quét không có chỗ phẳng nào trông thấy được để treo biển). Hình ở toạ độ thế giới nên gom riêng một lưới
     const x = OX + 13.4, z = OZ - 6.3, B = U.batch(); // phía bắc trụ Nhật Quang (19-duoc-su-vien.js đặt hai trụ ở z ±3,5)
     box(B, x, 0.2, z, 0.74, 0.4, 2.3, C.stoneD); box(B, x, 1.05, z, 0.32, 1.3, 2.0, C.stone); box(B, x, 1.78, z, 0.52, 0.16, 2.3, C.stoneD);
-    addSign(['THÁP DƯỢC SƯ', 'Dược Sư Lưu Ly Quang Vương Phật'], 1.8, 1.0, x + 0.17, 1.05, z, PI / 2, { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' });
+    addSign(BIA, 1.8, 1.0, x + 0.17, 1.05, z, PI / 2, { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' });
     col.box(x - 0.38, z - 1.16, x + 0.38, z + 1.16, 'stele');
     const m = B.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dst:bia'; scene.add(m);
   }
@@ -10011,12 +10052,12 @@ function buildDuocSuThap(G, A) {
   const NW = (dx, dz, id) => ({ x: OX + dx, z: OZ + dz, id });
   const nodes = [];
   for (const [cx, cz, ten] of [[1, 0, 'Dong'], [0, 1, 'Nam'], [-1, 0, 'Tay'], [0, -1, 'Bac']]) { nodes.push(NW(cx * 13.45, cz * 13.45, 'dst' + ten), NW(cx * 10.4, cz * 10.4, 'dstNghi' + ten), NW(cx * 8.5, cz * 8.5)); }
-  for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU, r = k ? 6.35 : 6.8; nodes.push(NW(Math.cos(a) * r, Math.sin(a) * r, k === 0 ? 'duoc-suDoor' : undefined)); } // nút đông lùi ra 6,8: bàn thờ chiếm tới 5,92
-  nodes.push(NW(CZ1 + 0.1, 0.9, 'duoc-suIn'));
+  for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU, r = k ? 6.35 : 6.8; nodes.push(NW(Math.cos(a) * r, Math.sin(a) * r, k === 0 ? CHU + 'Door' : undefined)); } // nút đông lùi ra 6,8: bàn thờ chiếm tới 5,92
+  nodes.push(NW(CZ1 + 0.1, 0.9, CHU + 'In'));
   const ok = nodes.filter((n) => !col.hit(n.x, n.z, 0.4));
   const spots = [[6.5, -1.0], [6.5, 1.0], [10.4, 0.7]].map(([dx, dz]) => ({ x: OX + dx, z: OZ + dz, yaw: U.yawTo(OX + dx, OZ + dz, alt.x, alt.z) }));
   const h = {
-    id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', extra: [], lamp: [ex(4.7), FH + 1.5, ez(4.7)], lampK: 0.45,                // đèn điểm dùng chung của 17: trong khám, trước tượng
+    id: CHU, title: TEN, extra: [], lamp: [ex(4.7), FH + 1.5, ez(4.7)], lampK: 0.45,                // đèn điểm dùng chung của 17: trong khám, trước tượng
     cushion: { x: ex(CZ1), z: ez(CZ1), y: FT + 0.16, yaw: U.yawTo(ex(CZ1), ez(CZ1), alt.x, alt.z) }, altar: alt,
     front: { x: OX + 13.6, z: OZ },                                                                                                  // điểm "Lễ Dược Sư": dưới sân, ngay chân bậc đông
     nodes: ok, spots,
@@ -10050,11 +10091,11 @@ function buildDuocSuThap(G, A) {
   //  MÔ HÌNH: tải sau khi game chạy; lỗi thì giữ bản tạm
   // =====================================================================
   const CREDIT = {
-    text: 'Tháp Dược Sư là bản quét 3D "Dasheng Tower (大聖塔)" của Metazeon trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ, giảm số mặt, thu nhỏ ảnh bề mặt, dựng ở một nửa cỡ thật).',
+    text: 'Toà tháp là bản quét 3D "Dasheng Tower (大聖塔)" của Metazeon trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ, giảm số mặt, thu nhỏ ảnh bề mặt, dựng ở một nửa cỡ thật).',
     href: 'https://sketchfab.com/3d-models/dasheng-tower-a48f83ca59ef4714abb0959c4e0eb578',
     licence: 'https://creativecommons.org/licenses/by/4.0/',
   };
-  const V = (W.thapDuocSu = { site: SITE, state: 'idle', url: SITE.url, error: null, tris: 0, tries: 0, next: 3.0, credit: CREDIT, mesh: null, standIn, show: null, heightAt: caoNen });
+  const V = (W.thapDuocSu = W.thapChinTang = { chu: CHU, site: SITE, state: 'idle', url: SITE.url, error: null, tris: 0, tries: 0, next: 3.0, credit: CREDIT, mesh: null, standIn, show: null, heightAt: caoNen });
   let Loader = null, Decoder = null, now = 0;
   const pickUrl = () => {
     const lowSaved = (() => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; })();
@@ -10108,7 +10149,7 @@ function buildDuocSuThap(G, A) {
     } catch (e) {
       V.error = (e && e.message) || String(e);
       if (V.tries < 2) { V.state = 'idle'; V.next = now + 45; }
-      else { V.state = 'failed'; console.warn('[Tháp Dược Sư] không tải được mô hình — giữ bản dựng tạm: ' + V.error); }
+      else { V.state = 'failed'; console.warn('[tháp chín tầng, ' + TEN + '] không tải được mô hình — giữ bản dựng tạm: ' + V.error); }
     }
   }
   G.onUpdate((dt, t) => {
@@ -13248,8 +13289,11 @@ function installDenDa(G) {
 //  - Chạy sau Tàng Kinh Các, trước 12-decor-inside.js và 13-scenery.js (99-boot.js): hai nơi ấy đọc vật cản, nút dẫn đường, vùng chừa lúc dựng.
 //  - Trạng thái: W.diaTangVien = { site, inside(x, z), surfaceAt(x, z) → 'stone' | 'grass' | null, lat: { rect, ring } }; cổng: W.congDiaTang (như W.congTKC).
 // =====================================================================
+// 2026-11-30 (tối), chủ chùa: "Đổi điện địa tạng và điện dược sư cho nhau" → hai toà đổi chỗ: vườn này nay có BẢO THÁP chín tầng (17-duoc-su-thap.js) làm Tháp Địa Tạng,
+// lầu bát giác sang vườn Dược Sư. `toa` nói toà nào đứng ở đây ('thap' | 'lau'), 17-dien-phu.js đọc; chỗ đặt ở `thap` / `lau` (cùng một tâm, trên trục cổng).
 const DT_SITE = {
-  ox: -56.0, oz: -3.4,                                   // tâm lầu Địa Tạng: trên trục cổng (z −3,4), bậc chính cách cổng 9 m, vành nền cách tường tây 5,4 m
+  toa: 'thap', thap: { ox: -56.0, oz: -3.4 }, lau: { ox: -56.0, oz: -3.4 },
+  ox: -56.0, oz: -3.4,                                // tâm lầu Địa Tạng: trên trục cổng (z −3,4), bậc chính cách cổng 9 m, vành nền cách tường tây 5,4 m
   court: { x0: -71.0, x1: -36.6, z0: -31.0, z1: 23.0 },  // lòng vườn (mép đông = mặt ngoài tường tây của sân chùa)
   wallX: -71.3, wallZN: -31.3, wallZS: 23.3,             // tim ba bức tường mới (tây, bắc, nam)
   gate: { z0: -6.42, z1: -0.38 },                        // khoảng trống trên tường tây x −36,3 = bề ngang nền đá của cổng ba gian; cùng z với TKC_SITE.gate
@@ -13263,6 +13307,7 @@ function buildDiaTangVien(G) {
   const { C, BOX, box, boxMM, cyl, lathe, addSign, glow } = GB;
   const PI = Math.PI, TAU = PI * 2, T = DT_SITE, CT = T.court, CX = T.ox, CZ = T.oz;
   const PZ = 19.2;                                       // z của đài Minh Châu và lối ngang phía nam
+  const THAP = T.toa === 'thap' && typeof buildDuocSuThap === 'function', RS = 14.4; // có bảo tháp chín tầng đứng giữa vườn (chân bốn bậc cách trục 12,75 m): sân lát tròn bán kính RS thay vòng lối nhiễu của lầu bát giác
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[vườn Địa Tạng]', name, e); if (G.errors) G.errors.push('Vườn Địa Tạng/' + name + ': ' + (e && e.message)); } };
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const LAT = { rect: [], ring: [] };
@@ -13287,12 +13332,15 @@ function buildDiaTangVien(G) {
     const N = (x, z, id) => G.nav.add(x, z, 'dtv' + id);
     N(-34.4, CZ, 'CongTrong'); N(-38.6, CZ, 'CongNgoai'); N(-42.6, CZ, 'Loi');
     N(-41.4, -9.4, 'DongBac'); N(-41.4, 3.2, 'DongNam');                                                          // hai thảm cỏ cạnh cổng
-    N(-47.6, -11.8, 'VongDB'); N(-47.6, 5.0, 'VongDN'); N(-64.4, -11.8, 'VongTB'); N(-64.4, 5.0, 'VongTN');       // lối nhiễu quanh lầu (bán kính 11)
-    N(CX, -14.6, 'VongBac'); N(CX, 7.8, 'VongNam'); N(-67.2, CZ, 'VongTay');
+    if (THAP) { for (let k = 1; k < 8; k++) { const a = (k / 8) * TAU, r = k === 4 ? RS : RS + 0.3; N(CX + Math.cos(a) * r, CZ + Math.sin(a) * r, 'Thap' + k); } } // quanh chân tháp: bảy nút trên sân lát (phía đông là nút Loi trên lối chính)
+    else {
+      N(-47.6, -11.8, 'VongDB'); N(-47.6, 5.0, 'VongDN'); N(-64.4, -11.8, 'VongTB'); N(-64.4, 5.0, 'VongTN');     // lối nhiễu quanh lầu (bán kính 11)
+      N(CX, -14.6, 'VongBac'); N(CX, 7.8, 'VongNam'); N(-67.2, CZ, 'VongTay');
+    }
     N(CX, -23.6, 'Bia'); N(-47.6, -23.6, 'DaiDen'); N(-65.8, -23.6, 'TayBac'); N(-50.6, -19.2, 'BacDong'); N(-62.0, -19.2, 'BacTay');
     N(CX, 12.4, 'LucDao'); N(CX - 2.5, PZ - 1.0, 'ChauTay'); N(CX + 2.5, PZ - 1.0, 'ChauDong'); N(-48.6, PZ, 'Hong'); N(-43.6, PZ, 'HongTrong'); N(-63.2, PZ, 'TayNam');
     N(-49.6, 11.6, 'NamDong'); N(-63.0, 11.6, 'NamTay');
-    W.places.push({ label: 'Vườn Địa Tạng', desc: 'Khu vườn phía tây quanh lầu Địa Tạng, qua cổng ba gian trên tường tây sân trước', icon: 'gate', x: -40.4, z: CZ },
+    W.places.push({ label: 'Vườn Địa Tạng', desc: 'Khu vườn phía tây quanh ' + (THAP ? 'Tháp' : 'lầu') + ' Địa Tạng, qua cổng ba gian trên tường tây sân trước', icon: 'gate', x: -40.4, z: CZ },
       { label: 'Bia Đại Nguyện', desc: 'Hai câu đại nguyện của Bồ Tát Địa Tạng, trước dãy non bộ chín ngọn', icon: 'lotus', x: CX, z: -23.6 },
       { label: 'Đài Minh Châu', desc: 'Viên ngọc sáng trên đài sen, cuối lối sáu trụ đèn Lục Đạo', icon: 'lantern', x: CX, z: PZ - 2.3 },
       { label: 'Đài đèn tưởng niệm', desc: 'Những ngọn đèn nhỏ tưởng nhớ ông bà, người đi trước', icon: 'lantern', x: -47.4, z: -23.6 },
@@ -13342,7 +13390,8 @@ function buildDiaTangVien(G) {
       LAT.ring.push([cx, cz, r0, r1]);
     };
     rect(-46.7, CZ - 2.2, -37.15, CZ + 2.2);            // lối chính: cổng → bậc chính của lầu
-    ring(CX, CZ, 9.3, 12.6, 72);                        // lối nhiễu quanh lầu (đĩa nền của lầu bán kính 9,63)
+    if (THAP) ring(CX, CZ, 0, RS, 72);                  // sân lát tròn quanh chân tháp (chân bốn bậc ở bán kính 12,75)
+    else ring(CX, CZ, 9.3, 12.6, 72);                   // lối nhiễu quanh lầu (đĩa nền của lầu bán kính 9,63)
     rect(CX - 1.5, -22.1, CX + 1.5, CZ - 12.3);         // lối bắc → sân bia
     rect(-67.0, -25.2, -45.9, -22.0);                   // sân bia: ghế đá phía tây … đài đèn phía đông
     rect(CX - 1.5, CZ + 12.3, CX + 1.5, PZ - 3.0);      // lối Lục Đạo
@@ -13419,7 +13468,7 @@ function buildDiaTangVien(G) {
   // ---------- Trục chính: đôi đèn đá sau cổng, bia tên vườn, hai cây tán tròn ----------
   safe('trục chính', () => {
     for (const s of [-1, 1]) denDa(-39.7, CZ + s * 3.0);
-    bia(-43.6, CZ + 4.7, 'dong', 1.7, 1.4, ['VƯỜN ĐỊA TẠNG', 'Đại nguyện · Hiếu hạnh', 'Tưởng niệm'], 1.5, 1.2); // bên trái lối vào, mặt chữ quay ra cổng
+    bia(THAP ? -39.6 : -43.6, CZ + (THAP ? 5.6 : 4.7), 'dong', 1.7, 1.4, ['VƯỜN ĐỊA TẠNG', 'Đại nguyện · Hiếu hạnh', 'Tưởng niệm'], 1.5, 1.2); // bên trái lối vào, mặt chữ quay ra cổng (có tháp thì lùi ra khỏi chân nền tháp)
     cayTron(-41.6, -13.2, 1.0); cayTron(-41.4, 7.4, 1.04);
   });
 
@@ -13606,8 +13655,11 @@ function buildDiaTangVien(G) {
 // =====================================================================
 // 2026-11-30 (cùng ngày, chủ chùa gửi mô hình bảo tháp chín tầng: "thay điện dược sư hiện tại bằng điện này"): toà điện dựng bằng mã nhường chỗ cho THÁP DƯỢC SƯ
 // (17-duoc-su-thap.js, DS_SITE.thap). Chân tháp rộng 25,5 m nên vườn nới về tây 8 m (tường tây x −52,3 → −60,3); đường làng và con diều phía tây lùi theo (13-scenery.js).
+// 2026-11-30 (tối), chủ chùa: "Đổi điện địa tạng và điện dược sư cho nhau" → hai toà đổi chỗ: vườn này nay có LẦU BÁT GIÁC (17-dia-tang-dien.js) làm điện Dược Sư,
+// bảo tháp sang vườn Địa Tạng. `toa` nói toà nào đứng ở đây ('lau' | 'thap'), 17-dien-phu.js đọc; chỗ đặt ở `lau` / `thap`. Tường tây giữ ở x −60,3.
 const DS_SITE = {
-  thap: { ox: -44.6, oz: 53.0 },                          // trục Tháp Dược Sư (17-duoc-su-thap.js): chân bậc đông ở x −31,85, chân bậc tây ở x −57,35
+  toa: 'lau', lau: { ox: -44.6, oz: 53.0 },               // tâm lầu bát giác (đĩa nền bán kính 9,63; mặt chính quay về đông, bậc chính nhìn ra đài đèn)
+  thap: { ox: -44.6, oz: 53.0 },                          // trục bảo tháp chín tầng nếu đổi lại (17-duoc-su-thap.js): chân bậc đông ở x −31,85, chân bậc tây ở x −57,35
   hall: { x0: -46.5, x1: -37.0, z0: 47.25, z1: 58.75 },   // toà điện dựng bằng mã (chỉ dùng khi không có 17-duoc-su-thap.js): sâu 9,5 m (x), rộng 11,5 m (z); mặt chính ở mép x1, quay về đông
   court: { x0: -60.0, x1: -14.2, z0: 31.3, z1: 74.0 },    // lòng vườn (45,8 × 42,7 m)
   wallXW: -60.3, wallXE: -13.9, wallZS: 74.3,             // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 và đoạn nối x −60,3…−36,6
@@ -13623,7 +13675,9 @@ function buildDuocSuVien(G) {
   const GX = (T.gate.x0 + T.gate.x1) / 2, GZ = 31;          // tâm cổng
   const HX = GX, HZ = (HL.z0 + HL.z1) / 2, RL = 7.3;         // sân tròn: tâm (trên trục cổng và trục điện), bán kính
   const BZ = 62.9;                                           // z của bia
-  const TH = typeof buildDuocSuThap === 'function' && T.thap ? T.thap : null, TR0 = 14.4; // Tháp Dược Sư (17-duoc-su-thap.js) và bán kính sân lát quanh chân tháp
+  // toà theo mô hình đang đứng trong vườn: 'thap' (bảo tháp chín tầng) hoặc 'lau' (lầu bát giác); TH = chỗ đặt, TR0 = bán kính sân lát quanh chân toà
+  const KIEU = T.toa === 'thap' && typeof buildDuocSuThap === 'function' && T.thap ? 'thap' : T.toa === 'lau' && typeof buildDiaTangDien === 'function' && T.lau ? 'lau' : null;
+  const TH = KIEU ? T[KIEU] : null, LA_THAP = KIEU === 'thap', TR0 = LA_THAP ? 14.4 : 12.6;
   const LAM = 0x8fc4ff, LAMG = [0.5, 0.72, 1.0];             // màu lưu ly: hộp đèn và quầng sáng
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[vườn Dược Sư]', name, e); if (G.errors) G.errors.push('Vườn Dược Sư/' + name + ': ' + (e && e.message)); } };
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
@@ -13654,9 +13708,9 @@ function buildDuocSuVien(G) {
     N(GX, 61.0, 'Bia'); N(GX + 3.5, 61.2, 'ThuocDau'); N(GX + 4.6, 65.3, 'Thuoc1'); N(GX + 2.0, 68.4, 'Thuoc2'); N(GX - 0.2, 68.0, 'Gieng');
     N(-30.5, 37.5, 'BacGiua'); N(-43.0, 36.5, 'TayBac'); N(-33.0, 68.6, 'NamGiua'); N(-44.0, 69.6, 'TayNam');
     if (TH) { // quanh chân tháp: bảy nút trên sân lát (bán kính 14,7; phía đông là nút SanTay của sân đài đèn), nối với chân bốn bậc của tháp
-      for (let k = 1; k < 8; k++) { const a = (k / 8) * TAU, r = k === 4 ? 14.5 : 14.7; N(TH.ox + Math.cos(a) * r, TH.oz + Math.sin(a) * r, 'Thap' + k); }
+      for (let k = 1; k < 8; k++) { const a = (k / 8) * TAU, r = TR0 + (k === 4 ? 0.1 : 0.3); N(TH.ox + Math.cos(a) * r, TH.oz + Math.sin(a) * r, 'Thap' + k); }
     } else { N(HL.x0 - 3.0, HZ, 'SauDien'); N(-42.0, HL.z0 - 2.2, 'HoiBac'); N(-42.0, HL.z1 + 2.2, 'HoiNam'); N(HL.x1 + 1.6, HL.z0 - 2.2, 'GocDB'); N(HL.x1 + 1.6, HL.z1 + 2.2, 'GocDN'); }
-    W.places.push({ label: 'Vườn Dược Sư', desc: 'Khu vườn phía tây nam quanh Tháp Dược Sư, qua cổng ba gian trên cánh tây của tường trước', icon: 'gate', x: GX, z: 34.4 },
+    W.places.push({ label: 'Vườn Dược Sư', desc: 'Khu vườn phía tây nam quanh ' + (LA_THAP ? 'Tháp' : 'điện') + ' Dược Sư, qua cổng ba gian trên cánh tây của tường trước', icon: 'gate', x: GX, z: 34.4 },
       { label: 'Đài đèn Dược Sư', desc: 'Cây đèn bảy tầng, bốn mươi chín ngọn, giữa mười hai trụ đèn lưu ly', icon: 'lantern', x: HX, z: HZ - 4.4 },
       { label: 'Bia Tiêu tai Diên thọ', desc: 'Câu niệm danh hiệu Đức Phật Dược Sư', icon: 'lotus', x: GX, z: 61.0 },
       { label: 'Vườn thuốc nam', desc: 'Giếng Lưu Ly và câu “Nam dược trị Nam nhân” của Thiền sư Tuệ Tĩnh', icon: 'lotus', x: GX - 0.2, z: 68.0 });
@@ -13864,7 +13918,7 @@ function buildDuocSuVien(G) {
 
   // ---------- Trước điện: trụ Nhật Quang (bắc, bên trái Phật) và trụ Nguyệt Quang (nam), đôi đèn đá ----------
   safe('nhật quang, nguyệt quang', () => {
-    const px = TH ? TH.ox + 13.6 : HL.x1 + 3.6; // hai bên chân bậc đông của tháp (hoặc trước bậc toà điện dựng bằng mã)
+    const px = TH ? TH.ox + (LA_THAP ? 13.6 : 11.0) : HL.x1 + 3.6; // hai bên chân bậc đông của tháp, hoặc ngoài vành nền của lầu bát giác (bán kính 9,63), hoặc trước bậc toà điện dựng bằng mã
     const DIA = new THREE.CylinderGeometry(0.36, 0.36, 0.06, 22), VANH = new THREE.TorusGeometry(0.43, 0.022, 4, 22); own.push(DIA, VANH);
     [[-1, ['Nhật', 'Quang'], 0xffd66a, [1, 0.82, 0.42], C.gold], [1, ['Nguyệt', 'Quang'], 0xe2ecf8, [0.75, 0.86, 1.0], 0xb9c4d2]].forEach(([s, ten, mau, sang, vien]) => {
       const z = HZ + s * 3.5;
@@ -13933,7 +13987,7 @@ function buildDuocSuVien(G) {
     G.poi.add({ id: 'dsv-bia', label: 'Đọc bia Tiêu tai Diên thọ', icon: 'lotus', x: GX, z: 61.0, r: 2.0, desc: 'Câu niệm danh hiệu Đức Phật Dược Sư',
       onAction: () => bang('Bia Tiêu tai Diên thọ', [
         '“Nam mô Tiêu tai Diên thọ Dược Sư Phật” là câu niệm quen thuộc trong các khoá lễ cầu an. Tiêu tai là mong tai ương qua đi; diên thọ là mong sống lâu, sống khoẻ.',
-        (TH ? 'Tháp Dược Sư mở lối chính về hướng đông, tượng Phật ngồi trong khám ở gian cửa đông' : 'Điện Dược Sư quay mặt về hướng đông') + ': theo kinh, cõi Tịnh Lưu Ly của Ngài ở phương Đông. Hai trụ ' + (TH ? 'dưới chân bậc' : 'trước điện') + ' mang tên Nhật Quang và Nguyệt Quang, hai vị Bồ Tát thường đứng hai bên Ngài.',
+        (LA_THAP ? 'Tháp Dược Sư mở lối chính về hướng đông, tượng Phật ngồi trong khám ở gian cửa đông' : 'Điện Dược Sư quay mặt về hướng đông') + ': theo kinh, cõi Tịnh Lưu Ly của Ngài ở phương Đông. Hai trụ ' + (LA_THAP ? 'dưới chân bậc' : 'trước điện') + ' mang tên Nhật Quang và Nguyệt Quang, hai vị Bồ Tát thường đứng hai bên Ngài.',
         'Lời cầu an là để lòng mình yên và nhớ chăm sóc sức khoẻ cho mình, cho người thân.',
       ]) });
     G.poi.add({ id: 'dsv-thuoc-nam', label: 'Vườn thuốc nam', icon: 'lotus', x: GX - 0.2, z: 68.0, r: 2.0, desc: 'Giếng Lưu Ly và lời của Thiền sư Tuệ Tĩnh',

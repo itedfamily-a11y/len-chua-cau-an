@@ -324,9 +324,19 @@ function buildDienPhu(G) {
   // mặt chính quay về ĐÔNG (cõi Tịnh Lưu Ly của Phật Dược Sư ở phương Đông), tượng lớn hơn (0,8). Không có DS_SITE thì dựng ở chỗ cũ như trước.
   // Cùng ngày, chủ chùa gửi mô hình bảo tháp chín tầng: "thay điện dược sư hiện tại bằng điện này" → khi có DS_SITE.thap và 17-duoc-su-thap.js thì KHÔNG dựng toà điện
   // bằng mã nữa; buildDuocSuThap (gọi dưới chỗ `const built`) dựng tháp, khám thờ, tượng và trả về bản ghi điện 'duoc-su'. Toà dựng bằng mã chỉ còn là dự phòng.
-  const DSH = typeof DS_SITE !== 'undefined' ? DS_SITE.hall : null;
-  const DST = typeof DS_SITE !== 'undefined' && DS_SITE.thap && typeof buildDuocSuThap === 'function';
-  const specs = DST ? [] : [
+  // 2026-11-30 (tối), chủ chùa: "Đổi điện địa tạng và điện dược sư cho nhau" → AI Ở TOÀ NÀO do hai hằng bố cục quyết định: DT_SITE.toa và DS_SITE.toa
+  // ('thap' = bảo tháp chín tầng, 17-duoc-su-thap.js; 'lau' = lầu bát giác, 17-dia-tang-dien.js), chỗ đặt ở DT_SITE[toa] / DS_SITE[toa]. Hiện nay: Địa Tạng ở tháp,
+  // Dược Sư ở lầu. Muốn đổi lại chỉ cần đổi hai chữ ấy trong 19-dia-tang-vien.js và 19-duoc-su-vien.js (hai vườn tự bày lại quanh toà mới).
+  const DTS = typeof DT_SITE !== 'undefined' ? DT_SITE : null, DSS = typeof DS_SITE !== 'undefined' ? DS_SITE : null;
+  const DSH = DSS ? DSS.hall : null;
+  const O_DT = { id: 'dia-tang', title: 'Địa Tạng Vương Bồ Tát', ext: 'diaTang', fig: diaTang, solo: true, bien: 'ĐIỆN ĐỊA TẠNG', bia: ['THÁP ĐỊA TẠNG', 'Địa Tạng Vương Bồ Tát'], tiLeLau: 0.6, tiLeThap: 0.44, cao: 1.7, sang: [1.0, 0.78, 0.36] };
+  const O_DS = { id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', ext: 'duocSu', fig: drugBuddha, solo: false, bien: 'ĐIỆN DƯỢC SƯ', bia: ['THÁP DƯỢC SƯ', 'Dược Sư Lưu Ly Quang Vương Phật'], tiLeLau: 0.78, tiLeThap: 0.55, sang: [0.62, 0.8, 1.0] };
+  const oToa = (kieu) => { for (const [S, o] of [[DTS, O_DT], [DSS, O_DS]]) if (S && S.toa === kieu && S[kieu]) return Object.assign({ site: S[kieu], tiLe: kieu === 'thap' ? o.tiLeThap : o.tiLeLau }, o); return null; };
+  const O_THAP = typeof buildDuocSuThap === 'function' ? oToa('thap') : null;
+  const O_LAU = typeof buildDiaTangDien !== 'function' ? null : oToa('lau') || (DTS && DTS.toa ? null : Object.assign({ site: DTS ? { ox: DTS.ox, oz: DTS.oz } : null, tiLe: 0.6 }, O_DT)); // bố cục cũ không ghi toa: lầu bát giác thờ Địa Tạng như trước
+  const DST = !!(O_THAP && O_THAP.id === 'duoc-su'), DTT = !!(O_THAP && O_THAP.id === 'dia-tang');   // Dược Sư / Địa Tạng đang ở tháp
+  const coDS = DST || !!(O_LAU && O_LAU.id === 'duoc-su');                                             // Dược Sư đã có toà theo mô hình: không dựng toà bằng mã nữa
+  const specs = coDS ? [] : [
     Object.assign({ id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', name: 'ĐIỆN DƯỢC SƯ', deity: drugBuddha },
       DSH ? { x0: DSH.x0, x1: DSH.x1, z0: DSH.z0, z1: DSH.z1, face: 'E', floorH: 0.6, tiers: 2, scale: 0.8, haloY: 2.3, extra: [] }
         : { x0: 11.5, x1: 19.5, z0: -26, z1: -18, face: 'S', floorH: 0.45, tiers: 1, scale: 0.62, haloY: 1.8, extra: [[16.8, -27.4, 'dsBack']] }),
@@ -345,12 +355,12 @@ function buildDienPhu(G) {
     try { const hq = buildQuanAmCac(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt }); if (hq) { built.push(hq); hallsLe[hq.id] = hq; } }
     catch (e) { console.error('[Quan Âm Các]', e); if (G.errors) G.errors.push('Quan Âm Các: ' + (e && e.message)); }
   }
-  if (typeof buildDiaTangDien === 'function') { // Điện Địa Tạng mới (17-dia-tang-dien.js): lầu bát giác ba tầng mái theo mô hình 3D; trả về bản ghi điện cùng dạng với dien(). Lỗi thì không có điện này, các điện khác không ảnh hưởng
-    try { const hd = buildDiaTangDien(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, diaTang }); if (hd) { built.push(hd); hallsLe[hd.id] = hd; } }
+  if (O_LAU) { // lầu bát giác (từ tối 2026-11-30 thờ vị nào là do O_LAU). Ghi chú cũ: Điện Địa Tạng mới (17-dia-tang-dien.js): lầu bát giác ba tầng mái theo mô hình 3D; trả về bản ghi điện cùng dạng với dien(). Lỗi thì không có điện này, các điện khác không ảnh hưởng
+    try { const hd = buildDiaTangDien(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, diaTang }, O_LAU); if (hd) { built.push(hd); hallsLe[hd.id] = hd; } }
     catch (e) { console.error('[Điện Địa Tạng]', e); if (G.errors) G.errors.push('Điện Địa Tạng: ' + (e && e.message)); }
   }
-  if (DST) { // Tháp Dược Sư (17-duoc-su-thap.js): bản quét bảo tháp chín tầng; trả về bản ghi điện 'duoc-su'. Lỗi thì không có điện này, các điện khác không ảnh hưởng
-    try { const ht = buildDuocSuThap(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, duocSu: drugBuddha }); if (ht) { built.unshift(ht); hallsLe[ht.id] = ht; } }
+  if (O_THAP) { // bảo tháp chín tầng (17-duoc-su-thap.js): bản quét; trả về bản ghi điện của vị đang ở tháp (O_THAP.id). Lỗi thì không có điện này, các điện khác không ảnh hưởng
+    try { const ht = buildDuocSuThap(G, { frame, locals, flush, toWorldFx, floors, cushion, bowlAt, candleAt, vaseAt, putFigure, duocSu: drugBuddha }, O_THAP); if (ht) { built.unshift(ht); hallsLe[ht.id] = ht; } }
     catch (e) { console.error('[Tháp Dược Sư]', e); if (G.errors) G.errors.push('Tháp Dược Sư: ' + (e && e.message)); }
   }
   // độ cao nền: quanh các toà (cầu thang, bệ, sàn)
@@ -384,7 +394,7 @@ function buildDienPhu(G) {
     : { short: 'Dược Sư', desc: 'Vào Điện Dược Sư, lễ Phật Dược Sư Lưu Ly Quang Vương', place: 'Điện Dược Sư',
       intro: ['Dược Sư Lưu Ly Quang Vương Phật là vị Phật được nhắc đến trong kinh Dược Sư, gắn với lời nguyện làm vơi bớt bệnh khổ của thân và tâm.', 'Người con Phật thường hướng về Ngài để nuôi lòng thương yêu, biết chăm sóc sức khỏe của mình và của người xung quanh.'],
       wishes: ['Mong người thân mạnh khỏe', 'Mong tâm được an', 'Mong ai đang đau ốm sớm nhẹ bớt'] },
-    'dia-tang': { short: 'Địa Tạng', desc: 'Vào Điện Địa Tạng, lễ Địa Tạng Vương Bồ Tát', place: 'Điện Địa Tạng',
+    'dia-tang': { short: 'Địa Tạng', desc: DTT ? 'Lên thềm Tháp Địa Tạng, lễ Địa Tạng Vương Bồ Tát' : 'Vào Điện Địa Tạng, lễ Địa Tạng Vương Bồ Tát', place: DTT ? 'Tháp Địa Tạng' : 'Điện Địa Tạng',
       intro: ['Địa Tạng Vương Bồ Tát được biết đến với đại nguyện ở lại cùng chúng sinh trong cảnh khổ đau, cho đến khi tất cả được thoát khổ.', 'Nhiều người cũng nhớ đến Ngài khi hướng về ông bà, tổ tiên. Tích trượng và viên minh châu tượng trưng cho sự thức tỉnh và ánh sáng soi đường.'],
       wishes: ['Mong ông bà tổ tiên được an ổn', 'Mong mình biết ơn và sống tử tế', 'Mong ai gặp hoạn nạn sớm qua khó khăn'] },
     'quan-am-cac': { short: 'Quan Âm', desc: 'Vào Quan Âm Các, lễ Quan Thế Âm Bồ Tát', place: 'Quan Âm Các',

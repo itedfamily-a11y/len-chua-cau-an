@@ -141,7 +141,9 @@ function buildScenery(G) {
     [7, 31.3, 38.25, 32.95], [-38.25, 31.3, -7, 32.95], [-9, 28.5, 9, 34.5], // hai cánh cổng (2026-11-26: tường trước kéo dài tới ±36,3) và sân trước cổng
   ]; // dải đi bộ 1,65 m sát tường ngoài phải để trống (v4: tường sau ở z −118; v5: vườn sau chùa)
   const TK = typeof TKC_SITE !== 'undefined' ? TKC_SITE.keep : null;
-  const inTK = (x, z, r = 0) => !!TK && x > TK.x0 - r && x < TK.x1 + r && z > TK.z0 - r && z < TK.z1 + r;
+  const DTK = typeof DT_SITE !== 'undefined' ? DT_SITE.keep : null; // 2026-11-30: vườn Địa Tạng phía tây (19-dia-tang-vien.js): chừa y như sân Tàng Kinh Các
+  const inK = (K, x, z, r) => !!K && x > K.x0 - r && x < K.x1 + r && z > K.z0 - r && z < K.z1 + r;
+  const inTK = (x, z, r = 0) => inK(TK, x, z, r) || inK(DTK, x, z, r);
   function canPlace(x, z, r) {
     if (col.hit(x, z, r)) return false;
     if (Math.abs(x) < 2.6 + r && z > 28 && z < 80) return false;                                  // lối vào chùa
@@ -329,9 +331,9 @@ function buildScenery(G) {
   // =====================================================================
   const RIVER = [];  // mẫu dọc dòng: {x,z,nx,nz,hw,lv}
   const EXC = [], BOATS = [];    // vùng cấm dựng ruộng: hình tròn {x,z,r}
-  if (TK) for (let x = TK.x0 + 6; x < TK.x1 + 6; x += 12) for (let z = TK.z0 + 6; z < TK.z1 + 6; z += 12) EXC.push({ x: Math.min(x, TK.x1 - 6), z: Math.min(z, TK.z1 - 6), r: 9 }); // 2026-11-27: sân Tàng Kinh Các nằm ngoài tầm canPlace của ruộng xa nên phủ bằng các hình tròn
+  for (const K of [TK, DTK]) if (K) for (let x = K.x0 + 6; x < K.x1 + 6; x += 12) for (let z = K.z0 + 6; z < K.z1 + 6; z += 12) EXC.push({ x: Math.min(x, K.x1 - 6), z: Math.min(z, K.z1 - 6), r: 9 }); // (2026-11-30: thêm vườn Địa Tạng phía tây) // 2026-11-27: sân Tàng Kinh Các nằm ngoài tầm canPlace của ruộng xa nên phủ bằng các hình tròn
   safe('sông', () => {
-    const CP = W.riverCP || [[205, -160], [150, -140], [100, -136], [84, -170 - VUON_DAI / 2], [64, -204 - VUON_DAI], [34, -218 - VUON_DAI], [0, -220 - VUON_DAI], [-34, -218 - VUON_DAI], [-64, -204 - VUON_DAI], [-77, -170 - VUON_DAI / 2], [-78, -128], [-76, -70], [-68, -30], [-74, 8], [-70, 40], [-76, 76], [-92, 110], [-112, 140]]; // danh sách điểm điều khiển nằm ở 05-world.js (cùng nguồn với núi xa); v5: đoạn giữa vòng ra sau vườn sau chùa. Bản sao sau || chỉ để dự phòng nếu khối núi xa của 05 chưa chạy (hai danh sách phải giống hệt nhau)
+    const CP = W.riverCP || [[205, -160], [150, -140], [100, -136], [84, -170 - VUON_DAI / 2], [64, -204 - VUON_DAI], [34, -218 - VUON_DAI], [0, -220 - VUON_DAI], [-34, -218 - VUON_DAI], [-64, -204 - VUON_DAI], [-77, -170 - VUON_DAI / 2], [-78, -128], [-83, -70], [-85, -30], [-85, 8], [-82, 40], [-76, 76], [-92, 110], [-112, 140]]; // danh sách điểm điều khiển nằm ở 05-world.js (cùng nguồn với núi xa); v5: đoạn giữa vòng ra sau vườn sau chùa. Bản sao sau || chỉ để dự phòng nếu khối núi xa của 05 chưa chạy (hai danh sách phải giống hệt nhau)
     const dense = [];
     for (let i = 0; i < CP.length - 1; i++) {
       const p0 = CP[Math.max(0, i - 1)], p1 = CP[i], p2 = CP[i + 1], p3 = CP[Math.min(CP.length - 1, i + 2)];
@@ -425,7 +427,7 @@ function buildScenery(G) {
   //  ĐƯỜNG LÀNG, XÓM LÀNG
   // =====================================================================
   const ROADS = [
-    { w: 2.6, pts: [[-96, 24], [-84, 25], [-72, 26], [-60, 34], [-52, 52], [-42, 70], [-26, 84], [-12, 91], [-2, 94]] },
+    { w: 2.6, pts: [[-106, 24], [-93, 25], [-77, 26], [-62, 34.5], /* 2026-11-30: bốn điểm đầu dời theo sông và cầu (sông lùi ra x ≈ −84 nhường đất cho vườn Địa Tạng); trước: (−96; 24), (−84; 25), (−72; 26), (−60; 34) */ [-52, 52], [-42, 70], [-26, 84], [-12, 91], [-2, 94]] },
     { w: 2.6, pts: [[60, 48], [54, 62], [44, 76], [30, 87], [14, 93], [2, 96]] },
   ];
   const roadDist = (x, z, roads) => { let m = 1e9; for (const r of roads) for (let i = 0; i < r.pts.length - 1; i++) m = Math.min(m, Math.sqrt(segD2(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1])) - r.w / 2); return m; };
@@ -443,7 +445,7 @@ function buildScenery(G) {
 
   const VILL = [
     { x: 86, z: 56, r: 25, n: 11, dinh: { x: 63, z: 44, s: 1.0 } },
-    { x: -108, z: 24, r: 24, n: 9, gate: { x: -94, z: 24.4, yaw: PI / 2 } },
+    { x: -118, z: 24, r: 24, n: 9, gate: { x: -104, z: 24.4, yaw: PI / 2 } }, // 2026-11-30: xóm tây lùi 10 m theo sông (trước: tâm x −108, cổng làng x −94)
     { x: 70, z: -86, r: 20, n: 7, dinh: { x: 52, z: -78, s: 0.85 } },
   ];
   safe('xóm làng', () => {

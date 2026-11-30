@@ -310,7 +310,7 @@ function buildWorld(G) {
 
   // độ cao mặt cỏ (phẳng khắp vùng đi lại được, nhấp nhô dần ra xa) — dùng chung cho cảnh vật bên ngoài
   G.terrainY = (x, z) => {
-    const ox = Math.max(0, Math.abs(x) - (x > 0 && typeof TKC_SITE !== 'undefined' ? TKC_SITE.flatX : 32)), oz = Math.max(0, z - 77, -197.2 - VUON_DAI - z), dOut = Math.hypot(ox, oz); // 2026-11-27: phía đông phẳng tới x 87 cho sân Tàng Kinh Các (19-tang-kinh-cac.js) // v5: −197,2 = tường sau vườn (−188,2) − 9 m (v4: −109 = tường bao −118 + 9): phẳng (−0,03) khắp vườn và quanh vườn |x| ≤ 57, z ≥ −222,2
+    const ox = Math.max(0, Math.abs(x) - (x > 0 ? (typeof TKC_SITE !== 'undefined' ? TKC_SITE.flatX : 32) : (typeof DT_SITE !== 'undefined' ? DT_SITE.flatX : 32))), oz = Math.max(0, z - 77, -197.2 - VUON_DAI - z), dOut = Math.hypot(ox, oz); // 2026-11-27: phía đông phẳng tới x 87 cho sân Tàng Kinh Các (19-tang-kinh-cac.js) // v5: −197,2 = tường sau vườn (−188,2) − 9 m (v4: −109 = tường bao −118 + 9): phẳng (−0,03) khắp vườn và quanh vườn |x| ≤ 57, z ≥ −222,2
     return (Math.sin(x * 0.031) * Math.cos(z * 0.027) * 3.2 + Math.sin(x * 0.012 + 1.3) * 4) * U.smoothstep(25, 120, dOut) - 0.03;
   };
   // =====================================================================
@@ -389,8 +389,10 @@ function buildWorld(G) {
   wall(-WALL_X, 31, -7.0, 31); wall(7.0, 31, WALL_X, 31, { posts: [7, 13, 19, 25, 31, WALL_X] }); // phía đông thêm cột góc (36,3; 31); phía tây cột mặc định mỗi 6 m từ đầu mút, đã gồm cột góc
   { // tường bên: cột mỗi 6 m từ z −112 tới 26, thêm cột góc z 31; cột góc (±36,3; −118) do đoạn tường z −118 của 19-vuon-sau.js dựng
     const sidePosts = []; for (let z = -112; z < 26.01; z += 6) sidePosts.push(z); sidePosts.push(31);
-    wall(-WALL_X, -118, -WALL_X, 31, { posts: sidePosts });
-    const eg = typeof TKC_SITE !== 'undefined' ? TKC_SITE.gate : null; // cổng sang sân Tàng Kinh Các: tường đông chừa khoảng TKC_SITE.gate. 2026-11-28: z −6,42…−0,38 cho cổng ba gian (19-cong-tkc.js; hai đoạn tường dừng ở hai cột con, cột tường z −4 rơi vào khoảng hở nên bỏ). 2026-11-27: z 9…13, giữa hai cột z 8 và z 14
+    const wg = typeof DT_SITE !== 'undefined' ? DT_SITE.gate : null; // 2026-11-30: cổng sang vườn Địa Tạng (19-dia-tang-vien.js): tường tây chừa khoảng DT_SITE.gate, đối xứng với cổng Tàng Kinh Các bên tường đông
+    if (wg) { wall(-WALL_X, -118, -WALL_X, wg.z0, { posts: sidePosts.filter((z) => z < wg.z0) }); wall(-WALL_X, wg.z1, -WALL_X, 31, { posts: sidePosts.filter((z) => z > wg.z1) }); }
+    else wall(-WALL_X, -118, -WALL_X, 31, { posts: sidePosts });
+    const eg =typeof TKC_SITE !== 'undefined' ? TKC_SITE.gate : null; // cổng sang sân Tàng Kinh Các: tường đông chừa khoảng TKC_SITE.gate. 2026-11-28: z −6,42…−0,38 cho cổng ba gian (19-cong-tkc.js; hai đoạn tường dừng ở hai cột con, cột tường z −4 rơi vào khoảng hở nên bỏ). 2026-11-27: z 9…13, giữa hai cột z 8 và z 14
     if (eg) { wall(WALL_X, -118, WALL_X, eg.z0, { posts: sidePosts.filter((z) => z < eg.z0) }); wall(WALL_X, eg.z1, WALL_X, 31, { posts: sidePosts.filter((z) => z > eg.z1) }); }
     else wall(WALL_X, -118, WALL_X, 31, { posts: sidePosts }); // tường sau lùi từ z −84 về −100 (v3), rồi về −118 (v4: sân chính điện sâu 12 m, chính điện sâu 27 m trên nền ba bậc)
     col.box(36.6, 30.7, 37.4, 31.3, 'wall'); col.box(-37.4, 30.7, -36.6, 31.3, 'wall'); // 2026-11-26: chặn khe 0,4 m giữa mặt ngoài tường bên và ranh giới đi lại ±37 ở hai góc trước (như hai hộp chặn của vườn ở z −118)
@@ -817,7 +819,7 @@ function buildWorld(G) {
     if (collide) col.circle(x, z, 0.85, 'bamboo');
   }
   roundTree(-33.3, 27.5, 1, 61); roundTree(33.1, -13.5, 1, 62); // 2026-11-26: cây tròn góc sân trước dời theo tường bên (±21 → ±33,3). 2026-11-28: góc đông nam nay là Quan Âm Các nên cây phía đông dời lên (33,5; 1,0); cùng đêm cổng Tàng Kinh Các dời tới z −3,4 (tán cây chạm mái cổng) và đầu hành lang đông lùi về z −22,6, nên cây đứng vào chỗ đầu hành lang cũ (33,1; −13,5), phía bắc cổng
-  bamboo(-34.5, 6, 71); bamboo(-34.5, -8.0, 72); // 2026-11-26: hai khóm tre sát tường tây dời theo tường (−22,2 → −34,5)
+  bamboo(-34.5, 6, 71); bamboo(-34.5, -9.8, 72); // 2026-11-26: hai khóm tre sát tường tây dời theo tường (−22,2 → −34,5). 2026-11-30: khóm phía bắc lùi từ z −8,0 về −9,8 cho khỏi chạm mái cổng vườn Địa Tạng (mái tới z −7,06)
   // cây cối bên ngoài tường
   {
     const rnd = U.rng(91);
@@ -831,6 +833,7 @@ function buildWorld(G) {
       }
       if (x > -38.5 && x < 38.5 && z > -121 && z < 34) x += Math.sign(x) * 12.3; // 2026-11-26: tường bên ra x ±36,3: cây rơi vào phần sân mới (gồm dải đi bộ 1,65 m ngoài tường) lùi ra 12,3 m như tường; mẫu giữ y hệt bản cũ để cây ở đường vào, cây đa, miếu, hàng quán không đổi chỗ
       if (typeof TKC_SITE !== 'undefined' && x > TKC_SITE.keep.x0 && x < TKC_SITE.keep.x1 && z > TKC_SITE.keep.z0 && z < TKC_SITE.keep.z1) { if (i % 5) rnd(); continue; } // 2026-11-27: cây rơi vào sân Tàng Kinh Các thì bỏ (vẫn rút số ngẫu nhiên của nó để các cây sau không đổi chỗ; 13-scenery.js bỏ y hệt)
+      if (typeof DT_SITE !== 'undefined' && x > DT_SITE.keep.x0 && x < DT_SITE.keep.x1 && z > DT_SITE.keep.z0 && z < DT_SITE.keep.z1) { if (i % 5) rnd(); continue; } // 2026-11-30: cây rơi vào vườn Địa Tạng phía tây thì bỏ, cùng cách với sân Tàng Kinh Các (13-scenery.js bỏ y hệt)
       if (i % 5 === 0) bamboo(x, z, 100 + i, false); else roundTree(x, z, 0.9 + rnd() * 0.6, 200 + i, false);
     }
     for (const z of [38, 46, 54, 62]) for (const sx of [-1, 1]) { const x = sx * 3.4; box(S, x, 0.5, z, 0.3, 1.0, 0.3, C.stoneD); LB.add(BOX, 0xffd98a, { p: [x, 1.12, z], s: [0.32, 0.26, 0.32] }); S.add(new THREE.ConeGeometry(0.34, 0.28, 4), C.stoneD, { p: [x, 1.4, z], r: [0, PI / 4, 0] }); glow(x, 1.12, z, 1.0, [1, 0.75, 0.38], true); }
@@ -849,15 +852,16 @@ function buildWorld(G) {
     // như 13-scenery.js (lề 12 m), thêm viền vườn (lề 6 m). k tối đa 1,6 (v4: 1,4): núi 24 nằm ngay sau đoạn sông mới, ở k = 1,4 không thoát được dù thu chân còn 60 %. W.farCones: số đo từng nón cho kiểm thử
     const KEEP = []; W.farCones = [];
     {
-      const cp = (W.riverCP = [[205, -160], [150, -140], [100, -136], [84, -170 - VUON_DAI / 2], [64, -204 - VUON_DAI], [34, -218 - VUON_DAI], [0, -220 - VUON_DAI], [-34, -218 - VUON_DAI], [-64, -204 - VUON_DAI], [-77, -170 - VUON_DAI / 2], [-78, -128], /* 2026-11-28: năm điểm sau vườn lùi thêm VUON_DAI, hai điểm chuyển tiếp lùi một nửa */ [-76, -70], [-68, -30], [-74, 8], [-70, 40], [-76, 76], [-92, 110], [-112, 140]]);
-      const i0 = cp.findIndex((p) => p[0] === 100 && p[1] === -136), i1 = cp.findIndex((p) => p[0] === -68 && p[1] === -30);
+      const cp = (W.riverCP = [[205, -160], [150, -140], [100, -136], [84, -170 - VUON_DAI / 2], [64, -204 - VUON_DAI], [34, -218 - VUON_DAI], [0, -220 - VUON_DAI], [-34, -218 - VUON_DAI], [-64, -204 - VUON_DAI], [-77, -170 - VUON_DAI / 2], [-78, -128], /* 2026-11-28: năm điểm sau vườn lùi thêm VUON_DAI, hai điểm chuyển tiếp lùi một nửa */ [-83, -70], [-85, -30], [-85, 8], [-82, 40], /* 2026-11-30: bốn điểm phía tây lùi ra 7…17 m (trước: −76, −68, −74, −70) nhường đất cho vườn Địa Tạng (19-dia-tang-vien.js, tường tây x −71,3) */ [-76, 76], [-92, 110], [-112, 140]]);
+      const i0 = cp.findIndex((p) => p[0] === 100 && p[1] === -136), i1 = cp.findIndex((p) => p[0] === -85 && p[1] === -30);
       for (let i = i0; i < i1; i++) for (let k = 0; k < 8; k++) { // Catmull-Rom cùng công thức 13-scenery.js (điểm lân cận lấy từ cả danh sách), 8 điểm mỗi đoạn
         const p0 = cp[Math.max(0, i - 1)], p1 = cp[i], p2 = cp[i + 1], p3 = cp[Math.min(cp.length - 1, i + 2)], u = k / 8, u2 = u * u, u3 = u2 * u;
         KEEP.push([0, 1].map((c) => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * u + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * u2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * u3)).concat(12));
       }
-      KEEP.push([-68, -30, 12]);
+      KEEP.push([-85, -30, 12]);
       for (const [x, z] of [[-38.3, -60], [38.3, -60], [-38.3, 0], [38.3, 0], [-38.3, 33], [38.3, 33]]) KEEP.push([x, z, 6]); // 2026-11-26: tường bên ±36,3 → điểm cách tường 2 m (trước ±26, tường ±24); (±38,3; 33) ứng với góc trước (±36,3; 31), góc sau (±36,3; −118) đã nằm trong viền vườn ngay dưới
       if (typeof TKC_SITE !== 'undefined') for (const z of [TKC_SITE.wallZN, (TKC_SITE.wallZN + TKC_SITE.wallZS) / 2, TKC_SITE.wallZS]) KEEP.push([TKC_SITE.wallX, z, 8]); // 2026-11-27: tường đông của sân Tàng Kinh Các
+      if (typeof DT_SITE !== 'undefined') for (const z of [DT_SITE.wallZN, (DT_SITE.wallZN + DT_SITE.wallZS) / 2, DT_SITE.wallZS]) KEEP.push([DT_SITE.wallX, z, 8]); // 2026-11-30: tường tây của vườn Địa Tạng
       for (let t = 0; t <= 72; t += 12) KEEP.push([-36 + t, -118, 6], [-36 + t, -188 - VUON_DAI, 6]); // viền vườn: cạnh trước (z −118) và cạnh sau (z −188 − VUON_DAI), mỗi 12 m
       for (let z = -130; z > -188 - VUON_DAI; z -= 12) KEEP.push([-36.6, z, 6], [36.6, z, 6]);        // hai cạnh bên (x ±36,6)
     }

@@ -347,7 +347,7 @@ function installDiChuaChung(G) {
     const b = G.collide && G.collide.bounds;
     const x = num(data.x), z = num(data.z), yaw = num(data.y), h = num(data.h);
     if (x !== null && z !== null) {
-      p.tx = b ? clamp(x, b.x0, G.collide.x1At ? G.collide.x1At(z) : b.x1) : x; p.tz = b ? clamp(z, b.z0, b.z1) : z; // x1At: trong dải z của sân Tàng Kinh Các (19-tang-kinh-cac.js) ranh giới đông nới tới tường sân
+      p.tx = b ? clamp(x, G.collide.x0At ? G.collide.x0At(z) : b.x0, G.collide.x1At ? G.collide.x1At(z) : b.x1) : x; p.tz = b ? clamp(z, b.z0, b.z1) : z; // x1At: trong dải z của sân Tàng Kinh Các (19-tang-kinh-cac.js) ranh giới đông nới tới tường sân; x0At (2026-11-30): ranh giới tây nới tới tường vườn Địa Tạng (19-dia-tang-vien.js)
       if (!p.got) { p.got = true; p.x = p.px = p.tx; p.z = p.pz = p.tz; p.y = p.gy = G.heightAt(p.x, p.z); if (statusMsg && status === 'on') setStatus('on', ''); } // có người nối được → xoá lời báo "chưa nối được"
     }
     if (yaw !== null) { p.tyaw = yaw; if (!p.got) p.yaw = yaw; }

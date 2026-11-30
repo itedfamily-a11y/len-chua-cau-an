@@ -10,6 +10,9 @@
 //  hàng chậu mai dọc tường). Lầu dời vào sát góc ấy, tâm (−25,4; 20,1), và xoay cho mặt chính quay về ĐÔNG, ra lối giữa sân — đối xứng với Quan Âm Các ở góc đông nam
 //  (17-quan-am-cac.js). Hòn non bộ sang khoảng sân lầu vừa rời đi (12-decor-inside.js). Nhà xin quẻ, tượng Di Lặc, cây hoa sứ giữ nguyên chỗ; chậu mai, ghế đá, đèn đá
 //  nằm trong vùng chừa của lầu thì 12-decor-inside.js tự bỏ hoặc xê dịch.
+//  Vẫn ngày ấy, chủ chùa: "Mở 1 khu đất rộng cho Địa Tạng Vương Bồ Tát, trang trí khu đất sao cho có ý nghĩa với vị Phật này, cổng làm giống Tàng Kinh Các" → lầu rời
+//  sân trước, ra đứng giữa VƯỜN ĐỊA TẠNG mới mở ngoài tường tây (19-dia-tang-vien.js: tường bao, cổng ba gian, lối lát, bia, non bộ, đài minh châu…), tâm (−56; −3,4)
+//  lấy từ DT_SITE, mặt chính quay về đông thẳng trục cổng. Góc tây nam sân trước trở lại như trước (ghế đá, đèn đá, bồn hoa, chậu mai do 12-decor-inside.js tự xếp).
 //
 //  HỆ TOẠ ĐỘ CỤC BỘ (mét): gốc ở tâm lầu trên mặt sân, z ra phía mặt chính, x sang tay trái người đứng trong lầu nhìn ra, y lên; ra thế giới qua
 //  fr = A.frame(OX, OZ, YAW), YAW = π/2: thế giới x = OX + z, thế giới z = OZ − x (mặt chính +z → đông, +x → bắc).
@@ -51,7 +54,10 @@ function buildDiaTangDien(G, A) {
   // ---------- số đo ----------
   // 2026-11-30 (lần hai): góc tây nam sân trước, mặt chính quay về ĐÔNG. Vành đĩa nền cách mặt trong tường tây (x −36,0) và tường trước (z 30,7) 0,97 m.
   // Đĩa nền thế giới x −35,03…−15,77, z 10,47…29,73. Trước đó (−21,5; −24), không xoay.
-  const OX = -25.4, OZ = 20.1, YAW = PI / 2, FY = 1.365, RD = 9.63, CAO = 15;
+  // 2026-11-30 (lần ba), chủ chùa: "Mở 1 khu đất rộng cho Địa Tạng Vương Bồ Tát…" → lầu ra đứng giữa vườn Địa Tạng ngoài tường TÂY (19-dia-tang-vien.js, DT_SITE):
+  // tâm (−56; −3,4), mặt chính vẫn quay về ĐÔNG, thẳng trục cổng vườn. Đĩa nền thế giới x −65,63…−46,37, z −13,03…6,23. Không có DT_SITE thì đứng ở góc tây nam như lần hai.
+  const DS = typeof DT_SITE !== 'undefined' ? DT_SITE : null;
+  const OX = DS ? DS.ox : -25.4, OZ = DS ? DS.oz : 20.1, YAW = PI / 2, FY = 1.365, RD = 9.63, CAO = 15;
   const fr = A.frame(OX, OZ, YAW);
   const wx = (x, z) => fr.X(x, z), wz = (x, z) => fr.Z(x, z);   // điểm cục bộ → thế giới
   const wbox = (x0, z0, x1, z1) => { // hộp cục bộ → hộp thế giới [x0, x1, z0, z1]
@@ -98,7 +104,7 @@ function buildDiaTangDien(G, A) {
   // vùng chừa cho 12-decor-inside.js: hai hộp bắt chéo phủ vừa kín đĩa nền tròn (bán kính + 0,5 m; một hộp vuông sẽ ăn cả bốn góc, nơi còn cây, tượng Di Lặc, nhà xin quẻ)
   // và một dải lối vào trước bậc chính, từ vành đĩa ra gần lối giữa sân
   G.decorBans = G.decorBans || [];
-  G.decorBans.push(wbox(-RD - 0.5, -7.3, RD + 0.5, 7.3), wbox(-7.3, -RD - 0.5, 7.3, RD + 0.5), wbox(-1.6, RD, 1.6, 18.5));
+  if (!DS) G.decorBans.push(wbox(-RD - 0.5, -7.3, RD + 0.5, 7.3), wbox(-7.3, -RD - 0.5, 7.3, RD + 0.5), wbox(-1.6, RD, 1.6, 18.5));
 
   // ---------- nội thất dựng bằng mã (gom chung lưới với các điện phụ): bệ tượng, bàn thờ, đồ cúng, thảm, bồ đoàn ----------
   const T = A.locals(), g0 = W.glows.length, s0 = (W.smokeSpots || []).length;

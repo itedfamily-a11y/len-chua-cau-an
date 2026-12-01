@@ -406,7 +406,8 @@ function buildDienPhu(G) {
   };
   const sfx = (n, o) => { try { G.audio?.play?.(n, o); } catch (e) { /* âm thanh lỗi thì bỏ qua */ } };
   // bảng chọn lời mong: trên máy tính để sát góc phải dưới, nhường chỗ cho tượng ở giữa màn hình
-  G.ui.addStyle('@media (min-width:760px) and (min-height:560px){.pwrap.clear:has(.panel.le-panel){align-items:flex-end;justify-content:flex-end;padding:0 24px 24px 0}.panel.le-panel{max-width:420px}}');
+  G.ui.addStyle('@media (min-width:760px) and (min-height:560px){.pwrap.clear:has(.panel.le-panel){align-items:flex-end;justify-content:flex-end;padding:0 24px 24px 0}.panel.le-panel{max-width:420px}}' +
+    '.le-panel .panel-b p:not(.muted){font-size:14px;line-height:1.5}.le-panel .chip{min-height:44px}'); // điện thoại: đoạn giới thiệu 14px (trước 12,5px), nút lời mong đủ 44px để chạm
   let run = null;
   async function runLe(h) {
     const P = G.player, info = LE[h.id], name = 'le-' + h.id;

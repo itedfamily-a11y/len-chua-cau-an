@@ -48,7 +48,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   box-shadow:var(--shadow);padding:0}
 .ibtn svg{width:22px;height:22px;fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ibtn:active{transform:scale(.94)}
-@media (max-width:560px){.tools{flex-direction:column;flex-wrap:nowrap}.brand{max-width:calc(100vw - 80px)}}
 .ibtn.wide{width:auto;padding:0 12px;gap:6px;display:flex;align-items:center;font-weight:600;font-size:14px;color:var(--gold2)}
 
 /* Cần điều khiển */
@@ -59,7 +58,8 @@ body.touch #joy{display:block}
 #joy.active{opacity:1}
 #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#f9e3b0,#d59b45);box-shadow:0 4px 12px rgba(0,0,0,.4)}
-#joyHint{position:absolute;left:0;right:0;top:-24px;text-align:center;font-size:11px;color:var(--muted);text-shadow:0 1px 2px #000}
+#joyHint{position:absolute;left:50%;top:-25px;transform:translateX(-50%);width:max-content;text-align:center;font-size:12.5px;font-weight:600;color:var(--cream);
+  background:rgba(42,24,14,.72);border-radius:10px;padding:2px 9px;text-shadow:0 1px 2px #000} /* có nền: chữ 11px mờ trên nền đá sáng khó đọc; 00-core.js ẩn nó sau lần kéo đầu tiên */
 
 /* Nút hành động */
 #actionBtn{position:absolute;right:calc(18px + var(--sr));bottom:calc(36px + var(--sb));min-width:150px;height:68px;border-radius:34px;
@@ -73,6 +73,10 @@ body.touch #joy{display:block}
 @media (max-width:400px){#actionBtn{font-size:16px;min-width:0;height:62px;padding:0 16px 0 10px}#actionBtn .ico{width:36px;height:36px}}
 #actionBtn .key{font-size:11px;font-weight:700;border:1px solid rgba(47,26,15,.5);border-radius:5px;padding:1px 5px;margin-left:2px;opacity:.7}
 body.touch #actionBtn .lbl{max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* điện thoại dọc: tên dài ("Đọc bia Tiêu tai Diên thọ", "Rừng trúc – Lắng nghe") xuống hai dòng thay vì kéo nút vàng sang trái đè lên cần
+   điều khiển (vòng tròn x 26–150px): mép trái nút luôn ≥ 158px */
+@media (max-width:400px){body.touch #actionBtn .lbl{white-space:normal;max-width:calc(100vw - 252px);line-height:1.12;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+@media (min-width:401px) and (max-width:480px){body.touch #actionBtn .lbl{white-space:normal;max-width:calc(100vw - 268px);line-height:1.12;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 @media (max-width:400px){#actionBtn{font-size:16px;min-width:0;height:62px;padding:0 16px 0 10px}#actionBtn .ico{width:36px;height:36px}}
 #actionBtn .key{display:none}
 @keyframes pulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 6px rgba(247,215,147,.18)}50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 12px rgba(247,215,147,.06)}}
@@ -94,7 +98,7 @@ body.touch #keysHint{display:none}
 .snd-sw.on::after{transform:translateX(22px);background:var(--gold2)}
 .snd-line{display:flex;align-items:center;gap:10px}
 .snd-row.off .snd-line{opacity:.45}
-.snd-line input[type=range]{flex:1;min-width:0;height:40px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.snd-line input[type=range]{flex:1;min-width:0;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
 .snd-line input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p,70%),rgba(255,255,255,.18) var(--p,70%))}
 .snd-line input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--gold2);border:2px solid #fff3d6;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .snd-line input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
@@ -104,15 +108,43 @@ body.touch #keysHint{display:none}
 .snd-note[hidden]{display:none}
 .panel:focus{outline:none}
 /* điện thoại xoay ngang (thấp): thu gọn hàng để thấy được nhiều kênh hơn */
-@media (max-height:440px){.snd{gap:6px}.snd-row{padding:2px 10px 0}.snd-t .small{display:none}.snd-line input[type=range]{height:32px}}
+@media (max-height:440px){.snd{gap:6px}.snd-row{padding:2px 10px 0}.snd-t .small{display:none}.snd-line input[type=range]{height:40px}}
 /* 561–660px: thanh công cụ 6 nút vẫn nằm một hàng (tên chùa xuống dòng thay vì đẩy nút) */
 @media (min-width:561px) and (max-width:660px){.brand{max-width:calc(100vw - 340px)}}
+/* Điện thoại (dọc ≤ 560px, hay xoay ngang thấp ≤ 500px): thanh trên chỉ còn hai nút [loa] [danh mục ☰]; năm nút kia (bản đồ, sổ, cài đặt,
+   chia sẻ, hướng dẫn) vào bảng "Danh mục" có chữ. Trước đây sáu nút biểu tượng không chữ xếp thành cột dài ≈ 300px đè lên cảnh. */
+#btnMenu{display:none}
+@media (max-width:560px),(max-height:500px){
+  .tools{flex-direction:row;flex-wrap:nowrap}
+  #btnSound,#btnMap,#btnBook,#btnShare,#btnHelp{display:none}
+  #btnMenu{display:grid}
+  .brand{max-width:calc(100vw - 124px - var(--sl) - var(--sr))}
+}
+/* bảng Danh mục: mỗi mục một hàng to, có biểu tượng, tên và một dòng giải thích */
+.menu-ds{gap:8px}
+.btn.menu-o{width:100%;justify-content:flex-start;text-align:left;gap:12px;min-height:62px;padding:9px 12px}
+.menu-o .mi{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(232,184,92,.14);border:1px solid var(--line)}
+.menu-o .mi svg{width:24px;height:24px;fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu-o .mt{display:block;font-weight:700;color:var(--cream);font-size:16px;line-height:1.3}
+.menu-o .md{display:block;font-weight:400;font-size:13.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+/* Cài đặt: phần ghi công mô hình và ảnh gập ở cuối bảng */
+.ghi-cong{padding:2px 12px}
+.ghi-cong summary,.nv-gc-d summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}
+.ghi-cong summary::-webkit-details-marker,.nv-gc-d summary::-webkit-details-marker{display:none}
+.ghi-cong summary::after,.nv-gc-d summary::after{content:'';width:8px;height:8px;margin:-3px 4px 0 auto;flex:none;border:solid var(--gold2);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}
+.ghi-cong[open] summary::after,.nv-gc-d[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.ghi-cong p{margin:0 0 10px}
+.nv-gc-d summary{color:var(--gold2)}
 
 /* Khi đang làm hoạt động thì ẩn điều khiển */
 body.in-activity #joy,body.in-activity #actionBtn,body.in-activity #poiLabels,body.in-activity #keysHint{opacity:0!important;pointer-events:none!important}
 body.in-activity .tools .ibtn:not(#btnMute){visibility:hidden;pointer-events:none!important}
 body.in-activity #btnMute{pointer-events:auto!important;opacity:.85}
-@media (max-width:560px){body.in-activity #btnMute{order:9}}
+/* Lớp trò nhỏ (#overlay, z 30) phủ kín màn và nằm trên HUD (z 10), nên chạm vào nút loa thành gõ chuông / gõ mõ / lần hạt.
+   Trong lúc làm hoạt động HUD lên trên lớp trò (vẫn dưới các bảng, z 40); khung tên chùa và hàng nút cho chạm xuyên qua, chỉ nút loa nhận chạm. */
+body.in-activity #hud{z-index:35}
+body.in-activity #topbar .brand,body.in-activity #topbar .tools{pointer-events:none}
+/* (điện thoại: nút loa đứng yên chỗ cũ ở hàng trên; nút danh mục bên phải nó chỉ ẩn chứ không rút chỗ, nên loa không đè nút × của hoạt động) */
 
 /* Nhãn địa điểm, bong bóng chữ */
 #poiLabels,#bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -123,9 +155,15 @@ body.in-activity #btnMute{pointer-events:auto!important;opacity:.85}
   border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.3);text-align:center;opacity:0;transition:opacity .35s;will-change:transform}
 .bubble.on{opacity:1}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fffaf0}
+/* điện thoại: nhãn địa điểm và bong bóng lời to hơn, nền đậm hơn cho dễ đọc trên cảnh sáng */
+body.touch .plabel{font-size:13.5px;padding:5px 11px 5px 7px;gap:6px;background:rgba(42,24,14,.88);border-color:rgba(232,184,92,.55);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+body.touch .plabel svg{width:18px;height:18px}
+body.touch .bubble{font-size:14px;line-height:1.32;max-width:200px;padding:7px 11px}
 
 /* Thông báo nhỏ */
-#toasts{position:absolute;left:0;right:0;top:calc(78px + var(--st));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+/* #toasts đứng ngoài #hud, trên các bảng (z 50, dưới hướng dẫn 60 và màn chào 100): câu báo bấm từ trong bảng ("Đã tạo mã nhóm mới…",
+   "Đã chép link mời…") trước đây nằm dưới tấm bảng nên người chơi không thấy gì xảy ra */
+#toasts{position:fixed;z-index:50;left:0;right:0;top:calc(78px + var(--st));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .toast{background:var(--panel2);border:1px solid var(--line);color:var(--cream);padding:9px 16px;border-radius:22px;font-size:14px;
   box-shadow:var(--shadow);max-width:88vw;text-align:center;animation:tin .3s ease-out;transition:opacity .4s,transform .4s}
 .toast.out{opacity:0;transform:translateY(-8px)}
@@ -152,6 +190,23 @@ body.in-activity #btnMute{pointer-events:auto!important;opacity:.85}
 .panel-f .btn{flex:1}
 @keyframes sheetin{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes sidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+/* Điện thoại xoay ngang (thấp ≤ 500px): bảng thành tấm cao hết màn ở bên phải (trước đây tấm trượt từ đáy chỉ cao 84% của ≈ 360px,
+   phần đọc được còn ≈ 170px); đầu và chân bảng gọn lại, cảnh bên trái vẫn thấy */
+@media (max-height:500px) and (min-width:561px){
+  .pwrap{align-items:stretch;justify-content:flex-end}
+  .panel{max-width:min(540px,64vw);max-height:none;height:100%;border-radius:20px 0 0 20px;border-bottom:1px solid var(--line);border-right:0;
+    padding-bottom:var(--sb);padding-right:var(--sr);padding-top:var(--st);animation:sidein .28s cubic-bezier(.2,1,.3,1)}
+  .panel-h{padding:8px 14px 4px}
+  .panel-t{font-size:18px}
+  .panel-f{padding:6px 14px 10px}
+  .panel-f .btn{min-height:44px;padding:8px 12px}
+  #panels .panel.ban-do{max-width:none;height:100%;border-radius:0;padding-left:var(--sl)}
+  .pwrap.clear .panel{max-width:min(46vw,400px)} /* bảng "trong suốt" (lễ, ngắm tháp xoay…): hẹp hơn để vật đang ngắm ở giữa màn không bị che */
+}
+/* điện thoại: chữ nhỏ trong bảng to thêm một chút */
+body.touch .small{font-size:13.5px}
+body.touch .note{font-size:13px}
 
 /* Thành phần dùng chung cho các hoạt động */
 .btn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--cream);
@@ -161,7 +216,7 @@ body.in-activity #btnMute{pointer-events:auto!important;opacity:.85}
 .btn:disabled{opacity:.45;pointer-events:none}
 .btn:active{transform:scale(.97)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:20px;padding:8px 14px;font-size:14px;color:var(--cream);min-height:40px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:20px;padding:8px 14px;font-size:14px;color:var(--cream);min-height:44px}
 .chip.on{background:var(--gold);color:var(--ink);border-color:#fff0c8;font-weight:700}
 .muted{color:var(--muted)} .small{font-size:12.5px} .center{text-align:center}
 .row{display:flex;gap:10px;align-items:center} .col{display:flex;flex-direction:column;gap:10px}
@@ -192,14 +247,14 @@ textarea.field{resize:none;min-height:96px;line-height:1.45}
 .sbox .field{text-align:center;font-size:18px}
 #enterBtn{width:100%;margin-top:14px;min-height:56px;font-size:19px}
 #nameErr{min-height:18px;font-size:13px;color:#ffb0a0;margin-top:6px}
-.sbox .fine{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.45}
+.sbox .fine{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.45}
 /* Chọn nhân vật (06-nhan-vat.js): màn chào và bảng Cài đặt dùng chung lưới .nv-luoi; màn hẹp thì vuốt ngang, màn rộng thì xếp 5 cột */
 .sbox{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 #nvChon{margin-top:8px}
 .nv-luoi{display:grid;grid-auto-flow:column;grid-auto-columns:80px;gap:8px;overflow-x:auto;padding:3px 2px 8px;scroll-snap-type:x proximity;
   -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin}
 .nv-o{scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 4px 5px;border-radius:12px;
-  border:2px solid var(--line);background:rgba(0,0,0,.22);color:var(--cream);font-size:11px;line-height:1.2}
+  border:2px solid var(--line);background:rgba(0,0,0,.22);color:var(--cream);font-size:12px;line-height:1.2}
 .nv-o img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#3a2417;display:block;pointer-events:none}
 .nv-o span{display:block;min-height:2.4em;text-align:center}
 .nv-o.on{border-color:var(--gold2);background:rgba(232,184,92,.24);color:var(--gold2);font-weight:700}
@@ -217,6 +272,12 @@ textarea.field{resize:none;min-height:96px;line-height:1.45}
 #tut h3{font-family:var(--serif);color:var(--gold2);margin:4px 0 6px;font-size:21px}
 #tut p{margin:0 0 12px;line-height:1.5;font-size:15px}
 #tut .ill{height:86px;display:grid;place-items:center;margin-bottom:8px}
+/* điện thoại xoay ngang: thẻ hướng dẫn cao hơn màn (bước 2 ≈ 372px trên màn 360–375px), bỏ hình minh hoạ và cho cuộn */
+@media (max-height:500px){#tut{padding:8px 16px calc(8px + var(--sb))} #tut .ill{display:none} #tut .dots{margin-bottom:6px} #tut p{font-size:14px;margin-bottom:8px}
+  #tut .box{max-height:calc(100dvh - 16px - var(--sb));overflow:auto}}
+/* màn chào khi xoay ngang: nút "Vào chùa" dính ở đáy khung (trước đây nằm dưới lưới nhân vật, phải cuộn mới thấy) */
+@media (max-height:500px){#splash{padding:8px} .sbox{margin-top:0;max-height:calc(100dvh - 16px);padding-bottom:0} .sbox .sub{display:none}
+  #enterBtn{position:sticky;bottom:0;z-index:3;margin:10px 0 0;box-shadow:0 -12px 12px -4px rgba(42,24,14,.95)} .sbox .fine:last-child{padding-bottom:12px}}
 #tut .ill svg{height:80px;width:auto}
 #tut .dots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
 #tut .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
@@ -240,17 +301,18 @@ textarea.field{resize:none;min-height:96px;line-height:1.45}
       <button class="ibtn" id="btnBook" aria-label="Sổ cầu an của tôi" title="Sổ cầu an của tôi"></button>
       <button class="ibtn" id="btnShare" aria-label="Chia sẻ" title="Chia sẻ"></button>
       <button class="ibtn" id="btnHelp" aria-label="Hướng dẫn" title="Hướng dẫn"></button>
+      <button class="ibtn" id="btnMenu" aria-label="Danh mục: bản đồ, sổ cầu an, cài đặt, chia sẻ, hướng dẫn" title="Danh mục"></button><!-- chỉ hiện trên điện thoại (CSS), thay năm nút kia -->
     </div>
   </div>
   <div id="poiLabels"></div>
   <div id="bubbles"></div>
-  <div id="toasts" role="status" aria-live="polite"></div>
   <div id="joy"><div id="joyHint">Kéo để đi</div><div id="joyKnob"></div></div>
   <button id="actionBtn" aria-live="polite"><span class="ico"></span><span class="lbl">Hành động</span><span class="key">E</span></button>
   <div id="keysHint">W A S D / phím mũi tên để đi · kéo chuột để xoay · E để làm</div>
 </div>
 <div id="overlay"></div>
 <div id="panels"></div>
+<div id="toasts" role="status" aria-live="polite"></div><!-- ngoài #hud: câu báo nằm trên các bảng (CSS #toasts) -->
 
 <div id="splash">
   <svg class="scene" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -802,6 +864,7 @@ G.icons = {
   wheel: svg('<path d="M12 3l2 3h-4z"/><path d="M8 9h8l-1-3H9z"/><path d="M7 13h10l-1-4H8z"/><path d="M6 18h12l-1-5H7z"/><path d="M3 21c3 1.3 15 1.3 18 0"/><path d="M19 9c2 1 2 4 0 5"/>'),
   beast: svg('<path d="M4 17c0-4 3-7 8-7 3 0 5 1 6 3l2-1-1 4H4z"/><path d="M16 10c0-3 2-4 4-4"/><path d="M3 21h18"/><path d="M6 17v4M16 17v4"/>'),
   breath: svg('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" opacity=".6"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>'),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   dot: svg('<circle cx="12" cy="12" r="5"/>'),
 };
 
@@ -885,6 +948,7 @@ G.ui.bubble = (target, text, ms = 3800, yOff = 1.95) => {
   let b = bubblePool.find((x) => !x.live) || bubblePool.reduce((a, c) => (a.until < c.until ? a : c));
   b.target = target; b.el.textContent = text; b.until = G.time + ms / 1000; b.y = yOff; b.live = true;
   b.el.classList.add('on');
+  b.w = b.el.offsetWidth || 160; // rộng thật của bong bóng: để giữ nó trong màn (điện thoại hẹp, người nói đứng sát mép)
   return b;
 };
 G.ui.bubbleCount = () => bubblePool.filter((b) => b.live).length;
@@ -899,7 +963,8 @@ function updateBubbles() {
     G.ui.worldToScreen(_bv, _sc);
     if (!_sc.visible || d > 34) { b.el.style.opacity = '0'; continue; }
     b.el.style.opacity = '';
-    b.el.style.transform = `translate3d(${_sc.x.toFixed(1)}px,${_sc.y.toFixed(1)}px,0) translate(-50%,-100%)`;
+    const hw = (b.w || 160) / 2 + 6, bx = G.size.w > hw * 2 ? U.clamp(_sc.x, hw, G.size.w - hw) : _sc.x; // không để chữ tràn ra ngoài mép màn
+    b.el.style.transform = `translate3d(${bx.toFixed(1)}px,${_sc.y.toFixed(1)}px,0) translate(-50%,-100%)`;
   }
 }
 
@@ -939,6 +1004,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (isTouch && !document.body.classList.contains('touch')) document.body.classList.add('touch');
   if (isTouch && joy.id === null && e.clientX < w * 0.44 && e.clientY > h * 0.42 && !G.activity.current) {
     joy.id = e.pointerId;
+    const jh = document.getElementById('joyHint'); if (jh && !jh.hidden) jh.hidden = true; // "Kéo để đi": đã biết cách đi rồi thì thôi nhắc
     const rad = 62;
     joy.cx = U.clamp(e.clientX, rad + 8, w * 0.44); joy.cy = U.clamp(e.clientY, h * 0.42, h - rad - 8);
     joyEl.style.left = joy.cx - rad + 'px'; joyEl.style.top = joy.cy - rad + 'px'; joyEl.style.bottom = 'auto';
@@ -1040,7 +1106,18 @@ function updateCamera(dt) {
   cam.collDist = want < cam.collDist ? U.damp(cam.collDist, want, 25, dt) : U.damp(cam.collDist, want, 4, dt);
   _fp.copy(cam.target).addScaledVector(_dir, cam.collDist);
   if (_fp.y < 0.4) _fp.y = 0.4;
-  _fl.copy(cam.target); _fl.y += G.size.h > G.size.w ? 0.75 : 0.3; // nhìn hơi cao để nhân vật nằm thấp trong khung
+  // điểm nhìn so với đỉnh đầu: màn ngang 0,3 (nhân vật hơi thấp trong khung). Màn dọc trước đây 0,75 làm nhân vật đứng ở ≈ 65% chiều cao,
+  // ngay chỗ cụm nút đáy (cần điều khiển, nút hành động, viên micro + thanh đi chùa chung) che mất; nay nhìn thấp hơn để nhân vật về gần giữa màn,
+  // thấp hơn nữa khi thanh đi chùa chung đang hiện (cụm nút cao hơn). Đổi dần, không giật.
+  // Công thức đo trên góc nhìn mặc định (cách 6,6 m, ngẩng 0,42, fov 64): chân ở ≈ (0,645 − 0,1125·lookUp)·cao màn; muốn chân cao hơn
+  // đỉnh cụm nút 14px. Cụm nút: 178px (cần điều khiển + dòng "Kéo để đi"), 274px khi có viên micro + thanh đi chùa chung.
+  let lookUp = 0.3;
+  if (G.size.h > G.size.w) {
+    const b = document.body.classList, h = G.size.h;
+    lookUp = !b.contains('touch') ? 0.75 : U.clamp((0.355 * h - (b.contains('chung-bar') ? 274 : 178) - 14) / (0.1125 * h), -0.9, 0.75);
+  }
+  cam.lookUp = cam.lookUp == null ? lookUp : U.damp(cam.lookUp, lookUp, 3, dt);
+  _fl.copy(cam.target); _fl.y += cam.lookUp;
   // pha trộn sang góc nhìn hoạt động
   const sp = 1 / Math.max(0.05, cam.blendDur);
   cam.blend = cam.blendT > cam.blend ? Math.min(cam.blendT, cam.blend + dt * sp) : Math.max(cam.blendT, cam.blend - dt * sp);
@@ -1094,6 +1171,20 @@ function triggerPoi(p) {
 actionBtn.addEventListener('click', () => triggerPoi(G.poi.current));
 let shownPoi = null;
 const _rm = new THREE.Matrix4(), _lv = new V3(), _ls = {};
+// Nhãn nổi rơi vào khung tên chùa, hàng nút trên cùng hay bản đồ nhỏ thì ẩn (điện thoại xoay ngang: nhãn hay đè lên khung tên chùa).
+// Ô chữ nhật của ba khung đó đọc lại mỗi nửa giây; nhãn = giữa x, đáy y, rộng w, cao ≈ 32px.
+const hudBox = []; let hudBoxT = -9;
+function underHud(x, y, w) {
+  if (G.time - hudBoxT > 0.5 || G.time < hudBoxT) {
+    hudBoxT = G.time; hudBox.length = 0;
+    for (const s of ['#topbar .brand', '#topbar .tools', '#banDoNho']) {
+      const e = $(s); if (!e || !e.offsetWidth) continue;
+      const r = e.getBoundingClientRect(); hudBox.push(r.left - 4, r.top - 4, r.right + 4, r.bottom + 4);
+    }
+  }
+  for (let i = 0; i < hudBox.length; i += 4) if (x + w / 2 > hudBox[i] && x - w / 2 < hudBox[i + 2] && y > hudBox[i + 1] && y - 32 < hudBox[i + 3]) return true;
+  return false;
+}
 function updatePoi() {
   const P = G.player; let best = null, bd = 1e9;
   const free = !G.activity.current && !G.ui.panelOpen && G.started;
@@ -1109,9 +1200,10 @@ function updatePoi() {
     // nhãn nổi
     _lv.set(p.x, p.y + 2.4, p.z);
     G.ui.worldToScreen(_lv, _ls);
-    const vis = ok && _ls.visible && d < 26 && d > 1.2;
+    const vis = ok && _ls.visible && d < 26 && d > 1.2 && !underHud(_ls.x, _ls.y, p.labelW || 110);
     if (vis) {
       p.labelEl.style.display = '';
+      if (!p.labelW) p.labelW = p.labelEl.offsetWidth; // đo một lần, lúc nhãn hiện lần đầu
       p.labelEl.style.opacity = String(U.clamp((26 - d) / 8, 0, 1) * (d < 3.2 ? 0.4 : 1));
       p.labelEl.style.transform = `translate3d(${_ls.x.toFixed(1)}px,${_ls.y.toFixed(1)}px,0) translate(-50%,-100%)`;
     } else p.labelEl.style.display = 'none';
@@ -1235,6 +1327,29 @@ $('#btnSound').onclick = () => { if (!G.activity.current && !G.ui.panelOpen) ope
 $('#btnBook').onclick = () => { if (G.activity.current || G.ui.panelOpen) return; G.audio?.play?.('ui'); if (!G.events.m.get('ui:book')?.length) G.ui.toast('Sổ cầu an đang được chuẩn bị.'); G.events.emit('ui:book'); };
 $('#btnShare').onclick = () => { if (G.activity.current || G.ui.panelOpen) return; G.audio?.play?.('ui'); if (!G.events.m.get('ui:share')?.length) G.ui.toast('Tính năng chia sẻ đang được chuẩn bị.'); G.events.emit('ui:share'); };
 
+// ---- Danh mục (điện thoại): năm nút biểu tượng của thanh trên gom vào một bảng, mỗi mục có tên và một dòng giải thích ----
+$('#btnMenu').innerHTML = G.icons.menu;
+const MENU = [
+  ['btnMap', 'map', 'Bản đồ chùa', 'Xem toàn cảnh chùa, chạm một nơi để tự đi tới'],
+  ['btnBook', 'book', 'Sổ cầu an của tôi', 'Lời cầu an đã viết, quẻ đã xin, số lần lên chùa'],
+  ['btnSound', 'mixer', 'Cài đặt', 'Âm thanh, nhân vật, đi chùa cùng mọi người, bản đồ nhỏ'],
+  ['btnShare', 'share', 'Chia sẻ', 'Ảnh chùa để gửi người thân, bạn bè'],
+  ['btnHelp', 'help', 'Hướng dẫn', 'Cách đi lại và làm các hoạt động trong chùa'],
+];
+function openMenu() {
+  const box = U.el('div', 'col menu-ds');
+  const pan = G.ui.panel({ title: 'Danh mục', body: box });
+  for (const [id, icon, name, desc] of MENU) {
+    const b = U.el('button', 'btn menu-o'); b.type = 'button';
+    const ic = U.el('span', 'mi'); ic.innerHTML = G.icons[icon] || G.icons.dot;
+    const tx = U.el('span'); tx.append(U.el('span', 'mt', name), U.el('span', 'md', desc));
+    b.append(ic, tx);
+    b.onclick = () => { pan.close(); const t = $('#' + id); if (t) t.click(); }; // đóng bảng trước: các nút kia không mở khi đang có bảng
+    box.appendChild(b);
+  }
+}
+$('#btnMenu').onclick = () => { if (G.activity.current || G.ui.panelOpen) return; G.audio?.play?.('ui'); openMenu(); };
+
 // ---- Cài đặt: mỗi kênh âm thanh một công tắc + thanh trượt; module khác (22-di-chua-chung.js) thêm mục của mình qua sự kiện 'ui:settings' ----
 function openSound() {
   const box = U.el('div', 'col snd');
@@ -1279,6 +1394,15 @@ function openSound() {
   });
   pan.el.tabIndex = -1; pan.el.focus({ preventScroll: true }); // đưa bàn phím / trình đọc màn hình vào bảng
   G.events.emit('ui:settings', box, pan); // các module khác thêm mục cài đặt của mình vào cuối bảng (22-di-chua-chung.js: "Đi chùa cùng mọi người")
+  // Ghi công mô hình 3D / ảnh (các module chèn thẳng <p class="muted small"> vào hộp, giữa các mục): gom vào một mục gập ở cuối bảng.
+  // Trên điện thoại các đoạn này dài hơn nghìn điểm ảnh, nằm chen giữa mục âm thanh và mục nhân vật.
+  const credits = [...box.children].filter((c) => c.classList.contains('muted') && c.classList.contains('small') && !c.classList.contains('snd-row'));
+  if (credits.length) {
+    const det = U.el('details', 'snd-row ghi-cong');
+    det.append(U.el('summary', 'snd-l', 'Ghi công mô hình 3D và ảnh'), ...credits);
+    box.appendChild(det);
+  }
+  pan.body.scrollTop = 0;
 }
 
 // ---- Bản đồ chùa: chạm để tự đi tới ----
@@ -1325,7 +1449,7 @@ const TUT = [
     i: '<svg viewBox="0 0 120 80"><circle cx="40" cy="44" r="28" fill="none" stroke="#f7d793" stroke-width="3" opacity=".6"/><circle cx="52" cy="34" r="12" fill="#e8b85c"/><path d="M80 44h26M98 36l8 8-8 8" stroke="#f7d793" stroke-width="3" fill="none" stroke-linecap="round"/></svg>' },
   { t: 'Tới gần nơi có vòng sáng', p: 'Lư hương, gác chuông, chính điện và bàn xin quẻ đều có một hoạt động nhỏ. Qua hai cổng nhỏ hai bên phía sau chính điện là tới vườn sau chùa: treo dải lụa cầu an trên cây bồ đề, thả hoa đăng trên hồ sen. Bản đồ ở góc trên giúp bạn tự đi tới.',
     i: '<svg viewBox="0 0 120 80"><ellipse cx="60" cy="62" rx="40" ry="10" fill="none" stroke="#ffd27a" stroke-width="3"/><path d="M48 60V30l12-10 12 10v30" fill="#b8322a"/><path d="M40 32h40l-20-16z" fill="#a7422c"/></svg>' },
-  { t: 'Chạm nút hành động', p: G.isTouch ? 'Khi tới gần, một nút to màu vàng hiện ở góc phải. Chạm một lần là bắt đầu.' : 'Khi tới gần, một nút to màu vàng hiện ở góc phải. Bấm nút đó hoặc phím E là bắt đầu.',
+  { t: 'Chạm nút hành động', p: G.isTouch ? 'Khi tới gần, một nút to màu vàng hiện ở góc phải. Chạm một lần là bắt đầu. Nút ☰ ở góc trên bên phải có bản đồ, sổ cầu an, cài đặt và hướng dẫn.' : 'Khi tới gần, một nút to màu vàng hiện ở góc phải. Bấm nút đó hoặc phím E là bắt đầu.',
     i: '<svg viewBox="0 0 120 80"><rect x="18" y="22" width="84" height="38" rx="19" fill="#e8b85c" stroke="#fff3cf" stroke-width="3"/><circle cx="40" cy="41" r="11" fill="#fff" opacity=".5"/><rect x="56" y="36" width="34" height="9" rx="4" fill="#2f1a0f" opacity=".8"/></svg>' },
 ];
 let tutStep = 0;
@@ -1339,7 +1463,7 @@ function renderTut() {
   $('#tutNext').textContent = tutStep === 2 ? 'Bắt đầu' : 'Tiếp';
 }
 function showTutorial() { tutStep = 0; renderTut(); $('#tut').classList.remove('hidden'); }
-function closeTutorial() { $('#tut').classList.add('hidden'); if (!G.save.data.tutorialDone) { G.save.data.tutorialDone = true; G.save.persist(); } }
+function closeTutorial() { $('#tut').classList.add('hidden'); if (!G.save.data.tutorialDone || !G.save.data.menuTip) { G.save.data.tutorialDone = true; G.save.data.menuTip = 1; G.save.persist(); } } // bước 3 đã nói về nút ☰: không cần câu báo cho người chơi cũ
 $('#tutNext').onclick = () => { G.audio?.play?.('ui'); if (tutStep < 2) { tutStep++; renderTut(); } else closeTutorial(); };
 $('#tutSkip').onclick = () => { G.audio?.play?.('ui'); closeTutorial(); };
 G.showTutorial = showTutorial;
@@ -1370,7 +1494,15 @@ function enterTemple() {
   cam.focusPos.set(0, 15, 60); cam.focusLook.set(0, 4, 8); cam.blend = 1; cam.blendT = 1;
   setTimeout(() => cam.release(3.2), 250);
   G.events.emit('enter', name);
-  setTimeout(() => { if (!G.save.data.tutorialDone) showTutorial(); else G.ui.toast('Chào mừng ' + name + ' trở lại Chùa An Lạc 🙏'); }, 3300);
+  setTimeout(() => {
+    if (!G.save.data.tutorialDone) { showTutorial(); return; }
+    G.ui.toast('Chào mừng ' + name + ' trở lại Chùa An Lạc 🙏');
+    // người chơi cũ trên điện thoại: năm nút của thanh trên đã vào nút ☰ (từ 2026-12-02), báo một lần
+    if (!G.save.data.menuTip && window.matchMedia && matchMedia('(max-width:560px),(max-height:500px)').matches) {
+      G.save.data.menuTip = 1; G.save.persist();
+      setTimeout(() => G.ui.toast('Bản đồ, sổ cầu an, cài đặt, chia sẻ và hướng dẫn nay nằm trong nút ☰ ở góc trên bên phải.', 5200), 1400);
+    }
+  }, 3300);
   setTimeout(() => { const k = $('#keysHint'); if (k) k.style.opacity = '0'; }, 14000);
 }
 enterBtn.addEventListener('click', enterTemple);
@@ -2894,7 +3026,8 @@ function installNhanVat(G) {
       host.appendChild(b); nut.push([b, d]);
     }
     ve(); luoiDs.push({ host, ve });
-    const on = nut.find((x) => x[1] === cur); if (on && on[0].scrollIntoView) setTimeout(() => { try { on[0].scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }, 60);
+    // căn ô đang chọn vào giữa lưới: chỉ cuộn NGANG trong lưới (scrollIntoView cuộn luôn cả bảng Cài đặt, làm bảng mở ra đã trôi xuống giữa)
+    const on = nut.find((x) => x[1] === cur); if (on) setTimeout(() => { try { const b = on[0]; host.scrollLeft = Math.max(0, b.offsetLeft - host.offsetLeft - (host.clientWidth - b.offsetWidth) / 2); } catch (e) {} }, 60);
     return ve;
   }
   G.events.on('nhanvat:chon', () => { for (let i = luoiDs.length - 1; i >= 0; i--) { if (!luoiDs[i].host.isConnected) luoiDs.splice(i, 1); else luoiDs[i].ve(); } });
@@ -2904,7 +3037,9 @@ function installNhanVat(G) {
   G.events.on('ui:settings', (box) => {
     const row = U.el('div', 'snd-row nv-cd');
     const host = U.el('div', 'nv-luoi');
-    row.append(U.el('div', 'snd-l', 'Nhân vật'), U.el('div', 'small muted', 'Chạm để đổi nhân vật; người chơi khác cũng thấy nhân vật bạn chọn.'), host, U.el('div', 'small muted nv-gc', GHI_CONG));
+    // tên mô hình, tác giả, giấy phép: gập lại (chạm để mở) cho điện thoại khỏi phải cuộn qua cả đoạn dài
+    const gc = U.el('details', 'nv-gc-d'); gc.append(U.el('summary', 'small', 'Tác giả và giấy phép các mô hình nhân vật'), U.el('div', 'small muted nv-gc', GHI_CONG));
+    row.append(U.el('div', 'snd-l', 'Nhân vật'), U.el('div', 'small muted', 'Chạm để đổi nhân vật; người chơi khác cũng thấy nhân vật bạn chọn.'), host, gc);
     box.appendChild(row); veLuoi(host);
   });
 
@@ -9894,7 +10029,8 @@ function buildDienPhu(G) {
   };
   const sfx = (n, o) => { try { G.audio?.play?.(n, o); } catch (e) { /* âm thanh lỗi thì bỏ qua */ } };
   // bảng chọn lời mong: trên máy tính để sát góc phải dưới, nhường chỗ cho tượng ở giữa màn hình
-  G.ui.addStyle('@media (min-width:760px) and (min-height:560px){.pwrap.clear:has(.panel.le-panel){align-items:flex-end;justify-content:flex-end;padding:0 24px 24px 0}.panel.le-panel{max-width:420px}}');
+  G.ui.addStyle('@media (min-width:760px) and (min-height:560px){.pwrap.clear:has(.panel.le-panel){align-items:flex-end;justify-content:flex-end;padding:0 24px 24px 0}.panel.le-panel{max-width:420px}}' +
+    '.le-panel .panel-b p:not(.muted){font-size:14px;line-height:1.5}.le-panel .chip{min-height:44px}'); // điện thoại: đoạn giới thiệu 14px (trước 12,5px), nút lời mong đủ 44px để chạm
   let run = null;
   async function runLe(h) {
     const P = G.player, info = LE[h.id], name = 'le-' + h.id;
@@ -19716,6 +19852,8 @@ function installDiChuaChung(G) {
   const isGest = (g) => typeof g === 'string' && g.length <= LIM.g && Object.prototype.hasOwnProperty.call(GEST, g); // thuộc tính RIÊNG: 'constructor' / '__proto__' không lọt (không dùng Object.hasOwn: cần Chrome 93, README hứa 89+)
   const seats = (G.world && G.world.seats) || (G.spots && G.spots.hallSeats) || [];
   const tutOpen = () => { const t = document.getElementById('tut'); return !!t && !t.classList.contains('hidden'); };
+  // tên chỗ chứa Cài đặt trong câu báo: trên điện thoại Cài đặt nằm trong nút ☰ (00-core.js, từ 2026-12-02)
+  const caiDat = () => (window.matchMedia && matchMedia('(max-width:560px),(max-height:500px)').matches ? 'Cài đặt (nút ☰ ở góc trên)' : 'Cài đặt');
 
   // ---------- Cài đặt lưu trên máy: ĐỌC không tạo khoá, GHI mới tạo (cfgWrite: khi người chơi đổi công tắc / mã / tắt chữ, hoặc khi câu báo mặc định hiện lần đầu) ----------
   const cleanCode = (s) => G.text.strip(String(s || '')).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
@@ -19879,7 +20017,8 @@ function installDiChuaChung(G) {
     const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 112;
     const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-    sprite.scale.set(1.25, 0.27, 1); sprite.renderOrder = 5; sprite.visible = false; sprite.name = 'chung:ten';
+    if (G.isTouch) sprite.scale.set(1.7, 0.37, 1); else sprite.scale.set(1.25, 0.27, 1); // điện thoại: bảng tên to hơn (≈ 13px chữ ở 6,6 m thì quá nhỏ)
+    sprite.renderOrder = 5; sprite.visible = false; sprite.name = 'chung:ten';
     scene.add(sprite);
     t = tags[sl] = { canvas, tex, sprite, name: '' };
     return t;
@@ -20056,7 +20195,7 @@ function installDiChuaChung(G) {
     p.bub = G.ui.bubble(p.getBV, f, bubbleMs(f), 2.35 - HDROP + (p.nvCao || 0)); // hệ bong bóng của khách AI (00-core): textContent, ẩn khi xa máy quay
   }
   function chat(text) {
-    if (!room || !sendCh) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong Cài đặt trước nhé.', 3000); return false; }
+    if (!room || !sendCh) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong ' + caiDat() + ' trước nhé.', 3000); return false; }
     const t = now();
     if (t - lastChatSent < CHAT_GAP) { G.ui.toast('Chờ một chút rồi nói tiếp nhé.', 1800); return false; }
     const txt = cleanChat(text);
@@ -20381,7 +20520,7 @@ function installDiChuaChung(G) {
   }
   // Câu báo MỘT lần trên mỗi máy cho người chưa từng tự chọn công tắc (kể cả trong trình duyệt nhúng); báo xong ghi on vào save để lần sau không báo nữa.
   // Không báo khi kết nối không khởi động được (status 'error', ví dụ không có WebRTC): lúc đó câu "đang đi chùa cùng mọi người" không đúng.
-  const NOTICE = 'Bạn đang đi chùa cùng mọi người: người khác thấy tên và nhân vật của bạn. Muốn đi một mình thì tắt trong Cài đặt.';
+  const NOTICE = 'Bạn đang đi chùa cùng mọi người: người khác thấy tên và nhân vật của bạn. Muốn đi một mình thì tắt trong ' + caiDat() + '.';
   function noticeOnce() {
     if (status === 'error' || chose()) return;
     G.ui.toast(NOTICE, 5200); cfgWrite(); persist();
@@ -20437,7 +20576,7 @@ function installDiChuaChung(G) {
   G.ui.addStyle(`
   #chungBar{position:absolute;left:50%;bottom:calc(50px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:none;transition:opacity .25s}
   #chungBar > *{pointer-events:auto} /* khoảng trống giữa các nút cho chạm xuyên qua */
-  body.touch #chungBar{bottom:calc(160px + var(--sb))} /* trên cần điều khiển (tới 154px) và nút hành động (tới 104px) */
+  body.touch #chungBar{bottom:calc(178px + var(--sb))} /* trên cần điều khiển (tới 154px) và dòng "Kéo để đi" phía trên nó (tới 178px), trên nút hành động (tới 104px) */
   body:not(.touch) #actionBtn.show ~ #chungBar{bottom:calc(116px + var(--sb))} /* máy tính: nút hành động (dải 36–104px, neo phải, rộng theo nhãn) đang hiện → thanh nâng lên trên dải đó, không bao giờ giao nhau */
   body:not(.touch) #actionBtn.show ~ #chungChat{bottom:calc(170px + var(--sb))}
   #chungBar.hidden{display:none}
@@ -20448,6 +20587,26 @@ function installDiChuaChung(G) {
   .chung-g{display:flex;align-items:center;gap:6px;width:auto;padding:0 12px;color:var(--gold2);font-weight:600;font-size:14px}
   .chung-g .l{white-space:nowrap}
   @media (max-width:1120px){.chung-g{padding:0;width:44px}.chung-g .l{display:none}} /* màn hẹp: chỉ biểu tượng (thanh đủ nhãn rộng ≈ 490px) */
+  /* Điện thoại: nút "Cử chỉ" và "Nói" luôn có chữ; khay cử chỉ (mỗi nút có chữ) nổi phía trên thanh, hoặc trên viên micro khi màn dọc */
+  body.touch #chungCuChi,body.touch #chungTalk,#chungKhay .chung-g{width:auto;padding:0 12px}
+  body.touch #chungCuChi .l,body.touch #chungTalk .l,#chungKhay .chung-g .l{display:inline}
+  #chungCuChi[aria-expanded="true"]{background:var(--panel2);border-color:var(--gold2)}
+  #chungKhay{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:16px;
+    background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap;z-index:2}
+  #chungKhay.tren-mic{bottom:calc(100% + 60px)}
+  #chungKhay.hidden{display:none}
+  #chungKhay .chung-g{box-shadow:none}
+  #chungKhay{max-width:calc(100vw - 12px)}
+  @media (max-width:380px){#chungKhay{gap:4px;padding:4px}#chungKhay .chung-g{padding:0 8px;gap:4px;font-size:13px}} /* 320–360px: ba nút có chữ vẫn vừa màn, chừa lề */
+  /* Điện thoại xoay ngang (thấp ≤ 500px): thanh xuống sát đáy, giữa cần điều khiển và nút hành động — trước đây nó (và viên micro) nằm giữa màn hình, đè lên nhân vật.
+     Nút hành động nhích lên 28px khi thanh đang hiện để hai thứ không bao giờ chung một hàng. */
+  @media (max-height:500px) and (orientation:landscape){
+    body.touch #chungBar{bottom:calc(8px + var(--sb))}
+    body.touch.chung-bar #actionBtn{bottom:calc(64px + var(--sb))}
+  }
+  @media (max-height:500px) and (orientation:landscape) and (max-width:700px){
+    body.touch #chungBar{left:calc(160px + var(--sl));transform:none} /* màn ngang hẹp: thanh đứng ngay bên phải cần điều khiển thay vì giữa màn */
+  }
   .chung-st{font-size:13px;color:var(--gold2);margin-top:6px;min-height:18px}
   .chung-dg{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
   .chung-dg:empty,.chung-adv.hidden{display:none}
@@ -20468,7 +20627,7 @@ function installDiChuaChung(G) {
   .chung-people{display:flex;flex-direction:column;gap:6px;margin-top:10px}
   .chung-person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 4px 4px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
   .chung-person b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .chung-person .chip{min-height:40px;flex:none}
+  .chung-person .chip{min-height:44px;flex:none}
   .chung-person.off b{opacity:.5;text-decoration:line-through}
   `);
   const SVG = {
@@ -20483,18 +20642,38 @@ function installDiChuaChung(G) {
   const nEl = U.el('div', 'chung-n'); nEl.innerHTML = SVG.people; const nTxt = U.el('span', null, '0'); nEl.appendChild(nTxt);
   nEl.title = 'Số người đang cùng đi chùa với bạn';
   bar.appendChild(nEl);
+  // Điện thoại: ba cử chỉ vào một khay (mỗi nút có chữ) mở bằng nút "Cử chỉ"; thanh dưới còn [số người] [Cử chỉ] [micro] [Nói], đều có chữ.
+  // Máy tính giữ ba nút như cũ (có phím 1 / 2 / 3).
+  const khay = G.isTouch ? U.el('div', 'hidden') : null;
+  const cuChi = G.isTouch ? U.el('button', 'ibtn chung-g') : null;
+  function dongKhay() { if (khay && !khay.classList.contains('hidden')) { khay.classList.add('hidden'); cuChi.setAttribute('aria-expanded', 'false'); } }
+  if (khay) {
+    khay.id = 'chungKhay'; khay.setAttribute('role', 'group'); khay.setAttribute('aria-label', 'Cử chỉ');
+    cuChi.type = 'button'; cuChi.id = 'chungCuChi'; cuChi.innerHTML = SVG.pray; cuChi.appendChild(U.el('span', 'l', 'Cử chỉ'));
+    cuChi.setAttribute('aria-label', 'Cử chỉ: chắp tay, cúi chào, vẫy tay'); cuChi.setAttribute('aria-expanded', 'false');
+    cuChi.onclick = () => {
+      if (!khay.classList.contains('hidden')) { dongKhay(); return; }
+      const mic = document.getElementById('chungMic'); // dọc: viên micro nằm ngay trên thanh, khay mở cao hơn nó
+      khay.classList.toggle('tren-mic', !!mic && !mic.classList.contains('hidden') && getComputedStyle(mic).position === 'absolute');
+      khay.classList.remove('hidden'); cuChi.setAttribute('aria-expanded', 'true');
+    };
+    bar.appendChild(cuChi);
+    const cv = document.getElementById('c'); if (cv) cv.addEventListener('pointerdown', dongKhay); // chạm vào cảnh thì khay đóng
+    G.events.on('activity:start', dongKhay);
+  }
   for (const g in GEST) {
     const b = U.el('button', 'ibtn chung-g'); b.type = 'button';
     b.innerHTML = SVG[g]; b.appendChild(U.el('span', 'l', GEST[g].label));
     b.setAttribute('aria-label', GEST[g].label); b.title = GEST[g].label + (G.isTouch ? '' : ' (phím ' + GEST[g].key.slice(-1) + ')');
-    b.onclick = () => gesture(g);
-    bar.appendChild(b);
+    b.onclick = () => { gesture(g); dongKhay(); };
+    (khay || bar).appendChild(b);
   }
   const talkBtn = U.el('button', 'ibtn chung-g'); talkBtn.type = 'button'; talkBtn.id = 'chungTalk';
   talkBtn.innerHTML = SVG.talk; talkBtn.appendChild(U.el('span', 'l', 'Nói'));
   talkBtn.setAttribute('aria-label', 'Nói một câu với mọi người'); talkBtn.title = 'Nói một câu' + (G.isTouch ? '' : ' (Enter)');
-  talkBtn.onclick = () => openChat();
+  talkBtn.onclick = () => { dongKhay(); openChat(); };
   bar.appendChild(talkBtn);
+  if (khay) bar.appendChild(khay); // khay nổi phía trên thanh (position:absolute), không chiếm chỗ trong hàng
   if (hud) hud.appendChild(bar);
   // ô nhập lời nói (đáy màn hình): Enter gửi, Esc đóng; đếm ký tự; dòng nhắc giữ lời thanh tịnh
   const chatBox = U.el('div', 'hidden'); chatBox.id = 'chungChat';
@@ -20509,7 +20688,7 @@ function installDiChuaChung(G) {
   chatBox.append(chatRow, chatHint);
   if (hud) hud.appendChild(chatBox);
   function openChat() {
-    if (!room) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong Cài đặt trước nhé.', 3000); return false; }
+    if (!room) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong ' + caiDat() + ' trước nhé.', 3000); return false; }
     if (G.activity.current || G.ui.panelOpen || !G.started || tutOpen()) return false;
     chatBox.classList.remove('hidden'); chatIn.value = ''; chatCnt.textContent = '0/' + CHAT_MAX; chatIn.focus();
     if (!chatNoteShown) { chatNoteShown = true; G.ui.toast('Lời bạn gõ hiện cho mọi người trong chùa, xin giữ lời thanh tịnh 🙏', 4200); }
@@ -20538,6 +20717,8 @@ function installDiChuaChung(G) {
     if (statusMsg && statusMsgAt && now() - statusMsgAt > 30) setStatus(status, ''); // lời báo lỗi nối không dính mãi
     const on = isOn() && G.started && status === 'on'; // chỉ hiện khi đã vào phòng
     bar.classList.toggle('hidden', !on);
+    document.body.classList.toggle('chung-bar', on); // điện thoại xoay ngang: nút hành động nhích lên, nhường hàng đáy cho thanh này
+    if (!on) dongKhay();
     const n = liveCount();
     if (n !== shownN) { shownN = n; nTxt.textContent = String(n); }
   }
@@ -21499,7 +21680,7 @@ function installGiongNoiUI(G) {
 
   // ---------- Câu chữ (đúng từng chữ theo thiết kế, mục 3) ----------
   const TEXT = { // câu báo theo mã của 'voice:notice'
-    'first-open': 'Nên đeo tai nghe để mọi người không nghe thấy tiếng vọng. Nút loa và phím M chỉ tắt tiếng trò chơi, không tắt micro.',
+    'first-open': 'Nên đeo tai nghe để mọi người không nghe thấy tiếng vọng. ' + (G.isTouch ? 'Nút loa chỉ tắt tiếng trò chơi, không tắt micro.' : 'Nút loa và phím M chỉ tắt tiếng trò chơi, không tắt micro.'), // điện thoại không có phím M
     'alone': 'Chưa có ai khác trong nhóm. Khi có người vào, họ sẽ nghe bạn.',
     'cap': 'Đã có 6 người đang mở micro. Bạn vẫn nghe được; khi có người tắt micro thì thử lại nhé.',
     'group': 'Nhóm đang có hơn 8 người nên chưa mở được micro. Bạn vẫn nghe được.',
@@ -21576,17 +21757,24 @@ function installGiongNoiUI(G) {
   #chungMic .l{display:inline}
   /* ô nói (module 22) nhường chỗ cho hàng micro: cao thêm 52px ở cả ba vị trí của nó */
   #chungChat{bottom:calc(156px + var(--sb))}
-  body.touch #chungChat{bottom:calc(266px + var(--sb))}
+  body.touch #chungChat{bottom:calc(284px + var(--sb))}
   body:not(.touch) #actionBtn.show ~ #chungChat{bottom:calc(222px + var(--sb))}
-  #chungMic.dim{opacity:.5}
+  #chungMic.dim{opacity:.85;filter:saturate(.5)} /* chưa nói được (trong Zalo / Messenger, nhóm đầy…): vẫn đọc rõ chữ, bấm vào sẽ có lời giải thích */
   #chungMic[aria-busy="true"]{opacity:.65}
   #chungMic.on{background:linear-gradient(180deg,#f6cf7c,#e0a344);border-color:#fff0c8;color:var(--ink);box-shadow:0 0 0 calc(2px + var(--lv,0) * 9px) rgba(247,215,147,.55),var(--shadow)}
   #chungMic.on svg{stroke:var(--ink)}
   @media (max-width:359px){#chungBar{gap:4px}} /* 320px: sáu nút vừa khít, chừa lề hai bên */
-  #voicePill{position:fixed;z-index:45;top:calc(10px + var(--st));right:calc(64px + var(--sr));height:40px;max-width:calc(100vw - 76px - var(--sr));padding:0 14px;border-radius:20px;border:2px solid #fff3cf;
+  #voicePill{position:fixed;z-index:45;top:calc(10px + var(--st));right:calc(64px + var(--sr));height:44px;max-width:calc(100vw - 76px - var(--sr));padding:0 14px;border-radius:20px;border:2px solid #fff3cf;
     background:linear-gradient(180deg,#f6cf7c,#e0a344);color:var(--ink);font-size:13.5px;font-weight:800;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
   #voicePill:active{transform:scale(.96)}
   @media (max-width:560px){#voicePill{font-size:12.5px;padding:0 10px}body.voice-pill-on .brand{visibility:hidden}} /* hàng trên cùng chật: nút nổi che tên chùa nên tạm giấu tên */
+  /* điện thoại (thanh trên chỉ còn [loa] [danh mục]): trong lúc làm hoạt động nút loa đứng ở right 60–104px, nên nút nổi lùi sang trái nó */
+  @media (max-width:560px),(max-height:500px){#voicePill{right:calc(114px + var(--sr));max-width:calc(100vw - 126px - var(--sl) - var(--sr))}}
+  /* điện thoại xoay ngang: viên micro vào cùng hàng với thanh (đứng đầu hàng) thay vì nổi phía trên; ô nói nằm ngay trên hàng */
+  @media (max-height:500px) and (orientation:landscape){
+    body.touch #chungMic{position:static;margin:0;order:-1;max-width:none}
+    body.touch #chungChat{bottom:auto;top:calc(66px + var(--st))} /* ngay dưới hàng nút trên cùng: bàn phím màn ngang che gần hết nửa dưới */
+  }
   .voice-block .snd-h{margin-top:10px}
   .voice-short{margin-top:10px}
   .chung-person.vg{flex-wrap:wrap} /* màn hẹp: hai nút xuống dòng dưới tên thay vì ép tên còn vài chữ */
@@ -22219,12 +22407,16 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
 .bd-the-i{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.06)}
 .bd-the-i svg{width:20px;height:20px;fill:none;stroke:var(--gold2);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bd-the-t{font-weight:700;color:var(--gold2);line-height:1.3}
-.bd-the-x{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:20px;line-height:1}
+.bd-the-x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:20px;line-height:1}
 .bd-the .btn{min-height:44px}
 .bd-ds{flex:1 1 auto;min-height:0;overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding:2px}
 .bd-ds[hidden],.bd-khung[hidden]{display:none}
 .bd-chan{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
 .bd-chan .note{margin:0;flex:1 1 220px}
+/* điện thoại xoay ngang (bảng phủ hết màn, cao ≈ 280–310px): khung bản đồ được thấp hơn, bốn nút xếp 2×2, thẻ nơi chọn thành một hàng
+   (trước đây hàng "Tốc độ đi" bị cắt ở 640×360 và thẻ nơi chọn che ≈ 70% bản đồ) */
+@media (max-height:500px){.bd-khung{min-height:110px}.bd-chan .note{display:none}.bd-nut{display:grid;grid-template-columns:44px 44px;gap:6px}
+  .bd-the{right:112px;flex-direction:row;align-items:center;gap:10px;padding:8px 10px}.bd-the-h{flex:1;min-width:0}.bd-the .btn{flex:none;white-space:nowrap}}
 `);
   const hud = $('hud');
   const nho = { el: null, cv: null, g: null, ten: null, tenCu: '' };
@@ -22708,8 +22900,9 @@ function installActivitiesA(G) {
     font-family:var(--serif);font-size:19px;line-height:1.45;color:var(--cream);background:rgba(42,24,14,.68);border:1px solid var(--line);border-radius:18px;
     padding:9px 18px;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .4s}
   .aa-cap.on{animation:aa-cap 1s ease-out both}
-  .aa-cap.small{top:calc(172px + var(--st));font-size:14px;padding:6px 14px;color:var(--muted)}
-  @media (max-height:520px){.aa-cap.small{display:none}}
+  .aa-cap.small{top:calc(172px + var(--st));font-size:15px;padding:6px 14px;color:var(--cream);background:rgba(42,24,14,.82)}
+  @media (max-height:520px){.aa-cap.small{top:calc(158px + var(--st));font-size:13.5px;padding:4px 12px}} /* màn ngang: vòng gõ đã dời xuống thấp nên lời nhắc vẫn có chỗ */
+  .aa-note{font-size:14.5px;font-style:normal;color:var(--cream);line-height:1.45;margin-top:8px} /* câu hướng dẫn cách chơi trong bảng (trước là .note 12px nghiêng, mờ) */
   .aa-count{position:absolute;left:50%;top:calc(66px + var(--st));transform:translateX(-50%);font-family:var(--serif);font-weight:700;font-size:18px;color:var(--gold2);
     background:rgba(42,24,14,.72);border:1px solid var(--line);border-radius:20px;padding:6px 16px;pointer-events:none;white-space:nowrap}
   .aa-dots{position:absolute;left:50%;top:calc(106px + var(--st));transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
@@ -22732,6 +22925,7 @@ function installActivitiesA(G) {
   .aa-kara,.aa-cnt{position:absolute;left:50%;top:calc(112px + var(--st));transform:translateX(-50%);display:flex;align-items:baseline;justify-content:center;
     font-family:var(--serif);font-weight:700;font-size:22px;color:rgba(251,238,215,.62);background:rgba(42,24,14,.62);border:1px solid var(--line);
     border-radius:22px;padding:6px 12px;pointer-events:none;white-space:nowrap}
+  .aa-kara{max-width:calc(100vw - 16px);font-size:clamp(18px,5.8vw,22px)} /* màn 320–360px: dòng niệm không chạm mép */
   .aa-kara span{display:inline-block;padding:0 4px;transition:color .12s,transform .12s,text-shadow .12s}
   .aa-kara span.s{padding:0 1px;opacity:.5}
   .aa-kara span.on{color:var(--gold2);transform:scale(1.2);text-shadow:0 0 12px rgba(247,215,147,.85)}
@@ -22756,7 +22950,7 @@ function installActivitiesA(G) {
   .aa-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
   .aa-stats div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
   .aa-stats b{display:block;font-size:22px;font-family:var(--serif)}
-  .aa-stats span{font-size:12.5px;color:var(--muted)}
+  .aa-stats span{font-size:13.5px;color:var(--cream);opacity:.85}
   @keyframes aa-fade{from{opacity:0}to{opacity:1}}
   @keyframes aa-cap{0%{opacity:0;transform:translateX(-50%) translateY(8px)}22%,100%{opacity:1;transform:translateX(-50%)}}
   @keyframes aa-hit{0%{transform:scale(1)}30%{transform:scale(.9)}100%{transform:scale(1)}}
@@ -22858,13 +23052,16 @@ function installActivitiesA(G) {
     o.pad.append(o.target, o.cv);
     layer.appendChild(o.pad);
     o.layout = () => {
-      o.R0 = U.clamp(Math.min(G.size.w * 0.36, G.size.h * 0.27), 92, 142);
+      // điện thoại xoay ngang (thấp < 520px): vòng nhỏ hơn và nằm thấp. Trước đây tâm vòng ở giữa màn, vòng sáng đi qua dòng
+      // "Nam mô A Di Đà Phật" (gõ mõ) và lời nhắc "Chạm khi vòng sáng…" (thỉnh chuông), che luôn chiếc chuông / mõ ở giữa khung.
+      const short = G.size.h < 520; o.short = short;
+      o.R0 = U.clamp(Math.min(G.size.w * 0.36, G.size.h * (short ? 0.22 : 0.27)), short ? 70 : 92, 142);
       o.size = Math.ceil((o.R0 + 16) * 2);
       o.dpr = Math.min(window.devicePixelRatio || 1, 2);
       o.cv.width = Math.round(o.size * o.dpr); o.cv.height = o.cv.width;
       o.cv.style.width = o.size + 'px'; o.cv.style.height = o.size + 'px';
       if (o.c2) o.c2.setTransform(o.dpr, 0, 0, o.dpr, 0, 0);
-      o.pad.style.bottom = 'calc(' + Math.round(Math.max(o.R0 + 22, 150)) + 'px + var(--sb))';
+      o.pad.style.bottom = 'calc(' + Math.round(short ? o.R0 + 20 : Math.max(o.R0 + 22, 150)) + 'px + var(--sb))';
     };
     o.clear = () => { if (o.c2) o.c2.clearRect(0, 0, o.size, o.size); };
     o.ring = (rad, a) => {
@@ -22882,7 +23079,7 @@ function installActivitiesA(G) {
   // Chữ nhỏ bay lên gần chiếc mõ / vòng tròn (đánh giá nhẹ nhàng)
   function addFloater(pad, list, text, cls) {
     const el = U.el('div', 'aa-float ' + cls, text);
-    el.style.top = -(pad.R1 + 46) + 'px';
+    el.style.top = -(pad.R1 + (pad.short ? 30 : 46)) + 'px';
     pad.pad.appendChild(el);
     list.push({ el, age: 0 });
     while (list.length > 5) list.shift().el.remove();
@@ -23064,7 +23261,7 @@ function installActivitiesA(G) {
     };
     list.append(mk(1, '1 nén', 'Một nén tâm hương thành kính'), mk(3, '3 nén', 'Ba nén: Phật – Pháp – Tăng'));
     body.appendChild(list);
-    body.appendChild(U.el('div', 'note', 'Hương cắm vào lư sẽ tàn dần sau vài phút.'));
+    body.appendChild(U.el('div', 'aa-note', 'Hương cắm vào lư sẽ tàn dần sau vài phút.'));
     pan = G.ui.panel({
       title: 'Thắp hương', body,
       actions: [{ label: 'Để sau', onClick: (close) => close() }],
@@ -23594,8 +23791,7 @@ function installActivitiesA(G) {
       let go = false;
       const body = U.el('div');
       body.append(U.el('div', null, 'Gõ mõ theo nhịp trong khoảng 30 giây, mỗi khi vòng nhịp khép vào chiếc mõ.'),
-        U.el('div', 'note', G.isTouch ? 'Chạm vào bất kỳ đâu trên màn hình để gõ.' : 'Bấm chuột vào màn hình, hoặc nhấn phím Space / E để gõ.'));
-      body.lastChild.style.marginTop = '8px';
+        U.el('div', 'aa-note', G.isTouch ? 'Chạm vào bất kỳ đâu trên màn hình để gõ.' : 'Bấm chuột vào màn hình, hoặc nhấn phím Space / E để gõ.'));
       pan = G.ui.panel({
         title: 'Gõ mõ tụng kinh', body, clear: true,
         actions: [{ label: 'Bắt đầu', primary: true, onClick: (close) => { go = true; close(); startRound(); } }],
@@ -23851,6 +24047,16 @@ textarea.field.cb-ta{min-height:108px;padding-bottom:28px}
 .fq-btns{display:flex;flex-direction:column;gap:8px}
 .fq-btns .row{gap:8px}.fq-btns .row .btn{flex:1}
 @media (prefers-reduced-motion:reduce){.fq-box.res .fq-card,.fq-box,.fq-pick{animation:none;transition:none}.fq-stage svg.rattle{animation:none}}
+/* điện thoại xoay ngang: hộp xin quẻ đứng sát bên phải thay vì giữa đáy (giữa đáy nó che người đang lắc ống xăm và que xăm rơi trên bàn) */
+@media (orientation:landscape) and (max-height:480px){
+  #overlay > .fq-ov{align-items:flex-end;padding-right:calc(12px + var(--sr));padding-bottom:calc(8px + var(--sb))}
+  .fq-box{width:min(44vw,330px);max-height:calc(100dvh - 70px)}
+  .fq-help{font-size:14px}
+  .fq-stage,.fq-stage svg{height:min(22vh,84px)}
+  .fq-title{font-size:24px}
+}
+/* điện thoại xoay ngang: bảng "Viết lời cầu an" gọn lại để ô viết lời hiện ngay, không phải cuộn trước khi gõ */
+@media (max-height:440px){.cb-sec{margin-bottom:8px}.cb-sec .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.cb-chip{flex:none}textarea.field.cb-ta{min-height:72px}.cb-hint{min-height:0;margin-top:2px}.cb-opt{min-height:56px}}
 
 /* Sổ cầu an của tôi */
 .bk-name{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -23868,7 +24074,8 @@ textarea.field.cb-ta{min-height:108px;padding-bottom:28px}
 .bk-text{margin-top:6px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 .bk-fun{margin-top:4px;font-size:12px;font-style:italic;color:var(--muted)}
 .bk-del{margin-top:18px}
-.bk-del .small{line-height:1.5;margin:0 0 10px}
+.bk-del .small{font-size:14px;line-height:1.5;margin:0 0 10px;color:var(--cream)} /* câu hỏi trước khi xoá dữ liệu: đủ to để đọc kỹ */
+.cb-note,.bk-foot,.bk-fun,.bk-meta{font-size:13px}
 .bk-danger{width:100%;color:#ffc9b8}
 .bk-foot{margin-top:14px;text-align:center}
 
@@ -24443,8 +24650,8 @@ textarea.field.cb-ta{min-height:108px;padding-bottom:28px}
     G.audio?.play?.('chime');
     const t = G.ui.toast('Lời cầu an của bạn đã được gửi gắm. Mong mọi điều an lành.', 6500);
     if (!t) return;
-    t.style.pointerEvents = 'auto';
-    const b = U.el('button', 'btn primary bk-toast-btn', 'Chia sẻ'); b.type = 'button';
+    // chỉ nút "Chia sẻ" nhận chạm: cả câu báo nhận chạm thì 6,5 giây liền bản đồ nhỏ và các nút nằm dưới nó không bấm được
+    const b = U.el('button', 'btn primary bk-toast-btn', 'Chia sẻ'); b.type = 'button'; b.style.pointerEvents = 'auto';
     b.onclick = () => { ui(); t.remove(); openShare(); };
     const row = U.el('div'); row.appendChild(b); t.appendChild(row);
   }
@@ -25170,7 +25377,12 @@ function installNgoiTungKinh(G) {
   @keyframes nk-breath{0%,100%{transform:scale(.55)}50%{transform:scale(1)}}
   @keyframes nk-cin{0%{opacity:0}8%,44%{opacity:1}54%,100%{opacity:0}}
   @keyframes nk-cout{0%,50%{opacity:0}58%,94%{opacity:1}100%{opacity:0}}
-  @media (max-height:520px){.nk-next{display:none}.nk-mid{top:calc(112px + var(--st))}.nk-line{font-size:22px}.nk-ctl{bottom:calc(120px + var(--sb))}.nk-pad{bottom:calc(60px + var(--sb))}.nk-bw{--nk-d:clamp(120px,36vmin,190px);top:47%}}
+  @media (max-height:520px){.nk-next{display:none}.nk-mid{top:calc(112px + var(--st))}.nk-line{font-size:22px}.nk-ctl{bottom:calc(8px + var(--sb))}.nk-pad{bottom:calc(112px + var(--sb))}.nk-cap{font-size:14px;padding:4px 12px}.nk-bw{--nk-d:clamp(120px,36vmin,190px);top:47%}}
+  /* (màn ngang: hàng nút "Mõ tự động" xuống sát đáy, chiếc mõ lên trên nó; trước đây hàng nút đè dòng thứ hai của lời nhắc đầu bài) */
+  .nk-top b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} /* tên bài dài (Bát Nhã…, "… biến 2/3") xuống hai dòng thay vì bị cắt mất số biến */
+  @media (max-width:560px){.nk-mid{top:calc(144px + var(--st))}}
+  .nk-badge{font-size:12px}
+  .nk-bcap span,.nk-time{background:rgba(42,24,14,.6);border-radius:16px;padding:3px 14px} /* chữ "Hít vào… / Thở ra…" và giờ còn lại có nền, không chìm vào tượng vàng */
   @media (prefers-reduced-motion:reduce){.nk-line.in{animation:none}.nk-breath{animation-duration:12s}.nk-bcap .i,.nk-bcap .o{animation-duration:12s}}
   `);
 
@@ -25695,7 +25907,7 @@ function installNgoiTungKinh(G) {
 
       P.poseParam = 0; P.setPose('sitPray');
       acc = -0.6;   // mõ tự động chờ một nhịp ngắn lúc bắt đầu
-      cap.say('Chạm vào màn hình (hoặc Space) để tụng từng chữ · Mõ tự động: mõ gõ đều cho bạn', 'hint');
+      cap.say(G.isTouch ? 'Chạm vào màn hình để tụng từng chữ · Mõ tự động: mõ gõ đều' : 'Chạm vào màn hình (hoặc Space) để tụng từng chữ · Mõ tự động: mõ gõ đều cho bạn', 'hint');
       after(4, () => { if (!s.dead && cap.tag === 'hint') cap.say(''); });
     }
 
@@ -25964,7 +26176,8 @@ function installActivitiesC(G) {
   .ac-bz2{position:absolute;left:50%;bottom:calc(132px + var(--sb));width:min(64vw,250px,40vh);aspect-ratio:1/1;transform:translateX(-50%);pointer-events:none;display:grid;place-items:center}
   .ac-orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(255,243,207,.55),rgba(232,184,92,.36) 55%,rgba(121,184,147,.2) 100%);
     border:2px solid rgba(255,243,207,.6);box-shadow:0 0 40px rgba(247,215,147,.35);transform:scale(.55);will-change:transform}
-  .ac-btxt{position:relative;text-align:center;font-family:var(--serif);color:var(--cream);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+  .ac-btxt{position:relative;text-align:center;font-family:var(--serif);color:var(--cream);text-shadow:0 1px 6px rgba(0,0,0,.7);
+    padding:14px 22px;border-radius:50%;background:radial-gradient(closest-side,rgba(42,24,14,.62),rgba(42,24,14,.4) 60%,rgba(42,24,14,0))} /* nền tối sau chữ: tâm quả cầu sáng màu kem, chữ kem / vàng trên đó gần như không đọc được */
   .ac-btxt b{display:block;font-size:24px}
   .ac-btxt span{display:block;min-height:34px;font-size:30px;color:var(--gold2)}
   .ac-donebtn{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(40px + var(--sb));width:min(60vw,240px);min-height:56px;font-size:18px;pointer-events:auto}
@@ -25972,13 +26185,19 @@ function installActivitiesC(G) {
     padding:4px 4px 4px 8px;background:var(--panel);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);animation:ac-chipin .3s ease-out;pointer-events:auto}
   body.in-activity .ac-chip{opacity:0;pointer-events:none}
   body.ac-quest:not(.in-activity) #toasts{top:calc(126px + var(--st))}
+  /* thẻ "Đi nhiễu tháp" rộng theo chữ (không bị bóp còn ≈ 70px chữ, xuống 3–5 dòng); điện thoại dọc: nằm dưới bản đồ nhỏ, sát trái */
+  .ac-chip{width:max-content}
+  @media (max-width:560px){
+    .ac-chip{left:calc(10px + var(--sl));top:calc(186px + var(--st));transform:none;animation-name:ac-fade;max-width:calc(100vw - 20px - var(--sl) - var(--sr))}
+    body.ac-quest:not(.in-activity) #toasts{top:calc(256px + var(--st))}
+  }
   .ac-chip-ring{flex:none;width:36px;height:36px;transform:rotate(-90deg)}
   .ac-chip-ring circle{fill:none;stroke-width:3.4;stroke-linecap:round}
   .ac-chip-ring .bg{stroke:rgba(251,238,215,.2)}
   .ac-chip-ring .fg{stroke:var(--gold2)}
   .ac-chip-t{min-width:0;line-height:1.25}
-  .ac-chip-t b{display:block;font-size:13.5px;color:var(--gold2)}
-  .ac-chip-t span{display:block;font-size:11.5px;color:var(--muted)}
+  .ac-chip-t b{display:block;font-size:14px;color:var(--gold2)}
+  .ac-chip-t span{display:block;font-size:12.5px;color:var(--cream)}
   .ac-chip-x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--gold2);font-size:22px;line-height:1;padding:0}
   .ac-line{text-align:center;color:var(--cream);font-family:var(--serif);font-size:17px;line-height:1.5;margin:4px 0 8px}
   .ac-p{margin:0 0 10px;line-height:1.55}
@@ -26004,7 +26223,7 @@ function installActivitiesC(G) {
   .ac-stamp.on .ac-seal{border-color:var(--gold2);color:var(--gold2);background:rgba(247,215,147,.14)}
   .ac-seal svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .ac-sn{font-size:12.5px;font-weight:700;line-height:1.25}
-  .ac-sd{font-size:11px;color:var(--muted)}
+  .ac-sd{font-size:12px;color:var(--muted)}
   .ac-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
   .ac-stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   .ac-stat b{display:block;font-family:var(--serif);font-size:22px;line-height:1.2;color:var(--gold2)}
@@ -26019,6 +26238,7 @@ function installActivitiesC(G) {
     .ac-tap{min-height:52px;font-size:16px;bottom:calc(16px + var(--sb))}
     .ac-donebtn{bottom:calc(20px + var(--sb))}
     .ac-cap{top:calc(104px + var(--st));font-size:15px}
+    .ac-layer:has(.ac-bz) .ac-cap{top:calc(64px + var(--st))} /* lần chuỗi hạt: vòng hạt cao tới ≈ 120px, lời nhắc lên trên cho khỏi chồng lên hạt đang lần */
   }
   @media (prefers-reduced-motion:reduce){.ac-bg{transition:none}.ac-layer,.ac-cap.on,.ac-chip{animation:none}}
   `);

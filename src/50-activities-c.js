@@ -142,7 +142,8 @@ function installActivitiesC(G) {
   .ac-bz2{position:absolute;left:50%;bottom:calc(132px + var(--sb));width:min(64vw,250px,40vh);aspect-ratio:1/1;transform:translateX(-50%);pointer-events:none;display:grid;place-items:center}
   .ac-orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(255,243,207,.55),rgba(232,184,92,.36) 55%,rgba(121,184,147,.2) 100%);
     border:2px solid rgba(255,243,207,.6);box-shadow:0 0 40px rgba(247,215,147,.35);transform:scale(.55);will-change:transform}
-  .ac-btxt{position:relative;text-align:center;font-family:var(--serif);color:var(--cream);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+  .ac-btxt{position:relative;text-align:center;font-family:var(--serif);color:var(--cream);text-shadow:0 1px 6px rgba(0,0,0,.7);
+    padding:14px 22px;border-radius:50%;background:radial-gradient(closest-side,rgba(42,24,14,.62),rgba(42,24,14,.4) 60%,rgba(42,24,14,0))} /* nền tối sau chữ: tâm quả cầu sáng màu kem, chữ kem / vàng trên đó gần như không đọc được */
   .ac-btxt b{display:block;font-size:24px}
   .ac-btxt span{display:block;min-height:34px;font-size:30px;color:var(--gold2)}
   .ac-donebtn{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(40px + var(--sb));width:min(60vw,240px);min-height:56px;font-size:18px;pointer-events:auto}
@@ -150,13 +151,19 @@ function installActivitiesC(G) {
     padding:4px 4px 4px 8px;background:var(--panel);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);animation:ac-chipin .3s ease-out;pointer-events:auto}
   body.in-activity .ac-chip{opacity:0;pointer-events:none}
   body.ac-quest:not(.in-activity) #toasts{top:calc(126px + var(--st))}
+  /* thẻ "Đi nhiễu tháp" rộng theo chữ (không bị bóp còn ≈ 70px chữ, xuống 3–5 dòng); điện thoại dọc: nằm dưới bản đồ nhỏ, sát trái */
+  .ac-chip{width:max-content}
+  @media (max-width:560px){
+    .ac-chip{left:calc(10px + var(--sl));top:calc(186px + var(--st));transform:none;animation-name:ac-fade;max-width:calc(100vw - 20px - var(--sl) - var(--sr))}
+    body.ac-quest:not(.in-activity) #toasts{top:calc(256px + var(--st))}
+  }
   .ac-chip-ring{flex:none;width:36px;height:36px;transform:rotate(-90deg)}
   .ac-chip-ring circle{fill:none;stroke-width:3.4;stroke-linecap:round}
   .ac-chip-ring .bg{stroke:rgba(251,238,215,.2)}
   .ac-chip-ring .fg{stroke:var(--gold2)}
   .ac-chip-t{min-width:0;line-height:1.25}
-  .ac-chip-t b{display:block;font-size:13.5px;color:var(--gold2)}
-  .ac-chip-t span{display:block;font-size:11.5px;color:var(--muted)}
+  .ac-chip-t b{display:block;font-size:14px;color:var(--gold2)}
+  .ac-chip-t span{display:block;font-size:12.5px;color:var(--cream)}
   .ac-chip-x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--gold2);font-size:22px;line-height:1;padding:0}
   .ac-line{text-align:center;color:var(--cream);font-family:var(--serif);font-size:17px;line-height:1.5;margin:4px 0 8px}
   .ac-p{margin:0 0 10px;line-height:1.55}
@@ -182,7 +189,7 @@ function installActivitiesC(G) {
   .ac-stamp.on .ac-seal{border-color:var(--gold2);color:var(--gold2);background:rgba(247,215,147,.14)}
   .ac-seal svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .ac-sn{font-size:12.5px;font-weight:700;line-height:1.25}
-  .ac-sd{font-size:11px;color:var(--muted)}
+  .ac-sd{font-size:12px;color:var(--muted)}
   .ac-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
   .ac-stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   .ac-stat b{display:block;font-family:var(--serif);font-size:22px;line-height:1.2;color:var(--gold2)}
@@ -197,6 +204,7 @@ function installActivitiesC(G) {
     .ac-tap{min-height:52px;font-size:16px;bottom:calc(16px + var(--sb))}
     .ac-donebtn{bottom:calc(20px + var(--sb))}
     .ac-cap{top:calc(104px + var(--st));font-size:15px}
+    .ac-layer:has(.ac-bz) .ac-cap{top:calc(64px + var(--st))} /* lần chuỗi hạt: vòng hạt cao tới ≈ 120px, lời nhắc lên trên cho khỏi chồng lên hạt đang lần */
   }
   @media (prefers-reduced-motion:reduce){.ac-bg{transition:none}.ac-layer,.ac-cap.on,.ac-chip{animation:none}}
   `);

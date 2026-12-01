@@ -249,3 +249,14 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - The picture is a real photo of the game world taken once from high above, after the 3D models have loaded (the game stays as it was; nothing is downloaded). Until then a drawn plan is shown.
 - Settings: switch the small map off, or let it turn with the camera.
 - Other pilgrims appear only as dots; names show on the big map only for people within 40 m. Nothing is sent anywhere. Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-01 "2D map".
+
+## Giao diện điện thoại dễ dùng hơn (2026-12-02)
+
+- Owner: "Giao diện trên đt khó nhìn quá, tinh chỉnh lại cho tôi sao cho người chơi dễ dùng".
+- Top of the screen on a phone: the temple name, then only two buttons, sound and ☰. ☰ opens "Danh mục": map, prayer book, settings, share, help, each with a short line saying what it is. Before, six unlabelled icons stood in a tall column over the scene.
+- Multiplayer bar on a phone: [people] [Cử chỉ] [micro] [Nói], all with words. "Cử chỉ" opens a small tray: Chắp tay, Cúi chào, Vẫy tay. Phone held sideways: the whole row sits at the bottom edge, between the joystick and the action button (it used to float in the middle of the screen over the character).
+- The camera keeps the character above the buttons at the bottom of an upright phone.
+- Settings opens at the top (it used to open half-way down), and the long model credits are folded at the end.
+- Sideways phone: menus and panels open as a tall sheet on the right instead of a short strip at the bottom.
+- During activities the sound button works again (taps on it used to ring the bell or strike the mõ). Bell and mõ targets sit lower on a sideways phone, the fortune box moves to the right, the walking-around-the-stupa card no longer squeezes into three lines over the small map, and several small texts are bigger.
+- Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Phone UI tuned".

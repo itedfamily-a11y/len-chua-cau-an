@@ -80,7 +80,12 @@ function installNgoiTungKinh(G) {
   @keyframes nk-breath{0%,100%{transform:scale(.55)}50%{transform:scale(1)}}
   @keyframes nk-cin{0%{opacity:0}8%,44%{opacity:1}54%,100%{opacity:0}}
   @keyframes nk-cout{0%,50%{opacity:0}58%,94%{opacity:1}100%{opacity:0}}
-  @media (max-height:520px){.nk-next{display:none}.nk-mid{top:calc(112px + var(--st))}.nk-line{font-size:22px}.nk-ctl{bottom:calc(120px + var(--sb))}.nk-pad{bottom:calc(60px + var(--sb))}.nk-bw{--nk-d:clamp(120px,36vmin,190px);top:47%}}
+  @media (max-height:520px){.nk-next{display:none}.nk-mid{top:calc(112px + var(--st))}.nk-line{font-size:22px}.nk-ctl{bottom:calc(8px + var(--sb))}.nk-pad{bottom:calc(112px + var(--sb))}.nk-cap{font-size:14px;padding:4px 12px}.nk-bw{--nk-d:clamp(120px,36vmin,190px);top:47%}}
+  /* (màn ngang: hàng nút "Mõ tự động" xuống sát đáy, chiếc mõ lên trên nó; trước đây hàng nút đè dòng thứ hai của lời nhắc đầu bài) */
+  .nk-top b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} /* tên bài dài (Bát Nhã…, "… biến 2/3") xuống hai dòng thay vì bị cắt mất số biến */
+  @media (max-width:560px){.nk-mid{top:calc(144px + var(--st))}}
+  .nk-badge{font-size:12px}
+  .nk-bcap span,.nk-time{background:rgba(42,24,14,.6);border-radius:16px;padding:3px 14px} /* chữ "Hít vào… / Thở ra…" và giờ còn lại có nền, không chìm vào tượng vàng */
   @media (prefers-reduced-motion:reduce){.nk-line.in{animation:none}.nk-breath{animation-duration:12s}.nk-bcap .i,.nk-bcap .o{animation-duration:12s}}
   `);
 
@@ -605,7 +610,7 @@ function installNgoiTungKinh(G) {
 
       P.poseParam = 0; P.setPose('sitPray');
       acc = -0.6;   // mõ tự động chờ một nhịp ngắn lúc bắt đầu
-      cap.say('Chạm vào màn hình (hoặc Space) để tụng từng chữ · Mõ tự động: mõ gõ đều cho bạn', 'hint');
+      cap.say(G.isTouch ? 'Chạm vào màn hình để tụng từng chữ · Mõ tự động: mõ gõ đều' : 'Chạm vào màn hình (hoặc Space) để tụng từng chữ · Mõ tự động: mõ gõ đều cho bạn', 'hint');
       after(4, () => { if (!s.dead && cap.tag === 'hint') cap.say(''); });
     }
 

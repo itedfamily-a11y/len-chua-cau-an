@@ -372,12 +372,16 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
 .bd-the-i{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.06)}
 .bd-the-i svg{width:20px;height:20px;fill:none;stroke:var(--gold2);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bd-the-t{font-weight:700;color:var(--gold2);line-height:1.3}
-.bd-the-x{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:20px;line-height:1}
+.bd-the-x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:20px;line-height:1}
 .bd-the .btn{min-height:44px}
 .bd-ds{flex:1 1 auto;min-height:0;overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding:2px}
 .bd-ds[hidden],.bd-khung[hidden]{display:none}
 .bd-chan{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
 .bd-chan .note{margin:0;flex:1 1 220px}
+/* điện thoại xoay ngang (bảng phủ hết màn, cao ≈ 280–310px): khung bản đồ được thấp hơn, bốn nút xếp 2×2, thẻ nơi chọn thành một hàng
+   (trước đây hàng "Tốc độ đi" bị cắt ở 640×360 và thẻ nơi chọn che ≈ 70% bản đồ) */
+@media (max-height:500px){.bd-khung{min-height:110px}.bd-chan .note{display:none}.bd-nut{display:grid;grid-template-columns:44px 44px;gap:6px}
+  .bd-the{right:112px;flex-direction:row;align-items:center;gap:10px;padding:8px 10px}.bd-the-h{flex:1;min-width:0}.bd-the .btn{flex:none;white-space:nowrap}}
 `);
   const hud = $('hud');
   const nho = { el: null, cv: null, g: null, ten: null, tenCu: '' };

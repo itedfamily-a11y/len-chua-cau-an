@@ -58,6 +58,8 @@ function installDiChuaChung(G) {
   const isGest = (g) => typeof g === 'string' && g.length <= LIM.g && Object.prototype.hasOwnProperty.call(GEST, g); // thuộc tính RIÊNG: 'constructor' / '__proto__' không lọt (không dùng Object.hasOwn: cần Chrome 93, README hứa 89+)
   const seats = (G.world && G.world.seats) || (G.spots && G.spots.hallSeats) || [];
   const tutOpen = () => { const t = document.getElementById('tut'); return !!t && !t.classList.contains('hidden'); };
+  // tên chỗ chứa Cài đặt trong câu báo: trên điện thoại Cài đặt nằm trong nút ☰ (00-core.js, từ 2026-12-02)
+  const caiDat = () => (window.matchMedia && matchMedia('(max-width:560px),(max-height:500px)').matches ? 'Cài đặt (nút ☰ ở góc trên)' : 'Cài đặt');
 
   // ---------- Cài đặt lưu trên máy: ĐỌC không tạo khoá, GHI mới tạo (cfgWrite: khi người chơi đổi công tắc / mã / tắt chữ, hoặc khi câu báo mặc định hiện lần đầu) ----------
   const cleanCode = (s) => G.text.strip(String(s || '')).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24);
@@ -221,7 +223,8 @@ function installDiChuaChung(G) {
     const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 112;
     const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-    sprite.scale.set(1.25, 0.27, 1); sprite.renderOrder = 5; sprite.visible = false; sprite.name = 'chung:ten';
+    if (G.isTouch) sprite.scale.set(1.7, 0.37, 1); else sprite.scale.set(1.25, 0.27, 1); // điện thoại: bảng tên to hơn (≈ 13px chữ ở 6,6 m thì quá nhỏ)
+    sprite.renderOrder = 5; sprite.visible = false; sprite.name = 'chung:ten';
     scene.add(sprite);
     t = tags[sl] = { canvas, tex, sprite, name: '' };
     return t;
@@ -398,7 +401,7 @@ function installDiChuaChung(G) {
     p.bub = G.ui.bubble(p.getBV, f, bubbleMs(f), 2.35 - HDROP + (p.nvCao || 0)); // hệ bong bóng của khách AI (00-core): textContent, ẩn khi xa máy quay
   }
   function chat(text) {
-    if (!room || !sendCh) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong Cài đặt trước nhé.', 3000); return false; }
+    if (!room || !sendCh) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong ' + caiDat() + ' trước nhé.', 3000); return false; }
     const t = now();
     if (t - lastChatSent < CHAT_GAP) { G.ui.toast('Chờ một chút rồi nói tiếp nhé.', 1800); return false; }
     const txt = cleanChat(text);
@@ -723,7 +726,7 @@ function installDiChuaChung(G) {
   }
   // Câu báo MỘT lần trên mỗi máy cho người chưa từng tự chọn công tắc (kể cả trong trình duyệt nhúng); báo xong ghi on vào save để lần sau không báo nữa.
   // Không báo khi kết nối không khởi động được (status 'error', ví dụ không có WebRTC): lúc đó câu "đang đi chùa cùng mọi người" không đúng.
-  const NOTICE = 'Bạn đang đi chùa cùng mọi người: người khác thấy tên và nhân vật của bạn. Muốn đi một mình thì tắt trong Cài đặt.';
+  const NOTICE = 'Bạn đang đi chùa cùng mọi người: người khác thấy tên và nhân vật của bạn. Muốn đi một mình thì tắt trong ' + caiDat() + '.';
   function noticeOnce() {
     if (status === 'error' || chose()) return;
     G.ui.toast(NOTICE, 5200); cfgWrite(); persist();
@@ -779,7 +782,7 @@ function installDiChuaChung(G) {
   G.ui.addStyle(`
   #chungBar{position:absolute;left:50%;bottom:calc(50px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:8px;pointer-events:none;transition:opacity .25s}
   #chungBar > *{pointer-events:auto} /* khoảng trống giữa các nút cho chạm xuyên qua */
-  body.touch #chungBar{bottom:calc(160px + var(--sb))} /* trên cần điều khiển (tới 154px) và nút hành động (tới 104px) */
+  body.touch #chungBar{bottom:calc(178px + var(--sb))} /* trên cần điều khiển (tới 154px) và dòng "Kéo để đi" phía trên nó (tới 178px), trên nút hành động (tới 104px) */
   body:not(.touch) #actionBtn.show ~ #chungBar{bottom:calc(116px + var(--sb))} /* máy tính: nút hành động (dải 36–104px, neo phải, rộng theo nhãn) đang hiện → thanh nâng lên trên dải đó, không bao giờ giao nhau */
   body:not(.touch) #actionBtn.show ~ #chungChat{bottom:calc(170px + var(--sb))}
   #chungBar.hidden{display:none}
@@ -790,6 +793,26 @@ function installDiChuaChung(G) {
   .chung-g{display:flex;align-items:center;gap:6px;width:auto;padding:0 12px;color:var(--gold2);font-weight:600;font-size:14px}
   .chung-g .l{white-space:nowrap}
   @media (max-width:1120px){.chung-g{padding:0;width:44px}.chung-g .l{display:none}} /* màn hẹp: chỉ biểu tượng (thanh đủ nhãn rộng ≈ 490px) */
+  /* Điện thoại: nút "Cử chỉ" và "Nói" luôn có chữ; khay cử chỉ (mỗi nút có chữ) nổi phía trên thanh, hoặc trên viên micro khi màn dọc */
+  body.touch #chungCuChi,body.touch #chungTalk,#chungKhay .chung-g{width:auto;padding:0 12px}
+  body.touch #chungCuChi .l,body.touch #chungTalk .l,#chungKhay .chung-g .l{display:inline}
+  #chungCuChi[aria-expanded="true"]{background:var(--panel2);border-color:var(--gold2)}
+  #chungKhay{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:16px;
+    background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap;z-index:2}
+  #chungKhay.tren-mic{bottom:calc(100% + 60px)}
+  #chungKhay.hidden{display:none}
+  #chungKhay .chung-g{box-shadow:none}
+  #chungKhay{max-width:calc(100vw - 12px)}
+  @media (max-width:380px){#chungKhay{gap:4px;padding:4px}#chungKhay .chung-g{padding:0 8px;gap:4px;font-size:13px}} /* 320–360px: ba nút có chữ vẫn vừa màn, chừa lề */
+  /* Điện thoại xoay ngang (thấp ≤ 500px): thanh xuống sát đáy, giữa cần điều khiển và nút hành động — trước đây nó (và viên micro) nằm giữa màn hình, đè lên nhân vật.
+     Nút hành động nhích lên 28px khi thanh đang hiện để hai thứ không bao giờ chung một hàng. */
+  @media (max-height:500px) and (orientation:landscape){
+    body.touch #chungBar{bottom:calc(8px + var(--sb))}
+    body.touch.chung-bar #actionBtn{bottom:calc(64px + var(--sb))}
+  }
+  @media (max-height:500px) and (orientation:landscape) and (max-width:700px){
+    body.touch #chungBar{left:calc(160px + var(--sl));transform:none} /* màn ngang hẹp: thanh đứng ngay bên phải cần điều khiển thay vì giữa màn */
+  }
   .chung-st{font-size:13px;color:var(--gold2);margin-top:6px;min-height:18px}
   .chung-dg{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
   .chung-dg:empty,.chung-adv.hidden{display:none}
@@ -810,7 +833,7 @@ function installDiChuaChung(G) {
   .chung-people{display:flex;flex-direction:column;gap:6px;margin-top:10px}
   .chung-person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 4px 4px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
   .chung-person b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .chung-person .chip{min-height:40px;flex:none}
+  .chung-person .chip{min-height:44px;flex:none}
   .chung-person.off b{opacity:.5;text-decoration:line-through}
   `);
   const SVG = {
@@ -825,18 +848,38 @@ function installDiChuaChung(G) {
   const nEl = U.el('div', 'chung-n'); nEl.innerHTML = SVG.people; const nTxt = U.el('span', null, '0'); nEl.appendChild(nTxt);
   nEl.title = 'Số người đang cùng đi chùa với bạn';
   bar.appendChild(nEl);
+  // Điện thoại: ba cử chỉ vào một khay (mỗi nút có chữ) mở bằng nút "Cử chỉ"; thanh dưới còn [số người] [Cử chỉ] [micro] [Nói], đều có chữ.
+  // Máy tính giữ ba nút như cũ (có phím 1 / 2 / 3).
+  const khay = G.isTouch ? U.el('div', 'hidden') : null;
+  const cuChi = G.isTouch ? U.el('button', 'ibtn chung-g') : null;
+  function dongKhay() { if (khay && !khay.classList.contains('hidden')) { khay.classList.add('hidden'); cuChi.setAttribute('aria-expanded', 'false'); } }
+  if (khay) {
+    khay.id = 'chungKhay'; khay.setAttribute('role', 'group'); khay.setAttribute('aria-label', 'Cử chỉ');
+    cuChi.type = 'button'; cuChi.id = 'chungCuChi'; cuChi.innerHTML = SVG.pray; cuChi.appendChild(U.el('span', 'l', 'Cử chỉ'));
+    cuChi.setAttribute('aria-label', 'Cử chỉ: chắp tay, cúi chào, vẫy tay'); cuChi.setAttribute('aria-expanded', 'false');
+    cuChi.onclick = () => {
+      if (!khay.classList.contains('hidden')) { dongKhay(); return; }
+      const mic = document.getElementById('chungMic'); // dọc: viên micro nằm ngay trên thanh, khay mở cao hơn nó
+      khay.classList.toggle('tren-mic', !!mic && !mic.classList.contains('hidden') && getComputedStyle(mic).position === 'absolute');
+      khay.classList.remove('hidden'); cuChi.setAttribute('aria-expanded', 'true');
+    };
+    bar.appendChild(cuChi);
+    const cv = document.getElementById('c'); if (cv) cv.addEventListener('pointerdown', dongKhay); // chạm vào cảnh thì khay đóng
+    G.events.on('activity:start', dongKhay);
+  }
   for (const g in GEST) {
     const b = U.el('button', 'ibtn chung-g'); b.type = 'button';
     b.innerHTML = SVG[g]; b.appendChild(U.el('span', 'l', GEST[g].label));
     b.setAttribute('aria-label', GEST[g].label); b.title = GEST[g].label + (G.isTouch ? '' : ' (phím ' + GEST[g].key.slice(-1) + ')');
-    b.onclick = () => gesture(g);
-    bar.appendChild(b);
+    b.onclick = () => { gesture(g); dongKhay(); };
+    (khay || bar).appendChild(b);
   }
   const talkBtn = U.el('button', 'ibtn chung-g'); talkBtn.type = 'button'; talkBtn.id = 'chungTalk';
   talkBtn.innerHTML = SVG.talk; talkBtn.appendChild(U.el('span', 'l', 'Nói'));
   talkBtn.setAttribute('aria-label', 'Nói một câu với mọi người'); talkBtn.title = 'Nói một câu' + (G.isTouch ? '' : ' (Enter)');
-  talkBtn.onclick = () => openChat();
+  talkBtn.onclick = () => { dongKhay(); openChat(); };
   bar.appendChild(talkBtn);
+  if (khay) bar.appendChild(khay); // khay nổi phía trên thanh (position:absolute), không chiếm chỗ trong hàng
   if (hud) hud.appendChild(bar);
   // ô nhập lời nói (đáy màn hình): Enter gửi, Esc đóng; đếm ký tự; dòng nhắc giữ lời thanh tịnh
   const chatBox = U.el('div', 'hidden'); chatBox.id = 'chungChat';
@@ -851,7 +894,7 @@ function installDiChuaChung(G) {
   chatBox.append(chatRow, chatHint);
   if (hud) hud.appendChild(chatBox);
   function openChat() {
-    if (!room) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong Cài đặt trước nhé.', 3000); return false; }
+    if (!room) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong ' + caiDat() + ' trước nhé.', 3000); return false; }
     if (G.activity.current || G.ui.panelOpen || !G.started || tutOpen()) return false;
     chatBox.classList.remove('hidden'); chatIn.value = ''; chatCnt.textContent = '0/' + CHAT_MAX; chatIn.focus();
     if (!chatNoteShown) { chatNoteShown = true; G.ui.toast('Lời bạn gõ hiện cho mọi người trong chùa, xin giữ lời thanh tịnh 🙏', 4200); }
@@ -880,6 +923,8 @@ function installDiChuaChung(G) {
     if (statusMsg && statusMsgAt && now() - statusMsgAt > 30) setStatus(status, ''); // lời báo lỗi nối không dính mãi
     const on = isOn() && G.started && status === 'on'; // chỉ hiện khi đã vào phòng
     bar.classList.toggle('hidden', !on);
+    document.body.classList.toggle('chung-bar', on); // điện thoại xoay ngang: nút hành động nhích lên, nhường hàng đáy cho thanh này
+    if (!on) dongKhay();
     const n = liveCount();
     if (n !== shownN) { shownN = n; nTxt.textContent = String(n); }
   }

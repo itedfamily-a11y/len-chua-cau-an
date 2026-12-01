@@ -24,8 +24,9 @@ function installActivitiesA(G) {
     font-family:var(--serif);font-size:19px;line-height:1.45;color:var(--cream);background:rgba(42,24,14,.68);border:1px solid var(--line);border-radius:18px;
     padding:9px 18px;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .4s}
   .aa-cap.on{animation:aa-cap 1s ease-out both}
-  .aa-cap.small{top:calc(172px + var(--st));font-size:14px;padding:6px 14px;color:var(--muted)}
-  @media (max-height:520px){.aa-cap.small{display:none}}
+  .aa-cap.small{top:calc(172px + var(--st));font-size:15px;padding:6px 14px;color:var(--cream);background:rgba(42,24,14,.82)}
+  @media (max-height:520px){.aa-cap.small{top:calc(158px + var(--st));font-size:13.5px;padding:4px 12px}} /* màn ngang: vòng gõ đã dời xuống thấp nên lời nhắc vẫn có chỗ */
+  .aa-note{font-size:14.5px;font-style:normal;color:var(--cream);line-height:1.45;margin-top:8px} /* câu hướng dẫn cách chơi trong bảng (trước là .note 12px nghiêng, mờ) */
   .aa-count{position:absolute;left:50%;top:calc(66px + var(--st));transform:translateX(-50%);font-family:var(--serif);font-weight:700;font-size:18px;color:var(--gold2);
     background:rgba(42,24,14,.72);border:1px solid var(--line);border-radius:20px;padding:6px 16px;pointer-events:none;white-space:nowrap}
   .aa-dots{position:absolute;left:50%;top:calc(106px + var(--st));transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
@@ -48,6 +49,7 @@ function installActivitiesA(G) {
   .aa-kara,.aa-cnt{position:absolute;left:50%;top:calc(112px + var(--st));transform:translateX(-50%);display:flex;align-items:baseline;justify-content:center;
     font-family:var(--serif);font-weight:700;font-size:22px;color:rgba(251,238,215,.62);background:rgba(42,24,14,.62);border:1px solid var(--line);
     border-radius:22px;padding:6px 12px;pointer-events:none;white-space:nowrap}
+  .aa-kara{max-width:calc(100vw - 16px);font-size:clamp(18px,5.8vw,22px)} /* màn 320–360px: dòng niệm không chạm mép */
   .aa-kara span{display:inline-block;padding:0 4px;transition:color .12s,transform .12s,text-shadow .12s}
   .aa-kara span.s{padding:0 1px;opacity:.5}
   .aa-kara span.on{color:var(--gold2);transform:scale(1.2);text-shadow:0 0 12px rgba(247,215,147,.85)}
@@ -72,7 +74,7 @@ function installActivitiesA(G) {
   .aa-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 4px}
   .aa-stats div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
   .aa-stats b{display:block;font-size:22px;font-family:var(--serif)}
-  .aa-stats span{font-size:12.5px;color:var(--muted)}
+  .aa-stats span{font-size:13.5px;color:var(--cream);opacity:.85}
   @keyframes aa-fade{from{opacity:0}to{opacity:1}}
   @keyframes aa-cap{0%{opacity:0;transform:translateX(-50%) translateY(8px)}22%,100%{opacity:1;transform:translateX(-50%)}}
   @keyframes aa-hit{0%{transform:scale(1)}30%{transform:scale(.9)}100%{transform:scale(1)}}
@@ -174,13 +176,16 @@ function installActivitiesA(G) {
     o.pad.append(o.target, o.cv);
     layer.appendChild(o.pad);
     o.layout = () => {
-      o.R0 = U.clamp(Math.min(G.size.w * 0.36, G.size.h * 0.27), 92, 142);
+      // điện thoại xoay ngang (thấp < 520px): vòng nhỏ hơn và nằm thấp. Trước đây tâm vòng ở giữa màn, vòng sáng đi qua dòng
+      // "Nam mô A Di Đà Phật" (gõ mõ) và lời nhắc "Chạm khi vòng sáng…" (thỉnh chuông), che luôn chiếc chuông / mõ ở giữa khung.
+      const short = G.size.h < 520; o.short = short;
+      o.R0 = U.clamp(Math.min(G.size.w * 0.36, G.size.h * (short ? 0.22 : 0.27)), short ? 70 : 92, 142);
       o.size = Math.ceil((o.R0 + 16) * 2);
       o.dpr = Math.min(window.devicePixelRatio || 1, 2);
       o.cv.width = Math.round(o.size * o.dpr); o.cv.height = o.cv.width;
       o.cv.style.width = o.size + 'px'; o.cv.style.height = o.size + 'px';
       if (o.c2) o.c2.setTransform(o.dpr, 0, 0, o.dpr, 0, 0);
-      o.pad.style.bottom = 'calc(' + Math.round(Math.max(o.R0 + 22, 150)) + 'px + var(--sb))';
+      o.pad.style.bottom = 'calc(' + Math.round(short ? o.R0 + 20 : Math.max(o.R0 + 22, 150)) + 'px + var(--sb))';
     };
     o.clear = () => { if (o.c2) o.c2.clearRect(0, 0, o.size, o.size); };
     o.ring = (rad, a) => {
@@ -198,7 +203,7 @@ function installActivitiesA(G) {
   // Chữ nhỏ bay lên gần chiếc mõ / vòng tròn (đánh giá nhẹ nhàng)
   function addFloater(pad, list, text, cls) {
     const el = U.el('div', 'aa-float ' + cls, text);
-    el.style.top = -(pad.R1 + 46) + 'px';
+    el.style.top = -(pad.R1 + (pad.short ? 30 : 46)) + 'px';
     pad.pad.appendChild(el);
     list.push({ el, age: 0 });
     while (list.length > 5) list.shift().el.remove();
@@ -380,7 +385,7 @@ function installActivitiesA(G) {
     };
     list.append(mk(1, '1 nén', 'Một nén tâm hương thành kính'), mk(3, '3 nén', 'Ba nén: Phật – Pháp – Tăng'));
     body.appendChild(list);
-    body.appendChild(U.el('div', 'note', 'Hương cắm vào lư sẽ tàn dần sau vài phút.'));
+    body.appendChild(U.el('div', 'aa-note', 'Hương cắm vào lư sẽ tàn dần sau vài phút.'));
     pan = G.ui.panel({
       title: 'Thắp hương', body,
       actions: [{ label: 'Để sau', onClick: (close) => close() }],
@@ -910,8 +915,7 @@ function installActivitiesA(G) {
       let go = false;
       const body = U.el('div');
       body.append(U.el('div', null, 'Gõ mõ theo nhịp trong khoảng 30 giây, mỗi khi vòng nhịp khép vào chiếc mõ.'),
-        U.el('div', 'note', G.isTouch ? 'Chạm vào bất kỳ đâu trên màn hình để gõ.' : 'Bấm chuột vào màn hình, hoặc nhấn phím Space / E để gõ.'));
-      body.lastChild.style.marginTop = '8px';
+        U.el('div', 'aa-note', G.isTouch ? 'Chạm vào bất kỳ đâu trên màn hình để gõ.' : 'Bấm chuột vào màn hình, hoặc nhấn phím Space / E để gõ.'));
       pan = G.ui.panel({
         title: 'Gõ mõ tụng kinh', body, clear: true,
         actions: [{ label: 'Bắt đầu', primary: true, onClick: (close) => { go = true; close(); startRound(); } }],

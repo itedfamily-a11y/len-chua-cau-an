@@ -208,6 +208,16 @@ textarea.field.cb-ta{min-height:108px;padding-bottom:28px}
 .fq-btns{display:flex;flex-direction:column;gap:8px}
 .fq-btns .row{gap:8px}.fq-btns .row .btn{flex:1}
 @media (prefers-reduced-motion:reduce){.fq-box.res .fq-card,.fq-box,.fq-pick{animation:none;transition:none}.fq-stage svg.rattle{animation:none}}
+/* điện thoại xoay ngang: hộp xin quẻ đứng sát bên phải thay vì giữa đáy (giữa đáy nó che người đang lắc ống xăm và que xăm rơi trên bàn) */
+@media (orientation:landscape) and (max-height:480px){
+  #overlay > .fq-ov{align-items:flex-end;padding-right:calc(12px + var(--sr));padding-bottom:calc(8px + var(--sb))}
+  .fq-box{width:min(44vw,330px);max-height:calc(100dvh - 70px)}
+  .fq-help{font-size:14px}
+  .fq-stage,.fq-stage svg{height:min(22vh,84px)}
+  .fq-title{font-size:24px}
+}
+/* điện thoại xoay ngang: bảng "Viết lời cầu an" gọn lại để ô viết lời hiện ngay, không phải cuộn trước khi gõ */
+@media (max-height:440px){.cb-sec{margin-bottom:8px}.cb-sec .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.cb-chip{flex:none}textarea.field.cb-ta{min-height:72px}.cb-hint{min-height:0;margin-top:2px}.cb-opt{min-height:56px}}
 
 /* Sổ cầu an của tôi */
 .bk-name{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -225,7 +235,8 @@ textarea.field.cb-ta{min-height:108px;padding-bottom:28px}
 .bk-text{margin-top:6px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 .bk-fun{margin-top:4px;font-size:12px;font-style:italic;color:var(--muted)}
 .bk-del{margin-top:18px}
-.bk-del .small{line-height:1.5;margin:0 0 10px}
+.bk-del .small{font-size:14px;line-height:1.5;margin:0 0 10px;color:var(--cream)} /* câu hỏi trước khi xoá dữ liệu: đủ to để đọc kỹ */
+.cb-note,.bk-foot,.bk-fun,.bk-meta{font-size:13px}
 .bk-danger{width:100%;color:#ffc9b8}
 .bk-foot{margin-top:14px;text-align:center}
 
@@ -800,8 +811,8 @@ textarea.field.cb-ta{min-height:108px;padding-bottom:28px}
     G.audio?.play?.('chime');
     const t = G.ui.toast('Lời cầu an của bạn đã được gửi gắm. Mong mọi điều an lành.', 6500);
     if (!t) return;
-    t.style.pointerEvents = 'auto';
-    const b = U.el('button', 'btn primary bk-toast-btn', 'Chia sẻ'); b.type = 'button';
+    // chỉ nút "Chia sẻ" nhận chạm: cả câu báo nhận chạm thì 6,5 giây liền bản đồ nhỏ và các nút nằm dưới nó không bấm được
+    const b = U.el('button', 'btn primary bk-toast-btn', 'Chia sẻ'); b.type = 'button'; b.style.pointerEvents = 'auto';
     b.onclick = () => { ui(); t.remove(); openShare(); };
     const row = U.el('div'); row.appendChild(b); t.appendChild(row);
   }

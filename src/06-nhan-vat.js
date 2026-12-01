@@ -499,7 +499,8 @@ function installNhanVat(G) {
       host.appendChild(b); nut.push([b, d]);
     }
     ve(); luoiDs.push({ host, ve });
-    const on = nut.find((x) => x[1] === cur); if (on && on[0].scrollIntoView) setTimeout(() => { try { on[0].scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }, 60);
+    // căn ô đang chọn vào giữa lưới: chỉ cuộn NGANG trong lưới (scrollIntoView cuộn luôn cả bảng Cài đặt, làm bảng mở ra đã trôi xuống giữa)
+    const on = nut.find((x) => x[1] === cur); if (on) setTimeout(() => { try { const b = on[0]; host.scrollLeft = Math.max(0, b.offsetLeft - host.offsetLeft - (host.clientWidth - b.offsetWidth) / 2); } catch (e) {} }, 60);
     return ve;
   }
   G.events.on('nhanvat:chon', () => { for (let i = luoiDs.length - 1; i >= 0; i--) { if (!luoiDs[i].host.isConnected) luoiDs.splice(i, 1); else luoiDs[i].ve(); } });
@@ -509,7 +510,9 @@ function installNhanVat(G) {
   G.events.on('ui:settings', (box) => {
     const row = U.el('div', 'snd-row nv-cd');
     const host = U.el('div', 'nv-luoi');
-    row.append(U.el('div', 'snd-l', 'Nhân vật'), U.el('div', 'small muted', 'Chạm để đổi nhân vật; người chơi khác cũng thấy nhân vật bạn chọn.'), host, U.el('div', 'small muted nv-gc', GHI_CONG));
+    // tên mô hình, tác giả, giấy phép: gập lại (chạm để mở) cho điện thoại khỏi phải cuộn qua cả đoạn dài
+    const gc = U.el('details', 'nv-gc-d'); gc.append(U.el('summary', 'small', 'Tác giả và giấy phép các mô hình nhân vật'), U.el('div', 'small muted nv-gc', GHI_CONG));
+    row.append(U.el('div', 'snd-l', 'Nhân vật'), U.el('div', 'small muted', 'Chạm để đổi nhân vật; người chơi khác cũng thấy nhân vật bạn chọn.'), host, gc);
     box.appendChild(row); veLuoi(host);
   });
 

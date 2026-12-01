@@ -48,7 +48,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   box-shadow:var(--shadow);padding:0}
 .ibtn svg{width:22px;height:22px;fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ibtn:active{transform:scale(.94)}
-@media (max-width:560px){.tools{flex-direction:column;flex-wrap:nowrap}.brand{max-width:calc(100vw - 80px)}}
 .ibtn.wide{width:auto;padding:0 12px;gap:6px;display:flex;align-items:center;font-weight:600;font-size:14px;color:var(--gold2)}
 
 /* Cần điều khiển */
@@ -59,7 +58,8 @@ body.touch #joy{display:block}
 #joy.active{opacity:1}
 #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#f9e3b0,#d59b45);box-shadow:0 4px 12px rgba(0,0,0,.4)}
-#joyHint{position:absolute;left:0;right:0;top:-24px;text-align:center;font-size:11px;color:var(--muted);text-shadow:0 1px 2px #000}
+#joyHint{position:absolute;left:50%;top:-25px;transform:translateX(-50%);width:max-content;text-align:center;font-size:12.5px;font-weight:600;color:var(--cream);
+  background:rgba(42,24,14,.72);border-radius:10px;padding:2px 9px;text-shadow:0 1px 2px #000} /* có nền: chữ 11px mờ trên nền đá sáng khó đọc; 00-core.js ẩn nó sau lần kéo đầu tiên */
 
 /* Nút hành động */
 #actionBtn{position:absolute;right:calc(18px + var(--sr));bottom:calc(36px + var(--sb));min-width:150px;height:68px;border-radius:34px;
@@ -73,6 +73,10 @@ body.touch #joy{display:block}
 @media (max-width:400px){#actionBtn{font-size:16px;min-width:0;height:62px;padding:0 16px 0 10px}#actionBtn .ico{width:36px;height:36px}}
 #actionBtn .key{font-size:11px;font-weight:700;border:1px solid rgba(47,26,15,.5);border-radius:5px;padding:1px 5px;margin-left:2px;opacity:.7}
 body.touch #actionBtn .lbl{max-width:calc(100vw - 150px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* điện thoại dọc: tên dài ("Đọc bia Tiêu tai Diên thọ", "Rừng trúc – Lắng nghe") xuống hai dòng thay vì kéo nút vàng sang trái đè lên cần
+   điều khiển (vòng tròn x 26–150px): mép trái nút luôn ≥ 158px */
+@media (max-width:400px){body.touch #actionBtn .lbl{white-space:normal;max-width:calc(100vw - 252px);line-height:1.12;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+@media (min-width:401px) and (max-width:480px){body.touch #actionBtn .lbl{white-space:normal;max-width:calc(100vw - 268px);line-height:1.12;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 @media (max-width:400px){#actionBtn{font-size:16px;min-width:0;height:62px;padding:0 16px 0 10px}#actionBtn .ico{width:36px;height:36px}}
 #actionBtn .key{display:none}
 @keyframes pulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 6px rgba(247,215,147,.18)}50%{box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 12px rgba(247,215,147,.06)}}
@@ -94,7 +98,7 @@ body.touch #keysHint{display:none}
 .snd-sw.on::after{transform:translateX(22px);background:var(--gold2)}
 .snd-line{display:flex;align-items:center;gap:10px}
 .snd-row.off .snd-line{opacity:.45}
-.snd-line input[type=range]{flex:1;min-width:0;height:40px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.snd-line input[type=range]{flex:1;min-width:0;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
 .snd-line input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p,70%),rgba(255,255,255,.18) var(--p,70%))}
 .snd-line input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--gold2);border:2px solid #fff3d6;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .snd-line input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.18)}
@@ -104,15 +108,43 @@ body.touch #keysHint{display:none}
 .snd-note[hidden]{display:none}
 .panel:focus{outline:none}
 /* điện thoại xoay ngang (thấp): thu gọn hàng để thấy được nhiều kênh hơn */
-@media (max-height:440px){.snd{gap:6px}.snd-row{padding:2px 10px 0}.snd-t .small{display:none}.snd-line input[type=range]{height:32px}}
+@media (max-height:440px){.snd{gap:6px}.snd-row{padding:2px 10px 0}.snd-t .small{display:none}.snd-line input[type=range]{height:40px}}
 /* 561–660px: thanh công cụ 6 nút vẫn nằm một hàng (tên chùa xuống dòng thay vì đẩy nút) */
 @media (min-width:561px) and (max-width:660px){.brand{max-width:calc(100vw - 340px)}}
+/* Điện thoại (dọc ≤ 560px, hay xoay ngang thấp ≤ 500px): thanh trên chỉ còn hai nút [loa] [danh mục ☰]; năm nút kia (bản đồ, sổ, cài đặt,
+   chia sẻ, hướng dẫn) vào bảng "Danh mục" có chữ. Trước đây sáu nút biểu tượng không chữ xếp thành cột dài ≈ 300px đè lên cảnh. */
+#btnMenu{display:none}
+@media (max-width:560px),(max-height:500px){
+  .tools{flex-direction:row;flex-wrap:nowrap}
+  #btnSound,#btnMap,#btnBook,#btnShare,#btnHelp{display:none}
+  #btnMenu{display:grid}
+  .brand{max-width:calc(100vw - 124px - var(--sl) - var(--sr))}
+}
+/* bảng Danh mục: mỗi mục một hàng to, có biểu tượng, tên và một dòng giải thích */
+.menu-ds{gap:8px}
+.btn.menu-o{width:100%;justify-content:flex-start;text-align:left;gap:12px;min-height:62px;padding:9px 12px}
+.menu-o .mi{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(232,184,92,.14);border:1px solid var(--line)}
+.menu-o .mi svg{width:24px;height:24px;fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu-o .mt{display:block;font-weight:700;color:var(--cream);font-size:16px;line-height:1.3}
+.menu-o .md{display:block;font-weight:400;font-size:13.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+/* Cài đặt: phần ghi công mô hình và ảnh gập ở cuối bảng */
+.ghi-cong{padding:2px 12px}
+.ghi-cong summary,.nv-gc-d summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none}
+.ghi-cong summary::-webkit-details-marker,.nv-gc-d summary::-webkit-details-marker{display:none}
+.ghi-cong summary::after,.nv-gc-d summary::after{content:'';width:8px;height:8px;margin:-3px 4px 0 auto;flex:none;border:solid var(--gold2);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}
+.ghi-cong[open] summary::after,.nv-gc-d[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.ghi-cong p{margin:0 0 10px}
+.nv-gc-d summary{color:var(--gold2)}
 
 /* Khi đang làm hoạt động thì ẩn điều khiển */
 body.in-activity #joy,body.in-activity #actionBtn,body.in-activity #poiLabels,body.in-activity #keysHint{opacity:0!important;pointer-events:none!important}
 body.in-activity .tools .ibtn:not(#btnMute){visibility:hidden;pointer-events:none!important}
 body.in-activity #btnMute{pointer-events:auto!important;opacity:.85}
-@media (max-width:560px){body.in-activity #btnMute{order:9}}
+/* Lớp trò nhỏ (#overlay, z 30) phủ kín màn và nằm trên HUD (z 10), nên chạm vào nút loa thành gõ chuông / gõ mõ / lần hạt.
+   Trong lúc làm hoạt động HUD lên trên lớp trò (vẫn dưới các bảng, z 40); khung tên chùa và hàng nút cho chạm xuyên qua, chỉ nút loa nhận chạm. */
+body.in-activity #hud{z-index:35}
+body.in-activity #topbar .brand,body.in-activity #topbar .tools{pointer-events:none}
+/* (điện thoại: nút loa đứng yên chỗ cũ ở hàng trên; nút danh mục bên phải nó chỉ ẩn chứ không rút chỗ, nên loa không đè nút × của hoạt động) */
 
 /* Nhãn địa điểm, bong bóng chữ */
 #poiLabels,#bubbles{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -123,9 +155,15 @@ body.in-activity #btnMute{pointer-events:auto!important;opacity:.85}
   border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.3);text-align:center;opacity:0;transition:opacity .35s;will-change:transform}
 .bubble.on{opacity:1}
 .bubble:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fffaf0}
+/* điện thoại: nhãn địa điểm và bong bóng lời to hơn, nền đậm hơn cho dễ đọc trên cảnh sáng */
+body.touch .plabel{font-size:13.5px;padding:5px 11px 5px 7px;gap:6px;background:rgba(42,24,14,.88);border-color:rgba(232,184,92,.55);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+body.touch .plabel svg{width:18px;height:18px}
+body.touch .bubble{font-size:14px;line-height:1.32;max-width:200px;padding:7px 11px}
 
 /* Thông báo nhỏ */
-#toasts{position:absolute;left:0;right:0;top:calc(78px + var(--st));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+/* #toasts đứng ngoài #hud, trên các bảng (z 50, dưới hướng dẫn 60 và màn chào 100): câu báo bấm từ trong bảng ("Đã tạo mã nhóm mới…",
+   "Đã chép link mời…") trước đây nằm dưới tấm bảng nên người chơi không thấy gì xảy ra */
+#toasts{position:fixed;z-index:50;left:0;right:0;top:calc(78px + var(--st));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 .toast{background:var(--panel2);border:1px solid var(--line);color:var(--cream);padding:9px 16px;border-radius:22px;font-size:14px;
   box-shadow:var(--shadow);max-width:88vw;text-align:center;animation:tin .3s ease-out;transition:opacity .4s,transform .4s}
 .toast.out{opacity:0;transform:translateY(-8px)}
@@ -152,6 +190,23 @@ body.in-activity #btnMute{pointer-events:auto!important;opacity:.85}
 .panel-f .btn{flex:1}
 @keyframes sheetin{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes sidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+/* Điện thoại xoay ngang (thấp ≤ 500px): bảng thành tấm cao hết màn ở bên phải (trước đây tấm trượt từ đáy chỉ cao 84% của ≈ 360px,
+   phần đọc được còn ≈ 170px); đầu và chân bảng gọn lại, cảnh bên trái vẫn thấy */
+@media (max-height:500px) and (min-width:561px){
+  .pwrap{align-items:stretch;justify-content:flex-end}
+  .panel{max-width:min(540px,64vw);max-height:none;height:100%;border-radius:20px 0 0 20px;border-bottom:1px solid var(--line);border-right:0;
+    padding-bottom:var(--sb);padding-right:var(--sr);padding-top:var(--st);animation:sidein .28s cubic-bezier(.2,1,.3,1)}
+  .panel-h{padding:8px 14px 4px}
+  .panel-t{font-size:18px}
+  .panel-f{padding:6px 14px 10px}
+  .panel-f .btn{min-height:44px;padding:8px 12px}
+  #panels .panel.ban-do{max-width:none;height:100%;border-radius:0;padding-left:var(--sl)}
+  .pwrap.clear .panel{max-width:min(46vw,400px)} /* bảng "trong suốt" (lễ, ngắm tháp xoay…): hẹp hơn để vật đang ngắm ở giữa màn không bị che */
+}
+/* điện thoại: chữ nhỏ trong bảng to thêm một chút */
+body.touch .small{font-size:13.5px}
+body.touch .note{font-size:13px}
 
 /* Thành phần dùng chung cho các hoạt động */
 .btn{min-height:48px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--cream);
@@ -161,7 +216,7 @@ body.in-activity #btnMute{pointer-events:auto!important;opacity:.85}
 .btn:disabled{opacity:.45;pointer-events:none}
 .btn:active{transform:scale(.97)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:20px;padding:8px 14px;font-size:14px;color:var(--cream);min-height:40px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:20px;padding:8px 14px;font-size:14px;color:var(--cream);min-height:44px}
 .chip.on{background:var(--gold);color:var(--ink);border-color:#fff0c8;font-weight:700}
 .muted{color:var(--muted)} .small{font-size:12.5px} .center{text-align:center}
 .row{display:flex;gap:10px;align-items:center} .col{display:flex;flex-direction:column;gap:10px}
@@ -192,14 +247,14 @@ textarea.field{resize:none;min-height:96px;line-height:1.45}
 .sbox .field{text-align:center;font-size:18px}
 #enterBtn{width:100%;margin-top:14px;min-height:56px;font-size:19px}
 #nameErr{min-height:18px;font-size:13px;color:#ffb0a0;margin-top:6px}
-.sbox .fine{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.45}
+.sbox .fine{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.45}
 /* Chọn nhân vật (06-nhan-vat.js): màn chào và bảng Cài đặt dùng chung lưới .nv-luoi; màn hẹp thì vuốt ngang, màn rộng thì xếp 5 cột */
 .sbox{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
 #nvChon{margin-top:8px}
 .nv-luoi{display:grid;grid-auto-flow:column;grid-auto-columns:80px;gap:8px;overflow-x:auto;padding:3px 2px 8px;scroll-snap-type:x proximity;
   -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin}
 .nv-o{scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 4px 5px;border-radius:12px;
-  border:2px solid var(--line);background:rgba(0,0,0,.22);color:var(--cream);font-size:11px;line-height:1.2}
+  border:2px solid var(--line);background:rgba(0,0,0,.22);color:var(--cream);font-size:12px;line-height:1.2}
 .nv-o img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:8px;background:#3a2417;display:block;pointer-events:none}
 .nv-o span{display:block;min-height:2.4em;text-align:center}
 .nv-o.on{border-color:var(--gold2);background:rgba(232,184,92,.24);color:var(--gold2);font-weight:700}
@@ -217,6 +272,12 @@ textarea.field{resize:none;min-height:96px;line-height:1.45}
 #tut h3{font-family:var(--serif);color:var(--gold2);margin:4px 0 6px;font-size:21px}
 #tut p{margin:0 0 12px;line-height:1.5;font-size:15px}
 #tut .ill{height:86px;display:grid;place-items:center;margin-bottom:8px}
+/* điện thoại xoay ngang: thẻ hướng dẫn cao hơn màn (bước 2 ≈ 372px trên màn 360–375px), bỏ hình minh hoạ và cho cuộn */
+@media (max-height:500px){#tut{padding:8px 16px calc(8px + var(--sb))} #tut .ill{display:none} #tut .dots{margin-bottom:6px} #tut p{font-size:14px;margin-bottom:8px}
+  #tut .box{max-height:calc(100dvh - 16px - var(--sb));overflow:auto}}
+/* màn chào khi xoay ngang: nút "Vào chùa" dính ở đáy khung (trước đây nằm dưới lưới nhân vật, phải cuộn mới thấy) */
+@media (max-height:500px){#splash{padding:8px} .sbox{margin-top:0;max-height:calc(100dvh - 16px);padding-bottom:0} .sbox .sub{display:none}
+  #enterBtn{position:sticky;bottom:0;z-index:3;margin:10px 0 0;box-shadow:0 -12px 12px -4px rgba(42,24,14,.95)} .sbox .fine:last-child{padding-bottom:12px}}
 #tut .ill svg{height:80px;width:auto}
 #tut .dots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
 #tut .dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
@@ -240,17 +301,18 @@ textarea.field{resize:none;min-height:96px;line-height:1.45}
       <button class="ibtn" id="btnBook" aria-label="Sổ cầu an của tôi" title="Sổ cầu an của tôi"></button>
       <button class="ibtn" id="btnShare" aria-label="Chia sẻ" title="Chia sẻ"></button>
       <button class="ibtn" id="btnHelp" aria-label="Hướng dẫn" title="Hướng dẫn"></button>
+      <button class="ibtn" id="btnMenu" aria-label="Danh mục: bản đồ, sổ cầu an, cài đặt, chia sẻ, hướng dẫn" title="Danh mục"></button><!-- chỉ hiện trên điện thoại (CSS), thay năm nút kia -->
     </div>
   </div>
   <div id="poiLabels"></div>
   <div id="bubbles"></div>
-  <div id="toasts" role="status" aria-live="polite"></div>
   <div id="joy"><div id="joyHint">Kéo để đi</div><div id="joyKnob"></div></div>
   <button id="actionBtn" aria-live="polite"><span class="ico"></span><span class="lbl">Hành động</span><span class="key">E</span></button>
   <div id="keysHint">W A S D / phím mũi tên để đi · kéo chuột để xoay · E để làm</div>
 </div>
 <div id="overlay"></div>
 <div id="panels"></div>
+<div id="toasts" role="status" aria-live="polite"></div><!-- ngoài #hud: câu báo nằm trên các bảng (CSS #toasts) -->
 
 <div id="splash">
   <svg class="scene" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">

@@ -17,7 +17,7 @@ function installGiongNoiUI(G) {
 
   // ---------- Câu chữ (đúng từng chữ theo thiết kế, mục 3) ----------
   const TEXT = { // câu báo theo mã của 'voice:notice'
-    'first-open': 'Nên đeo tai nghe để mọi người không nghe thấy tiếng vọng. Nút loa và phím M chỉ tắt tiếng trò chơi, không tắt micro.',
+    'first-open': 'Nên đeo tai nghe để mọi người không nghe thấy tiếng vọng. ' + (G.isTouch ? 'Nút loa chỉ tắt tiếng trò chơi, không tắt micro.' : 'Nút loa và phím M chỉ tắt tiếng trò chơi, không tắt micro.'), // điện thoại không có phím M
     'alone': 'Chưa có ai khác trong nhóm. Khi có người vào, họ sẽ nghe bạn.',
     'cap': 'Đã có 6 người đang mở micro. Bạn vẫn nghe được; khi có người tắt micro thì thử lại nhé.',
     'group': 'Nhóm đang có hơn 8 người nên chưa mở được micro. Bạn vẫn nghe được.',
@@ -94,17 +94,24 @@ function installGiongNoiUI(G) {
   #chungMic .l{display:inline}
   /* ô nói (module 22) nhường chỗ cho hàng micro: cao thêm 52px ở cả ba vị trí của nó */
   #chungChat{bottom:calc(156px + var(--sb))}
-  body.touch #chungChat{bottom:calc(266px + var(--sb))}
+  body.touch #chungChat{bottom:calc(284px + var(--sb))}
   body:not(.touch) #actionBtn.show ~ #chungChat{bottom:calc(222px + var(--sb))}
-  #chungMic.dim{opacity:.5}
+  #chungMic.dim{opacity:.85;filter:saturate(.5)} /* chưa nói được (trong Zalo / Messenger, nhóm đầy…): vẫn đọc rõ chữ, bấm vào sẽ có lời giải thích */
   #chungMic[aria-busy="true"]{opacity:.65}
   #chungMic.on{background:linear-gradient(180deg,#f6cf7c,#e0a344);border-color:#fff0c8;color:var(--ink);box-shadow:0 0 0 calc(2px + var(--lv,0) * 9px) rgba(247,215,147,.55),var(--shadow)}
   #chungMic.on svg{stroke:var(--ink)}
   @media (max-width:359px){#chungBar{gap:4px}} /* 320px: sáu nút vừa khít, chừa lề hai bên */
-  #voicePill{position:fixed;z-index:45;top:calc(10px + var(--st));right:calc(64px + var(--sr));height:40px;max-width:calc(100vw - 76px - var(--sr));padding:0 14px;border-radius:20px;border:2px solid #fff3cf;
+  #voicePill{position:fixed;z-index:45;top:calc(10px + var(--st));right:calc(64px + var(--sr));height:44px;max-width:calc(100vw - 76px - var(--sr));padding:0 14px;border-radius:20px;border:2px solid #fff3cf;
     background:linear-gradient(180deg,#f6cf7c,#e0a344);color:var(--ink);font-size:13.5px;font-weight:800;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
   #voicePill:active{transform:scale(.96)}
   @media (max-width:560px){#voicePill{font-size:12.5px;padding:0 10px}body.voice-pill-on .brand{visibility:hidden}} /* hàng trên cùng chật: nút nổi che tên chùa nên tạm giấu tên */
+  /* điện thoại (thanh trên chỉ còn [loa] [danh mục]): trong lúc làm hoạt động nút loa đứng ở right 60–104px, nên nút nổi lùi sang trái nó */
+  @media (max-width:560px),(max-height:500px){#voicePill{right:calc(114px + var(--sr));max-width:calc(100vw - 126px - var(--sl) - var(--sr))}}
+  /* điện thoại xoay ngang: viên micro vào cùng hàng với thanh (đứng đầu hàng) thay vì nổi phía trên; ô nói nằm ngay trên hàng */
+  @media (max-height:500px) and (orientation:landscape){
+    body.touch #chungMic{position:static;margin:0;order:-1;max-width:none}
+    body.touch #chungChat{bottom:auto;top:calc(66px + var(--st))} /* ngay dưới hàng nút trên cùng: bàn phím màn ngang che gần hết nửa dưới */
+  }
   .voice-block .snd-h{margin-top:10px}
   .voice-short{margin-top:10px}
   .chung-person.vg{flex-wrap:wrap} /* màn hẹp: hai nút xuống dòng dưới tên thay vì ép tên còn vài chữ */

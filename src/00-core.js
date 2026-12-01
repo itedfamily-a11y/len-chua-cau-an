@@ -486,6 +486,7 @@ G.icons = {
   wheel: svg('<path d="M12 3l2 3h-4z"/><path d="M8 9h8l-1-3H9z"/><path d="M7 13h10l-1-4H8z"/><path d="M6 18h12l-1-5H7z"/><path d="M3 21c3 1.3 15 1.3 18 0"/><path d="M19 9c2 1 2 4 0 5"/>'),
   beast: svg('<path d="M4 17c0-4 3-7 8-7 3 0 5 1 6 3l2-1-1 4H4z"/><path d="M16 10c0-3 2-4 4-4"/><path d="M3 21h18"/><path d="M6 17v4M16 17v4"/>'),
   breath: svg('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" opacity=".6"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>'),
+  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   dot: svg('<circle cx="12" cy="12" r="5"/>'),
 };
 
@@ -569,6 +570,7 @@ G.ui.bubble = (target, text, ms = 3800, yOff = 1.95) => {
   let b = bubblePool.find((x) => !x.live) || bubblePool.reduce((a, c) => (a.until < c.until ? a : c));
   b.target = target; b.el.textContent = text; b.until = G.time + ms / 1000; b.y = yOff; b.live = true;
   b.el.classList.add('on');
+  b.w = b.el.offsetWidth || 160; // rộng thật của bong bóng: để giữ nó trong màn (điện thoại hẹp, người nói đứng sát mép)
   return b;
 };
 G.ui.bubbleCount = () => bubblePool.filter((b) => b.live).length;
@@ -583,7 +585,8 @@ function updateBubbles() {
     G.ui.worldToScreen(_bv, _sc);
     if (!_sc.visible || d > 34) { b.el.style.opacity = '0'; continue; }
     b.el.style.opacity = '';
-    b.el.style.transform = `translate3d(${_sc.x.toFixed(1)}px,${_sc.y.toFixed(1)}px,0) translate(-50%,-100%)`;
+    const hw = (b.w || 160) / 2 + 6, bx = G.size.w > hw * 2 ? U.clamp(_sc.x, hw, G.size.w - hw) : _sc.x; // không để chữ tràn ra ngoài mép màn
+    b.el.style.transform = `translate3d(${bx.toFixed(1)}px,${_sc.y.toFixed(1)}px,0) translate(-50%,-100%)`;
   }
 }
 
@@ -623,6 +626,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (isTouch && !document.body.classList.contains('touch')) document.body.classList.add('touch');
   if (isTouch && joy.id === null && e.clientX < w * 0.44 && e.clientY > h * 0.42 && !G.activity.current) {
     joy.id = e.pointerId;
+    const jh = document.getElementById('joyHint'); if (jh && !jh.hidden) jh.hidden = true; // "Kéo để đi": đã biết cách đi rồi thì thôi nhắc
     const rad = 62;
     joy.cx = U.clamp(e.clientX, rad + 8, w * 0.44); joy.cy = U.clamp(e.clientY, h * 0.42, h - rad - 8);
     joyEl.style.left = joy.cx - rad + 'px'; joyEl.style.top = joy.cy - rad + 'px'; joyEl.style.bottom = 'auto';
@@ -724,7 +728,18 @@ function updateCamera(dt) {
   cam.collDist = want < cam.collDist ? U.damp(cam.collDist, want, 25, dt) : U.damp(cam.collDist, want, 4, dt);
   _fp.copy(cam.target).addScaledVector(_dir, cam.collDist);
   if (_fp.y < 0.4) _fp.y = 0.4;
-  _fl.copy(cam.target); _fl.y += G.size.h > G.size.w ? 0.75 : 0.3; // nhìn hơi cao để nhân vật nằm thấp trong khung
+  // điểm nhìn so với đỉnh đầu: màn ngang 0,3 (nhân vật hơi thấp trong khung). Màn dọc trước đây 0,75 làm nhân vật đứng ở ≈ 65% chiều cao,
+  // ngay chỗ cụm nút đáy (cần điều khiển, nút hành động, viên micro + thanh đi chùa chung) che mất; nay nhìn thấp hơn để nhân vật về gần giữa màn,
+  // thấp hơn nữa khi thanh đi chùa chung đang hiện (cụm nút cao hơn). Đổi dần, không giật.
+  // Công thức đo trên góc nhìn mặc định (cách 6,6 m, ngẩng 0,42, fov 64): chân ở ≈ (0,645 − 0,1125·lookUp)·cao màn; muốn chân cao hơn
+  // đỉnh cụm nút 14px. Cụm nút: 178px (cần điều khiển + dòng "Kéo để đi"), 274px khi có viên micro + thanh đi chùa chung.
+  let lookUp = 0.3;
+  if (G.size.h > G.size.w) {
+    const b = document.body.classList, h = G.size.h;
+    lookUp = !b.contains('touch') ? 0.75 : U.clamp((0.355 * h - (b.contains('chung-bar') ? 274 : 178) - 14) / (0.1125 * h), -0.9, 0.75);
+  }
+  cam.lookUp = cam.lookUp == null ? lookUp : U.damp(cam.lookUp, lookUp, 3, dt);
+  _fl.copy(cam.target); _fl.y += cam.lookUp;
   // pha trộn sang góc nhìn hoạt động
   const sp = 1 / Math.max(0.05, cam.blendDur);
   cam.blend = cam.blendT > cam.blend ? Math.min(cam.blendT, cam.blend + dt * sp) : Math.max(cam.blendT, cam.blend - dt * sp);
@@ -778,6 +793,20 @@ function triggerPoi(p) {
 actionBtn.addEventListener('click', () => triggerPoi(G.poi.current));
 let shownPoi = null;
 const _rm = new THREE.Matrix4(), _lv = new V3(), _ls = {};
+// Nhãn nổi rơi vào khung tên chùa, hàng nút trên cùng hay bản đồ nhỏ thì ẩn (điện thoại xoay ngang: nhãn hay đè lên khung tên chùa).
+// Ô chữ nhật của ba khung đó đọc lại mỗi nửa giây; nhãn = giữa x, đáy y, rộng w, cao ≈ 32px.
+const hudBox = []; let hudBoxT = -9;
+function underHud(x, y, w) {
+  if (G.time - hudBoxT > 0.5 || G.time < hudBoxT) {
+    hudBoxT = G.time; hudBox.length = 0;
+    for (const s of ['#topbar .brand', '#topbar .tools', '#banDoNho']) {
+      const e = $(s); if (!e || !e.offsetWidth) continue;
+      const r = e.getBoundingClientRect(); hudBox.push(r.left - 4, r.top - 4, r.right + 4, r.bottom + 4);
+    }
+  }
+  for (let i = 0; i < hudBox.length; i += 4) if (x + w / 2 > hudBox[i] && x - w / 2 < hudBox[i + 2] && y > hudBox[i + 1] && y - 32 < hudBox[i + 3]) return true;
+  return false;
+}
 function updatePoi() {
   const P = G.player; let best = null, bd = 1e9;
   const free = !G.activity.current && !G.ui.panelOpen && G.started;
@@ -793,9 +822,10 @@ function updatePoi() {
     // nhãn nổi
     _lv.set(p.x, p.y + 2.4, p.z);
     G.ui.worldToScreen(_lv, _ls);
-    const vis = ok && _ls.visible && d < 26 && d > 1.2;
+    const vis = ok && _ls.visible && d < 26 && d > 1.2 && !underHud(_ls.x, _ls.y, p.labelW || 110);
     if (vis) {
       p.labelEl.style.display = '';
+      if (!p.labelW) p.labelW = p.labelEl.offsetWidth; // đo một lần, lúc nhãn hiện lần đầu
       p.labelEl.style.opacity = String(U.clamp((26 - d) / 8, 0, 1) * (d < 3.2 ? 0.4 : 1));
       p.labelEl.style.transform = `translate3d(${_ls.x.toFixed(1)}px,${_ls.y.toFixed(1)}px,0) translate(-50%,-100%)`;
     } else p.labelEl.style.display = 'none';
@@ -919,6 +949,29 @@ $('#btnSound').onclick = () => { if (!G.activity.current && !G.ui.panelOpen) ope
 $('#btnBook').onclick = () => { if (G.activity.current || G.ui.panelOpen) return; G.audio?.play?.('ui'); if (!G.events.m.get('ui:book')?.length) G.ui.toast('Sổ cầu an đang được chuẩn bị.'); G.events.emit('ui:book'); };
 $('#btnShare').onclick = () => { if (G.activity.current || G.ui.panelOpen) return; G.audio?.play?.('ui'); if (!G.events.m.get('ui:share')?.length) G.ui.toast('Tính năng chia sẻ đang được chuẩn bị.'); G.events.emit('ui:share'); };
 
+// ---- Danh mục (điện thoại): năm nút biểu tượng của thanh trên gom vào một bảng, mỗi mục có tên và một dòng giải thích ----
+$('#btnMenu').innerHTML = G.icons.menu;
+const MENU = [
+  ['btnMap', 'map', 'Bản đồ chùa', 'Xem toàn cảnh chùa, chạm một nơi để tự đi tới'],
+  ['btnBook', 'book', 'Sổ cầu an của tôi', 'Lời cầu an đã viết, quẻ đã xin, số lần lên chùa'],
+  ['btnSound', 'mixer', 'Cài đặt', 'Âm thanh, nhân vật, đi chùa cùng mọi người, bản đồ nhỏ'],
+  ['btnShare', 'share', 'Chia sẻ', 'Ảnh chùa để gửi người thân, bạn bè'],
+  ['btnHelp', 'help', 'Hướng dẫn', 'Cách đi lại và làm các hoạt động trong chùa'],
+];
+function openMenu() {
+  const box = U.el('div', 'col menu-ds');
+  const pan = G.ui.panel({ title: 'Danh mục', body: box });
+  for (const [id, icon, name, desc] of MENU) {
+    const b = U.el('button', 'btn menu-o'); b.type = 'button';
+    const ic = U.el('span', 'mi'); ic.innerHTML = G.icons[icon] || G.icons.dot;
+    const tx = U.el('span'); tx.append(U.el('span', 'mt', name), U.el('span', 'md', desc));
+    b.append(ic, tx);
+    b.onclick = () => { pan.close(); const t = $('#' + id); if (t) t.click(); }; // đóng bảng trước: các nút kia không mở khi đang có bảng
+    box.appendChild(b);
+  }
+}
+$('#btnMenu').onclick = () => { if (G.activity.current || G.ui.panelOpen) return; G.audio?.play?.('ui'); openMenu(); };
+
 // ---- Cài đặt: mỗi kênh âm thanh một công tắc + thanh trượt; module khác (22-di-chua-chung.js) thêm mục của mình qua sự kiện 'ui:settings' ----
 function openSound() {
   const box = U.el('div', 'col snd');
@@ -963,6 +1016,15 @@ function openSound() {
   });
   pan.el.tabIndex = -1; pan.el.focus({ preventScroll: true }); // đưa bàn phím / trình đọc màn hình vào bảng
   G.events.emit('ui:settings', box, pan); // các module khác thêm mục cài đặt của mình vào cuối bảng (22-di-chua-chung.js: "Đi chùa cùng mọi người")
+  // Ghi công mô hình 3D / ảnh (các module chèn thẳng <p class="muted small"> vào hộp, giữa các mục): gom vào một mục gập ở cuối bảng.
+  // Trên điện thoại các đoạn này dài hơn nghìn điểm ảnh, nằm chen giữa mục âm thanh và mục nhân vật.
+  const credits = [...box.children].filter((c) => c.classList.contains('muted') && c.classList.contains('small') && !c.classList.contains('snd-row'));
+  if (credits.length) {
+    const det = U.el('details', 'snd-row ghi-cong');
+    det.append(U.el('summary', 'snd-l', 'Ghi công mô hình 3D và ảnh'), ...credits);
+    box.appendChild(det);
+  }
+  pan.body.scrollTop = 0;
 }
 
 // ---- Bản đồ chùa: chạm để tự đi tới ----
@@ -1009,7 +1071,7 @@ const TUT = [
     i: '<svg viewBox="0 0 120 80"><circle cx="40" cy="44" r="28" fill="none" stroke="#f7d793" stroke-width="3" opacity=".6"/><circle cx="52" cy="34" r="12" fill="#e8b85c"/><path d="M80 44h26M98 36l8 8-8 8" stroke="#f7d793" stroke-width="3" fill="none" stroke-linecap="round"/></svg>' },
   { t: 'Tới gần nơi có vòng sáng', p: 'Lư hương, gác chuông, chính điện và bàn xin quẻ đều có một hoạt động nhỏ. Qua hai cổng nhỏ hai bên phía sau chính điện là tới vườn sau chùa: treo dải lụa cầu an trên cây bồ đề, thả hoa đăng trên hồ sen. Bản đồ ở góc trên giúp bạn tự đi tới.',
     i: '<svg viewBox="0 0 120 80"><ellipse cx="60" cy="62" rx="40" ry="10" fill="none" stroke="#ffd27a" stroke-width="3"/><path d="M48 60V30l12-10 12 10v30" fill="#b8322a"/><path d="M40 32h40l-20-16z" fill="#a7422c"/></svg>' },
-  { t: 'Chạm nút hành động', p: G.isTouch ? 'Khi tới gần, một nút to màu vàng hiện ở góc phải. Chạm một lần là bắt đầu.' : 'Khi tới gần, một nút to màu vàng hiện ở góc phải. Bấm nút đó hoặc phím E là bắt đầu.',
+  { t: 'Chạm nút hành động', p: G.isTouch ? 'Khi tới gần, một nút to màu vàng hiện ở góc phải. Chạm một lần là bắt đầu. Nút ☰ ở góc trên bên phải có bản đồ, sổ cầu an, cài đặt và hướng dẫn.' : 'Khi tới gần, một nút to màu vàng hiện ở góc phải. Bấm nút đó hoặc phím E là bắt đầu.',
     i: '<svg viewBox="0 0 120 80"><rect x="18" y="22" width="84" height="38" rx="19" fill="#e8b85c" stroke="#fff3cf" stroke-width="3"/><circle cx="40" cy="41" r="11" fill="#fff" opacity=".5"/><rect x="56" y="36" width="34" height="9" rx="4" fill="#2f1a0f" opacity=".8"/></svg>' },
 ];
 let tutStep = 0;
@@ -1023,7 +1085,7 @@ function renderTut() {
   $('#tutNext').textContent = tutStep === 2 ? 'Bắt đầu' : 'Tiếp';
 }
 function showTutorial() { tutStep = 0; renderTut(); $('#tut').classList.remove('hidden'); }
-function closeTutorial() { $('#tut').classList.add('hidden'); if (!G.save.data.tutorialDone) { G.save.data.tutorialDone = true; G.save.persist(); } }
+function closeTutorial() { $('#tut').classList.add('hidden'); if (!G.save.data.tutorialDone || !G.save.data.menuTip) { G.save.data.tutorialDone = true; G.save.data.menuTip = 1; G.save.persist(); } } // bước 3 đã nói về nút ☰: không cần câu báo cho người chơi cũ
 $('#tutNext').onclick = () => { G.audio?.play?.('ui'); if (tutStep < 2) { tutStep++; renderTut(); } else closeTutorial(); };
 $('#tutSkip').onclick = () => { G.audio?.play?.('ui'); closeTutorial(); };
 G.showTutorial = showTutorial;
@@ -1054,7 +1116,15 @@ function enterTemple() {
   cam.focusPos.set(0, 15, 60); cam.focusLook.set(0, 4, 8); cam.blend = 1; cam.blendT = 1;
   setTimeout(() => cam.release(3.2), 250);
   G.events.emit('enter', name);
-  setTimeout(() => { if (!G.save.data.tutorialDone) showTutorial(); else G.ui.toast('Chào mừng ' + name + ' trở lại Chùa An Lạc 🙏'); }, 3300);
+  setTimeout(() => {
+    if (!G.save.data.tutorialDone) { showTutorial(); return; }
+    G.ui.toast('Chào mừng ' + name + ' trở lại Chùa An Lạc 🙏');
+    // người chơi cũ trên điện thoại: năm nút của thanh trên đã vào nút ☰ (từ 2026-12-02), báo một lần
+    if (!G.save.data.menuTip && window.matchMedia && matchMedia('(max-width:560px),(max-height:500px)').matches) {
+      G.save.data.menuTip = 1; G.save.persist();
+      setTimeout(() => G.ui.toast('Bản đồ, sổ cầu an, cài đặt, chia sẻ và hướng dẫn nay nằm trong nút ☰ ở góc trên bên phải.', 5200), 1400);
+    }
+  }, 3300);
   setTimeout(() => { const k = $('#keysHint'); if (k) k.style.opacity = '0'; }, 14000);
 }
 enterBtn.addEventListener('click', enterTemple);

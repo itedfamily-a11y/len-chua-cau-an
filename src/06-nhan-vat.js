@@ -139,6 +139,17 @@ const NV_MAU = {
   'ao-mua': { nhe: 'assets/nhan-vat/ao-mua-nhe.glb', khongNhuom: 1, tayCung: 1, cao: 1.5, voi: 0.17, truoc: 0.1, buoc: 0.26, goi: 0.42, nhun: 0.006, ngoi: 0.47, dui: [158, 140, 122], thuDa: 0 },
   'su': { nhe: 'assets/nhan-vat/su-nhe.glb', khongNhuom: 1, tayCung: 1, chiNgoi: 1, cao: 1.56, voi: 0.17, truoc: 0.12, buoc: 0.16, goi: 0.2, nhun: 0.004, ngoi: 0.46, dui: [110, 18, 30], thuDa: 0 },
   'thieu-nu': { url: 'assets/nhan-vat/thieu-nu.glb', nhe: 'assets/nhan-vat/thieu-nu-nhe.glb', sang: 1.7, non: [-0.011, 0.012, 0.258], cao: 1.42, voi: 0.17, truoc: 0.105, buoc: 0.24, goi: 0.42, nhun: 0.006, ngoi: 0.47, dui: [150, 172, 205], thuDa: 0 },
+  // Thêm 2026-12-01 (dựng bằng tests-local/quan-am-tools/nv-them/<mã>). duiGiu: khối đùi khi ngồi giữ màu váy / quần gốc (chỉ áo được nhuộm).
+  // ao-loe, so-mi, sen-hong: bộ quần áo rời của Style3D mặc lên người mẫu Style3D (người mẫu của dam-sao, thieu-nu, ke-soc).
+  'ao-loe': { url: 'assets/nhan-vat/ao-loe.glb', nhe: 'assets/nhan-vat/ao-loe-nhe.glb', sang: 1.5, gio: 0.1, duiGiu: 1, cao: 1.46, voi: 0.17, truoc: 0.08, buoc: 0.2, goi: 0.34, nhun: 0.005, ngoi: 0.47, dui: [186, 40, 34], thuDa: 0 },
+  'so-mi': { url: 'assets/nhan-vat/so-mi.glb', nhe: 'assets/nhan-vat/so-mi-nhe.glb', sang: 1.1, duiGiu: 1, cao: 1.48, voi: 0.17, truoc: 0.108, buoc: 0.22, goi: 0.4, nhun: 0.006, ngoi: 0.47, dui: [26, 26, 28], thuDa: 0 },
+  'sen-hong': { url: 'assets/nhan-vat/sen-hong.glb', nhe: 'assets/nhan-vat/sen-hong-nhe.glb', sang: 1.1, dang: 'A', treoX: 0.03, cao: 1.46, voi: 0.17, truoc: 0.105, buoc: 0.22, goi: 0.34, nhun: 0.005, ngoi: 0.47, dui: [238, 208, 224], thuDa: 0 },
+  'ao-khoac': { url: 'assets/nhan-vat/ao-khoac.glb', nhe: 'assets/nhan-vat/ao-khoac-nhe.glb', khongNhuom: 1, dang: 'A', treoX: 0.066, cao: 1.48, voi: 0.17, truoc: 0.12, buoc: 0.3, goi: 0.45, nhun: 0.006, ngoi: 0.47, dui: [180, 22, 26], thuDa: 0 },
+  'quy-ong': { url: 'assets/nhan-vat/quy-ong.glb', nhe: 'assets/nhan-vat/quy-ong-nhe.glb', sang: 1.3, duiGiu: 1, dang: 'A', treoX: 0.03, cao: 1.55, voi: 0.19, truoc: 0.105, buoc: 0.28, goi: 0.44, nhun: 0.006, ngoi: 0.47, dui: [20, 30, 52], thuDa: 0 },
+  // ong-kinh: giấy phép CC BY-SA 4.0 (tệp đã sửa cũng theo CC BY-SA). Ảnh áo len rất tối nên hệ số sáng khi nhuộm lớn (32 cho khách, 40 trong NV_DS).
+  'ong-kinh': { url: 'assets/nhan-vat/ong-kinh.glb', nhe: 'assets/nhan-vat/ong-kinh-nhe.glb', sang: 32, duiGiu: 1, dang: 'A', treoX: 0.06, cao: 1.46, voi: 0.12, truoc: 0.095, buoc: 0.2, goi: 0.3, nhun: 0.004, ngoi: 0.45, dui: [14, 14, 16], thuDa: 0 },
+  // toc-do: giấy phép CC BY-NC 4.0 = PHI THƯƠNG MẠI, phải gỡ nếu trò chơi có thu tiền; tay dính thân nên chỉ dùng cho khách AI.
+  'toc-do': { nhe: 'assets/nhan-vat/toc-do-nhe.glb', khongNhuom: 1, tayCung: 1, cao: 1.48, voi: 0.17, truoc: 0.12, buoc: 0.18, goi: 0.3, nhun: 0.005, ngoi: 0.465, dui: [172, 63, 28], thuDa: 0 },
 };
 // Danh sách nhân vật. nhuom: [đỏ, lục, lam (tuyến tính, màu áo mới), mức nhuộm 0…1, hệ số sáng] hoặc null (màu gốc). mau = null: dáng hoạt hình cũ.
 const NV_DS = [
@@ -156,6 +167,23 @@ const NV_DS = [
   { id: 'cu-ba', mau: 'cu-ba', ten: 'Cụ bà áo lam', nhuom: null },
   { id: 'cu-ba-nau', mau: 'cu-ba', ten: 'Cụ bà áo nâu', nhuom: [0.5, 0.3, 0.17, 0.9, 2.3] },
   { id: 'cu-ong', mau: 'cu-ong', ten: 'Cụ ông áo đỏ', nhuom: null },
+  // Thêm 2026-12-01
+  { id: 'ao-loe', mau: 'ao-loe', ten: 'Thiếu nữ áo hoa tay loe', nhuom: null },
+  { id: 'ao-loe-ngoc', mau: 'ao-loe', ten: 'Áo hoa tay loe xanh ngọc', nhuom: [0.25, 0.62, 0.55, 0.9, 1.5] },
+  { id: 'ao-loe-vang', mau: 'ao-loe', ten: 'Áo hoa tay loe vàng nghệ', nhuom: [0.9, 0.62, 0.18, 0.9, 1.5] },
+  { id: 'so-mi', mau: 'so-mi', ten: 'Cô gái sơ mi trắng', nhuom: null },
+  { id: 'so-mi-lam', mau: 'so-mi', ten: 'Cô gái sơ mi xanh lam', nhuom: [0.42, 0.58, 0.88, 0.9, 1.05] },
+  { id: 'so-mi-hong', mau: 'so-mi', ten: 'Cô gái sơ mi hồng sen', nhuom: [0.95, 0.52, 0.64, 0.9, 1.1] },
+  { id: 'sen-hong', mau: 'sen-hong', ten: 'Thiếu nữ sườn xám hồng', nhuom: null },
+  { id: 'sen-hong-lam', mau: 'sen-hong', ten: 'Thiếu nữ sườn xám lam', nhuom: [0.42, 0.58, 0.86, 0.88, 1] },
+  { id: 'sen-hong-tim', mau: 'sen-hong', ten: 'Thiếu nữ sườn xám tím', nhuom: [0.66, 0.5, 0.86, 0.88, 1] },
+  { id: 'ao-khoac', mau: 'ao-khoac', ten: 'Cô gái áo khoác đỏ', nhuom: null },
+  { id: 'ao-khoac-xanh', mau: 'ao-khoac', ten: 'Cô gái áo khoác xanh', nhuom: [0.16, 0.38, 0.88, 0.9, 1.5] },
+  { id: 'quy-ong', mau: 'quy-ong', ten: 'Quý ông gi-lê mũ nồi', nhuom: null },
+  { id: 'quy-ong-lam', mau: 'quy-ong', ten: 'Quý ông sơ mi lam', nhuom: [0.36, 0.5, 0.74, 0.9, 1.25] },
+  { id: 'ong-kinh', mau: 'ong-kinh', ten: 'Ông cụ áo len xanh than', nhuom: null },
+  { id: 'ong-kinh-do', mau: 'ong-kinh', ten: 'Ông cụ áo len đỏ đô', nhuom: [0.2, 0.018, 0.022, 0.92, 40] },
+  { id: 'ong-kinh-nau', mau: 'ong-kinh', ten: 'Ông cụ áo len nâu', nhuom: [0.16, 0.085, 0.04, 0.92, 40] },
   { id: 'phat-tu', mau: null, ten: 'Phật tử áo lam (hoạt hình)', nhuom: null },
 ];
 //@@NV-LOI-KET-THUC
@@ -165,8 +193,8 @@ function installNhanVat(G) {
   if (!P || !P.than || !G.chibi || !G.save) return;
   const K = G.chibi.k || 1, CHIBI_CAO = 1.57 * K, SEAT = 0.29 * K; // SEAT: mặt ngồi của dáng chibi nằm dưới gốc nhân vật bấy nhiêu mét khi ngồi (đáy thân 0,05 − 0,34)
   const XUONG = ['hong', 'nguc', 'dau', 'tayTrenT', 'tayDuoiT', 'tayTrenP', 'tayDuoiP', 'duiT', 'ongT', 'duiP', 'ongP'];
-  const GHI_CONG = 'Nhân vật và khách hành hương dùng các mô hình 3D trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, bỏ phần khuất, vẽ lại ảnh bề mặt, gắn xương, thêm màu áo): "AI Generated - Ancient Chinese Scholar" của OGL; "Chinese dress with irregular hemline", "Dreamy Starry Night sleeveless dress" và "Red and black plaid Christmas suit" của Style3D Meta; "Female Older People" và "Male Older People" của Ob1to; "A-Pose - Male Full Body 3D Scan" của OverseerThuror; "Ao Dai Hoa Van" của Dung.Anh.Trieu; "Women\'s oversize raincoat" của Ahmad Riazi; "Buddhist monk in orange robes" của restore50. Dáng đi (đùi, gối, vặn vai, vung tay) và nhịp thở khi đứng lấy theo thư viện động tác "Universal Animation Library" của Quaternius, giấy phép CC0.';
-  const GHI_CONG_NGAN = 'Nhân vật và khách hành hương dùng 10 mô hình 3D giấy phép CC BY 4.0 trên Sketchfab (đã chỉnh sửa); tên từng mô hình và tác giả ghi trong Cài đặt, mục Nhân vật.';
+  const GHI_CONG = 'Nhân vật và khách hành hương dùng các mô hình 3D trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, bỏ phần khuất, vẽ lại ảnh bề mặt, gắn xương, thêm màu áo): "AI Generated - Ancient Chinese Scholar" của OGL; "Chinese dress with irregular hemline", "Dreamy Starry Night sleeveless dress" và "Red and black plaid Christmas suit" của Style3D Meta; "Female Older People" và "Male Older People" của Ob1to; "A-Pose - Male Full Body 3D Scan" của OverseerThuror; "Ao Dai Hoa Van" của Dung.Anh.Trieu; "Women\'s oversize raincoat" của Ahmad Riazi; "Buddhist monk in orange robes" của restore50; "New Chinese-style trumpet-sleeve top with skirt", "White shirt black leather skirt outfit" và "Pink Floral Cheongsam" của Style3D CG (bộ quần áo rời, mặc lên người mẫu của Style3D Meta); "Female R EDECAN" của Casttelan2; "Wong- 3D Character Model (Rigged)" của davisthegamelord. Riêng "OldMan Ernest" của grs dùng giấy phép CC BY-SA 4.0 (bản đã chỉnh sửa trong trò chơi cũng theo CC BY-SA 4.0), và "Little Rebel" của Natalija.Soto dùng giấy phép CC BY-NC 4.0 (chỉ dùng phi thương mại). Dáng đi (đùi, gối, vặn vai, vung tay) và nhịp thở khi đứng lấy theo thư viện động tác "Universal Animation Library" của Quaternius, giấy phép CC0.';
+  const GHI_CONG_NGAN = 'Nhân vật và khách hành hương dùng 17 mô hình 3D trên Sketchfab (đã chỉnh sửa): 15 mô hình giấy phép CC BY 4.0, một mô hình CC BY-SA 4.0 và một mô hình CC BY-NC 4.0; tên từng mô hình, tác giả và giấy phép ghi trong Cài đặt, mục Nhân vật.';
   const byId = new Map(NV_DS.map((d) => [d.id, d]));
   const S = { state: 'chibi', error: null, tris: 0, xa: 0 }; // state: chibi | loading | ready | failed
 
@@ -247,7 +275,7 @@ function installNhanVat(G) {
     const hold = new THREE.Group(); hold.name = 'nhanVat:' + d.id; hold.add(obj);
     const hongY = bone.hong.position.y;
     // khối đùi xếp bằng khi ngồi: cùng hình với dáng chibi, màu vải của nhân vật
-    const c = NV_TOAN.nhuom([lin(M.dui[0]), lin(M.dui[1]), lin(M.dui[2])], d.nhuom);
+    const c = NV_TOAN.nhuom([lin(M.dui[0]), lin(M.dui[1]), lin(M.dui[2])], M.duiGiu ? null : d.nhuom); // duiGiu: váy / quần giữ màu gốc khi nhuộm áo
     const dui = khach ? null : new THREE.Mesh(G.chibi.geos.sitLegs, new THREE.MeshLambertMaterial({ color: new THREE.Color(c[0], c[1], c[2]) })); // khách AI dùng lớp khối đùi sẵn có của 20-crowd.js
     if (dui) { dui.visible = false; dui.castShadow = false; }
     const LB = [(R.coTay[0] + R.dauTay[0]) / 2 - R.khuyu[0], (R.coTay[1] + R.dauTay[1]) / 2 - R.khuyu[1], (R.coTay[2] + R.dauTay[2]) / 2 - R.khuyu[2]]; // giữa lòng bàn tay trái so với khuỷu (hệ của xương cẳng tay)
@@ -384,7 +412,8 @@ function installNhanVat(G) {
   const khTen = Object.keys(NV_MAU).filter((m) => NV_MAU[m].nhe), khT = khTen.map(() => null), khThan = new Map(); // khT: mẫu nhẹ đã tải (null = chưa); khThan: khách → { m, than }
   const KH_GOC = ['thu-sinh', 'thieu-nu']; // hai mẫu phải có trước khi đổi đám đông sang người thật; các mẫu khác tải dần sau, cũng là mẫu thế chỗ khi mẫu được chia chưa tải xong
   // Tỉ lệ chia mẫu theo loại khách: [phật tử, khách du lịch, trẻ em, người lớn tuổi]. Sư (su) không đi dạo: chỉ ngồi tụng kinh / thiền trong chính điện (20-crowd.js, makeSitter).
-  const KH_TL = { 'thu-sinh': [20, 9, 14, 8], 'thieu-nu': [20, 11, 28, 8], 'cu-ba': [3, 2, 0, 42], 'cu-ong': [2, 2, 0, 42], 'chang-trai': [8, 24, 40, 0], 'dam-sao': [12, 14, 18, 0], 'ao-dai': [20, 14, 0, 0], 'ke-soc': [6, 13, 0, 0], 'ao-mua': [9, 11, 0, 0] };
+  const KH_TL = { 'thu-sinh': [20, 9, 14, 8], 'thieu-nu': [20, 11, 28, 8], 'cu-ba': [3, 2, 0, 42], 'cu-ong': [2, 2, 0, 26], 'chang-trai': [8, 24, 40, 0], 'dam-sao': [12, 14, 18, 0], 'ao-dai': [20, 14, 0, 0], 'ke-soc': [6, 13, 0, 0], 'ao-mua': [9, 11, 0, 0],
+    'ao-loe': [8, 16, 0, 2], 'so-mi': [12, 16, 0, 4], 'sen-hong': [8, 14, 0, 10], 'ao-khoac': [2, 14, 0, 0], 'quy-ong': [10, 16, 0, 8], 'ong-kinh': [2, 2, 0, 22], 'toc-do': [3, 14, 6, 0] }; // 2026-12-01: thêm bảy mẫu, cụ ông 42 → 26 để chia cột người lớn tuổi với ông cụ áo len
   function khChon(kind, tourist) { // kind: 0 người lớn, 1 trẻ em, 2 người lớn tuổi → chỉ số mẫu (trong khTen)
     const c = kind === 1 ? 2 : kind === 2 ? 3 : tourist ? 1 : 0;
     let tong = 0; for (const m of khTen) tong += KH_TL[m] ? KH_TL[m][c] : 0;
@@ -430,7 +459,7 @@ function installNhanVat(G) {
       _kc.setHex(p.nvC != null ? p.nvC : 0x86a3c8); const j = p.nvJ || 1;
       const n = M.khongNhuom || p.nvC == null ? null : [_kc.r * j, _kc.g * j, _kc.b * j, 0.9, M.sang || 1.2]; // mẫu ghi khongNhuom giữ nguyên màu áo của mô hình
       t.doiMau(n);
-      p.nvLap = NV_TOAN.nhuom([lin(M.dui[0]), lin(M.dui[1]), lin(M.dui[2])], n); p.nvLapMoi = true;
+      p.nvLap = NV_TOAN.nhuom([lin(M.dui[0]), lin(M.dui[1]), lin(M.dui[2])], M.duiGiu ? null : n); p.nvLapMoi = true;
     }
     const H = M.cao * p.scale, sit = a.sit, v = p.vis, k = v >= 1 ? 1 : v * v * (3 - 2 * v);
     _ka.lx = a.la; _ka.lz = a.lz; _ka.rx = a.ra; _ka.rz = a.rz; _ka.hip = a.hip + p.hunch * (M.gu ? 0.25 : 1); _ka.head = a.head; // mẫu cụ bà / cụ ông đã còng lưng sẵn _ka.sit = sit;

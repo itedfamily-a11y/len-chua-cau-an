@@ -131,6 +131,19 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   Bốn mẫu đầu (cụ bà, cụ ông, chàng trai, thiếu nữ đầm sao) cử động tay được nên người chơi cũng chọn được (`cu-ba.glb`, `cu-ong.glb`, `chang-trai.glb`, `dam-sao.glb`);
   bốn mẫu sau có tay dính vào thân trong mô hình nên chỉ dùng cho khách AI (đi lại, cúi lạy, ngồi; tay đứng yên), mẫu sư chỉ ngồi tụng kinh / thiền trong chính điện.
   Mỗi mẫu có một bản nhẹ `*-nhe.glb` (0,13 đến 0,35 MB) cho khách AI, tải dần sau hai mẫu gốc.
+  Thêm bảy mẫu ngày 2026-12-01, chỉnh sửa cùng cách. Giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+  ba bộ quần áo rời của Style3D CG, mặc lên người mẫu của các mô hình Style3D Meta ở trên:
+  [New Chinese-style trumpet-sleeve top with skirt](https://sketchfab.com/3d-models/new-chinese-style-trumpet-sleeve-top-with-skirt-40bc897c41c24cdca52ad193b5c7a248) (áo hoa tay loe, váy đỏ; `ao-loe`),
+  [White shirt black leather skirt outfit](https://sketchfab.com/3d-models/white-shirt-black-leather-skirt-outfit-9f9e3d05217a4f969cd08224ad0b0aee) (sơ mi trắng, váy da đen; `so-mi`) và
+  [Pink Floral Cheongsam](https://sketchfab.com/3d-models/pink-floral-cheongsam-02e234d1a2104ce58dbc5feb5673048e) (sườn xám hồng hoa anh đào; `sen-hong`).
+  Cùng giấy phép đó có [Female R EDECAN](https://sketchfab.com/3d-models/female-r-edecan-a9e0c9d5878b472a9762535c6b58ac61) của Casttelan2 (cô gái áo khoác đua; `ao-khoac`)
+  và [Wong- 3D Character Model (Rigged)](https://sketchfab.com/3d-models/wong-3d-character-model-rigged-ab3eca7de3eb4ec38aaade89e73b4860) của davisthegamelord (quý ông gi-lê mũ nồi; `quy-ong`).
+  [OldMan Ernest](https://sketchfab.com/3d-models/oldman-ernest-68e22cd993f044e491864ede8416a816) của grs (ông cụ áo len, đã bỏ cây gậy; `ong-kinh`)
+  dùng giấy phép [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): hai tệp `ong-kinh.glb` và `ong-kinh-nhe.glb` là bản đã chỉnh sửa nên **cũng theo CC BY-SA 4.0**.
+  [Little Rebel](https://sketchfab.com/3d-models/little-rebel-da92b56d22444957b21184ab7b1e1731) của Natalija.Soto (cô gái tóc đỏ ba lô; `toc-do`)
+  dùng giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (**phi thương mại**: phải gỡ nếu trò chơi có quảng cáo, thu tiền hoặc nhận quyên góp).
+  Sáu mẫu đầu chọn làm nhân vật được (31 lựa chọn, kể cả các màu áo); mẫu tóc đỏ có tay dính thân nên chỉ dùng cho khách AI.
+  Tệp "Black Myth Wukong" chủ trò chơi đưa không dùng: đó là nhân vật lấy ra từ một trò chơi thương mại, không có giấy phép dùng lại hợp lệ.
 - Bầu trời, bề mặt, dáng đi (2026-11-29), đều giấy phép [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (dùng tự do; game vẫn ghi nguồn trong *Cài đặt*):
   bầu trời hoàng hôn → đêm là bốn ảnh trời 360° bản "Pure Sky" của [Poly Haven](https://polyhaven.com/hdris/skies) — Evening Road 01 (Jarod Guest, Sergej Majboroda),
   Belfast Sunset (Greg Zaal, Dimitrios Savva, Jarod Guest), Qwantani Dusk 2 và Qwantani Night (Greg Zaal, Jarod Guest) — đã xoay cho khớp hướng mặt trời, chỉnh màu theo giờ trong game,

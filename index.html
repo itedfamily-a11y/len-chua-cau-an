@@ -10002,7 +10002,7 @@ function buildDuocSuThap(G, A, O) {
   const ST = O.site || (typeof DS_SITE !== 'undefined' ? DS_SITE.thap : null);
   if (!W || !KB || !A || !G.nav || !G.cam || !ST) return null;
   const CHU = O.id || 'duoc-su', TEN = O.title || 'Dược Sư Lưu Ly Quang Vương Phật', BIA = O.bia || ['THÁP DƯỢC SƯ', 'Dược Sư Lưu Ly Quang Vương Phật'], EXT = O.ext || 'duocSu', FIG = O.fig || A.duocSu, SOLO = !!O.solo;
-  const { C, box, boxMM, cyl, addSign, glow } = KB;
+  const { C, box, boxMM, cyl, addSign, glow, lanternInto } = KB;
   const PI = Math.PI, TAU = PI * 2;
 
   // <bảng đo> do tests-local/thap-duoc-su-tools/do-dac.mjs ghi (đừng sửa tay): TRUC = trục tháp trong hệ của file mô hình (m); NEN = lưới độ cao nền 107 × 107 nút, bước 0.25 m, mỗi ký tự một nấc 0.03 m theo NEN_ABC; CAN = 496 vật cản tròn x, z, r (cm, tính từ trục tháp)
@@ -10131,6 +10131,37 @@ function buildDuocSuThap(G, A, O) {
   scene.add(standIn);
 
   // =====================================================================
+  //  ĐÈN ĐÊM (2026-12-01) — chủ chùa: "tối đến tháp địa tạng tối om ko có đèn sáng, thêm đèn nhé"
+  //  Tháp là bản quét, đêm chỉ còn ánh trăng nên thành một khối đen. Thêm ba thứ, không dùng đèn thật của three (thêm đèn thật là mọi vật liệu trong cảnh phải tính thêm):
+  //    1. ĐÈN LỒNG VÀNG treo dưới 72 đầu đao (chín tầng mái × tám góc) và tám đèn đặt trên trụ góc lan can nền trên: thân đèn dùng G.mats.lantern (tự sáng hơn khi về đêm),
+  //       mỗi đèn kèm một quầng sáng đêm (W.glows). Màu vàng ấm như quầng sáng trong khám, khác đèn lồng đỏ ngày hội ở sân.
+  //    2. ÁNH ĐÈN HẮT LÊN THÁP, tính ngay trong vật liệu của tháp (DEN_FS trong vanGan): mỗi tầng một dãy đèn chạy dưới mép mái (theo hình bát giác, cao dần về đầu đao);
+  //       điểm nào của tháp càng gần dãy đèn và càng quay mặt về phía đèn thì càng sáng, màu ảnh chụp nhân với màu đèn. Vách, đấu củng, lan can từng tầng sáng ấm, mặt trên mái
+  //       vẫn tối nên tháp hiện rõ từng tầng. Lên đèn theo giờ trong ngày (G.tod.t từ 0,4 tới 0,58, xem chỗ cập nhật tdDem). Ban ngày phần này tắt hẳn (không tính).
+  //    3. Vòng thứ mười ở lan can nền trên (tám đèn trụ) soi mặt nền, lan can và đầu bậc.
+  //  TANG do tests-local/thap-duoc-su-tools/do-tang.mjs đo trên file mô hình (mét, y của file, tính từ trục tháp): [bán kính đầu đao, cao đầu đao, bán kính mép mái giữa mặt, cao mép mái giữa mặt].
+  //  Chỉnh thử trong trình duyệt: __CHUA.world.thapChinTang.van.tdDen (x = độ sáng, y = độ tắt theo khoảng cách (1 / m²), z = trần), tdDenMau (màu đèn).
+  // =====================================================================
+  const TANG = [[7.11, 5.27, 6.25, 4.75], [6.17, 9.03, 5.41, 8.35], [6.12, 12.33, 5.27, 11.55], [6.02, 15.66, 5.19, 14.85], [5.91, 18.95, 5.13, 18.05], [5.83, 22.25, 5.03, 21.45], [5.75, 25.5, 4.91, 24.65], [5.61, 28.82, 4.81, 27.95], [5.47, 32.1, 4.67, 31.25]];
+  const DEN_MAU = [1.0, 0.72, 0.34], DEN_THAN = 0xf2b24a, TRU_R = 7.5, TRU_Y = 2.98 - LUN; // trụ góc lan can nền trên: bán kính tâm trụ, mặt trên trụ
+  const den = new THREE.Group(); den.name = 'dst:den'; den.visible = false; // hiện cùng mô hình (bản dựng tạm có mái ở độ cao khác, đèn sẽ lơ lửng)
+  {
+    const SB = U.batch(), LBB = U.batch(), SD = 0.6, DAY = 0.22;
+    for (const [rT, yT] of TANG) for (let k = 0; k < 8; k++) {
+      const a = PI / 8 + k * PI / 4, r = rT - 0.22, x = OX + Math.cos(a) * r, z = OZ + Math.sin(a) * r, yTop = yT - LUN - 0.12;
+      box(SB, x, yTop - DAY / 2, z, 0.025, DAY, 0.025, 0x2a1a10);                 // dây treo
+      lanternInto(SB, LBB, x, yTop - DAY - 0.27 * SD, z, SD, DEN_THAN, DEN_MAU);  // thân đèn + hai vành + tua + quầng sáng đêm
+    }
+    for (let k = 0; k < 8; k++) { // đèn đặt trên tám trụ góc lan can nền trên
+      const a = PI / 8 + k * PI / 4, x = OX + Math.cos(a) * TRU_R, z = OZ + Math.sin(a) * TRU_R, s = 0.5;
+      cyl(SB, x, TRU_Y + 0.05, z, 0.085, 0.11, 0.14, C.stoneD, 8);                // đế đá (lún 2 cm vào đầu trụ)
+      lanternInto(SB, LBB, x, TRU_Y + 0.12 + 0.3 * s, z, s, DEN_THAN, DEN_MAU);
+    }
+    for (const [B, mat] of [[SB, G.mats.vc], [LBB, G.mats.lantern]]) { if (!B.list.length) continue; const m = B.mesh(mat, { cast: false, receive: false }); m.name = 'dst:den'; den.add(m); }
+  }
+  scene.add(den);
+
+  // =====================================================================
   //  MÔ HÌNH: tải sau khi game chạy; lỗi thì giữ bản tạm
   // =====================================================================
   const CREDIT = {
@@ -10152,6 +10183,27 @@ function buildDuocSuThap(G, A, O) {
   // Chỉnh thử ngay trong trình duyệt: __CHUA.world.thapChinTang.van (tdK = độ đậm hai lớp, tdO = 1 / cỡ ô, tdXa = [gần, xa] của lớp to rồi lớp nhỏ, mét).
   const xam = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); xam.needsUpdate = true;
   const VAN = { tdOn: { value: 1 }, tdO: { value: new THREE.Vector2(1 / 1.3, 1 / 0.4) }, tdK: { value: new THREE.Vector2(0.2, 0.36) }, tdXa: { value: new THREE.Vector4(7, 34, 2.5, 13) }, tdNet: { value: new THREE.Vector4(1.7, 1.7, 0.15, 0.7) } };
+  // ánh đèn đêm (xem "ĐÈN ĐÊM" ở trên): tdDem = 0…1 theo giờ; tdDen = (độ sáng, độ tắt theo khoảng cách 1 / m², trần); tdTruc = chân trục tháp (thế giới);
+  // tdTang[i] = (bán kính, cao) của dãy đèn tầng i ở giữa mặt rồi ở góc bát giác, đã lùi vào 0,35 m và hạ 0,3 m so với mép mái (đèn nằm dưới mái); phần tử cuối = vòng đèn trụ lan can nền trên.
+  VAN.tdDem = { value: 0 }; VAN.tdDen = { value: new THREE.Vector3(1.5, 1.0, 1.25) }; VAN.tdDenMau = { value: new THREE.Vector3(DEN_MAU[0], DEN_MAU[1], DEN_MAU[2]) }; VAN.tdTruc = { value: new THREE.Vector3(OX, 0, OZ) };
+  VAN.tdTang = { value: TANG.map(([rT, yT, rM, yM]) => new THREE.Vector4(rM - 0.35, yM - LUN - 0.3, rT - 0.35, yT - LUN - 0.3)).concat([new THREE.Vector4(TRU_R * Math.cos(PI / 8) - 0.1, TRU_Y + 0.3, TRU_R - 0.1, TRU_Y + 0.3)]) };
+  const DEN_FS = [
+    'if ( tdDem > 0.01 ) {',
+    '\tvec3 tdQ3 = vTdP - tdTruc;', // toạ độ so với chân trục tháp
+    '\tfloat tdR = max( length( tdQ3.xz ), 1e-3 ); vec2 tdH = tdQ3.xz / tdR;',
+    '\tfloat tdGoc = abs( mod( atan( tdQ3.z, tdQ3.x ) + 0.39269908, 0.78539816 ) - 0.39269908 ) / 0.39269908;', // 0 = giữa một mặt bát giác, 1 = góc (đầu đao)
+    '\ttdGoc *= tdGoc;',
+    '\tfloat tdE = 0.0;',
+    '\tfor ( int i = 0; i < TD_TANG; i ++ ) {',
+    '\t\tvec2 tdV = mix( tdTang[ i ].xy, tdTang[ i ].zw, tdGoc );', // (bán kính, cao) của dãy đèn tầng này ở phương vị của điểm đang tô
+    '\t\tvec3 tdL = vec3( tdH.x * ( tdV.x - tdR ), tdV.y - tdQ3.y, tdH.y * ( tdV.x - tdR ) );',
+    '\t\tfloat tdD2 = dot( tdL, tdL );',
+    '\t\tfloat tdNL = max( dot( normal, normalize( ( viewMatrix * vec4( tdL, 0.0 ) ).xyz + vec3( 1e-6 ) ) ), 0.0 );',
+    '\t\ttdE += ( 0.2 + 0.8 * tdNL ) / ( 1.0 + tdD2 * tdDen.y );',
+    '\t}',
+    '\ttotalEmissiveRadiance += diffuseColor.rgb * tdDenMau * ( tdDem * tdDen.x * min( tdE, tdDen.z ) * mix( 0.75, 1.0, tdGoc ) );',
+    '}',
+  ].join('\n');
   // tdNet (2026-12-01) — LÀM NÉT RIÊNG ẢNH BỀ MẶT CỦA THÁP ngay trong shader (unsharp mask), không đụng tới phần còn lại của chùa. Đọc ảnh thêm một lần ở bậc mip mờ hơn tdNet.y bậc,
   // rồi đẩy màu ra xa bản mờ ấy (độ lệch chặn ở ±tdNet.z, tính trong không gian căn bậc hai cho gần với mắt nhìn). Bậc mip đi theo cỡ điểm ảnh trên màn hình nên bộ lọc tự co giãn theo
   // khoảng cách: đứng xa hay gần đều nét lên ở cỡ 2–3 điểm màn hình. tdNet.x = độ mạnh khi ảnh đang bị thu nhỏ (nhìn từ vườn, từ sân); tdNet.w = độ mạnh khi ảnh đã bị phóng to
@@ -10201,11 +10253,12 @@ function buildDuocSuThap(G, A, O) {
       Object.assign(sh.uniforms, VAN, { tdDa: da });
       sh.vertexShader = vs.replace('#include <common>', '#include <common>\nvarying vec3 vTdP;\nvarying vec3 vTdN;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n\tvTdP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vTdN = mat3( modelMatrix ) * objectNormal;');
-      sh.fragmentShader = (G.isTouch ? '#define TD_NHE\n' : '') + fs.replace('#include <common>', '#include <common>\nvarying vec3 vTdP;\nvarying vec3 vTdN;\nuniform float tdOn; uniform vec2 tdO; uniform vec2 tdK; uniform vec4 tdXa; uniform vec4 tdNet; uniform sampler2D tdDa;')
+      sh.fragmentShader = (G.isTouch ? '#define TD_NHE\n' : '') + '#define TD_TANG ' + VAN.tdTang.value.length + '\n' + fs.replace('#include <common>', '#include <common>\nvarying vec3 vTdP;\nvarying vec3 vTdN;\nuniform float tdOn; uniform vec2 tdO; uniform vec2 tdK; uniform vec4 tdXa; uniform vec4 tdNet; uniform sampler2D tdDa;\nuniform float tdDem; uniform vec3 tdDen; uniform vec3 tdDenMau; uniform vec3 tdTruc; uniform vec4 tdTang[ TD_TANG ];')
         .replace('#include <map_fragment>', MAP_FS)
-        .replace('#include <color_fragment>', '#include <color_fragment>\n' + VAN_FS);
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + VAN_FS)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + DEN_FS);
     };
-    mat.customProgramCacheKey = () => 'thap-van-2' + (G.isTouch ? '-nhe' : '');
+    mat.customProgramCacheKey = () => 'thap-van-3' + (G.isTouch ? '-nhe' : '');
     return mat;
   }
   const vanBat = () => { VAN.tdOn.value = (G.isTouch && G.quality && G.quality.low) ? 0 : 1; };
@@ -10237,7 +10290,7 @@ function buildDuocSuThap(G, A, O) {
     scene.add(hold); hold.updateMatrixWorld(true);
     hold.traverse((o) => { o.matrixAutoUpdate = false; });
     V.mesh = hold; V.tris = Math.round(tris); V.van = VAN; V.mats = [...mats.values()];
-    V.show = (model) => { hold.visible = !!model; standIn.visible = !model; D.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
+    V.show = (model) => { hold.visible = !!model; standIn.visible = !model; den.visible = !!model; D.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
     V.show(true);
   }
   async function load() {
@@ -10263,6 +10316,7 @@ function buildDuocSuThap(G, A, O) {
   }
   G.onUpdate((dt, t) => {
     now = t || 0;
+    VAN.tdDem.value = G.tod ? U.smoothstep(0.4, 0.58, G.tod.t || 0) : 0; // ánh đèn hắt lên tháp: lên đèn từ lúc nắng tắt (giờ 0,4), tới giờ 0,58 — khi trời đã sẫm — là sáng đủ. Không dùng tod.night: nó lên chậm, giờ 0,6 mới được một phần tư mà tháp đã đen
     if (V.state !== 'idle' || now < V.next) return;
     const conn = navigator.connection;
     if (conn && conn.saveData) { const P = G.player; if (!P || !P.pos || Math.hypot(P.pos.x - OX, P.pos.z - OZ) > 60) return; } // tiết kiệm dữ liệu: chỉ tải khi tới gần

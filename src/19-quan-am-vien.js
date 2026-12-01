@@ -42,6 +42,7 @@ function buildQuanAmVien(G) {
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[vườn Quan Âm]', name, e); if (G.errors) G.errors.push('Vườn Quan Âm/' + name + ': ' + (e && e.message)); } };
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const LAT = { rect: [], ring: [] };
+  let latMat = null; // vật liệu của lưới lối lát: gắn ánh đèn đêm của các cột đèn (khối "đèn vườn" bên dưới)
   const V = (W.quanAmVien = { site: T, inside, surfaceAt: null, lat: LAT, ho: { x: HX, z: HZ, r: RW } });
   const BIA = { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' };
 
@@ -149,6 +150,7 @@ function buildQuanAmVien(G) {
     const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'qav:lat'; scene.add(m);
     if (G.beMat) G.beMat.san(m.material);
+    latMat = m.material;
   });
   V.surfaceAt = (x, z) => { // tiếng bước chân (10-audio.js)
     if (!inside(x, z)) return null;
@@ -325,6 +327,24 @@ function buildQuanAmVien(G) {
   // ---------- Thảm cỏ bắc và nam của điện: cây tán tròn ----------
   safe('cây', () => {
     cayTron(34.6, 35.6, 1.0); cayTron(47.6, 36.2, 1.04); cayTron(36.4, 70.6, 1.02); cayTron(48.2, 70.2, 1.0);
+  });
+
+  // ---------- Đèn vườn (2026-12-01) — chủ chùa: "làm tương tự với vường quan âm, tàng kinh các, bố trí đèn chiếu sáng" ----------
+  // Bộ đồ dùng chung 19-den-dem.js. Sáu CỘT ĐÈN gỗ quanh nửa tây của hồ (bán kính 7,65, ngay ngoài vòng lối lát; cần vươn ra phía hồ, đèn lồng vàng treo trên vòng lối),
+  // chừa ba lối bắc, nam, đông và sân trước bậc điện (đã có đôi đèn đá); sáu ĐÈN THẤP ven lối chính từ cổng vào hồ (giữa lối và hai luống huệ).
+  // Ánh đèn của các cột đèn, đèn thấp và tám đèn đá trong vườn được tính trên lưới lối lát (vũng sáng ấm quanh mỗi đèn); cỏ, đá kè, cầu dùng vật liệu chung
+  // của cả chùa nên chỉ có quầng sáng. Đèn của chính Quan Âm Các ở 17-quan-am-cac.js ("ĐÈN ĐÊM").
+  safe('đèn vườn', () => {
+    const DD = typeof denDem === 'function' ? denDem(G) : null;
+    if (!DD) return;
+    const diem = [];
+    for (const goc of [-112.5, -67.5, 67.5, 112.5, 157.5, 202.5]) {
+      const a = goc * PI / 180, x = HX + Math.cos(a) * 7.65, z = HZ + Math.sin(a) * 7.65;
+      diem.push(DD.cot(S, LB, x, z, HX - x, HZ - z));
+    }
+    for (const z of [36, 39, 42]) for (const x of [GX - 2.25, GX + 2.25]) diem.push(DD.tru(S, LB, x, z));
+    for (const d of G.denDat || []) if (inside(d.x, d.z)) diem.push([d.x, 1.52, d.z]); // đèn đá của vườn (đầu đèn cao 1,52)
+    if (latMat) DD.gan(latMat, DD.nguon('qav', diem.map(([x, y, z]) => [x, y, z, x, y, z]), { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
   });
 
   // ---------- Ba điểm dừng ----------

@@ -180,6 +180,32 @@ function buildQuanAmCac(G, A) {
   scene.add(standIn);
 
   // =====================================================================
+  //  ĐÈN ĐÊM (2026-12-01) — chủ chùa, sau khi Tháp Địa Tạng có đèn: "làm tương tự với vường quan âm, tàng kinh các, bố trí đèn chiếu sáng".
+  //  Bộ đồ dùng chung 19-den-dem.js (cùng cách làm với tháp). 24 đèn lồng vàng: tám ở tám đầu đao (bốn của mái dưới, bốn của mái trên), bảy dọc hiên
+  //  mặt chính (mỗi gian cột một đèn, nhìn ra hồ), ba dọc hiên sau, ba ở mỗi đầu hồi; đèn treo dưới mặt dưới của diềm mái ở đúng chỗ ấy.
+  //  Hai vòng ánh đèn tính trong vật liệu của toà điện: vòng dưới (hình chữ nhật |x| 9,1, |z| 7,1, cao 4,0 — dưới diềm mái dưới, cách hàng cột 1,1 m)
+  //  soi vách, cột, lan can, mặt nền và mặt dưới diềm; vòng trên (|x| 8,6, |z| 6,85, cao 6,35 — dưới diềm mái trên) soi dải đấu củng và phần trên của mái dưới.
+  //  Số đo lấy từ file mô hình (tests-local/net-tools: do-mai.mjs, vien-mai.mjs, mat-cat.mjs, ban-do-cao.mjs), toạ độ CỤC BỘ như mọi số đo ở trên:
+  //  đầu đao mái dưới (±9,9; 5,4; ±8,0), mặt dưới ở đó 4,5; đầu đao mái trên (±8,7; 7,85; ±7,0), mặt dưới 6,93; mặt dưới diềm dưới ở |z| 7 là 4,36…4,44.
+  //  Đèn treo hiện cùng mô hình (bản dựng tạm có mái khác cỡ); quầng sáng đêm của đèn thì lúc nào cũng có.
+  // =====================================================================
+  const DD = typeof denDem === 'function' ? denDem(G) : null;
+  const den = new THREE.Group(); den.name = 'qac:den'; den.visible = false;
+  let nguonQAC = null;
+  if (DD) {
+    const SB = U.batch(), LBD = U.batch();
+    const treoL = (x, z, y) => DD.treo(SB, LBD, wx(x, z), y, wz(x, z));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { treoL(sx * 9.72, sz * 7.82, 4.45); treoL(sx * 8.72, sz * 6.95, 6.85); } // đầu đao mái dưới, mái trên
+    for (const [x, y] of [[0, 4.32], [2.29, 4.32], [-2.29, 4.32], [4.57, 4.34], [-4.57, 4.34], [6.86, 4.4], [-6.86, 4.4]]) treoL(x, 7.0, y); // hiên mặt chính (ra hồ): giữa các gian cột
+    for (const [x, y] of [[0, 4.32], [4.57, 4.34], [-4.57, 4.34]]) treoL(x, -7.0, y);                                                    // hiên sau
+    for (const sx of [-1, 1]) for (const [z, y] of [[0, 4.3], [4.8, 4.35], [-4.8, 4.35]]) treoL(sx * 9.0, z, y);                           // hai đầu hồi
+    for (const [B, mat] of [[SB, G.mats.vc], [LBD, G.mats.lantern]]) { if (!B.list.length) continue; const m = B.mesh(mat, { cast: false, receive: false }); m.name = 'qac:den'; den.add(m); }
+    const vong = (X, Z, y) => { const P = [[-X, -Z], [X, -Z], [X, Z], [-X, Z]]; return P.map((p, i) => { const q = P[(i + 1) % 4]; return [wx(p[0], p[1]), y, wz(p[0], p[1]), wx(q[0], q[1]), y, wz(q[0], q[1])]; }); };
+    nguonQAC = DD.nguon('qac', vong(9.1, 7.1, 4.0).concat(vong(8.6, 6.85, 6.35)), { sang: 1.5, tat: 1.0, tran: 1.3, nen: 0.1 });
+  }
+  scene.add(den);
+
+  // =====================================================================
   //  MÔ HÌNH: tải sau khi game chạy; lỗi thì giữ bản tạm
   // =====================================================================
   const CREDIT = {
@@ -206,7 +232,9 @@ function buildQuanAmCac(G, A) {
       if (!swap.has(m)) {
         const cut = m.alphaTest > 0 || m.transparent;
         if (m.map) { m.map.anisotropy = aniso; m.map.needsUpdate = true; maps++; try { G.renderer.initTexture(m.map); } catch (e) { /* đẩy ảnh lên máy ngay lúc tải, như ba bộ nạp kia; lỗi thì để lần vẽ đầu tự làm */ } }
-        swap.set(m, new THREE.MeshLambertMaterial({ map: m.map || null, color: m.color ? m.color.clone() : 0xffffff, flatShading: true, side: THREE.DoubleSide, alphaTest: cut ? 0.5 : 0 }));
+        const nm = new THREE.MeshLambertMaterial({ map: m.map || null, color: m.color ? m.color.clone() : 0xffffff, flatShading: true, side: THREE.DoubleSide, alphaTest: cut ? 0.5 : 0 });
+        if (DD && nguonQAC) DD.gan(nm, nguonQAC); // ánh đèn đêm dưới hai tầng diềm (xem "ĐÈN ĐÊM" ở trên)
+        swap.set(m, nm);
       }
       return swap.get(m);
     };
@@ -222,7 +250,7 @@ function buildQuanAmCac(G, A) {
     const hold = new THREE.Group(); hold.name = 'qac:mo-hinh'; hold.position.set(OX, 0, OZ); hold.rotation.y = YAW; hold.add(root); hold.updateMatrixWorld(true);
     scene.add(hold);
     V.mesh = hold; V.tris = Math.round(tris);
-    V.show = (model) => { hold.visible = !!model; standIn.visible = !model; if (Q) Q.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
+    V.show = (model) => { hold.visible = !!model; standIn.visible = !model; den.visible = !!model; if (Q) Q.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
     V.show(true);
   }
   async function load() {

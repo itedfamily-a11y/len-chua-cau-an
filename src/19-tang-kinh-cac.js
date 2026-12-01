@@ -346,6 +346,36 @@ function buildTangKinhCac(G) {
     if (LB.list.length) { const m = LB.mesh(G.mats.lantern, { cast: false, receive: false }); m.name = 'tkc:den'; scene.add(m); }
     for (const g of own) g.dispose();
   });
+
+  // ---------- Đèn đêm (2026-12-01) ----------
+  // Chủ chùa, sau khi Tháp Địa Tạng có đèn: "làm tương tự với vường quan âm, tàng kinh các, bố trí đèn chiếu sáng". Bộ đồ dùng chung 19-den-dem.js (cùng cách làm với tháp).
+  // 19 đèn lồng vàng: mười ở mười đầu đao của mái trên (mái lầu gấp khúc nhiều góc), hai dọc diềm tây của chái tây (nhìn ra cổng), bốn dọc diềm nam của mái trên,
+  // ba dưới mép sàn tầng hai ở mặt nam (trước cửa chính). Ánh đèn tính trong vật liệu của toà lầu: 16 đoạn chạy dưới diềm mái trên (lùi 0,7 m vào trong mép diềm,
+  // thấp hơn mặt dưới diềm 0,35 m: soi vách, cột, lan can tầng hai) và 12 đoạn dưới mép sàn tầng hai / mái hiên tầng một (soi vách, cửa, cột tầng một).
+  // Viền diềm, đầu đao, mặt dưới đo trên file mô hình bằng tests-local/net-tools (vien-mai.mjs, ban-do-cao.mjs); toạ độ gốc của mô hình như mọi số đo ở trên.
+  // Đã bỏ những đoạn rơi vào trong vách hay trong thân cầu thang (chái đông nam, chái tây bắc, vế hai cầu thang). Đèn treo hiện cùng mô hình.
+  const DD = typeof denDem === 'function' ? denDem(G) : null;
+  const denTK = new THREE.Group(); denTK.name = 'tkc:den-dem'; denTK.visible = false;
+  let nguonTK = null;
+  safe('đèn đêm', () => {
+    if (!DD) return;
+    const SBD = U.batch(), LBD = U.batch();
+    const DAU_DAO = [[-3.3, -12.7, 9.23], [3.1, -12.7, 9.19], [-9.1, -9.6, 8.05], [-12.2, -3.3, 8.06], [-15.2, -0.3, 9.19], [6.0, 2.8, 9.19], [-15.1, 5.9, 8.85], [-9.0, 8.9, 7.99], [-6.0, 15.1, 8.63], [6.0, 15.1, 8.63], // [x, z, cao điểm treo]
+      [-15.1, 1.6, 8.31], [-15.1, 4.0, 8.15],                                                    // diềm tây của chái tây
+      [-4, 15.2, 8.07], [-1.33, 15.2, 7.93], [1.33, 15.2, 7.92], [4, 15.2, 8.10],                  // diềm nam của mái trên
+      [-3, 14.9, 4.51], [0, 14.9, 4.51], [3, 14.9, 4.51]];                                         // dưới mép sàn tầng hai, trước cửa chính
+    for (const [x, z, y] of DAU_DAO) DD.treo(SBD, LBD, OX + x, y, OZ + z);
+    for (const [B, mat] of [[SBD, G.mats.vc], [LBD, G.mats.lantern]]) { if (!B.list.length) continue; const m = B.mesh(mat, { cast: false, receive: false }); m.name = 'tkc:den-dem'; denTK.add(m); }
+    const DOAN = [ // [x0, z0, x1, z1, cao]
+      [-2.2, -11.8, 2.2, -11.8, 7.78], [-8.2, -8.7, -4.2, -8.7, 7.62], [-11.2, -2.5, -10.2, -2.5, 7.59], [-14.2, 0.6, -13.2, 0.6, 7.84], [4.2, 3.7, 4.6, 3.7, 7.81], [-14.2, 5.6, -10.2, 5.6, 7.7],
+      [-8.2, 8.7, -7.2, 8.7, 7.61], [-5.1, 14.9, 5.2, 14.9, 7.68], [-14.4, 0.9, -14.4, 5.3, 7.78], [-11.4, -2.2, -11.4, -1.1, 7.61], [-8.4, -8.4, -8.4, -4.2, 7.61], [-8.4, 7.4, -8.4, 8.4, 7.58],
+      [-5.4, 10.5, -5.4, 14.6, 7.67], [-2.4, -11.5, -2.4, -10.5, 7.86], [2.4, -11.5, 2.4, 2, 7.65], [5.4, 4, 5.4, 14.6, 7.68],                    // dưới diềm mái trên
+      [-2, -11.6, 2, -11.6, 4.21], [-7.1, -8.5, -5.2, -8.5, 4.21], [2.2, -11.4, 2.2, -8.5, 4.21], [-5, 14.7, 5, 14.7, 4.21], [-5.2, 8.9, -5.2, 14.5, 4.21], // dưới mép sàn tầng hai
+      [-4.4, -10.5, -3.4, -10.5, 2.71], [4, -4.2, 4, 3.3, 2.76], [-10, -1.5, -8.9, -1.5, 3.25], [-10.4, -1, -10.4, 0.2, 3.25],                     // dưới mái hiên tầng một
+      [-13, 1.6, -11.9, 1.6, 3.8], [-13, 4.6, -11.3, 4.6, 3.95], [-13.4, 2, -13.4, 2.8, 3.65]];                                                      // dưới mái chái tây
+    nguonTK = DD.nguon('tkc', DOAN.map(([x0, z0, x1, z1, y]) => [OX + x0, y, OZ + z0, OX + x1, y, OZ + z1]), { sang: 1.25, tat: 1.0, tran: 1.0, nen: 0.1 }); // nhẹ hơn ở tháp và Quan Âm Các: mặt dưới diềm của lầu màu kem sáng, để mạnh thì ra trắng loá
+    scene.add(denTK);
+  });
   for (const c of SETS[1]) col.remove(c);                                             // lúc đầu người chơi ở tầng một: vật cản tầng hai chưa có trong G.collide.list
 
   // ---------- Tải mô hình ----------
@@ -366,6 +396,7 @@ function buildTangKinhCac(G) {
         o.material = new THREE.MeshLambertMaterial({ map: src.map, alphaTest: 0.42, side: THREE.DoubleSide, flatShading: true });
         try { G.renderer.initTexture(src.map); } catch (e) { /* lần vẽ đầu tự đẩy ảnh lên */ }
       } else o.material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true });
+      if (DD && nguonTK) DD.gan(o.material, nguonTK); // ánh đèn đêm dưới diềm (xem "Đèn đêm" ở trên)
       o.castShadow = true; o.receiveShadow = true;
     });
     if (tris < 1) throw new Error('mô hình không có mặt nào');
@@ -377,7 +408,7 @@ function buildTangKinhCac(G) {
     V.mesh = hold; V.tris = Math.round(tris);
     let shut = true;
     V.show = (model) => { // true: mô hình (mở cửa, mở chân cầu thang); false: bản dựng tạm (để so sánh / gỡ lỗi; đóng lại)
-      hold.visible = !!model; standIn.visible = !model;
+      hold.visible = !!model; standIn.visible = !model; denTK.visible = !!model;
       if (!!model === shut) { shut = !model; for (const c of SHUT) { if (shut) col.list.push(c); else col.remove(c); } }
       G.renderer.shadowMap.needsUpdate = true;
     };

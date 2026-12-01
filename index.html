@@ -9234,6 +9234,33 @@ function buildDiaTangDien(G, A, O) {
   scene.add(standIn);
 
   // =====================================================================
+  //  ĐÈN ĐÊM (2026-12-01) — chủ chùa: "làm tiếp đèn" (sau khi Tháp Địa Tạng, Quan Âm Các, Tàng Kinh Các đã có đèn). Bộ đồ dùng chung 19-den-dem.js.
+  //  24 đèn lồng vàng dưới 24 đầu đao (ba tầng mái bát giác × tám góc) và ba vòng ánh đèn bát giác trong vật liệu của lầu, mỗi tầng một vòng dưới diềm
+  //  (soi vách, cột, lan can, đấu củng của tầng ấy; vòng dưới cùng soi cả mặt nền). Số đo trên file mô hình (tests-local: do-tang.mjs --truc 0,0, ban-do-cao.mjs),
+  //  toạ độ CỤC BỘ: góc bát giác ở phương vị 22,5° + k·45°; đầu đao tầng một r 6,8…6,95 cao 5,2, mép diềm giữa mặt r 6,32 cao 4,55, vách r 4,55;
+  //  tầng hai đầu đao r 5,73…5,96 cao 8,05, giữa mặt r 5,33 cao 7,35, vách r 4,1…4,36; tầng ba đầu đao r 5,0…5,1 cao 11,0, giữa mặt r 4,45 cao 10,35, vách r 3,3.
+  //  Đèn treo dưới mặt dưới diềm cách đầu đao chừng 0,3 m (đo: 4,44…4,58 / 7,31…7,50 / 10,32…10,38). Đèn treo hiện cùng mô hình.
+  // =====================================================================
+  const DD = typeof denDem === 'function' ? denDem(G) : null;
+  const den = new THREE.Group(); den.name = 'dtd:den'; den.visible = false;
+  let nguonLau = null;
+  if (DD) {
+    const SBD = U.batch(), LBD = U.batch(), doan = [];
+    const TANG = [[6.62, 4.42, 6.4, 4.2], [5.62, 7.27, 5.35, 7.0], [4.8, 10.28, 4.56, 10.0]]; // [r điểm treo, cao điểm treo, r góc của vòng ánh đèn, cao vòng]
+    for (const [rT, yT, rV, yV] of TANG) {
+      for (let k = 0; k < 8; k++) {
+        const a = (22.5 + k * 45) * PI / 180, b = (22.5 + (k + 1) * 45) * PI / 180, x = Math.cos(a) * rT, z = Math.sin(a) * rT;
+        DD.treo(SBD, LBD, wx(x, z), yT, wz(x, z));
+        const x0 = Math.cos(a) * rV, z0 = Math.sin(a) * rV, x1 = Math.cos(b) * rV, z1 = Math.sin(b) * rV;
+        doan.push([wx(x0, z0), yV, wz(x0, z0), wx(x1, z1), yV, wz(x1, z1)]);
+      }
+    }
+    for (const [B, mat] of [[SBD, G.mats.vc], [LBD, G.mats.lantern]]) { if (!B.list.length) continue; const m = B.mesh(mat, { cast: false, receive: false }); m.name = 'dtd:den'; den.add(m); }
+    nguonLau = DD.nguon('lau', doan, { sang: 1.1, tat: 1.0, tran: 1.0, nen: 0.1 }); // dịu hơn tháp và Quan Âm Các: vách đỏ của lầu đứng sát dãy đèn (0,6…1,4 m), để mạnh thì cả lầu cam rực
+  }
+  scene.add(den);
+
+  // =====================================================================
   //  MÔ HÌNH: tải sau khi game chạy; lỗi thì giữ bản tạm
   // =====================================================================
   const CREDIT = {
@@ -9254,7 +9281,7 @@ function buildDiaTangDien(G, A, O) {
     const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
     // file đã ở đúng hệ toạ độ và đúng cỡ (19,3 × 15 × 19,3 m): lệch quá 0,6 m nghĩa là file sai, thà giữ bản tạm còn hơn lệch với bảng vật cản
     if (!(Math.abs(size.x - 2 * RD) < 0.6 && Math.abs(size.z - 2 * RD) < 0.6 && Math.abs(size.y - CAO) < 0.6)) throw new Error('mô hình sai cỡ: ' + [size.x, size.y, size.z].map((v) => v.toFixed(2)).join(' × '));
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }); // màu nằm ở từng đỉnh; file không có pháp tuyến nên tô phẳng; hai mặt vì lòng lầu nhìn thấy mặt trong của mái
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }); if (DD && nguonLau) DD.gan(mat, nguonLau); // ánh đèn đêm (xem "ĐÈN ĐÊM" ở trên). Màu nằm ở từng đỉnh; file không có pháp tuyến nên tô phẳng; hai mặt vì lòng lầu nhìn thấy mặt trong của mái
     const old = new Set(); let tris = 0, mau = 0;
     root.traverse((o) => {
       if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
@@ -9270,7 +9297,7 @@ function buildDiaTangDien(G, A, O) {
     scene.add(hold); hold.updateMatrixWorld(true);
     hold.traverse((o) => { o.matrixAutoUpdate = false; });
     V.mesh = hold; V.tris = Math.round(tris);
-    V.show = (model) => { hold.visible = !!model; standIn.visible = !model; D.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
+    V.show = (model) => { hold.visible = !!model; standIn.visible = !model; den.visible = !!model; D.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
     V.show(true);
   }
   async function load() {
@@ -13510,12 +13537,14 @@ function installDenDa(G) {
 //       màu vàng ấm như đèn của tháp. treo(): đèn treo dưới diềm mái; cot(): cột đèn gỗ có cần, đèn treo ở đầu cần; tru(): đèn thấp ven lối.
 //    2. ÁNH ĐÈN tính ngay trong vật liệu: mỗi NGUỒN là một bộ đoạn thẳng (dãy đèn chạy dưới diềm mái) hoặc điểm (đèn cột, đèn thấp; điểm = đoạn có hai
 //       đầu trùng nhau), toạ độ thế giới. Với mỗi điểm của bề mặt: lấy điểm gần nhất trên từng đoạn, sáng theo (nen + (1 − nen)·cos góc tới) / (1 + d²·tat),
-//       cộng hết, chặn ở `tran`, nhân `sang`, nhân màu bề mặt và màu đèn, cộng vào phần tự sáng (totalEmissiveRadiance). Đoạn xa hơn `cat` mét thì bỏ qua.
+//       nhân màu đèn của đoạn ấy (mặc định vàng MAU; đèn lưu ly, ngọc sáng có màu riêng), cộng hết, chặn cho kênh sáng nhất không quá `tran` (giữ nguyên màu),
+//       nhân `sang` và màu bề mặt, cộng vào phần tự sáng (totalEmissiveRadiance). Đoạn xa hơn `cat` mét thì bỏ qua.
 //       Vì không có bóng đổ, mặt quay lưng về đèn chỉ nhận phần `nen` (để nhỏ: mặt trong của tường không sáng lên theo đèn bên ngoài).
 //  Giờ lên đèn như ở tháp: dem = smoothstep(0,4; 0,58; G.tod.t) — nắng tắt thì bắt đầu sáng, trời vừa sẫm đã sáng đủ. Ban ngày phần tính thêm bỏ qua hẳn.
 //  API: denDem(G) → G.denDem = {
 //    dem: { value } (0…1, cập nhật mỗi khung), MAU (màu ánh đèn), THAN (màu thân đèn),
-//    nguon(ten, doan, o) → nguồn { ten, n, uni }: o = { sang 1,5, tat 1,0 (1 / m²), tran 1,3, nen 0,12, cat 8 (m) }; ten phải khác nhau giữa các nguồn,
+//    nguon(ten, doan, o) → nguồn { ten, n, uni }: doan = [[x0, y0, z0, x1, y1, z1(, r, g, b)], …]; o = { sang 1,5, tat 1,0 (1 / m²), tran 1,3, nen 0,12, cat 8 (m) };
+//      ten phải khác nhau giữa các nguồn,
 //    gan(mat, nguon) → mat: gắn ánh đèn của nguồn vào vật liệu Lambert / Phong / Standard có <emissivemap_fragment> (giữ onBeforeCompile cũ nếu có),
 //    treo(SB, LB, x, yTop, z, s = 0.55, day = 0.22) → [x, y, z] tâm đèn,
 //    cot(SB, LB, x, z, hx, hz, s = 0.5) → [x, y, z] tâm đèn (cần vươn 0,55 m về hướng (hx, hz)); tru(SB, LB, x, z) → [x, y, z] đầu đèn }
@@ -13525,21 +13554,21 @@ function denDem(G) {
   if (G.denDem) return G.denDem;
   const { THREE, util: U } = G;
   const MAU = [1.0, 0.72, 0.34], THAN = 0xf2b24a;
-  const dem = { value: 0 }, mauU = { value: new THREE.Vector3(MAU[0], MAU[1], MAU[2]) };
+  const dem = { value: 0 };
   const nguonDa = {};
-  function nguon(ten, doan, o = {}) {
-    const A = [], B = [];
-    for (const d of doan) { A.push(new THREE.Vector3(d[0], d[1], d[2])); B.push(new THREE.Vector3(d[3], d[4], d[5])); }
-    if (!A.length) { A.push(new THREE.Vector3(0, -1e4, 0)); B.push(new THREE.Vector3(0, -1e4, 0)); } // không có đoạn nào: một điểm xa tít, coi như không có đèn
+  function nguon(ten, doan, o = {}) { // doan: [x0, y0, z0, x1, y1, z1] hoặc thêm màu riêng [.., r, g, b] (đèn lưu ly, ngọc sáng…); không ghi màu thì màu đèn vàng MAU
+    const A = [], B = [], M = [];
+    for (const d of doan) { A.push(new THREE.Vector3(d[0], d[1], d[2])); B.push(new THREE.Vector3(d[3], d[4], d[5])); M.push(new THREE.Vector3(d.length >= 9 ? d[6] : MAU[0], d.length >= 9 ? d[7] : MAU[1], d.length >= 9 ? d[8] : MAU[2])); }
+    if (!A.length) { A.push(new THREE.Vector3(0, -1e4, 0)); B.push(new THREE.Vector3(0, -1e4, 0)); M.push(new THREE.Vector3(0, 0, 0)); } // không có đoạn nào: một điểm xa tít, coi như không có đèn
     const cat = o.cat || 8;
     const N = { ten: String(ten).replace(/[^a-z0-9]/gi, '_'), n: A.length, cat2: cat * cat,
-      uni: { ddA: { value: A }, ddB: { value: B }, ddK: { value: new THREE.Vector4(o.sang != null ? o.sang : 1.5, o.tat != null ? o.tat : 1.0, o.tran != null ? o.tran : 1.3, o.nen != null ? o.nen : 0.12) } } };
+      uni: { ddA: { value: A }, ddB: { value: B }, ddC: { value: M }, ddK: { value: new THREE.Vector4(o.sang != null ? o.sang : 1.5, o.tat != null ? o.tat : 1.0, o.tran != null ? o.tran : 1.3, o.nen != null ? o.nen : 0.12) } } };
     nguonDa[N.ten] = N;
     return N;
   }
   const FS = (N) => [
     'if ( ddDem > 0.01 ) {',
-    '\tfloat ddE = 0.0;',
+    '\tvec3 ddE = vec3( 0.0 );',
     '\tfor ( int i = 0; i < DD_N; i ++ ) {',
     '\t\tvec3 ddAB = ddB[ i ] - ddA[ i ];',
     '\t\tfloat ddT = clamp( dot( vDdP - ddA[ i ], ddAB ) / max( dot( ddAB, ddAB ), 1e-6 ), 0.0, 1.0 );',
@@ -13547,9 +13576,10 @@ function denDem(G) {
     '\t\tfloat ddD2 = dot( ddL, ddL );',
     '\t\tif ( ddD2 > ' + N.cat2.toFixed(1) + ' ) continue;',
     '\t\tfloat ddNL = max( dot( normal, ( viewMatrix * vec4( ddL, 0.0 ) ).xyz ) * inversesqrt( max( ddD2, 1e-6 ) ), 0.0 );', // normal ở hệ máy quay
-    '\t\tddE += ( ddK.w + ( 1.0 - ddK.w ) * ddNL ) / ( 1.0 + ddD2 * ddK.y );',
+    '\t\tddE += ddC[ i ] * ( ( ddK.w + ( 1.0 - ddK.w ) * ddNL ) / ( 1.0 + ddD2 * ddK.y ) );', // mỗi đoạn một màu đèn
     '\t}',
-    '\ttotalEmissiveRadiance += diffuseColor.rgb * ddMau * ( ddDem * ddK.x * min( ddE, ddK.z ) );',
+    '\tddE *= min( 1.0, ddK.z / max( max( ddE.r, ddE.g ), max( ddE.b, 1e-4 ) ) );', // chặn ở `tran` mà giữ màu: kênh sáng nhất không quá tran (nguồn toàn đèn vàng: y hệt bản đầu, vì kênh đỏ của MAU = 1)
+    '\ttotalEmissiveRadiance += diffuseColor.rgb * ddE * ( ddDem * ddK.x );',
     '}',
   ].join('\n');
   function gan(mat, N) {
@@ -13559,13 +13589,13 @@ function denDem(G) {
       if (typeof truoc === 'function') truoc(sh, r);
       const vs = sh.vertexShader, fs = sh.fragmentShader;
       if (vs.indexOf('#include <project_vertex>') < 0 || fs.indexOf('#include <emissivemap_fragment>') < 0 || fs.indexOf('#include <normal_fragment_begin>') < 0) return; // chương trình lạ: để nguyên
-      Object.assign(sh.uniforms, N.uni, { ddDem: dem, ddMau: mauU });
+      Object.assign(sh.uniforms, N.uni, { ddDem: dem });
       sh.vertexShader = vs.replace('#include <common>', '#include <common>\nvarying vec3 vDdP;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n\tvDdP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
-      sh.fragmentShader = '#define DD_N ' + N.n + '\n' + fs.replace('#include <common>', '#include <common>\nvarying vec3 vDdP;\nuniform float ddDem; uniform vec3 ddMau; uniform vec4 ddK; uniform vec3 ddA[ DD_N ]; uniform vec3 ddB[ DD_N ];')
+      sh.fragmentShader = '#define DD_N ' + N.n + '\n' + fs.replace('#include <common>', '#include <common>\nvarying vec3 vDdP;\nuniform float ddDem; uniform vec4 ddK; uniform vec3 ddA[ DD_N ]; uniform vec3 ddB[ DD_N ]; uniform vec3 ddC[ DD_N ];')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FS(N));
     };
-    mat.customProgramCacheKey = () => (typeof khoa === 'function' ? khoa.call(mat) + '|' : '') + 'den-dem-1-' + N.ten;
+    mat.customProgramCacheKey = () => (typeof khoa === 'function' ? khoa.call(mat) + '|' : '') + 'den-dem-2-' + N.ten;
     mat.needsUpdate = true;
     return mat;
   }
@@ -13646,6 +13676,7 @@ function buildDiaTangVien(G) {
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const LAT = { rect: [], ring: [] };
   const V = (W.diaTangVien = { site: T, inside, surfaceAt: null, lat: LAT });
+  let latMat = null; // vật liệu của lưới lối lát: gắn ánh đèn đêm (khối "đèn vườn" bên dưới)
   const BIA = { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' }; // bia đá khắc chữ, như bia tên Tàng Kinh Các
 
   // ---------- Ranh giới đi lại: chỉ trong dải z của vườn mới được đi quá x −37 (đối xứng với sân Tàng Kinh Các) ----------
@@ -13747,6 +13778,7 @@ function buildDiaTangVien(G) {
     const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'dtv:lat'; scene.add(m);
     if (G.beMat) G.beMat.san(m.material);
+    latMat = m.material;
   });
   V.surfaceAt = (x, z) => { // tiếng bước chân (10-audio.js): lối lát và nền lầu 'stone', thảm cỏ 'grass'; ngoài vườn null
     if (!inside(x, z)) return null;
@@ -13919,6 +13951,26 @@ function buildDiaTangVien(G) {
     thong(-38.7, 13.2, 5.0, 'tung');
   });
 
+  // ---------- Đèn vườn (2026-12-01) — chủ chùa: "làm tiếp đèn" (sau khi Vườn Quan Âm có đèn) ----------
+  // Bộ đồ dùng chung 19-den-dem.js. Bốn CỘT ĐÈN gỗ ở bốn hướng chéo quanh toà giữa vườn (bảo tháp: bán kính 13,6 trên sân lát tròn, ngoài góc nền tháp 12,1;
+  // lầu bát giác: 12,95, ngay ngoài vòng lối nhiễu), cần vươn về phía toà. Vườn này vốn nhiều đèn nhỏ (đèn đá, sáu trụ Lục Đạo, ngọc Minh Châu, 27 ngọn đèn
+  // tưởng niệm): ánh của tất cả được tính trên lưới lối lát thành vũng sáng (ngọc Minh Châu ánh xanh bạc). Đèn của chính toà ở 17-duoc-su-thap.js / 17-dia-tang-dien.js.
+  // Cột đèn đứng đúng phương của các nút dẫn đường quanh toà (hướng chéo), cách dây nối giữa các nút hơn 1 m.
+  safe('đèn vườn', () => {
+    const DD = typeof denDem === 'function' ? denDem(G) : null;
+    if (!DD) return;
+    const diem = [], P = (p, mau) => diem.push(p.concat(p, mau || []));
+    for (let k = 0; k < 4; k++) {
+      const a = (45 + k * 90) * PI / 180, r = THAP ? 13.6 : 12.95, x = CX + Math.cos(a) * r, z = CZ + Math.sin(a) * r;
+      P(DD.cot(S, LB, x, z, CX - x, CZ - z));
+    }
+    for (const d of G.denDat || []) if (inside(d.x, d.z)) P([d.x, 1.52, d.z]);                                   // đèn đá
+    for (let i = 0; i < 3; i++) for (const sx of [-1, 1]) P([CX + sx * 2.3, 2.04, 10.3 + i * 2.1], [1, 0.8, 0.45]);  // sáu trụ Lục Đạo
+    P([CX, 2.08, PZ], [0.72, 0.88, 1.0]);                                                                        // ngọc Minh Châu
+    for (let k = 0; k < 3; k++) { const x = -45.9 + (k + 0.5) * 1.3, y = 0.4 * (k + 1) + 0.2; diem.push([x, y, -27.6, x, y, -19.6, 1, 0.72, 0.36]); } // ba hàng đèn tưởng niệm
+    if (latMat) DD.gan(latMat, DD.nguon('dtv', diem, { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
+  });
+
   // ---------- Bốn điểm dừng: bảng chữ ngắn về ý nghĩa từng nơi ----------
   safe('điểm dừng', () => {
     if (!G.poi || !G.ui || !G.ui.panel) return;
@@ -14017,6 +14069,7 @@ function buildDuocSuVien(G) {
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const LAT = { rect: [], ring: [] };
   const V = (W.duocSuVien = { site: T, inside, surfaceAt: null, lat: LAT });
+  let latMat = null; // vật liệu của lưới lối lát: gắn ánh đèn đêm (khối "đèn vườn" bên dưới)
   const BIA = { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' };
 
   // ---------- Ranh giới đi lại: trong dải z của vườn được đi quá x −37 tới tường tây của vườn ----------
@@ -14111,6 +14164,7 @@ function buildDuocSuVien(G) {
     const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'dsv:lat'; scene.add(m);
     if (G.beMat) G.beMat.san(m.material);
+    latMat = m.material;
   });
   V.surfaceAt = (x, z) => { // tiếng bước chân (10-audio.js)
     if (!inside(x, z)) return null;
@@ -14302,6 +14356,28 @@ function buildDuocSuVien(G) {
     cayTron(-34.6, 35.6, 1.0); cayTron(-47.6, 36.2, 1.04); cayTron(-36.4, 70.6, 1.02); cayTron(-48.2, 70.2, 1.0);
     if (TH) { thong(-57.4, 34.4, 7.6, 'du'); thong(-57.6, 71.4, 8.0, 'du'); thong(-33.2, 38.8, 4.8, 'tung'); thong(-31.6, 65.6, 5.0, 'tung'); } // bốn góc quanh sân tháp
     else { thong(-50.2, 45.6, 7.6, 'du'); thong(-50.3, 60.4, 8.0, 'du'); }
+  });
+
+  // ---------- Đèn vườn (2026-12-01) — chủ chùa: "làm tiếp đèn" (sau khi Vườn Quan Âm có đèn) ----------
+  // Bộ đồ dùng chung 19-den-dem.js, cùng kiểu với Vườn Quan Âm: bốn CỘT ĐÈN gỗ trên sân lát quanh toà (lầu bát giác: bán kính 11,6, ngoài đĩa nền 9,63;
+  // bảo tháp: 13,6) ở bốn hướng chéo, cần vươn về phía toà; sáu ĐÈN THẤP ven lối chính từ cổng tới sân đài đèn (giữa lối và hai luống thuốc).
+  // Ánh đèn tính trên lưới lối lát (vũng sáng quanh mỗi đèn): cột đèn, đèn thấp, đèn đá, mười hai trụ đèn lưu ly (ánh xanh), đài đèn bảy tầng (dọc thân),
+  // hai trụ Nhật Quang (vàng) và Nguyệt Quang (xanh bạc). Đèn của chính toà ở 17-dia-tang-dien.js / 17-duoc-su-thap.js.
+  // Cột đèn đứng ở hướng chéo, nơi có nút dẫn đường vòng quanh toà (bán kính 12,9 / 14,7): cách dây nối giữa các nút hơn 1 m.
+  safe('đèn vườn', () => {
+    const DD = typeof denDem === 'function' ? denDem(G) : null;
+    if (!DD) return;
+    const diem = [], LUU_LY = [0.5, 0.72, 1.0];
+    if (TH) for (let k = 0; k < 4; k++) {
+      const a = (45 + k * 90) * PI / 180, r = LA_THAP ? 13.6 : 11.6, x = TH.ox + Math.cos(a) * r, z = TH.oz + Math.sin(a) * r;
+      const p = DD.cot(S, LB, x, z, TH.ox - x, TH.oz - z); diem.push([p[0], p[1], p[2], p[0], p[1], p[2]]);
+    }
+    for (const z of [36, 39, 42]) for (const x of [GX - 2.25, GX + 2.25]) { const p = DD.tru(S, LB, x, z); diem.push([p[0], p[1], p[2], p[0], p[1], p[2]]); }
+    for (const d of G.denDat || []) if (inside(d.x, d.z)) diem.push([d.x, 1.52, d.z, d.x, 1.52, d.z]);                           // đèn đá
+    for (let k = 0; k < 12; k++) { const a = ((k + 0.5) / 12) * TAU, x = HX + Math.cos(a) * 6.0, z = HZ + Math.sin(a) * 6.0; diem.push([x, 1.5, z, x, 1.5, z].concat(LUU_LY)); } // trụ đèn lưu ly
+    diem.push([HX, 1.4, HZ, HX, 5.0, HZ]);                                                                                         // đài đèn bảy tầng 49 ngọn
+    { const px = TH ? TH.ox + (LA_THAP ? 13.6 : 11.0) : HL.x1 + 3.6; diem.push([px, 2.6, HZ - 3.5, px, 2.6, HZ - 3.5, 1, 0.82, 0.42], [px, 2.6, HZ + 3.5, px, 2.6, HZ + 3.5, 0.75, 0.86, 1.0]); } // Nhật Quang, Nguyệt Quang
+    if (latMat) DD.gan(latMat, DD.nguon('dsv', diem, { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
   });
 
   // ---------- Ba điểm dừng ----------
@@ -15685,6 +15761,7 @@ function buildTangKinhCac(G) {
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const near = (x, z) => x > OX - 17.6 && x < OX + 11.1 && z > OZ - 13.2 && z < OZ + 18.1;
   const V = (W.tangKinhCac = { site: T, state: 'idle', url: T.url, error: null, tris: 0, tries: 0, next: 2.5, credit: CREDIT, level: 0, inside, mesh: null, standIn: null, show: null });
+  let sanMat = null; // vật liệu của mặt sân lát (gán ở khối "sân lát")
 
   safe('độ cao', () => {
     const base = G.heightAt;
@@ -15807,6 +15884,7 @@ function buildTangKinhCac(G) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ map: tex }));
     m.rotation.x = -PI / 2; m.position.set((x0 + x1) / 2, 0.012, (z0 + z1) / 2); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tkc:san'; scene.add(m);
     if (G.beMat) G.beMat.san(m.material); // 2026-11-29: ảnh đá lát thật khi tải xong (19-be-mat.js)
+    sanMat = m.material; // 2026-12-01: ánh đèn đêm của cột đèn sân (khối "Đèn đêm" bên dưới)
     V.paved = { x0, x1, z0, z1 };
   });
   safe('cây, đèn đá, bia', () => {
@@ -15958,6 +16036,15 @@ function buildTangKinhCac(G) {
       [-13, 1.6, -11.9, 1.6, 3.8], [-13, 4.6, -11.3, 4.6, 3.95], [-13.4, 2, -13.4, 2.8, 3.65]];                                                      // dưới mái chái tây
     nguonTK = DD.nguon('tkc', DOAN.map(([x0, z0, x1, z1, y]) => [OX + x0, y, OZ + z0, OX + x1, y, OZ + z1]), { sang: 1.25, tat: 1.0, tran: 1.0, nen: 0.1 }); // nhẹ hơn ở tháp và Quan Âm Các: mặt dưới diềm của lầu màu kem sáng, để mạnh thì ra trắng loá
     scene.add(denTK);
+    // SÂN (2026-12-01, "làm tiếp đèn"): tám cột đèn gỗ — hai đón ở cổng tây (hai bên trục cổng, z −8 và 1,2), bốn dọc dải sân nam trước mặt chính lầu (z 18,8),
+    // hai ở dải sân bắc sau lầu (z −23,5); cần vươn về phía lối vào / phía lầu. Cột đứng ngoài các đường nối nút dẫn đường quanh sân (x 41, z 14,5…16,5, z −26,5…−27)
+    // hơn 1 m. Ánh của cột đèn, đôi đèn đá trước bậc chính và ba đèn treo trước cửa chính được tính trên mặt sân lát (vũng sáng). Cột đèn luôn hiện (không theo mô hình lầu).
+    const SBC = U.batch(), LBC = U.batch(), diem = [], P = (p) => diem.push(p.concat(p));
+    for (const [x, z, hx, hz] of [[40.0, -8.0, 0, 1], [40.0, 1.2, 0, -1], [47, 18.8, 0, -1], [55, 18.8, 0, -1], [70, 18.8, 0, -1], [78, 18.8, 0, -1], [50, -23.5, 0, 1], [72, -23.5, 0, 1]]) P(DD.cot(SBC, LBC, x, z, hx, hz));
+    for (const s of [-1, 1]) P([OX + s * 2.4, 1.52, OZ + 19.3]);                                 // đôi đèn đá trước bậc chính
+    for (const x of [-3, 0, 3]) P([OX + x, 4.14, OZ + 14.9]);                                      // ba đèn treo dưới mép sàn tầng hai
+    for (const [B, mat] of [[SBC, G.mats.vc], [LBC, G.mats.lantern]]) { if (!B.list.length) continue; const m = B.mesh(mat, { cast: B === SBC, receive: false }); m.name = 'tkc:cot-den'; scene.add(m); }
+    if (sanMat) DD.gan(sanMat, DD.nguon('tkcSan', diem, { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
   });
   for (const c of SETS[1]) col.remove(c);                                             // lúc đầu người chơi ở tầng một: vật cản tầng hai chưa có trong G.collide.list
 

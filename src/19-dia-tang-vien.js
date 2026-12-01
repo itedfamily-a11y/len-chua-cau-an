@@ -45,6 +45,7 @@ function buildDiaTangVien(G) {
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const LAT = { rect: [], ring: [] };
   const V = (W.diaTangVien = { site: T, inside, surfaceAt: null, lat: LAT });
+  let latMat = null; // vật liệu của lưới lối lát: gắn ánh đèn đêm (khối "đèn vườn" bên dưới)
   const BIA = { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' }; // bia đá khắc chữ, như bia tên Tàng Kinh Các
 
   // ---------- Ranh giới đi lại: chỉ trong dải z của vườn mới được đi quá x −37 (đối xứng với sân Tàng Kinh Các) ----------
@@ -146,6 +147,7 @@ function buildDiaTangVien(G) {
     const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'dtv:lat'; scene.add(m);
     if (G.beMat) G.beMat.san(m.material);
+    latMat = m.material;
   });
   V.surfaceAt = (x, z) => { // tiếng bước chân (10-audio.js): lối lát và nền lầu 'stone', thảm cỏ 'grass'; ngoài vườn null
     if (!inside(x, z)) return null;
@@ -316,6 +318,26 @@ function buildDiaTangVien(G) {
     luong(-47.0, 20.65, -40.9, 22.5, [0xf6f1e8, 0xfbf7f0, 0xefe6da]);      // hồng trắng
     bia(-39.5, PZ, 'tay', 2.9, 1.6, ['HIẾU HẠNH', 'Hồng đỏ: còn mẹ còn cha', 'Hồng trắng: lòng tưởng nhớ'], 2.6, 1.4);
     thong(-38.7, 13.2, 5.0, 'tung');
+  });
+
+  // ---------- Đèn vườn (2026-12-01) — chủ chùa: "làm tiếp đèn" (sau khi Vườn Quan Âm có đèn) ----------
+  // Bộ đồ dùng chung 19-den-dem.js. Bốn CỘT ĐÈN gỗ ở bốn hướng chéo quanh toà giữa vườn (bảo tháp: bán kính 13,6 trên sân lát tròn, ngoài góc nền tháp 12,1;
+  // lầu bát giác: 12,95, ngay ngoài vòng lối nhiễu), cần vươn về phía toà. Vườn này vốn nhiều đèn nhỏ (đèn đá, sáu trụ Lục Đạo, ngọc Minh Châu, 27 ngọn đèn
+  // tưởng niệm): ánh của tất cả được tính trên lưới lối lát thành vũng sáng (ngọc Minh Châu ánh xanh bạc). Đèn của chính toà ở 17-duoc-su-thap.js / 17-dia-tang-dien.js.
+  // Cột đèn đứng đúng phương của các nút dẫn đường quanh toà (hướng chéo), cách dây nối giữa các nút hơn 1 m.
+  safe('đèn vườn', () => {
+    const DD = typeof denDem === 'function' ? denDem(G) : null;
+    if (!DD) return;
+    const diem = [], P = (p, mau) => diem.push(p.concat(p, mau || []));
+    for (let k = 0; k < 4; k++) {
+      const a = (45 + k * 90) * PI / 180, r = THAP ? 13.6 : 12.95, x = CX + Math.cos(a) * r, z = CZ + Math.sin(a) * r;
+      P(DD.cot(S, LB, x, z, CX - x, CZ - z));
+    }
+    for (const d of G.denDat || []) if (inside(d.x, d.z)) P([d.x, 1.52, d.z]);                                   // đèn đá
+    for (let i = 0; i < 3; i++) for (const sx of [-1, 1]) P([CX + sx * 2.3, 2.04, 10.3 + i * 2.1], [1, 0.8, 0.45]);  // sáu trụ Lục Đạo
+    P([CX, 2.08, PZ], [0.72, 0.88, 1.0]);                                                                        // ngọc Minh Châu
+    for (let k = 0; k < 3; k++) { const x = -45.9 + (k + 0.5) * 1.3, y = 0.4 * (k + 1) + 0.2; diem.push([x, y, -27.6, x, y, -19.6, 1, 0.72, 0.36]); } // ba hàng đèn tưởng niệm
+    if (latMat) DD.gan(latMat, DD.nguon('dtv', diem, { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
   });
 
   // ---------- Bốn điểm dừng: bảng chữ ngắn về ý nghĩa từng nơi ----------

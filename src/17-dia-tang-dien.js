@@ -192,6 +192,33 @@ function buildDiaTangDien(G, A, O) {
   scene.add(standIn);
 
   // =====================================================================
+  //  ĐÈN ĐÊM (2026-12-01) — chủ chùa: "làm tiếp đèn" (sau khi Tháp Địa Tạng, Quan Âm Các, Tàng Kinh Các đã có đèn). Bộ đồ dùng chung 19-den-dem.js.
+  //  24 đèn lồng vàng dưới 24 đầu đao (ba tầng mái bát giác × tám góc) và ba vòng ánh đèn bát giác trong vật liệu của lầu, mỗi tầng một vòng dưới diềm
+  //  (soi vách, cột, lan can, đấu củng của tầng ấy; vòng dưới cùng soi cả mặt nền). Số đo trên file mô hình (tests-local: do-tang.mjs --truc 0,0, ban-do-cao.mjs),
+  //  toạ độ CỤC BỘ: góc bát giác ở phương vị 22,5° + k·45°; đầu đao tầng một r 6,8…6,95 cao 5,2, mép diềm giữa mặt r 6,32 cao 4,55, vách r 4,55;
+  //  tầng hai đầu đao r 5,73…5,96 cao 8,05, giữa mặt r 5,33 cao 7,35, vách r 4,1…4,36; tầng ba đầu đao r 5,0…5,1 cao 11,0, giữa mặt r 4,45 cao 10,35, vách r 3,3.
+  //  Đèn treo dưới mặt dưới diềm cách đầu đao chừng 0,3 m (đo: 4,44…4,58 / 7,31…7,50 / 10,32…10,38). Đèn treo hiện cùng mô hình.
+  // =====================================================================
+  const DD = typeof denDem === 'function' ? denDem(G) : null;
+  const den = new THREE.Group(); den.name = 'dtd:den'; den.visible = false;
+  let nguonLau = null;
+  if (DD) {
+    const SBD = U.batch(), LBD = U.batch(), doan = [];
+    const TANG = [[6.62, 4.42, 6.4, 4.2], [5.62, 7.27, 5.35, 7.0], [4.8, 10.28, 4.56, 10.0]]; // [r điểm treo, cao điểm treo, r góc của vòng ánh đèn, cao vòng]
+    for (const [rT, yT, rV, yV] of TANG) {
+      for (let k = 0; k < 8; k++) {
+        const a = (22.5 + k * 45) * PI / 180, b = (22.5 + (k + 1) * 45) * PI / 180, x = Math.cos(a) * rT, z = Math.sin(a) * rT;
+        DD.treo(SBD, LBD, wx(x, z), yT, wz(x, z));
+        const x0 = Math.cos(a) * rV, z0 = Math.sin(a) * rV, x1 = Math.cos(b) * rV, z1 = Math.sin(b) * rV;
+        doan.push([wx(x0, z0), yV, wz(x0, z0), wx(x1, z1), yV, wz(x1, z1)]);
+      }
+    }
+    for (const [B, mat] of [[SBD, G.mats.vc], [LBD, G.mats.lantern]]) { if (!B.list.length) continue; const m = B.mesh(mat, { cast: false, receive: false }); m.name = 'dtd:den'; den.add(m); }
+    nguonLau = DD.nguon('lau', doan, { sang: 1.1, tat: 1.0, tran: 1.0, nen: 0.1 }); // dịu hơn tháp và Quan Âm Các: vách đỏ của lầu đứng sát dãy đèn (0,6…1,4 m), để mạnh thì cả lầu cam rực
+  }
+  scene.add(den);
+
+  // =====================================================================
   //  MÔ HÌNH: tải sau khi game chạy; lỗi thì giữ bản tạm
   // =====================================================================
   const CREDIT = {
@@ -212,7 +239,7 @@ function buildDiaTangDien(G, A, O) {
     const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
     // file đã ở đúng hệ toạ độ và đúng cỡ (19,3 × 15 × 19,3 m): lệch quá 0,6 m nghĩa là file sai, thà giữ bản tạm còn hơn lệch với bảng vật cản
     if (!(Math.abs(size.x - 2 * RD) < 0.6 && Math.abs(size.z - 2 * RD) < 0.6 && Math.abs(size.y - CAO) < 0.6)) throw new Error('mô hình sai cỡ: ' + [size.x, size.y, size.z].map((v) => v.toFixed(2)).join(' × '));
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }); // màu nằm ở từng đỉnh; file không có pháp tuyến nên tô phẳng; hai mặt vì lòng lầu nhìn thấy mặt trong của mái
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }); if (DD && nguonLau) DD.gan(mat, nguonLau); // ánh đèn đêm (xem "ĐÈN ĐÊM" ở trên). Màu nằm ở từng đỉnh; file không có pháp tuyến nên tô phẳng; hai mặt vì lòng lầu nhìn thấy mặt trong của mái
     const old = new Set(); let tris = 0, mau = 0;
     root.traverse((o) => {
       if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
@@ -228,7 +255,7 @@ function buildDiaTangDien(G, A, O) {
     scene.add(hold); hold.updateMatrixWorld(true);
     hold.traverse((o) => { o.matrixAutoUpdate = false; });
     V.mesh = hold; V.tris = Math.round(tris);
-    V.show = (model) => { hold.visible = !!model; standIn.visible = !model; D.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
+    V.show = (model) => { hold.visible = !!model; standIn.visible = !model; den.visible = !!model; D.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
     V.show(true);
   }
   async function load() {

@@ -50,6 +50,7 @@ function buildDuocSuVien(G) {
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const LAT = { rect: [], ring: [] };
   const V = (W.duocSuVien = { site: T, inside, surfaceAt: null, lat: LAT });
+  let latMat = null; // vật liệu của lưới lối lát: gắn ánh đèn đêm (khối "đèn vườn" bên dưới)
   const BIA = { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' };
 
   // ---------- Ranh giới đi lại: trong dải z của vườn được đi quá x −37 tới tường tây của vườn ----------
@@ -144,6 +145,7 @@ function buildDuocSuVien(G) {
     const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex }));
     m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'dsv:lat'; scene.add(m);
     if (G.beMat) G.beMat.san(m.material);
+    latMat = m.material;
   });
   V.surfaceAt = (x, z) => { // tiếng bước chân (10-audio.js)
     if (!inside(x, z)) return null;
@@ -335,6 +337,28 @@ function buildDuocSuVien(G) {
     cayTron(-34.6, 35.6, 1.0); cayTron(-47.6, 36.2, 1.04); cayTron(-36.4, 70.6, 1.02); cayTron(-48.2, 70.2, 1.0);
     if (TH) { thong(-57.4, 34.4, 7.6, 'du'); thong(-57.6, 71.4, 8.0, 'du'); thong(-33.2, 38.8, 4.8, 'tung'); thong(-31.6, 65.6, 5.0, 'tung'); } // bốn góc quanh sân tháp
     else { thong(-50.2, 45.6, 7.6, 'du'); thong(-50.3, 60.4, 8.0, 'du'); }
+  });
+
+  // ---------- Đèn vườn (2026-12-01) — chủ chùa: "làm tiếp đèn" (sau khi Vườn Quan Âm có đèn) ----------
+  // Bộ đồ dùng chung 19-den-dem.js, cùng kiểu với Vườn Quan Âm: bốn CỘT ĐÈN gỗ trên sân lát quanh toà (lầu bát giác: bán kính 11,6, ngoài đĩa nền 9,63;
+  // bảo tháp: 13,6) ở bốn hướng chéo, cần vươn về phía toà; sáu ĐÈN THẤP ven lối chính từ cổng tới sân đài đèn (giữa lối và hai luống thuốc).
+  // Ánh đèn tính trên lưới lối lát (vũng sáng quanh mỗi đèn): cột đèn, đèn thấp, đèn đá, mười hai trụ đèn lưu ly (ánh xanh), đài đèn bảy tầng (dọc thân),
+  // hai trụ Nhật Quang (vàng) và Nguyệt Quang (xanh bạc). Đèn của chính toà ở 17-dia-tang-dien.js / 17-duoc-su-thap.js.
+  // Cột đèn đứng ở hướng chéo, nơi có nút dẫn đường vòng quanh toà (bán kính 12,9 / 14,7): cách dây nối giữa các nút hơn 1 m.
+  safe('đèn vườn', () => {
+    const DD = typeof denDem === 'function' ? denDem(G) : null;
+    if (!DD) return;
+    const diem = [], LUU_LY = [0.5, 0.72, 1.0];
+    if (TH) for (let k = 0; k < 4; k++) {
+      const a = (45 + k * 90) * PI / 180, r = LA_THAP ? 13.6 : 11.6, x = TH.ox + Math.cos(a) * r, z = TH.oz + Math.sin(a) * r;
+      const p = DD.cot(S, LB, x, z, TH.ox - x, TH.oz - z); diem.push([p[0], p[1], p[2], p[0], p[1], p[2]]);
+    }
+    for (const z of [36, 39, 42]) for (const x of [GX - 2.25, GX + 2.25]) { const p = DD.tru(S, LB, x, z); diem.push([p[0], p[1], p[2], p[0], p[1], p[2]]); }
+    for (const d of G.denDat || []) if (inside(d.x, d.z)) diem.push([d.x, 1.52, d.z, d.x, 1.52, d.z]);                           // đèn đá
+    for (let k = 0; k < 12; k++) { const a = ((k + 0.5) / 12) * TAU, x = HX + Math.cos(a) * 6.0, z = HZ + Math.sin(a) * 6.0; diem.push([x, 1.5, z, x, 1.5, z].concat(LUU_LY)); } // trụ đèn lưu ly
+    diem.push([HX, 1.4, HZ, HX, 5.0, HZ]);                                                                                         // đài đèn bảy tầng 49 ngọn
+    { const px = TH ? TH.ox + (LA_THAP ? 13.6 : 11.0) : HL.x1 + 3.6; diem.push([px, 2.6, HZ - 3.5, px, 2.6, HZ - 3.5, 1, 0.82, 0.42], [px, 2.6, HZ + 3.5, px, 2.6, HZ + 3.5, 0.75, 0.86, 1.0]); } // Nhật Quang, Nguyệt Quang
+    if (latMat) DD.gan(latMat, DD.nguon('dsv', diem, { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
   });
 
   // ---------- Ba điểm dừng ----------

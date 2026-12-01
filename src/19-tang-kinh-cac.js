@@ -102,6 +102,7 @@ function buildTangKinhCac(G) {
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const near = (x, z) => x > OX - 17.6 && x < OX + 11.1 && z > OZ - 13.2 && z < OZ + 18.1;
   const V = (W.tangKinhCac = { site: T, state: 'idle', url: T.url, error: null, tris: 0, tries: 0, next: 2.5, credit: CREDIT, level: 0, inside, mesh: null, standIn: null, show: null });
+  let sanMat = null; // vật liệu của mặt sân lát (gán ở khối "sân lát")
 
   safe('độ cao', () => {
     const base = G.heightAt;
@@ -224,6 +225,7 @@ function buildTangKinhCac(G) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ map: tex }));
     m.rotation.x = -PI / 2; m.position.set((x0 + x1) / 2, 0.012, (z0 + z1) / 2); m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'tkc:san'; scene.add(m);
     if (G.beMat) G.beMat.san(m.material); // 2026-11-29: ảnh đá lát thật khi tải xong (19-be-mat.js)
+    sanMat = m.material; // 2026-12-01: ánh đèn đêm của cột đèn sân (khối "Đèn đêm" bên dưới)
     V.paved = { x0, x1, z0, z1 };
   });
   safe('cây, đèn đá, bia', () => {
@@ -375,6 +377,15 @@ function buildTangKinhCac(G) {
       [-13, 1.6, -11.9, 1.6, 3.8], [-13, 4.6, -11.3, 4.6, 3.95], [-13.4, 2, -13.4, 2.8, 3.65]];                                                      // dưới mái chái tây
     nguonTK = DD.nguon('tkc', DOAN.map(([x0, z0, x1, z1, y]) => [OX + x0, y, OZ + z0, OX + x1, y, OZ + z1]), { sang: 1.25, tat: 1.0, tran: 1.0, nen: 0.1 }); // nhẹ hơn ở tháp và Quan Âm Các: mặt dưới diềm của lầu màu kem sáng, để mạnh thì ra trắng loá
     scene.add(denTK);
+    // SÂN (2026-12-01, "làm tiếp đèn"): tám cột đèn gỗ — hai đón ở cổng tây (hai bên trục cổng, z −8 và 1,2), bốn dọc dải sân nam trước mặt chính lầu (z 18,8),
+    // hai ở dải sân bắc sau lầu (z −23,5); cần vươn về phía lối vào / phía lầu. Cột đứng ngoài các đường nối nút dẫn đường quanh sân (x 41, z 14,5…16,5, z −26,5…−27)
+    // hơn 1 m. Ánh của cột đèn, đôi đèn đá trước bậc chính và ba đèn treo trước cửa chính được tính trên mặt sân lát (vũng sáng). Cột đèn luôn hiện (không theo mô hình lầu).
+    const SBC = U.batch(), LBC = U.batch(), diem = [], P = (p) => diem.push(p.concat(p));
+    for (const [x, z, hx, hz] of [[40.0, -8.0, 0, 1], [40.0, 1.2, 0, -1], [47, 18.8, 0, -1], [55, 18.8, 0, -1], [70, 18.8, 0, -1], [78, 18.8, 0, -1], [50, -23.5, 0, 1], [72, -23.5, 0, 1]]) P(DD.cot(SBC, LBC, x, z, hx, hz));
+    for (const s of [-1, 1]) P([OX + s * 2.4, 1.52, OZ + 19.3]);                                 // đôi đèn đá trước bậc chính
+    for (const x of [-3, 0, 3]) P([OX + x, 4.14, OZ + 14.9]);                                      // ba đèn treo dưới mép sàn tầng hai
+    for (const [B, mat] of [[SBC, G.mats.vc], [LBC, G.mats.lantern]]) { if (!B.list.length) continue; const m = B.mesh(mat, { cast: B === SBC, receive: false }); m.name = 'tkc:cot-den'; scene.add(m); }
+    if (sanMat) DD.gan(sanMat, DD.nguon('tkcSan', diem, { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
   });
   for (const c of SETS[1]) col.remove(c);                                             // lúc đầu người chơi ở tầng một: vật cản tầng hai chưa có trong G.collide.list
 

@@ -8,12 +8,14 @@
 //       màu vàng ấm như đèn của tháp. treo(): đèn treo dưới diềm mái; cot(): cột đèn gỗ có cần, đèn treo ở đầu cần; tru(): đèn thấp ven lối.
 //    2. ÁNH ĐÈN tính ngay trong vật liệu: mỗi NGUỒN là một bộ đoạn thẳng (dãy đèn chạy dưới diềm mái) hoặc điểm (đèn cột, đèn thấp; điểm = đoạn có hai
 //       đầu trùng nhau), toạ độ thế giới. Với mỗi điểm của bề mặt: lấy điểm gần nhất trên từng đoạn, sáng theo (nen + (1 − nen)·cos góc tới) / (1 + d²·tat),
-//       cộng hết, chặn ở `tran`, nhân `sang`, nhân màu bề mặt và màu đèn, cộng vào phần tự sáng (totalEmissiveRadiance). Đoạn xa hơn `cat` mét thì bỏ qua.
+//       nhân màu đèn của đoạn ấy (mặc định vàng MAU; đèn lưu ly, ngọc sáng có màu riêng), cộng hết, chặn cho kênh sáng nhất không quá `tran` (giữ nguyên màu),
+//       nhân `sang` và màu bề mặt, cộng vào phần tự sáng (totalEmissiveRadiance). Đoạn xa hơn `cat` mét thì bỏ qua.
 //       Vì không có bóng đổ, mặt quay lưng về đèn chỉ nhận phần `nen` (để nhỏ: mặt trong của tường không sáng lên theo đèn bên ngoài).
 //  Giờ lên đèn như ở tháp: dem = smoothstep(0,4; 0,58; G.tod.t) — nắng tắt thì bắt đầu sáng, trời vừa sẫm đã sáng đủ. Ban ngày phần tính thêm bỏ qua hẳn.
 //  API: denDem(G) → G.denDem = {
 //    dem: { value } (0…1, cập nhật mỗi khung), MAU (màu ánh đèn), THAN (màu thân đèn),
-//    nguon(ten, doan, o) → nguồn { ten, n, uni }: o = { sang 1,5, tat 1,0 (1 / m²), tran 1,3, nen 0,12, cat 8 (m) }; ten phải khác nhau giữa các nguồn,
+//    nguon(ten, doan, o) → nguồn { ten, n, uni }: doan = [[x0, y0, z0, x1, y1, z1(, r, g, b)], …]; o = { sang 1,5, tat 1,0 (1 / m²), tran 1,3, nen 0,12, cat 8 (m) };
+//      ten phải khác nhau giữa các nguồn,
 //    gan(mat, nguon) → mat: gắn ánh đèn của nguồn vào vật liệu Lambert / Phong / Standard có <emissivemap_fragment> (giữ onBeforeCompile cũ nếu có),
 //    treo(SB, LB, x, yTop, z, s = 0.55, day = 0.22) → [x, y, z] tâm đèn,
 //    cot(SB, LB, x, z, hx, hz, s = 0.5) → [x, y, z] tâm đèn (cần vươn 0,55 m về hướng (hx, hz)); tru(SB, LB, x, z) → [x, y, z] đầu đèn }
@@ -23,21 +25,21 @@ function denDem(G) {
   if (G.denDem) return G.denDem;
   const { THREE, util: U } = G;
   const MAU = [1.0, 0.72, 0.34], THAN = 0xf2b24a;
-  const dem = { value: 0 }, mauU = { value: new THREE.Vector3(MAU[0], MAU[1], MAU[2]) };
+  const dem = { value: 0 };
   const nguonDa = {};
-  function nguon(ten, doan, o = {}) {
-    const A = [], B = [];
-    for (const d of doan) { A.push(new THREE.Vector3(d[0], d[1], d[2])); B.push(new THREE.Vector3(d[3], d[4], d[5])); }
-    if (!A.length) { A.push(new THREE.Vector3(0, -1e4, 0)); B.push(new THREE.Vector3(0, -1e4, 0)); } // không có đoạn nào: một điểm xa tít, coi như không có đèn
+  function nguon(ten, doan, o = {}) { // doan: [x0, y0, z0, x1, y1, z1] hoặc thêm màu riêng [.., r, g, b] (đèn lưu ly, ngọc sáng…); không ghi màu thì màu đèn vàng MAU
+    const A = [], B = [], M = [];
+    for (const d of doan) { A.push(new THREE.Vector3(d[0], d[1], d[2])); B.push(new THREE.Vector3(d[3], d[4], d[5])); M.push(new THREE.Vector3(d.length >= 9 ? d[6] : MAU[0], d.length >= 9 ? d[7] : MAU[1], d.length >= 9 ? d[8] : MAU[2])); }
+    if (!A.length) { A.push(new THREE.Vector3(0, -1e4, 0)); B.push(new THREE.Vector3(0, -1e4, 0)); M.push(new THREE.Vector3(0, 0, 0)); } // không có đoạn nào: một điểm xa tít, coi như không có đèn
     const cat = o.cat || 8;
     const N = { ten: String(ten).replace(/[^a-z0-9]/gi, '_'), n: A.length, cat2: cat * cat,
-      uni: { ddA: { value: A }, ddB: { value: B }, ddK: { value: new THREE.Vector4(o.sang != null ? o.sang : 1.5, o.tat != null ? o.tat : 1.0, o.tran != null ? o.tran : 1.3, o.nen != null ? o.nen : 0.12) } } };
+      uni: { ddA: { value: A }, ddB: { value: B }, ddC: { value: M }, ddK: { value: new THREE.Vector4(o.sang != null ? o.sang : 1.5, o.tat != null ? o.tat : 1.0, o.tran != null ? o.tran : 1.3, o.nen != null ? o.nen : 0.12) } } };
     nguonDa[N.ten] = N;
     return N;
   }
   const FS = (N) => [
     'if ( ddDem > 0.01 ) {',
-    '\tfloat ddE = 0.0;',
+    '\tvec3 ddE = vec3( 0.0 );',
     '\tfor ( int i = 0; i < DD_N; i ++ ) {',
     '\t\tvec3 ddAB = ddB[ i ] - ddA[ i ];',
     '\t\tfloat ddT = clamp( dot( vDdP - ddA[ i ], ddAB ) / max( dot( ddAB, ddAB ), 1e-6 ), 0.0, 1.0 );',
@@ -45,9 +47,10 @@ function denDem(G) {
     '\t\tfloat ddD2 = dot( ddL, ddL );',
     '\t\tif ( ddD2 > ' + N.cat2.toFixed(1) + ' ) continue;',
     '\t\tfloat ddNL = max( dot( normal, ( viewMatrix * vec4( ddL, 0.0 ) ).xyz ) * inversesqrt( max( ddD2, 1e-6 ) ), 0.0 );', // normal ở hệ máy quay
-    '\t\tddE += ( ddK.w + ( 1.0 - ddK.w ) * ddNL ) / ( 1.0 + ddD2 * ddK.y );',
+    '\t\tddE += ddC[ i ] * ( ( ddK.w + ( 1.0 - ddK.w ) * ddNL ) / ( 1.0 + ddD2 * ddK.y ) );', // mỗi đoạn một màu đèn
     '\t}',
-    '\ttotalEmissiveRadiance += diffuseColor.rgb * ddMau * ( ddDem * ddK.x * min( ddE, ddK.z ) );',
+    '\tddE *= min( 1.0, ddK.z / max( max( ddE.r, ddE.g ), max( ddE.b, 1e-4 ) ) );', // chặn ở `tran` mà giữ màu: kênh sáng nhất không quá tran (nguồn toàn đèn vàng: y hệt bản đầu, vì kênh đỏ của MAU = 1)
+    '\ttotalEmissiveRadiance += diffuseColor.rgb * ddE * ( ddDem * ddK.x );',
     '}',
   ].join('\n');
   function gan(mat, N) {
@@ -57,13 +60,13 @@ function denDem(G) {
       if (typeof truoc === 'function') truoc(sh, r);
       const vs = sh.vertexShader, fs = sh.fragmentShader;
       if (vs.indexOf('#include <project_vertex>') < 0 || fs.indexOf('#include <emissivemap_fragment>') < 0 || fs.indexOf('#include <normal_fragment_begin>') < 0) return; // chương trình lạ: để nguyên
-      Object.assign(sh.uniforms, N.uni, { ddDem: dem, ddMau: mauU });
+      Object.assign(sh.uniforms, N.uni, { ddDem: dem });
       sh.vertexShader = vs.replace('#include <common>', '#include <common>\nvarying vec3 vDdP;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n\tvDdP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
-      sh.fragmentShader = '#define DD_N ' + N.n + '\n' + fs.replace('#include <common>', '#include <common>\nvarying vec3 vDdP;\nuniform float ddDem; uniform vec3 ddMau; uniform vec4 ddK; uniform vec3 ddA[ DD_N ]; uniform vec3 ddB[ DD_N ];')
+      sh.fragmentShader = '#define DD_N ' + N.n + '\n' + fs.replace('#include <common>', '#include <common>\nvarying vec3 vDdP;\nuniform float ddDem; uniform vec4 ddK; uniform vec3 ddA[ DD_N ]; uniform vec3 ddB[ DD_N ]; uniform vec3 ddC[ DD_N ];')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FS(N));
     };
-    mat.customProgramCacheKey = () => (typeof khoa === 'function' ? khoa.call(mat) + '|' : '') + 'den-dem-1-' + N.ten;
+    mat.customProgramCacheKey = () => (typeof khoa === 'function' ? khoa.call(mat) + '|' : '') + 'den-dem-2-' + N.ten;
     mat.needsUpdate = true;
     return mat;
   }

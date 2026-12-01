@@ -14,7 +14,7 @@
 //    nền dưới (bốn đoạn chéo, cao 1,46) chỉ thông với chiếu nghỉ qua mấy bậc phụ hẹp 0,7 m: người chơi không đi lọt, coi như chỗ ngắm.
 //  ĐÃ SỬA trong file lúc chuyển đổi (quan-am-tools/convert.mjs, lệnh ở tests-local/thap-duoc-su-tools/LENH-THAP-DUOC-SU.md): cắt bỏ nền sân và cây quanh tháp;
 //  gỡ lớp màng dưới mái ở gian giữa mặt đông (bản quét không chụp được gầm mái nên phủ một lớp màng thấp) để lộ gian cửa; giảm 1 000 000 → 181 000 tam giác;
-//  ảnh bề mặt 8192 → 4096 px (máy tính) / 2048 px (máy cảm ứng, máy yếu). Không giảm sâu hơn được: bản đồ ảnh của bản quét vỡ thành hàng nghìn mảnh,
+//  ảnh bề mặt 8192 → 4096 px (máy tính) / 2048 px (máy cảm ứng; xem ghi chú "làm nét tháp" bên dưới). Không giảm sâu hơn được: bản đồ ảnh của bản quét vỡ thành hàng nghìn mảnh,
 //  gộp qua mép mảnh thì ảnh lan can nhoè loang (đã thử, bỏ). Hai file cùng hình khối, chỉ khác cỡ ảnh.
 //
 //  TƯỢNG VÀ LỄ. Lòng tháp không vào được nên tượng Phật Dược Sư (dựng bằng mã, như điện cũ) ngồi trong một KHÁM gỗ dựng ở gian giữa mặt đông của hiên,
@@ -35,6 +35,14 @@
 //   O = { id, title, bia (hai dòng chữ trên bia tên), ext (tên trong W.ext), fig (hàm dựng tượng bằng mã), solo (true: tượng thành lưới riêng, W.ext[ext] có statue /
 //         seat / glows / hallGlow / cao cho bộ tải tượng quét 17-dia-tang-quet.js), tiLe (cỡ tượng dựng bằng mã), cao (chiều cao tượng quét cho vừa khám, m),
 //         sang (màu quầng sáng trong khám), site: { ox, oz } }. Không có O: Phật Dược Sư ở DS_SITE.thap như lúc mới dựng. Tên file và tên hàm giữ nguyên.
+// 2026-11-30 (đêm), chủ chùa: "Điện địa tạng vương nhìn nhòe quá" → LÀM NÉT THÁP, ba việc:
+//   (1) Chọn file theo MÁY chứ không theo cờ "máy từng tụt khung hình" (lowQ): hai file cùng hình khối, chỉ khác cỡ ảnh, nên bản 4096 px không làm chậm khung hình,
+//       chỉ tốn thêm bộ nhớ ảnh. Trước đây máy mạnh mà có lần giật (cờ lowQ giữ 7 ngày) là phải xem bản 2048 px, nhoè gấp đôi. Nay chỉ máy cảm ứng, máy bật
+//       tiết kiệm dữ liệu hoặc card không nhận ảnh 4096 px mới dùng bản nhẹ.
+//   (2) Ảnh bề mặt của cả hai file được thu lại từ ảnh GỐC 8192 px rồi làm nét (unsharp mask) trước khi nén: tests-local/thap-duoc-su-tools/lam-net.mjs.
+//       Bản 8192 px đã thử, không dùng: ảnh chụp gốc của bản quét vốn mềm, lên 8192 px gần như không thêm chi tiết mà tốn gấp bốn bộ nhớ.
+//   (3) Lớp VÂN CHI TIẾT khi nhìn gần (vanGan bên dưới): đứng trên thềm thì một điểm ảnh của ảnh chụp (≈ 2 cm) trải ra cả chục điểm màn hình, ảnh nào cũng nhoè;
+//       shader nhân thêm vân đá mịn (ảnh xám của 19-be-mat.js) theo toạ độ thế giới, đậm khi đứng sát, tắt dần ra xa. Lọc xiên (anisotropy) 8 → 16.
 function buildDuocSuThap(G, A, O) {
   const { THREE, util: U, scene } = G;
   const W = G.world, col = G.collide, KB = G.build;
@@ -174,16 +182,57 @@ function buildDuocSuThap(G, A, O) {
   //  MÔ HÌNH: tải sau khi game chạy; lỗi thì giữ bản tạm
   // =====================================================================
   const CREDIT = {
-    text: 'Toà tháp là bản quét 3D "Dasheng Tower (大聖塔)" của Metazeon trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ, giảm số mặt, thu nhỏ ảnh bề mặt, dựng ở một nửa cỡ thật).',
+    text: 'Toà tháp là bản quét 3D "Dasheng Tower (大聖塔)" của Metazeon trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ, giảm số mặt, thu nhỏ và làm nét ảnh bề mặt, dựng ở một nửa cỡ thật).',
     href: 'https://sketchfab.com/3d-models/dasheng-tower-a48f83ca59ef4714abb0959c4e0eb578',
     licence: 'https://creativecommons.org/licenses/by/4.0/',
   };
   const V = (W.thapDuocSu = W.thapChinTang = { chu: CHU, site: SITE, state: 'idle', url: SITE.url, error: null, tris: 0, tries: 0, next: 3.0, credit: CREDIT, mesh: null, standIn, show: null, heightAt: caoNen });
   let Loader = null, Decoder = null, now = 0;
-  const pickUrl = () => {
-    const lowSaved = (() => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; })();
-    return (G.isTouch || lowSaved || (G.quality && G.quality.low) || !!(navigator.connection && navigator.connection.saveData)) ? SITE.urlLo : SITE.url;
+  const pickUrl = () => { // theo máy, KHÔNG theo cờ lowQ / G.quality.low (xem ghi chú "làm nét tháp" ở đầu file): hai file cùng số mặt, bản nét chỉ tốn thêm bộ nhớ ảnh
+    const cap = G.renderer && G.renderer.capabilities;
+    return (G.isTouch || !(cap && cap.maxTextureSize >= 4096) || !!(navigator.connection && navigator.connection.saveData)) ? SITE.urlLo : SITE.url;
   };
+  // ---------- vân chi tiết khi nhìn gần ----------
+  // Nhân màu ảnh chụp với 1 + k·(2t − 1), t = ảnh xám "độ chi tiết" vân đá của 19-be-mat.js (0,5 = giữ nguyên màu), chiếu ba phương theo toạ độ thế giới (mét)
+  // để mặt chéo của tháp bát giác không bị kéo sọc. Hai lớp: lớp to (một ô ảnh 1,3 m: loang ố, rỗ đá; nhạt thôi kẻo đá trắng thành bẩn) và lớp nhỏ
+  // (0,4 m: hạt mịn khi đứng sát). Máy cảm ứng (TD_NHE) chỉ tính lớp nhỏ: ba lần đọc ảnh thay vì sáu.
+  // Ảnh vân chưa tải, tải lỗi hoặc máy bật tiết kiệm dữ liệu: t = 0,5 → tháp y như không có lớp này. Máy cảm ứng đang tụt khung hình: tắt (tdOn = 0).
+  // Chỉnh thử ngay trong trình duyệt: __CHUA.world.thapChinTang.van (tdK = độ đậm hai lớp, tdO = 1 / cỡ ô, tdXa = [gần, xa] của lớp to rồi lớp nhỏ, mét).
+  const xam = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); xam.needsUpdate = true;
+  const VAN = { tdOn: { value: 1 }, tdO: { value: new THREE.Vector2(1 / 1.3, 1 / 0.4) }, tdK: { value: new THREE.Vector2(0.2, 0.36) }, tdXa: { value: new THREE.Vector4(7, 34, 2.5, 13) } };
+  const VAN_FS = [
+    'if ( tdOn > 0.001 ) {',
+    '\tfloat tdD = length( vViewPosition );',
+    '\tvec2 tdF = tdOn * tdK * ( 1.0 - vec2( smoothstep( tdXa.x, tdXa.y, tdD ), smoothstep( tdXa.z, tdXa.w, tdD ) ) );',
+    '\tfloat tdL = length( vTdN ); vec3 tdW = tdL > 1e-4 ? abs( vTdN ) / tdL : vec3( 0.0, 1.0, 0.0 );',
+    '\ttdW *= tdW; tdW *= tdW; tdW /= tdW.x + tdW.y + tdW.z;',
+    '\tvec3 tdP = vTdP * tdO.x, tdQ = vTdP * tdO.y + 3.7;',
+    '#ifdef TD_NHE',
+    '\tfloat td1 = 0.5;',
+    '#else',
+    '\tfloat td1 = tdW.x * texture2D( tdDa, tdP.zy ).r + tdW.y * texture2D( tdDa, tdP.xz ).r + tdW.z * texture2D( tdDa, tdP.xy ).r;',
+    '#endif',
+    '\tfloat td2 = tdW.x * texture2D( tdDa, tdQ.zy ).r + tdW.y * texture2D( tdDa, tdQ.xz ).r + tdW.z * texture2D( tdDa, tdQ.xy ).r;',
+    '\tdiffuseColor.rgb *= ( 1.0 + tdF.x * ( 2.0 * td1 - 1.0 ) ) * ( 1.0 + tdF.y * ( 2.0 * td2 - 1.0 ) );',
+    '}',
+  ].join('\n');
+  function vanGan(mat) {
+    const BM = typeof beMat === 'function' ? beMat(G) : G.beMat;
+    const da = (BM && BM.uni && BM.uni.bmDa) || { value: xam }; // dùng chung bản ghi uniform với 19-be-mat.js: ảnh tải xong là tháp có vân theo
+    mat.onBeforeCompile = (sh) => {
+      const vs = sh.vertexShader, fs = sh.fragmentShader;
+      if (vs.indexOf('#include <project_vertex>') < 0 || fs.indexOf('#include <color_fragment>') < 0 || fs.indexOf('vViewPosition') < 0 && fs.indexOf('#include <lights_lambert_pars_fragment>') < 0) return; // chương trình lạ: để nguyên
+      Object.assign(sh.uniforms, VAN, { tdDa: da });
+      sh.vertexShader = vs.replace('#include <common>', '#include <common>\nvarying vec3 vTdP;\nvarying vec3 vTdN;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n\tvTdP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vTdN = mat3( modelMatrix ) * objectNormal;');
+      sh.fragmentShader = (G.isTouch ? '#define TD_NHE\n' : '') + fs.replace('#include <common>', '#include <common>\nvarying vec3 vTdP;\nvarying vec3 vTdN;\nuniform float tdOn; uniform vec2 tdO; uniform vec2 tdK; uniform vec4 tdXa; uniform sampler2D tdDa;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + VAN_FS);
+    };
+    mat.customProgramCacheKey = () => 'thap-van-1' + (G.isTouch ? '-nhe' : '');
+    return mat;
+  }
+  const vanBat = () => { VAN.tdOn.value = (G.isTouch && G.quality && G.quality.low) ? 0 : 1; };
+  vanBat(); if (G.events && G.events.on) G.events.on('quality:low', vanBat);
   function place(gltf) {
     const root = gltf && (gltf.scene || (gltf.scenes && gltf.scenes[0]));
     if (!root) throw new Error('mô hình không có cảnh');
@@ -191,7 +240,7 @@ function buildDuocSuThap(G, A, O) {
     const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
     // file đã đúng cỡ (25,7 × 42 × 25,7 m): lệch quá 0,6 m nghĩa là file sai, thà giữ bản tạm còn hơn lệch với bảng vật cản
     if (!(Math.abs(size.x - 2 * RB) < 0.6 && Math.abs(size.z - 2 * RB) < 0.6 && Math.abs(size.y - CAO) < 0.6)) throw new Error('mô hình sai cỡ: ' + [size.x, size.y, size.z].map((v) => v.toFixed(2)).join(' × '));
-    const aniso = Math.min(8, G.renderer.capabilities.getMaxAnisotropy());
+    const aniso = Math.min(16, G.renderer.capabilities.getMaxAnisotropy()); // mái và nền nhìn rất xiên: lọc xiên cao nhất máy cho
     const old = new Set(), mats = new Map(); let tris = 0, coAnh = 0;
     root.traverse((o) => {
       if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
@@ -200,7 +249,7 @@ function buildDuocSuThap(G, A, O) {
       if (src) old.add(src);
       if (!mats.has(src)) { // ảnh chụp đã có sẵn sáng tối: tô Lambert theo pháp tuyến mịn của file, hai mặt (gian đã mở nhìn thấy mặt trong của mái)
         const map = src && src.map; if (map) { map.anisotropy = aniso; map.needsUpdate = true; coAnh++; }
-        mats.set(src, new THREE.MeshLambertMaterial({ map: map || null, color: map ? 0xffffff : 0xb9b2a4, side: THREE.DoubleSide, flatShading: !o.geometry.attributes.normal }));
+        mats.set(src, vanGan(new THREE.MeshLambertMaterial({ map: map || null, color: map ? 0xffffff : 0xb9b2a4, side: THREE.DoubleSide, flatShading: !o.geometry.attributes.normal })));
       }
       o.material = mats.get(src); o.castShadow = true; o.receiveShadow = true;
     });
@@ -210,7 +259,7 @@ function buildDuocSuThap(G, A, O) {
     const hold = new THREE.Group(); hold.name = 'dst:mo-hinh'; hold.position.set(OX - TRUC[0], -LUN, OZ - TRUC[1]); hold.add(root);
     scene.add(hold); hold.updateMatrixWorld(true);
     hold.traverse((o) => { o.matrixAutoUpdate = false; });
-    V.mesh = hold; V.tris = Math.round(tris);
+    V.mesh = hold; V.tris = Math.round(tris); V.van = VAN;
     V.show = (model) => { hold.visible = !!model; standIn.visible = !model; D.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
     V.show(true);
   }

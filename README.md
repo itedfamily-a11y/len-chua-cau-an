@@ -49,8 +49,9 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   Tháp Địa Tạng (bảo tháp chín tầng giữa vườn Địa Tạng ngoài tường tây, lối chính quay ra cổng vườn; lúc mới dựng là Tháp Dược Sư) là bản quét 3D
   [Dasheng Tower (大聖塔)](https://sketchfab.com/3d-models/dasheng-tower-a48f83ca59ef4714abb0959c4e0eb578) của Metazeon,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ,
-  giảm từ 1 triệu xuống 181 nghìn tam giác, thu nhỏ ảnh bề mặt, dựng ở một nửa cỡ thật: cao 42 m),
-  lưu thành `assets/mo-hinh/thap-duoc-su.glb` (4,4 MB, máy tính) và `assets/mo-hinh/thap-duoc-su-nhe.glb` (3,2 MB, điện thoại);
+  giảm từ 1 triệu xuống 181 nghìn tam giác, thu nhỏ và làm nét ảnh bề mặt, dựng ở một nửa cỡ thật: cao 42 m),
+  lưu thành `assets/mo-hinh/thap-duoc-su.glb` (6,2 MB, ảnh 4096 px, máy tính) và `assets/mo-hinh/thap-duoc-su-nhe.glb` (4,1 MB, ảnh 2048 px, điện thoại);
+  khi đứng gần, game phủ thêm một lớp vân đá mịn (ảnh ambientCG, CC0) cho bề mặt tháp khỏi nhoè;
   tải sau khi game chạy vài giây, chưa có file hoặc tải lỗi thì game hiện bản dựng tạm bằng khối.
   Cổng ba gian sang sân Tàng Kinh Các (trên tường đông sân trước), cổng vườn Địa Tạng (trên tường tây, đối diện), cổng vườn Quan Âm và cổng vườn Dược Sư (trên cánh đông và cánh tây của tường trước) dựng từ mô hình
   [Vietnam Temple Gate](https://sketchfab.com/3d-models/vietnam-temple-gate-4fad9643769f4ff5b71ea66d7f42b8c5) của ptdtch,

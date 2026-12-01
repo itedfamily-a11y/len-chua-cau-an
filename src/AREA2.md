@@ -236,3 +236,12 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Movement: walking (thighs, knees, the slight lowering of the hips, shoulder sway, arm swing) follows a recorded walk from Quaternius's free animation library instead of plain back-and-forth swings, for the player, other players and the AI pilgrims; people standing still breathe slowly. Praying, bowing, offering incense and sitting are unchanged.
 - Far mountains: the smooth pyramids on the horizon are rebuilt as mountains with ridges, gullies and uneven peaks.
 - Weak phones load half-size pictures; data-saver mode or a failed download keeps the old look. Details and what was and was not checked: `src/API.md`, bullet dated 2026-11-29 "Photographed sky, surface detail, mocap walk, reshaped mountains".
+
+## Bản đồ 2D (2026-12-01)
+
+- Owner: "Xây dựng 1 bản đồ 2D để biết nhân vật đang ở đâu trên maps".
+- A small map sits in a corner of the screen (under the top buttons; on a phone held upright, under the temple name). It shows the ground around the player seen from straight above, with a gold arrow for the player (pointing the way the character faces), a faint cone for where the camera looks, gold dots for places with an activity, green dots for other pilgrims, a red flag for where the character is walking to, and the name of the area at the bottom ("Sân trước", "Vườn Quan Âm", "Tàng Kinh Các · tầng hai"…). Mouse wheel over it: closer or wider view.
+- Clicking it, the map button or the B key opens "Bản đồ chùa": the whole temple and its four gardens. Drag to move, wheel or two fingers to zoom, buttons for "my position" and "whole temple". Tap a place to see its name, its description and how far it is, then "Đi tới đây" walks the character there; tapping open ground walks to that spot. The old list is still there under "Danh sách", now sorted by distance.
+- The picture is a real photo of the game world taken once from high above, after the 3D models have loaded (the game stays as it was; nothing is downloaded). Until then a drawn plan is shown.
+- Settings: switch the small map off, or let it turn with the camera.
+- Other pilgrims appear only as dots; names show on the big map only for people within 40 m. Nothing is sent anywhere. Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-01 "2D map".

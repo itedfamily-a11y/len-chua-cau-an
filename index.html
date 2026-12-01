@@ -9986,9 +9986,15 @@ function buildDienPhu(G) {
 //       chỉ tốn thêm bộ nhớ ảnh. Trước đây máy mạnh mà có lần giật (cờ lowQ giữ 7 ngày) là phải xem bản 2048 px, nhoè gấp đôi. Nay chỉ máy cảm ứng, máy bật
 //       tiết kiệm dữ liệu hoặc card không nhận ảnh 4096 px mới dùng bản nhẹ.
 //   (2) Ảnh bề mặt của cả hai file được thu lại từ ảnh GỐC 8192 px rồi làm nét (unsharp mask) trước khi nén: tests-local/thap-duoc-su-tools/lam-net.mjs.
-//       Bản 8192 px đã thử, không dùng: ảnh chụp gốc của bản quét vốn mềm, lên 8192 px gần như không thêm chi tiết mà tốn gấp bốn bộ nhớ.
+//       Bản 8192 px đã thử, không dùng: ảnh chụp gốc của bản quét vốn mềm, lên 8192 px gần như không thêm chi tiết mà tốn gấp bốn bộ nhớ. [Câu này hết đúng từ 2026-12-01, xem dưới.]
 //   (3) Lớp VÂN CHI TIẾT khi nhìn gần (vanGan bên dưới): đứng trên thềm thì một điểm ảnh của ảnh chụp (≈ 2 cm) trải ra cả chục điểm màn hình, ảnh nào cũng nhoè;
 //       shader nhân thêm vân đá mịn (ảnh xám của 19-be-mat.js) theo toạ độ thế giới, đậm khi đứng sát, tắt dần ra xa. Lọc xiên (anisotropy) 8 → 16.
+// 2026-12-01, chủ chùa: tháp "vẫn rất mờ" → LÀM NÉT THÁP LẦN HAI, chỉ riêng tháp, đo bằng ảnh chụp đúng từng điểm ảnh (tests-local/net-tools):
+//   (4) BỘ LỌC LÀM NÉT TRONG SHADER của vật liệu tháp (tdNet, MAP_FS bên dưới): đọc ảnh bề mặt thêm một lần ở bậc mip mờ hơn rồi đẩy màu ra xa bản mờ ấy (unsharp mask).
+//       Bậc mip đi theo cỡ điểm ảnh trên màn hình nên bộ lọc đúng cỡ ở mọi khoảng cách; không đụng tới phần còn lại của chùa. Chạy trên mọi máy (thêm một lần đọc ảnh).
+//   (5) ẢNH 8192 px cho máy tính chạy mượt (SITE.anh8k, "nâng ảnh" cuối file): riêng ảnh 8192 px không làm nét thì đúng là không hơn mấy, nhưng đi cùng bộ lọc (4) thì khác hẳn —
+//       ở cự li đứng trên thềm ảnh 4096 px đã bị phóng to (bộ lọc không còn gì để làm), ảnh 8192 px vẫn đang bị thu nhỏ nên bộ lọc lôi ra được ngói, đấu củng, hoạ tiết dưới mái.
+//       Số đo "nét" (trung bình |Laplace|) trên cùng mảnh ảnh, trước → sau: từ cổng vườn 8,0 → 12,0; trên thềm 5,7 → 11,2; sát cột 2,4 → 3,3; ngước nhìn gầm mái 2,5 → 4,2.
 function buildDuocSuThap(G, A, O) {
   const { THREE, util: U, scene } = G;
   const W = G.world, col = G.collide, KB = G.build;
@@ -10011,7 +10017,7 @@ function buildDuocSuThap(G, A, O) {
   const FT = 2.29 - LUN, FH = 2.385 - LUN, RLOI = 5.5;                                       // nền trên, sàn hiên (mặt thế giới); bán kính chặn lòng tháp
   const fe = A.frame(OX, OZ, PI / 2);            // hệ của KHÁM: +z cục bộ = đông (mặt tượng), +x cục bộ = bắc. Nội thất và tượng dựng trong hệ này
   const ex = (z, x = 0) => fe.X(x, z), ez = (z, x = 0) => fe.Z(x, z);   // (z = ra phía đông, x = sang bắc) → thế giới
-  const SITE = { ox: OX, oz: OZ, floor: FT, r: RB, bbox: [OX - RB, OX + RB, OZ - RB, OZ + RB], url: 'assets/mo-hinh/thap-duoc-su.glb', urlLo: 'assets/mo-hinh/thap-duoc-su-nhe.glb' };
+  const SITE = { ox: OX, oz: OZ, floor: FT, r: RB, bbox: [OX - RB, OX + RB, OZ - RB, OZ + RB], url: 'assets/mo-hinh/thap-duoc-su.glb', urlLo: 'assets/mo-hinh/thap-duoc-su-nhe.glb', anh8k: 'assets/mo-hinh/thap-duoc-su-8k.webp' }; // anh8k: riêng ảnh bề mặt 8192 px, máy tính chạy mượt mới tải thêm (xem "nâng ảnh" cuối file)
   if (NEN.length !== NEN_N * NEN_N || CAN.length % 3) throw new Error('bảng đo của Tháp Dược Sư hỏng');
   // khám: lưng 3,68; tượng 4,25; hai cột 5,2; bàn thờ ngoài cột 5,55…5,95; bồ đoàn 6,6
   const KZ0 = 3.68, KZ1 = 5.05, KW = 0.78, KY1 = 4.42 - LUN, TZC = 4.25, BZ0 = 5.5, BZ1 = 5.92, BH = 0.72, CZ1 = 6.62;
@@ -10145,7 +10151,31 @@ function buildDuocSuThap(G, A, O) {
   // Ảnh vân chưa tải, tải lỗi hoặc máy bật tiết kiệm dữ liệu: t = 0,5 → tháp y như không có lớp này. Máy cảm ứng đang tụt khung hình: tắt (tdOn = 0).
   // Chỉnh thử ngay trong trình duyệt: __CHUA.world.thapChinTang.van (tdK = độ đậm hai lớp, tdO = 1 / cỡ ô, tdXa = [gần, xa] của lớp to rồi lớp nhỏ, mét).
   const xam = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); xam.needsUpdate = true;
-  const VAN = { tdOn: { value: 1 }, tdO: { value: new THREE.Vector2(1 / 1.3, 1 / 0.4) }, tdK: { value: new THREE.Vector2(0.2, 0.36) }, tdXa: { value: new THREE.Vector4(7, 34, 2.5, 13) } };
+  const VAN = { tdOn: { value: 1 }, tdO: { value: new THREE.Vector2(1 / 1.3, 1 / 0.4) }, tdK: { value: new THREE.Vector2(0.2, 0.36) }, tdXa: { value: new THREE.Vector4(7, 34, 2.5, 13) }, tdNet: { value: new THREE.Vector4(1.7, 1.7, 0.15, 0.7) } };
+  // tdNet (2026-12-01) — LÀM NÉT RIÊNG ẢNH BỀ MẶT CỦA THÁP ngay trong shader (unsharp mask), không đụng tới phần còn lại của chùa. Đọc ảnh thêm một lần ở bậc mip mờ hơn tdNet.y bậc,
+  // rồi đẩy màu ra xa bản mờ ấy (độ lệch chặn ở ±tdNet.z, tính trong không gian căn bậc hai cho gần với mắt nhìn). Bậc mip đi theo cỡ điểm ảnh trên màn hình nên bộ lọc tự co giãn theo
+  // khoảng cách: đứng xa hay gần đều nét lên ở cỡ 2–3 điểm màn hình. tdNet.x = độ mạnh khi ảnh đang bị thu nhỏ (nhìn từ vườn, từ sân); tdNet.w = độ mạnh khi ảnh đã bị phóng to
+  // (đứng sát tường: không còn chi tiết nào để lấy thêm, chỉ tăng tương phản cỡ vài điểm ảnh của ảnh chụp cho bớt bệt). WebGL1: chỉ có phần thu nhỏ (không có textureLod).
+  const MAP_FS = [
+    '#ifdef USE_MAP',
+    '\tvec4 sampledDiffuseColor = texture2D( map, vMapUv );',
+    '\tif ( tdNet.x > 0.001 || tdNet.w > 0.001 ) {',
+    '#if __VERSION__ >= 300',
+    '\t\tvec2 tdS = vec2( textureSize( map, 0 ) ), tdX = dFdx( vMapUv * tdS ), tdY = dFdy( vMapUv * tdS );',
+    '\t\tfloat tdLam = 0.5 * log2( max( min( dot( tdX, tdX ), dot( tdY, tdY ) ), 1e-8 ) );', // bậc mip theo trục ngắn của vết điểm ảnh (như lọc xiên); âm = ảnh đang bị phóng to
+    '\t\tvec3 tdB = textureLod( map, vMapUv, max( tdLam, 0.0 ) + tdNet.y ).rgb;',
+    '\t\tfloat tdG = mix( tdNet.x, tdNet.w, clamp( - tdLam, 0.0, 1.0 ) );',
+    '#else',
+    '\t\tvec3 tdB = texture2D( map, vMapUv, tdNet.y ).rgb;',
+    '\t\tfloat tdG = tdNet.x;',
+    '#endif',
+    '\t\tvec3 tdA = sqrt( max( sampledDiffuseColor.rgb, vec3( 0.0 ) ) );',
+    '\t\ttdA = clamp( tdA + tdG * clamp( tdA - sqrt( max( tdB, vec3( 0.0 ) ) ), - tdNet.z, tdNet.z ), 0.0, 1.0 );',
+    '\t\tsampledDiffuseColor.rgb = tdA * tdA;',
+    '\t}',
+    '\tdiffuseColor *= sampledDiffuseColor;',
+    '#endif',
+  ].join('\n');
   const VAN_FS = [
     'if ( tdOn > 0.001 ) {',
     '\tfloat tdD = length( vViewPosition );',
@@ -10171,10 +10201,11 @@ function buildDuocSuThap(G, A, O) {
       Object.assign(sh.uniforms, VAN, { tdDa: da });
       sh.vertexShader = vs.replace('#include <common>', '#include <common>\nvarying vec3 vTdP;\nvarying vec3 vTdN;')
         .replace('#include <project_vertex>', '#include <project_vertex>\n\tvTdP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vTdN = mat3( modelMatrix ) * objectNormal;');
-      sh.fragmentShader = (G.isTouch ? '#define TD_NHE\n' : '') + fs.replace('#include <common>', '#include <common>\nvarying vec3 vTdP;\nvarying vec3 vTdN;\nuniform float tdOn; uniform vec2 tdO; uniform vec2 tdK; uniform vec4 tdXa; uniform sampler2D tdDa;')
+      sh.fragmentShader = (G.isTouch ? '#define TD_NHE\n' : '') + fs.replace('#include <common>', '#include <common>\nvarying vec3 vTdP;\nvarying vec3 vTdN;\nuniform float tdOn; uniform vec2 tdO; uniform vec2 tdK; uniform vec4 tdXa; uniform vec4 tdNet; uniform sampler2D tdDa;')
+        .replace('#include <map_fragment>', MAP_FS)
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + VAN_FS);
     };
-    mat.customProgramCacheKey = () => 'thap-van-1' + (G.isTouch ? '-nhe' : '');
+    mat.customProgramCacheKey = () => 'thap-van-2' + (G.isTouch ? '-nhe' : '');
     return mat;
   }
   const vanBat = () => { VAN.tdOn.value = (G.isTouch && G.quality && G.quality.low) ? 0 : 1; };
@@ -10205,7 +10236,7 @@ function buildDuocSuThap(G, A, O) {
     const hold = new THREE.Group(); hold.name = 'dst:mo-hinh'; hold.position.set(OX - TRUC[0], -LUN, OZ - TRUC[1]); hold.add(root);
     scene.add(hold); hold.updateMatrixWorld(true);
     hold.traverse((o) => { o.matrixAutoUpdate = false; });
-    V.mesh = hold; V.tris = Math.round(tris); V.van = VAN;
+    V.mesh = hold; V.tris = Math.round(tris); V.van = VAN; V.mats = [...mats.values()];
     V.show = (model) => { hold.visible = !!model; standIn.visible = !model; D.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };
     V.show(true);
   }
@@ -10237,6 +10268,50 @@ function buildDuocSuThap(G, A, O) {
     if (conn && conn.saveData) { const P = G.player; if (!P || !P.pos || Math.hypot(P.pos.x - OX, P.pos.z - OZ) > 60) return; } // tiết kiệm dữ liệu: chỉ tải khi tới gần
     load();
   }, 57);
+
+  // ---------- nâng ảnh bề mặt lên 8192 px (2026-12-01, chủ chùa: tháp "vẫn rất mờ") ----------
+  // Tháp hiện bằng ảnh 4096 px trước. Trên MÁY TÍNH đang chạy mượt — trang đang được chọn, trung bình một khung dưới 1/50 giây suốt 4 giây, không ở chế độ máy yếu, card nhận ảnh
+  // 8192 px, máy báo từ 8 GB RAM, không bật tiết kiệm dữ liệu — thì tải thêm riêng tấm ảnh SITE.anh8k (7,4 MB) rồi thay vào: số điểm ảnh gấp đôi mỗi chiều (1 cm một điểm), đứng trên thềm
+  // thấy rõ ngói, đấu củng, hoạ tiết dưới mái. Ảnh 8192 px chiếm chừng 340 MB bộ nhớ đồ hoạ nên máy cảm ứng và máy yếu không dùng. Đẩy ảnh lên card xong, GL không báo lỗi mới thay;
+  // thay xong mới huỷ ảnh 4096 px. Hỏng ở bước nào cũng giữ nguyên ảnh đang có. V.nang = { state: 'cho' | 'tai' | 'xong' | 'thoi', px, error }.
+  // Lúc đẩy ảnh lên card game khựng MỘT lần chừng nửa giây (đo trên RTX 4060 Ti: 0,48 s). Vì thế không đợi người chơi bấm "Vào chùa": máy mượt thì thay ngay khi còn ở màn chào,
+  // lúc ấy khựng không ai thấy; ai vào nhanh quá thì thấy khựng một lần ở mấy giây đầu.
+  const NANG = (V.nang = { state: G.isTouch ? 'thoi' : 'cho', px: 0, error: null, t: 0, n: 0 });
+  const nangDuoc = () => {
+    const cap = G.renderer.capabilities, conn = navigator.connection;
+    return !G.isTouch && cap.maxTextureSize >= 8192 && !(navigator.deviceMemory && navigator.deviceMemory < 8) && !(conn && conn.saveData) && !(G.quality && G.quality.low) && V.url === SITE.url;
+  };
+  function nangTai() {
+    NANG.state = 'tai';
+    const thoi = (vi) => { NANG.state = 'thoi'; NANG.error = vi; };
+    let ld = null;
+    try { ld = new THREE.ImageBitmapLoader(); } catch (e) { thoi('trình duyệt không có ImageBitmapLoader'); return; }
+    ld.load(SITE.anh8k, (bmp) => {
+      try {
+        const cu = V.mats && V.mats[0] && V.mats[0].map;
+        if (!cu || !bmp || !(bmp.width >= 8192)) { thoi('ảnh 8192 px hỏng hoặc tháp chưa có ảnh'); return; }
+        const t = new THREE.Texture(bmp); // cùng mọi thiết lập với ảnh đang dùng (ảnh của GLTFLoader: không lật, sRGB, có mip)
+        t.flipY = cu.flipY; t.colorSpace = cu.colorSpace; t.wrapS = cu.wrapS; t.wrapT = cu.wrapT; t.magFilter = cu.magFilter; t.minFilter = cu.minFilter; t.generateMipmaps = cu.generateMipmaps;
+        t.anisotropy = cu.anisotropy; t.channel = cu.channel; t.premultiplyAlpha = cu.premultiplyAlpha; t.unpackAlignment = cu.unpackAlignment;
+        t.offset.copy(cu.offset); t.repeat.copy(cu.repeat); t.center.copy(cu.center); t.rotation = cu.rotation; t.matrixAutoUpdate = cu.matrixAutoUpdate; t.matrix.copy(cu.matrix);
+        t.name = 'thap:anh-8k'; t.needsUpdate = true;
+        const gl = G.renderer.getContext(); let ok = false;
+        try { for (let i = 0; i < 16 && gl.getError() !== gl.NO_ERROR; i++); G.renderer.initTexture(t); ok = gl.getError() === gl.NO_ERROR && !gl.isContextLost(); } catch (e) { ok = false; }
+        if (!ok) { t.dispose(); try { bmp.close && bmp.close(); } catch (e) { /* bỏ qua */ } thoi('card không nhận ảnh 8192 px (thiếu bộ nhớ đồ hoạ)'); return; }
+        for (const m of V.mats) if (m.map === cu) m.map = t; // cùng chương trình shader (vẫn có map), không biên dịch lại
+        cu.dispose();
+        NANG.state = 'xong'; NANG.px = bmp.width; NANG.error = null;
+      } catch (e) { thoi((e && e.message) || String(e)); }
+    }, undefined, (e) => thoi('không tải được ảnh 8192 px' + (e && e.message ? ': ' + e.message : '')));
+  }
+  G.onUpdate((dt) => {
+    if (NANG.state !== 'cho' || V.state !== 'ready' || document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus())) { NANG.t = NANG.n = 0; return; }
+    NANG.t += dt; NANG.n++;
+    if (NANG.t < 4) return;
+    const tb = NANG.t / NANG.n; NANG.t = NANG.n = 0;
+    if (!nangDuoc()) { if (V.url !== SITE.url) NANG.state = 'thoi'; return; } // đang dùng bản nhẹ: thôi hẳn; máy yếu / tiết kiệm dữ liệu: cửa sổ sau xét lại
+    if (tb < 1 / 50) nangTai();
+  }, 58);
 
   return h;
 }

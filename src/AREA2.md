@@ -321,3 +321,13 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Outside: the ground is flat up to the new walls, the east village moved 34 m further east, the 2D map frame reaches x 120.
 - Fixed on the way: walking into the wall the back garden shares with a side garden could slide the player sideways to the compound edge.
 - Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Vườn Quan Âm 4× larger".
+
+## Rừng trúc vườn Quan Âm theo mô hình 3D (2026-12-02)
+
+- Owner, with the downloaded file `sagano_bamboo_forest.glb`: "Thay rừng trúc bằng trúc GLB này".
+- The 32 clumps of the grove behind the Đại Bi stele are now real-looking bamboo cut out of "Sagano Bamboo Forest" by Asadawut.Kaewma (Sketchfab, CC BY 4.0, credited at the end of the Settings panel): green jointed culms 5–10 m tall, 6–8 per clump, leaning outward, with a leaf canopy that closes over the stepping-stone path and the "Lắng nghe" clearing. Culms and leaves sway slightly in the wind.
+- Places, colliders, the path, the stele, the bench and the fireflies did not move. The place label reads "Rừng trúc" (the culms are no longer purple); the slab "TỬ TRÚC LÂM" stays.
+- The old code-built purple bamboo is the fallback (file missing, Save-Data on, load error).
+- Not replaced: bamboo by the compound walls, around the villages and in the two back-garden corners.
+- Files: `assets/mo-hinh/truc-sagano.glb` (170 KB) and `truc-sagano-nhe.glb` (44 KB, phones); module `src/19-truc-mo-hinh.js`; converter `tests-local/truc-tools/truc-lam.mjs`.
+- Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Bamboo grove of Vườn Quan Âm replaced by a downloaded bamboo model".

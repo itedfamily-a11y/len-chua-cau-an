@@ -12,7 +12,8 @@
 //  - TRANG TRÍ (dựng bằng mã; cây tán tròn và đèn đá đăng ký vào G.cayDat / G.denDat để mô hình thay vào):
 //      trục cổng (x 22, bắc → nam)  lối lát giữa hai LUỐNG HUỆ TRẮNG → HỒ CAM LỒ (hồ sen tròn, bờ đá kè) → sáu phiến đá bước qua nước khắc sáu chữ
 //                                   "Án Ma Ni Bát Mê Hồng" → ĐẢO ĐÁ giữa hồ (gợi núi Phổ Đà) có TỊNH BÌNH cắm cành dương liễu → sáu phiến đá nữa
-//                                   → BIA ĐẠI BI (câu niệm "Nam mô Đại từ Đại bi Cứu khổ Cứu nạn Quan Thế Âm Bồ Tát") → RỪNG TRÚC TÍA phía sau bia;
+//                                   → BIA ĐẠI BI (câu niệm "Nam mô Đại từ Đại bi Cứu khổ Cứu nạn Quan Thế Âm Bồ Tát") → RỪNG TRÚC TÍA phía sau bia
+//                                   (2026-12-02: trúc mô hình "Sagano Bamboo Forest" thay vào, thân xanh — 19-truc-mo-hinh.js; trúc tía dựng bằng mã là bản dự phòng);
 //      trục điện (z 53, tây → đông)  từ đảo qua cầu đá phẳng sang bờ đông, lên bậc chính của Quan Âm Các;
 //      quanh hồ                      vòng lối lát, bốn cây LIỄU rủ;
 //      trong rừng trúc               lối đá nhỏ dẫn tới khoảng trống có phiến đá "LẮNG NGHE" và ghế đá (Quan Thế Âm: người lắng nghe tiếng kêu của thế gian).
@@ -133,14 +134,15 @@ function buildQuanAmVien(G) {
     W.places.push({ label: 'Vườn Quan Âm', desc: 'Khu vườn bên phải chính điện quanh Quan Âm Các, qua cổng ba gian trên tường đông của sân chùa', icon: 'gate', x: GX, z: 34.4 },
       { label: 'Hồ Cam Lồ', desc: 'Hồ sen tròn; sáu phiến đá khắc sáu chữ dẫn ra đảo có tịnh bình', icon: 'lotus', x: HX, z: HZ - RN },
       { label: 'Bia Đại Bi', desc: 'Câu niệm danh hiệu Bồ Tát Quan Thế Âm, trước rừng trúc', icon: 'lotus', x: GX, z: BZ - 1.9 },
-      { label: 'Rừng trúc tía', desc: 'Lối đá nhỏ trong rừng trúc dẫn tới phiến đá "Lắng nghe"', icon: 'lotus', x: 21.9, z: 69.0 + TL },
+      { label: 'Rừng trúc', desc: 'Lối đá nhỏ trong rừng trúc dẫn tới phiến đá "Lắng nghe"', icon: 'lotus', x: 21.9, z: 69.0 + TL },
       { label: 'Lối Ba Mươi Ba Ứng Thân', desc: 'Vòng lối lát có ba mươi ba ngọn đèn đá quanh thảm cỏ và bồn huệ trắng', icon: 'lotus', x: 10.5, z: RZ });
   });
 
   // ---------- Tường, cổng ----------
   const S = U.batch(), F = U.batch(), LB = U.batch(), own = [];
   const DEN = U.batch(); // đèn đá dựng bằng mã → lưới 'qav:den-da' (G.denCu); chỗ đứng ghi vào G.denDat
-  const TR = U.batch();  // cây tán tròn dựng bằng mã → lưới 'qav:cay' (G.cayCu); chỗ đứng ghi vào G.cayDat. Liễu và trúc không có mô hình nên nằm ở lưới 'qav:than'
+  const TR = U.batch();  // cây tán tròn dựng bằng mã → lưới 'qav:cay' (G.cayCu); chỗ đứng ghi vào G.cayDat. Liễu không có mô hình nên nằm ở lưới 'qav:than'
+  const BT = U.batch();  // 2026-12-02: trúc dựng bằng mã → lưới riêng 'qav:truc' (G.trucCu); chỗ đứng từng khóm ghi vào G.trucDat để 19-truc-mo-hinh.js thay bằng trúc mô hình
   const ICO = new THREE.IcosahedronGeometry(1, 0), ICO1 = new THREE.IcosahedronGeometry(1, 1), OCT = new THREE.OctahedronGeometry(1, 0); own.push(ICO, ICO1, OCT);
   const TG = typeof tuongGach === 'function' ? tuongGach(G) : null;
   function wall(x0, z0, x1, z1, bo) { // như tường bao của 05-world.js; bo = 'dau': không dựng cột ở đầu mút nhỏ (đã có cột của tường khác); 'cuoi': không dựng cột cuối (cột góc ngay cạnh)
@@ -264,14 +266,15 @@ function buildQuanAmVien(G) {
     }
     col.circle(x, z, 0.3, 'tree');
   };
-  const truc = (x, z, seed) => { // khóm trúc tía: tám thân mảnh màu tía, lá xanh ở nửa trên
+  const truc = (x, z, seed) => { // khóm trúc dựng bằng mã (bản dự phòng, ẩn khi trúc mô hình hiện): tám thân mảnh màu tía, lá xanh ở nửa trên
     const r = U.rng(seed), rr = (a, b) => a + (b - a) * r();
     for (let k = 0; k < 8; k++) {
       const a = rr(0, TAU), d = rr(0.05, 0.5), h = rr(4.6, 7.0), cx = x + Math.cos(a) * d, cz = z + Math.sin(a) * d, lx = Math.cos(a) * rr(0.1, 0.5), lz = Math.sin(a) * rr(0.1, 0.5);
-      branch(S, [cx, 0, cz], [cx + lx, h, cz + lz], 0.045, 0.03, k % 3 ? 0x4e3554 : 0x5f4366, 5);
-      for (let q = 0; q < 2; q++) { const f = rr(0.62, 0.98); S.add(ICO, [0x4f7a3a, 0x5d8c3d, 0x466b34][(k + q) % 3], { p: [cx + lx * f + rr(-0.2, 0.2), h * f, cz + lz * f + rr(-0.2, 0.2)], s: [rr(0.42, 0.62), rr(0.16, 0.24), rr(0.42, 0.62)], r: [rr(-0.3, 0.3), rr(0, TAU), rr(-0.3, 0.3)], j: 0.12 }); }
+      branch(BT, [cx, 0, cz], [cx + lx, h, cz + lz], 0.045, 0.03, k % 3 ? 0x4e3554 : 0x5f4366, 5);
+      for (let q = 0; q < 2; q++) { const f = rr(0.62, 0.98); BT.add(ICO,[0x4f7a3a, 0x5d8c3d, 0x466b34][(k + q) % 3], { p: [cx + lx * f + rr(-0.2, 0.2), h * f, cz + lz * f + rr(-0.2, 0.2)], s: [rr(0.42, 0.62), rr(0.16, 0.24), rr(0.42, 0.62)], r: [rr(-0.3, 0.3), rr(0, TAU), rr(-0.3, 0.3)], j: 0.12 }); }
     }
     col.circle(x, z, 0.6, 'bamboo');
+    (G.trucDat || (G.trucDat = [])).push({ x, y: 0, z, seed });                       // hệ vẽ; 'dời chỗ' đổi sang toạ độ thế giới (19-doi-cho-vuon.js)
   };
   const ghe = (x, z) => { // ghế đá, người ngồi nhìn về đông
     box(S, x, 0.46, z, 0.52, 0.1, 1.7, C.stoneL); for (const s of [-0.62, 0.62]) box(S, x, 0.21, z + s, 0.4, 0.42, 0.2, C.stoneD);
@@ -484,7 +487,7 @@ function buildQuanAmVien(G) {
         'Đại từ là đem niềm vui đến cho người; đại bi là làm vơi nỗi khổ của người. Tượng nghìn mắt nghìn tay trong Quan Âm Các nói cùng một ý: mắt để thấy ai đang cần, tay để giúp.',
       ]) });
     G.poi.add({ id: 'qav-lang-nghe', label: 'Rừng trúc – Lắng nghe', icon: 'lotus', x: 21.9, z: 69.0 + TL, r: 2.0, desc: 'Ngồi nghe tiếng trúc',
-      onAction: () => bang('Rừng trúc tía', [
+      onAction: () => bang('Rừng trúc', [
         'Danh hiệu Quan Thế Âm có nghĩa là người lắng nghe tiếng kêu của thế gian. Trong tranh tượng, Ngài thường ngồi giữa rừng trúc tía (Tử Trúc Lâm).',
         'Ngồi lại đây một lát, nghe tiếng trúc và tiếng gió. Lắng nghe người khác cho trọn vẹn cũng là một cách giúp người.',
       ]) });
@@ -501,6 +504,7 @@ function buildQuanAmVien(G) {
     if (S.list.length) { const m = S.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:than'; scene.add(m); }
     if (TG) { const m = TG.mesh('qav'); if (m) scene.add(m); }
     if (TR.list.length) { const m = TR.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:cay'; scene.add(m); (G.cayCu || (G.cayCu = [])).push(m); }
+    if (BT.list.length) { const m = BT.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:truc'; scene.add(m); (G.trucCu || (G.trucCu = [])).push(m); }
     if (DEN.list.length) { const m = DEN.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:den-da'; scene.add(m); (G.denCu || (G.denCu = [])).push(m); }
     if (F.list.length) { const m = F.mesh(G.mats.vc, { cast: false, receive: true }); m.name = 'qav:phang'; scene.add(m); }
     if (LB.list.length) { const m = LB.mesh(G.mats.lantern, { cast: false, receive: false }); m.name = 'qav:den'; scene.add(m); }

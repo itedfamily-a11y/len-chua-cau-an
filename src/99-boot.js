@@ -25,6 +25,7 @@
     ['cảnh vật quanh chùa', typeof buildScenery === 'function' ? buildScenery : null],
     ['cây mô hình 3D (sồi, thông)', typeof installCayMoHinh === 'function' ? installCayMoHinh : null], // 13-cay-mo-hinh.js: sau mọi nơi dựng cây (05, 09, 12, 13, 19): các nơi ấy đã ghi chỗ đứng từng cây vào G.cayDat; tải hai file mô hình sau khi game chạy, lỗi thì giữ cây dựng bằng mã
     ['đèn đá (mô hình 3D)', typeof installDenDa === 'function' ? installDenDa : null], // 19-den-da.js: sau mọi nơi dựng đèn đá (05, 09, 12, 19-vuon-sau, 19-tang-kinh-cac): các nơi ấy đã ghi chỗ đứng từng đèn vào G.denDat; tải file mô hình sau khi game chạy, lỗi thì giữ đèn dựng bằng mã
+    ['trúc mô hình 3D (rừng trúc vườn Quan Âm)', typeof installTrucMoHinh === 'function' ? installTrucMoHinh : null], // 19-truc-mo-hinh.js: sau vườn Quan Âm (đọc G.trucDat / G.trucCu đã dời chỗ)
     ['hiệu ứng', installFx],
     ['hậu kỳ', typeof installHauKy === 'function' ? installHauKy : null], // 07-hau-ky.js: bloom / AO / MSAA / chỉnh màu phim, chỉ chạy trong chính điện (G.post); tải addon three/addons không đồng bộ, lỗi thì vẽ thẳng như cũ
     ['nhân vật', installPlayer],

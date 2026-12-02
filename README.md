@@ -123,6 +123,11 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   lưu thành `assets/mo-hinh/cay-soi.glb` (1,8 MB) và `assets/mo-hinh/cay-thong.glb` (0,8 MB) cho máy tính, `cay-soi-nhe.glb` (0,9 MB) và `cay-thong-nhe.glb` (0,3 MB) cho điện thoại;
   game tải một cặp sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải); chưa có file hoặc tải lỗi thì game giữ cây dựng bằng mã.
   Cau, dừa, chuối, tre, hoa đại, mai, quất, phượng và bụi hoa vẫn dựng bằng mã.
+  Trúc trong rừng trúc vườn Quan Âm lấy từ mô hình
+  [Sagano Bamboo Forest](https://sketchfab.com/3d-models/sagano-bamboo-forest-bb3928c27f73482cab8810f21e821a6c) của Asadawut.Kaewma,
+  giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (tách sáu cây khỏi cảnh rừng, dựng lại thân thành ống tròn, lược bớt cụm lá, nâng sáng và ghép ảnh bề mặt, thu nhỏ),
+  lưu thành `assets/mo-hinh/truc-sagano.glb` (170 KB, máy tính) và `assets/mo-hinh/truc-sagano-nhe.glb` (44 KB, điện thoại);
+  game tải một bản sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải), lỗi thì game giữ trúc dựng bằng mã. Tre ngoài tường, quanh làng và hai góc trúc ở vườn sau vẫn dựng bằng mã.
 - Nhân vật người chơi chọn được ở màn chào và trong *Cài đặt* (10 nhân vật): hai mô hình
   [AI Generated - Ancient Chinese Scholar](https://sketchfab.com/3d-models/ai-generated-ancient-chinese-scholar-a75bd588c991496f96f05ef92a23d910) của OGL (GaryLim) và
   [Chinese dress with irregular hemline](https://sketchfab.com/3d-models/chinese-dress-with-irregular-hemline-9b53c1ae37a84c90ac6d112511fecaa6) của Style3D Meta,

@@ -23,8 +23,16 @@ function buildWorld2(G) {
       { kind: 'sutu', name: 'Sư tử', z: -29.0 }, { kind: 'voi', name: 'Voi', z: -32.2 }, { kind: 'tegiac', name: 'Tê giác', z: -35.4 },
       { kind: 'trau', name: 'Trâu', z: -38.6 }, { kind: 'ngua', name: 'Ngựa', z: -41.8 },
     ].flatMap((a) => [Object.assign({ x: -3.7, yaw: PI / 2, side: 'tay' }, a), Object.assign({ x: 3.7, yaw: -PI / 2, side: 'dong' }, a)]),
-    am: { x0: -6, x1: 6, z0: -57, z1: -45, floorY: 1.2, wallTop: 7.0, frontCols: [-5.0, -1.9, 1.9, 5.0], frontZ: -45.4,
-      tower: { x: 0, z: -51.2, r: 1.7, h: 6.0, tiers: 9 }, door: { x: 1.6, h: 3.2 } }, // Tích Thiện Am + tháp Cửu phẩm liên hoa; cửa hậu rộng ±1,6 m, cao 3,2 m
+    // Tích Thiện Am + tháp Cửu phẩm liên hoa. 2026-12-02 chủ chùa: "Sửa tích thiện am thay bằng toà này" (mô hình "Chinese ancient building_H26", 09-tich-thien-am.js):
+    // toà hai tầng mái tâm (0; −51), tường lõi x ±7,35, z −55,28 … −46,72 (cao 3,26 m), cửa đi ở gian giữa mặt trước + mặt sau (|x| < 1,31, cao 2,76 m), nền đá thấp 0,12 m
+    // x ±9,18, z −56,84 … −45,16; bên trong: ván lót x ±7,14, z −55,05 … −47,12 tới trần vòng 6,4 m, giếng trần giữa tới 8,7 m; tượng Phật z −49,25, tháp z −52,25,
+    // vạc hương ra sân trước nền (z −44,35). Trước đó: am 12 × 12 m (x ±6, z −57 … −45, tường cao 5,8 m, mặt trước để ngỏ bốn cột), tháp z −51,2, tượng −47,6, vạc −46,2
+    am: { cx: 0, cz: -51, x0: -7.35, x1: 7.35, z0: -55.28, z1: -46.72, frontZ: -46.72, floorY: 1.32, wallTop: 4.58,
+      nen: { x: 9.18, z0: -56.84, z1: -45.16, y: 1.2, h: 0.12 },                    // nền đá (mặt 1,32; heightAt do 09-tich-thien-am.js nâng)
+      lot: { x: 7.14, z0: -55.05, z1: -47.12, top: 6.4 },                            // mặt trong ván lót + trần vòng
+      gieng: { x: 6.5, z0: -53.95, z1: -48.05, top: 8.7 },                           // giếng trần giữa (lọt trong tầng trên của mô hình: x ±6,85, z −54,31 … −47,69; mái dưới luồn vào tới |z| 3,1 quanh tâm, đo bằng do-mai.mjs)
+      cot: { x: [1.66, 5.02, 8.38], z: [-45.69, -56.31], ben: [-49.23, -52.77], r: 0.14 }, // cột hiên: sáu cột trước, sáu cột sau, hai cột mỗi bên (x ±8,38)
+      door: { x: 1.31, h: 2.76 }, tower: { x: 0, z: -52.25, r: 1.7, h: 6.0, tiers: 9 }, tuongZ: -49.25, vac: { x: 0, z: -44.35 } },
     // tháp Báo Nghiêm: từ 2026-11-26 nằm trong vườn sau chùa (19-vuon-sau.js), trên dải cỏ phía tây, đối xứng qua trục chính với tháp Tổ của vườn tháp (28,6; −151,5); cửa vẫn quay về +z (phía hai cổng nách).
     // Trước đó ở (−16,2; −40) cạnh bậc phía tây của Tích Thiện Am (chỗ cũ nay là sân lát trống). Mọi toạ độ gắn với tháp cũ + (−12,4; −111,5): vật cản, nút, chỗ đứng, bia, đèn đá, vùng dấu ấn, điểm hoạt động đều tính theo BN
     baoNghiem: { x: -28.6, z: -151.5, baseR: 4.0, ringR: 4.75, banR: 6.2, floorY: 0.28, h: 20, tiers: 13 }, // 2026-11-26: bảo tháp gạch đỏ tám mặt dựng theo tỉ lệ mô hình bảo tháp chùa Phật Tích (2 tầng lớn + 11 tầng nhỏ, cao 20 m, đế ngoại tiếp 3,74; trước: tháp đá 8 mặt 5 tầng, h 15,4, ringR 3,8); tầng đáy = hành lang vòm quanh lõi điện Văn Thù, có lối đi nhiễu quanh (r 4,1…5,4)
@@ -58,7 +66,7 @@ function buildWorld2(G) {
     if (x >= HT.x0 && x <= HT.x1 && z <= HT.z1 && z >= HT.z0) return HT.h;
     return baseHeight(x, z);
   };
-  G.roofZones.push([-5.7, 5.7, -56.6, -45.4]);
+  G.roofZones.push([-L.am.lot.x, L.am.lot.x, L.am.lot.z0, L.am.lot.z1]); // trong Tích Thiện Am (2026-12-02: theo ván lót của toà mới; trước đó [−5,7; 5,7; −56,6; −45,4])
 
   // ---------- Vật cản (khớp với hình khối ở 09-world2-geo.js) ----------
   G.collide.bounds.z0 = Math.min(G.collide.bounds.z0, -189 - VUON_DAI); // v5: tường sau vườn z −188,2 (v4: −119, tường bao sau −118): giới hạn đi bộ phải sâu hơn −113 (hành lang, hậu điện) và tới hết vườn. 00-core đặt −189; dòng này chỉ để khu mở rộng không phụ thuộc vào con số đó
@@ -78,17 +86,21 @@ function buildWorld2(G) {
   for (const sx of [-1, 1]) for (const ex of [15.2, 18.8]) col.box(sx * ex - 0.1, -62.3, sx * ex + 0.1, -59.3, 'terrace');
   // linh thú (thân dài theo trục x vì quay vào lối giữa)
   for (const a of L.animals) col.box(a.x - 0.95, a.z - 0.65, a.x + 0.95, a.z + 0.65, 'linhthu');
-  // Tích Thiện Am: tường sau, hai tường bên, cột trước, tháp Cửu phẩm
-  const A = L.am;
-  col.box(A.x0, A.z0, -A.door.x, A.z0 + 0.4, 'am'); col.box(A.door.x, A.z0, A.x1, A.z0 + 0.4, 'am'); // tường sau chừa cửa hậu (rộng 3,2 m)
-  col.box(A.x0, A.z0, A.x0 + 0.3, A.frontZ - 0.2, 'am'); col.box(A.x1 - 0.3, A.z0, A.x1, A.frontZ - 0.2, 'am');
-  for (const x of A.frontCols) col.circle(x, A.frontZ, 0.32, 'col');
+  // Tích Thiện Am (2026-12-02, toà mô hình): tường trước / sau chừa cửa gian giữa, hai tường bên (từ mặt ngoài mô hình tới mặt trong ván lót), 16 cột hiên, tháp Cửu phẩm
+  const A = L.am, LT = A.lot, DX = A.door.x;
+  for (const [za, zb] of [[LT.z1, A.z1], [A.z0, LT.z0]]) { col.box(A.x0, za, -DX, zb, 'am'); col.box(DX, za, A.x1, zb, 'am'); }
+  col.box(A.x0, A.z0, -LT.x, A.z1, 'am'); col.box(LT.x, A.z0, A.x1, A.z1, 'am');
+  for (const s of [-1, 1]) {
+    for (const x of A.cot.x) for (const z of A.cot.z) col.circle(s * x, z, A.cot.r + 0.1, 'col');
+    for (const z of A.cot.ben) col.circle(s * A.cot.x[2], z, A.cot.r + 0.1, 'col');
+  }
   col.circle(A.tower.x, A.tower.z, A.tower.r + 0.15, 'cuupham');
-  G.cam.blockers.push(new G.THREE.Box3(new G.THREE.Vector3(A.x0, A.floorY, A.z0), new G.THREE.Vector3(-A.door.x, A.wallTop, A.z0 + 0.4)));
-  G.cam.blockers.push(new G.THREE.Box3(new G.THREE.Vector3(A.door.x, A.floorY, A.z0), new G.THREE.Vector3(A.x1, A.wallTop, A.z0 + 0.4)));
-  G.cam.blockers.push(new G.THREE.Box3(new G.THREE.Vector3(-A.door.x, A.floorY + A.door.h, A.z0), new G.THREE.Vector3(A.door.x, A.wallTop, A.z0 + 0.4))); // phần tường trên cửa hậu
-  G.cam.blockers.push(new G.THREE.Box3(new G.THREE.Vector3(A.x0, A.floorY, A.z0), new G.THREE.Vector3(A.x0 + 0.3, A.wallTop, A.frontZ - 0.2)));
-  G.cam.blockers.push(new G.THREE.Box3(new G.THREE.Vector3(A.x1 - 0.3, A.floorY, A.z0), new G.THREE.Vector3(A.x1, A.wallTop, A.frontZ - 0.2)));
+  {
+    const V3 = G.THREE.Vector3, bl = (x0, y0, z0, x1, y1, z1) => G.cam.blockers.push(new G.THREE.Box3(new V3(x0, y0, z0), new V3(x1, y1, z1)));
+    const yA = A.floorY, yB = LT.top;
+    for (const [za, zb] of [[LT.z1, A.z1], [A.z0, LT.z0]]) { bl(A.x0, yA, za, -DX, yB, zb); bl(DX, yA, za, A.x1, yB, zb); bl(-DX, yA + A.door.h, za, DX, yB, zb); } // phần tường trên hai cửa
+    bl(A.x0, yA, A.z0, -LT.x, yB, A.z1); bl(LT.x, yA, A.z0, A.x1, yB, A.z1);
+  }
   // tháp Báo Nghiêm: tường tầng trệt (phòng rộng 3 m, cửa 1,3 m ở mặt nam), bệ tháp chặn bằng chuỗi cột tròn; lòng tháp và lối lên cửa để trống; lối nhiễu tháp r 3.1–4.4 để trống
   const BN = L.baoNghiem;
   {
@@ -114,10 +126,12 @@ function buildWorld2(G) {
   for (const sx of [-1, 1]) for (const z of [-20, -35, -50, -70, -90, -110]) N(sx * 27, z); // 2026-11-26: sân bên mới x ±(20,5…33,1), cách nhau 15–20 m; nối hành lang ↔ sân giữa ↔ hai cổng nách của vườn sau chùa (cổng ở (±22,4; −116,5))
   N(-12.2, -17); N(12.2, -17); N(-12.2, -22.6); N(12.2, -22.6); N(-6.5, -21.2); N(6.5, -21.2);
   N(0, -12.8, 'bridgeS'); N(0, -21.4, 'bridgeN'); N(0, -22.6, 'stairsBottom'); N(0, -26.2, 'stairsTop');
-  N(0, -32); N(0, -38); N(0, -43.6, 'amFront');
-  N(-3.45, -44.3); N(3.45, -44.3); N(-3.6, -48.2); N(3.6, -48.2); N(-3.6, -54.6); N(3.6, -54.6); N(0, -55.4); N(0, -57.6, 'amBack'); // trong Tích Thiện Am: vào qua hai gian bên, ra cửa hậu
+  N(0, -32); N(0, -38); N(0, -43.2, 'amFront');
+  // Tích Thiện Am (2026-12-02, toà mô hình): vòng qua vạc hương (0; −44,35) lên hiên, vào cửa trước, đi hai bên tượng + tháp, ra cửa sau
+  N(-1.25, -44.6); N(1.25, -44.6); N(0, -46.15); N(0, -47.55); N(-3.0, -47.6); N(3.0, -47.6); N(-3.6, -50.5); N(3.6, -50.5);
+  N(-3.4, -54.3); N(3.4, -54.3); N(0, -54.575); N(0, -55.85); N(0, -57.6, 'amBack'); // −54,575: giữa mép va chạm tháp (−54,1) và mặt trong tường sau (−55,05), đủ 0,45 m mỗi bên cho nav.build()
   N(-7.5, -28.5); N(7.5, -28.5); N(-7.5, -37); N(7.5, -37); N(-9.6, -40, 'westStairTop');
-  N(8.6, -45.6, 'terraceE'); N(-8.5, -45.5); N(-8.5, -51.5); N(-8.5, -59.6); N(0, -59.6); N(8.5, -59.6);
+  N(9.9, -44.4, 'terraceE'); N(-9.9, -44.4); N(-9.9, -51.0); N(9.9, -51.0); N(-8.5, -59.6); N(0, -59.6); N(8.5, -59.6); // hai dải sân hẹp ngoài nền toà (x ±9,18 … ±10,7)
   N(-12.7, -40, 'westStairBottom'); // chân bậc phía tây: từ 2026-11-26 mở ra sân trống (tháp Báo Nghiêm đã dời vào vườn sau chùa)
   // tháp Báo Nghiêm (trong vườn sau chùa): tám nút trên lối nhiễu (r 3,8; hai nút kề nhau nhìn thấy nhau vì bệ tháp chỉ chắn tới r 2,9) + hai nút nối ra lối vòng quanh hồ (nút (−21; −145 / −150 / −155) của 19-vuon-sau.js)
   for (let k = 0; k < 16; k++) N(BN.x + Math.sin((k * PI) / 8) * BN.ringR, BN.z + Math.cos((k * PI) / 8) * BN.ringR, k === 0 ? 'ringS' : k === 4 ? 'ringE' : undefined); // 2026-11-26: 16 nút ở r 4,75 (đế tháp rộng ra; dây cung giữa hai nút kề cách tâm 4,66 > mép trụ 4,24 + 0,3)
@@ -140,7 +154,7 @@ function buildWorld2(G) {
   const S = G.spots;
   S.wander.push(...[[0, -11.6], [-12, -12], [12, -12], [-12.5, -26.5], [12.5, -26.5], [0, -30], [-7.5, -33], [7.5, -33], [BN.x, BN.z - 8],
     [12.4, -46], [-34.5, -27], [34.5, -37], [0, -59.6], [-8.5, -59.6], [-16, -56]].map(([x, z]) => ({ x, z })));
-  S.hallFront.push({ x: -1.4, z: -44.4, yaw: PI }, { x: 1.4, z: -44.4, yaw: PI }, { x: -1.3, z: -45.9, yaw: PI }, { x: 1.3, z: -45.9, yaw: PI }, // hai chỗ trong am nhìn lên tượng Phật
+  S.hallFront.push(look(-1.9, -47.7, 0, A.tuongZ), look(1.9, -47.7, 0, A.tuongZ), look(-3.2, -48.3, 0, A.tuongZ), look(3.2, -48.3, 0, A.tuongZ), // bốn chỗ trong am nhìn lên tượng Phật (2026-12-02: theo toà mới)
     look(BN.x, BN.z + 6.3, BN.x, BN.z), look(BN.x - 4.7, BN.z + 4.3, BN.x, BN.z), { x: 28.6, z: -148.9, yaw: PI }, look(26.8, -153.7, 28.6, -151.5)); // hai chỗ cuối: vái tháp Tổ trong vườn tháp (vườn sau chùa)
   S.photo.push(
     { ...look(0, -12.4, 0, -42), subject: { x: 0, z: -42 } }, { ...look(6.4, -26.6, 3.7, -32), subject: { x: 3.7, z: -32 } },
@@ -149,8 +163,8 @@ function buildWorld2(G) {
 
   // ---------- Tay nắm cho hoạt động & điểm "dấu ấn hành hương" ----------
   W.ext = {
-    cuuPham: { tower: null, center: { x: A.tower.x, z: A.tower.z }, poi: { x: 3.7, z: -51.2, r: 2.2 }, stand: { x: 3.05, z: -51.2, yaw: -PI / 2 }, // đứng phía đông, tượng Phật chắn phía nam
-      cam: { pos: [4.3, 3.4, -44.4], look: [1.2, 3.6, -51.2] }, camP: { pos: [5.4, 2.9, -50.6], look: [0.7, 3.6, -51.2] } }, // camP: màn hình dọc, nhìn qua vai người đẩy (dưới ván gác lửng y 3,2); 50-activities-c.js chia trước hệ số lùi máy
+    cuuPham: { tower: null, center: { x: A.tower.x, z: A.tower.z }, poi: { x: A.tower.x + 3.7, z: A.tower.z, r: 2.2 }, stand: { x: A.tower.x + 3.05, z: A.tower.z, yaw: -PI / 2 }, // đứng phía đông, tượng Phật chắn phía nam
+      cam: { pos: [5.6, 3.7, -47.6], look: [1.0, 3.8, A.tower.z] }, camP: { pos: [6.5, 3.2, -51.6], look: [0.7, 3.8, A.tower.z] } }, // 2026-12-02: máy quay trong toà mới (ván lót x ±7,14, z ≤ −47,12; trước: (4,3; 3,4; −44,4), camP (5,4; 2,9; −50,6) dưới ván gác lửng cũ); camP: màn hình dọc, nhìn qua vai người đẩy; 50-activities-c.js chia trước hệ số lùi máy
     baoNghiem: { center: { x: BN.x, z: BN.z }, ringR: BN.ringR, ringIn: 4.1, ringOut: 5.4, poi: { x: BN.x, z: BN.z - BN.ringR, r: 2.4 } }, // 2026-11-26: vành nhiễu nới ra 4,1…5,4 theo đế tháp mới; poi ở phía bắc, giữa lối (trước: 3,1…4,4, poi BN.z − 4,2)
     quanAm: { statue: null }, // tượng nghìn tay do 09 dựng; 17-quan-am-cac.js (gọi từ 17-dien-phu.js) đặt vào Quan Âm Các mới và điền poi / stand / cam
     vuonThap: { poi: { x: 25.0, z: -148.9, r: 2.4 }, stand: { x: 24.4, z: -151.5, yaw: PI / 2 }, seat: L.vuonThap.bench, cam: { pos: [22.2, 2.6, -147.1], look: [28.6, 2.6, -152.0] } }, // trong vườn sau chùa từ 2026-11-26
@@ -158,7 +172,7 @@ function buildWorld2(G) {
     sites: [
       { id: 'cau-da', name: 'Cầu đá & ao Long Trì', rects: [[-11, 11, -21.5, -12.5]] },
       { id: 'linh-thu', name: 'Sân linh thú', rects: [[-6, 6, -43, -26]] },
-      { id: 'tich-thien-am', name: 'Tích Thiện Am', rects: [[-5.7, 5.7, -56.6, -44]] },
+      { id: 'tich-thien-am', name: 'Tích Thiện Am', rects: [[-A.nen.x, A.nen.x, A.nen.z0, A.vac.z + 0.6]] }, // 2026-12-02: nền toà mới + vạc hương (trước: [−5,7; 5,7; −56,6; −44])
       { id: 'quan-am', name: 'Quan Âm Các', rects: [[17.25, 32.45, 7.92, 27.18]] }, // nền toà điện (17-quan-am-cac.js ghi đè bằng SITE.platform). 2026-11-28: dời vào góc đông nam sân trước, tâm (24,85; 17,55), mặt chính quay tây, nền 15,2 × 19,26 m. Trước đó [13.62, 32.88, -8.55, 6.65] (27/11) và [11.4, 21.5, -1, 7.2]
       { id: 'bao-nghiem', name: 'Bảo tháp', rects: [[BN.x - 6, BN.x + 6, BN.z - 6, BN.z + 6]] }, // trong vườn sau chùa từ 2026-11-26 (rect cũ [−20,4…−11,5; −45…−35] theo BN)
       { id: 'vuon-thap', name: 'Vườn tháp', rects: [[23.3, 32.3, -169.5, -135.5]] }, // trong vườn sau chùa từ 2026-11-26

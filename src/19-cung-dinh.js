@@ -4,7 +4,7 @@
 //  sư tử đồng, vạc đồng, hạc đồng, hoa biểu) — không ngai vàng, không chữ của vua chúa.
 //  Dựng theo toạ độ THẾ GIỚI, sau chính điện (18) và trước các điện phụ (17), trang trí sân (12).
 //  v4: chân thang, ba tầng nền và thân điện đã lùi 8 m (thân điện còn sâu thêm 10 m, cao thêm 2,5 m) — các vật dưới đây lùi theo (v3 ghi trong ngoặc):
-//    - sân chính điện (y 1,2): đôi sư tử đồng trên bệ đá (±9,0; −73,6) [v3 −65,6], ngay trước chân thang (z −74); đôi hoa biểu đá trắng (±9,8; −58,6) giữ nguyên
+//    - sân chính điện (y 1,2): đôi sư tử đồng trên bệ đá (±9,0; −73,6) [v3 −65,6], ngay trước chân thang (z −74); đôi hoa biểu đá trắng (±9,8; −60,9; tới 2026-12-02 ở −58,6, lùi vì Tích Thiện Am mới rộng hơn)
 //    - thềm nền thượng (y 4,8, z −83…−85,3): vạc đồng mạ vàng (±12,8), hạc đồng trên lưng rùa (±5,8),
 //      nhật quỹ (−16,4), gia lượng (16,4), cùng z −84,2 [v3 −76,2]
 //    - cánh cửa chính mở ép sát mặt TRONG tường trước (z −86,7) [v3 −78,7]: đinh vàng 9×9 + khoen cửa; ô cửa của điện nay cao 6,0 m nên cánh cao 5,8 m [v3 4,35]
@@ -208,7 +208,8 @@ function buildCungDinh(G) {
     for (const s of [-1, 1]) { put(V, PY3, K.marbleD, x + s * 0.09, yd + 0.58, z + 0.17, 0.08, 0.17, 0.08); put(V, SPHT, K.marbleD, x + s * 0.13, yd + 0.08, z + 0.26, 0.07, 0.06, 0.1); }
     put(V, PY3, K.marbleD, x, yd + 0.3, z - 0.3, 0.12, 0.32, 0.12, { r: [-1.2, 0, 0] });
   }
-  count('hoa biểu', () => { hoaBieu(9.8, -58.6, 1); hoaBieu(-9.8, -58.6, -1); });
+  const HB_Z = -60.9; // 2026-12-02: lùi từ −58,6 — Tích Thiện Am mới (mái dưới tới z −59,45, đầu đao góc x ±10,96) chạm cột
+  count('hoa biểu', () => { hoaBieu(9.8, HB_Z, 1); hoaBieu(-9.8, HB_Z, -1); });
 
   // =====================================================================
   //  THỀM THƯỢNG (y 4,8): VẠC ĐỒNG MẠ VÀNG, HẠC ĐỒNG TRÊN LƯNG RÙA, NHẬT QUỸ, GIA LƯỢNG
@@ -368,7 +369,7 @@ function buildCungDinh(G) {
       col.box(s * LION_X - 0.75, LION_Z - 0.95, s * LION_X + 0.75, LION_Z + 0.95, 'lion');              // bệ sư tử (1,4 × 1,8 + đệm 5 cm)
       G.cam.blockers.push(new THREE.Box3(new V3(s * LION_X - 0.7, COURT, LION_Z - 0.9), new V3(s * LION_X + 0.7, COURT + 2.7, LION_Z + 0.9)));
       ban(s * LION_X, LION_Z, 1.3, 1.5);
-      col.circle(s * 9.8, -58.6, 0.85, 'hoabieu'); ban(s * 9.8, -58.6, 1.2);
+      col.circle(s * 9.8, HB_Z, 0.85, 'hoabieu'); ban(s * 9.8, HB_Z, 1.2);
       col.circle(s * 12.8, AZ, 0.9, 'vac'); ban(s * 12.8, AZ, 1.4, 1.2);
       col.circle(s * 5.8, AZ, 0.8, 'hac'); ban(s * 5.8, AZ, 1.2, 1.2);
     }

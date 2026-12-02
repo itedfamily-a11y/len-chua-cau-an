@@ -271,3 +271,13 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - The model loads a few seconds after the game starts; until then, or if the download fails, the old hall built in code is shown.
 - The model's licence is non-commercial (CC BY-NC-SA 4.0): it must be removed if the game ever shows ads, charges money or takes donations. Credit in Settings.
 - Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Main hall exterior replaced by the owner's model".
+
+## Tích Thiện Am mới (2026-12-02)
+
+- Owner, with the model "Chinese ancient building_H26" (LsWaterPipe, Sketchfab, CC BY 4.0): "Sửa tích thiện am thay bằng toà này".
+- Tích Thiện Am on the upper terrace is now this two-tier hall: wooden panel-door walls, porch columns all round, grey tiled roofs. It is wider than the old hall (plinth x ±9.18, z −56.84…−45.16), with a door in the middle of the front and of the back wall.
+- Inside: plaster walls, red gold-bordered panels beside the back door, a dark wooden ceiling with a tall coffered well in the middle. The Buddha statue stands just inside the front door (moved back to z −49.25); the rotating Cửu phẩm liên hoa tower rises into the well, its activity works as before. The censer now stands outside on the terrace in front of the steps (0, −44.35).
+- Signboard "TÍCH THIỆN AM" on the upper storey; four lanterns under the front porch and two in the well light up at night.
+- The pair of hoa biểu pillars behind the hall moved 2.3 m further back (z −60.9) so the wider eaves do not touch them.
+- Until the model loads, or if it fails, a stand-in built from blocks is shown. Credit in Settings (CC BY 4.0, no non-commercial limit).
+- Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Tích Thiện Am replaced by the owner's model".

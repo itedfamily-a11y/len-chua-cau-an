@@ -185,7 +185,7 @@ function buildWorld2Geo(G) {
   }
   // lối đi phiến đá dọc trục: sau cầu → bậc, trên tầng nền → Tích Thiện Am (đoạn sân sau → cầu do lối đi giữa của 05-world.js kéo dài tới đầu cầu)
   slabPath(-2.2, 2.2, L.stairsFront.z1 + 0.0, L.bridge.z0, 0.02);
-  slabPath(-2.2, 2.2, L.am.frontZ, T.z1, TH + 0.02);
+  slabPath(-2.2, 2.2, L.am.nen ? L.am.nen.z1 : L.am.frontZ, T.z1, TH + 0.02); // 2026-12-02: tới mép nền đá của Tích Thiện Am mới
 
   // =====================================================================
   //  2. AO LONG TRÌ + CẦU ĐÁ (lan can chạm nổi) + 4 trụ đèn đầu cầu
@@ -400,52 +400,15 @@ function buildWorld2Geo(G) {
   // =====================================================================
   //  5. TÍCH THIỆN AM + THÁP CỬU PHẨM LIÊN HOA (nhóm riêng, xoay quanh trục)
   // =====================================================================
-  const A = L.am, y0 = A.floorY, yT = A.wallTop, zcA = (A.z0 + A.z1) / 2;
+  // 2026-12-02 chủ chùa: "Sửa tích thiện am thay bằng toà này": vỏ toà (mô hình + bản dựng tạm), ván lót, trần, đèn, biển do 09-tich-thien-am.js dựng;
+  // ở đây giữ nền gạch đỏ trong am, tượng Phật, vạc hương, tháp Cửu phẩm (toạ độ ở G.L2.am). Vỏ cũ (am 12 × 12 m, mặt trước để ngỏ, gác lửng hai bên, hai tầng mái addRoof) đã bỏ.
+  const A = L.am, y0 = A.floorY;
   {
-    flags(-5.7, -56.6, 5.7, -45.4, y0 + 0.012, 1.425, 1.4, K.floorRed, 0x5a2a1c); // nền gạch đỏ trong am
-    const DX = A.door.x, DH = A.door.h; // cửa hậu (số đo ở L2.am.door: rộng ±1,6 m, cao 3,2 m), nhìn ra sân chính điện
-    boxMM(S, A.x0, y0, A.z0, -DX, yT, A.z0 + 0.4, K.plaster); boxMM(S, DX, y0, A.z0, A.x1, yT, A.z0 + 0.4, K.plaster); boxMM(S, -DX, y0 + DH, A.z0, DX, yT, A.z0 + 0.4, K.plaster); // tường sau, chừa cửa
-    boxMM(S, A.x0, y0, A.z0, A.x0 + 0.3, yT, A.frontZ - 0.2, K.plaster); boxMM(S, A.x1 - 0.3, y0, A.z0, A.x1, yT, A.frontZ - 0.2, K.plaster); // hai tường bên
-    boxMM(S, A.x0 - 0.06, y0, A.z0 - 0.06, -DX, y0 + 0.36, A.z0 + 0.1, C.stoneD); boxMM(S, DX, y0, A.z0 - 0.06, A.x1 + 0.06, y0 + 0.36, A.z0 + 0.1, C.stoneD); // chân tường (trừ cửa hậu)
-    boxMM(S, A.x0 - 0.06, y0, A.z0, A.x0 + 0.06, y0 + 0.36, A.frontZ - 0.2, C.stoneD); boxMM(S, A.x1 - 0.06, y0, A.z0, A.x1 + 0.06, y0 + 0.36, A.frontZ - 0.2, C.stoneD);
-    boxMM(S, A.x0 - 0.05, yT - 0.5, A.z0 - 0.05, A.x1 + 0.05, yT, A.z0 + 0.45, C.woodD);                  // dải gỗ dưới mái
-    boxMM(S, A.x0 - 0.05, yT - 0.5, A.z0, A.x0 + 0.35, yT, A.frontZ - 0.15, C.woodD); boxMM(S, A.x1 - 0.35, yT - 0.5, A.z0, A.x1 + 0.05, yT, A.frontZ - 0.15, C.woodD);
-    for (const sx of [-1, 1]) { // phông đỏ sau: hai mảng hai bên cửa hậu, viền vàng
-      boxMM(S, sx * 1.95, y0 + 0.4, A.z0 + 0.4, sx * 5.6, y0 + 4.9, A.z0 + 0.44, 0x5e1a12);
-      boxMM(S, sx * 1.95, y0 + 4.82, A.z0 + 0.4, sx * 5.6, y0 + 4.9, A.z0 + 0.46, C.gold); boxMM(S, sx * 1.95, y0 + 0.4, A.z0 + 0.4, sx * 5.6, y0 + 0.48, A.z0 + 0.46, C.gold);
-      boxMM(S, sx * 1.95, y0 + 0.48, A.z0 + 0.4, sx * 2.01, y0 + 4.82, A.z0 + 0.46, C.gold);
-      boxMM(S, sx * DX, y0, A.z0 - 0.05, sx * (DX + 0.2), y0 + DH, A.z0 + 0.47, C.woodD);                                          // khung cửa hậu bằng gỗ sẫm
-    }
-    boxMM(S, -DX - 0.2, y0 + DH, A.z0 - 0.07, DX + 0.2, y0 + DH + 0.3, A.z0 + 0.49, C.woodD); boxMM(S, -DX, y0 + DH - 0.06, A.z0 - 0.06, DX, y0 + DH, A.z0 + 0.48, C.goldD); // dầm cửa + viền vàng
-    for (const wx of [-6.02, -5.68, 5.68]) { // cửa sổ tròn trên tường bên: hai mặt tường tây, mặt trong tường đông
-      ring(S, wx, y0 + 3.5, zcA, 0.72, 0.09, C.woodD, [0, PI / 2, 0], 1, 12);
-      box(S, wx, y0 + 3.5, zcA, 0.06, 1.44, 0.06, C.woodD); box(S, wx, y0 + 3.5, zcA, 0.06, 0.06, 1.44, C.woodD);
-    }
-    for (const x of A.frontCols) columnInto(S, F, x, A.frontZ, y0, yT - y0 - 0.3, 0.27, false);       // 4 cột cái đỏ phía trước
-    box(S, 0, yT - 0.15, A.frontZ, 12.3, 0.36, 0.34, C.woodD);                                         // xà ngang cửa
-    for (const x of [-5.0, -1.9, 1.9, 5.0]) box(S, x, yT - 0.15, zcA, 0.28, 0.32, A.z1 - A.z0 - 0.5, C.woodD); // xà dọc
-    boxMM(S, -1.7, yT - 1.1, A.frontZ + 0.1, 1.7, yT - 0.3, A.frontZ + 0.2, C.woodD);
-    addSign(['TÍCH THIỆN AM'], 3.1, 0.7, 0, yT - 0.72, A.frontZ + 0.215, 0, { ppu: 260 });
-    for (const x of [-3.45, 3.45]) hangLanternInto(S, LB, x, yT - 0.35, A.frontZ + 0.6, 0.45);        // đèn lồng treo trước hiên
-    for (const x of [-5.0, 5.0]) hangLanternInto(S, LB, x, yT - 0.35, zcA, 0.5, 1.05);                 // đèn lồng treo trong am
-    // mái hai tầng
-    addRoof(S, 0, yT, zcA, 13.8, 13.0, 1.9, { curl: 0.85, sag: 0.1, seg: 8, metal: M });
-    box(S, 0, yT + 1.6, zcA, 7.4, 1.5, 6.6, C.ochreD);
-    for (const sz of [-1, 1]) for (let k = -2; k <= 2; k++) box(S, k * 1.5, yT + 1.65, zcA + sz * 3.33, 0.5, 0.9, 0.06, C.wood);
-    addRoof(S, 0, yT + 2.3, zcA, 9.6, 8.4, 1.6, { curl: 0.7, sag: 0.08, seg: 7, pearl: true, metal: M });
-    // xà ngang gác dưới mái (ba cây theo trục x, tránh thân tháp) + gác lửng hai bên có lan can chấn song
-    for (const z of [-46.4, -49.0, -55.4]) box(S, 0, 6.52, z, 11.4, 0.34, 0.3, C.woodD);
-    for (const sx of [-1, 1]) {
-      const xw = sx * (A.x1 - 0.3), xr = sx * (A.x1 - 0.92), yg = 3.3, zs = A.z0 + 0.5, ze = A.frontZ - 0.3; // mặt trong tường, mép lan can, mặt ván (y tuyệt đối)
-      boxMM(S, Math.min(xw, xr), yg - 0.1, zs, Math.max(xw, xr), yg, ze, C.woodD);                                       // ván sàn gác
-      for (let z = zs + 0.3; z < ze - 0.2; z += 2.0) sbox(S, [xw, yg - 0.95, z], [xr, yg - 0.1, z], 0.12, 0.12, C.woodD);   // đỡ chéo dưới ván
-      for (let z = zs + 0.15; z <= ze - 0.1; z += 2.0) box(S, xr, yg + 0.45, z, 0.14, 0.9, 0.14, C.woodD);                // trụ lan can
-      boxMM(S, xr - 0.08, yg + 0.84, zs, xr + 0.08, yg + 0.94, ze, C.woodD); boxMM(S, xr - 0.05, yg + 0.1, zs, xr + 0.05, yg + 0.18, ze, C.woodD); boxMM(S, xr - 0.04, yg + 0.46, zs, xr + 0.04, yg + 0.5, ze, C.woodD);
-      for (let z = zs + 0.4; z < ze - 0.2; z += 0.26) box(S, xr, yg + 0.3, z, 0.05, 0.3, 0.04, 0x84552f); // chấn song dưới
-      for (let z = zs + 0.4; z < ze - 0.2; z += 0.26) box(S, xr, yg + 0.66, z, 0.05, 0.34, 0.04, 0x84552f); // chấn song trên
-    }
+    const LT = A.lot;
+    flags(-LT.x, LT.z0, LT.x, LT.z1, y0 + 0.012, 1.43, 1.32, K.floorRed, 0x5a2a1c); // nền gạch đỏ trong am
+    if (typeof buildTichThienAm === 'function') buildTichThienAm(G, A);
     // tượng Phật ngồi thiền trước tháp, quay mặt ra cửa (+z): bệ đá bát giác thấp, đài sen son sẫm, áo nâu đỏ, mặt tay ngực thếp vàng, tóc xoăn đen
-    const BZ = -47.6;
+    const BZ = A.tuongZ; // 2026-12-02: −49,25 (trước −47,6)
     sub(S, 0, y0, BZ, (T) => {
       const robe = 0x55190f, robeD = 0x44140c, goldL = 0xe6bb5a, hair = 0x1b1613, ys = 0.9, k = 0.73;
       const e = (x, y, z, rx, ry, rz, c) => ellH(T, x * k, ys + y * k, z * k, rx * k, ry * k, rz * k, c), q = (x, y, z, rx, ry, rz, c) => ellS(T, x * k, ys + y * k, z * k, rx * k, ry * k, rz * k, c);
@@ -478,7 +441,7 @@ function buildWorld2Geo(G) {
     glow(0, y0 + 2.1, BZ + 0.55, 1.3, [1.0, 0.82, 0.5], true);                                                                           // quầng sáng ấm gần mặt tượng về đêm
     // vạc hương sứ men lam trước tượng + nén hương, khói
     {
-      const px = 0, pz = -46.2;
+      const px = A.vac.x, pz = A.vac.z, y0 = TH; // 2026-12-02: ra sân trước nền đá của toà (trước (0; −46,2) trong am)
       S.add(lathe2([[0, 0], [0.2, 0], [0.26, 0.03], [0.31, 0.14], [0.335, 0.3], [0.34, 0.42], [0.325, 0.5], [0.345, 0.52], [0.3, 0.53], [0.26, 0.5], [0, 0.49]], 14), 0xe8edf0, { p: [px, y0, pz], j: 0.03 });
       S.add(lathe2([[0.3, 0.17], [0.326, 0.19], [0.342, 0.3], [0.347, 0.4], [0.335, 0.455], [0.322, 0.46]], 14), 0x2f5a98, { p: [px, y0, pz], j: 0.03 }); // dải men lam
       S.add(lathe2([[0.34, 0.5], [0.348, 0.5], [0.348, 0.52], [0.34, 0.522]], 14), 0x2f5a98, { p: [px, y0, pz], j: 0.03 });

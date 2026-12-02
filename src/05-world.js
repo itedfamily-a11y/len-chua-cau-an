@@ -881,8 +881,9 @@ function buildWorld(G) {
       if (typeof DT_SITE !== 'undefined') for (const z of [DT_SITE.wallZN, (DT_SITE.wallZN + DT_SITE.wallZS) / 2, DT_SITE.wallZS]) KEEP.push([DT_SITE.wallX, z, 8]); // 2026-11-30: tường tây của vườn Địa Tạng
       if (typeof QA_SITE !== 'undefined') { const c = QA_SITE.court; KEEP.push([c.x1, c.z0, 8], [c.x1, (c.z0 + c.z1) / 2, 8], [c.x1, c.z1, 8]); } // tường đông của vườn Quan Âm (2026-12-02: vườn sang bên phải chính điện; 2026-11-30: ba góc ngoài tường trước)
       if (typeof DS_SITE !== 'undefined') { const c = DS_SITE.court; KEEP.push([c.x0, c.z0, 8], [c.x0, (c.z0 + c.z1) / 2, 8], [c.x0, c.z1, 8]); } // tường tây của vườn Dược Sư (2026-12-02: vườn sang bên trái chính điện)
-      for (let t = 0; t <= 72; t += 12) KEEP.push([-36 + t, -118, 6], [-36 + t, -188 - VUON_DAI, 6]); // viền vườn: cạnh trước (z −118) và cạnh sau (z −188 − VUON_DAI), mỗi 12 m
-      for (let z = -130; z > -188 - VUON_DAI; z -= 12) KEEP.push([-36.6, z, 6], [36.6, z, 6]);        // hai cạnh bên (x ±36,6)
+      { const VR = typeof VUON_NGANG === 'object' && VUON_NGANG ? VUON_NGANG.rong : 36; // 2026-12-02: vườn sau nới ngang (00-core.js), viền tính theo VR (trước x ±36)
+        for (let t = 0; t <= 2 * VR + 0.01; t += 12) KEEP.push([-VR + t, -118, 6], [-VR + t, -188 - VUON_DAI, 6]); // viền vườn: cạnh trước (z −118) và cạnh sau (z −188 − VUON_DAI), mỗi 12 m
+        for (let z = -130; z > -188 - VUON_DAI; z -= 12) KEEP.push([-VR - 0.6, z, 6], [VR + 0.6, z, 6]); } // hai cạnh bên (x ±(VR + 0,6))
     }
     for (let i = 0; i < 34; i++) {
       const a = (i / 34) * PI * 2 + rnd() * 0.15, d = 190 + rnd() * 120, h = 16 + rnd() * 34, r = 55 + rnd() * 45;

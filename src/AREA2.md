@@ -301,3 +301,13 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - The front wall is whole again (the two garden gates that were in it are gone). The river west of the temple and a small village east of it were moved a little further out to make room.
 - How it works (for later changes): the garden files still draw everything in their old coordinates, then `19-doi-cho-vuon.js` moves it all in one step; the move is the `doi` entry of `QA_SITE` / `DS_SITE`.
 - Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Vườn Dược Sư moved to the LEFT".
+
+## Vườn sau chùa và hồ sen rộng gấp 1,5 lần (2026-12-02)
+
+- Owner, with a screenshot of the lantern pond: "mở rộng hồ thêm nữa, tăng diện tích vườn hoa đăng rộng hơn nữa, rộng gấp 1,5 lần hiện tại".
+- The back garden is 1.5 times wider: 108 m across (was 72 m), side walls at x ±54.3; its length is unchanged. The lotus pond is 48 m across (was 32 m) and still 52 m long.
+- The pavilion, the stone path round the pond, its benches and lamps moved out with the pond edge; the stupa garden (east) and the Bảo tháp with the Văn Thù hall (west) moved 14 m further out, the frangipani and bamboo too. A row of cypress now runs along each side wall.
+- More lotus (129 leaves, 45 flowers) and more floating lanterns in the far parts of the pond.
+- On the west the new front edge of the garden is the south wall of Vườn Dược Sư, so there is no second wall beside it.
+- Shared numbers: `VUON_NGANG` in `00-core.js`.
+- Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Back garden and lotus pond 1.5× wider".

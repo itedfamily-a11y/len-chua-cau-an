@@ -55,6 +55,10 @@ function buildWorld2(G) {
   // mép nam và hàng cột của từng dãy hành lang (sx −1 tây, +1 đông; 2026-11-28 dãy đông ngắn hơn, xem corridors.z1E)
   L.corridorZ1 = (sx) => (sx > 0 && L.corridors.z1E != null ? L.corridors.z1E : L.corridors.z1);
   L.corridorCols = (sx) => L.corridors.cols.filter((z) => z <= L.corridorZ1(sx) - 0.55);
+  // 2026-12-02: vườn sau chùa nới ngang (VUON_NGANG, 00-core.js): vườn tháp (đông) và bảo tháp – điện Văn Thù (tây) dời ra xa trục VB = 14 m, nằm giữa lối vòng quanh hồ (nay x ±29) và tường bên vườn (x ±54,3).
+  // Số trong bảng trên vẫn là chỗ cũ; vật cản, nút, chỗ đứng, máy quay ở đây và 09 / 12 / 17 / 26 / 50 đọc L.vuonThap / L.baoNghiem sau khi dời; vài số cứng của vườn tháp cộng VB tại chỗ
+  const VB = typeof VUON_NGANG === 'object' && VUON_NGANG ? VUON_NGANG.ben : 0;
+  if (VB) { const T = L.vuonThap; T.x0 += VB; T.x1 += VB; T.pad.x0 += VB; T.pad.x1 += VB; for (const s of T.stupas) s.x += VB; T.bench.x += VB; L.baoNghiem.x -= VB; }
 
   // ---------- Độ cao mặt đất: cầu vồng, bậc đá, tầng nền ----------
   const baseHeight = G.heightAt;
@@ -141,7 +145,7 @@ function buildWorld2(G) {
   N(-16, -52); N(-16, -59.5); N(-14.5, -27);
   N(12.4, -28); N(12.4, -40); N(12.6, -45.4); N(12.4, -52); N(12.4, -60);
   N(16.8, -34.8); N(16.8, -51.6); N(17.0, -59.8); // dải sân cạnh tầng nền Tích Thiện Am (chỗ vườn tháp cũ, trống từ 2026-11-26)
-  N(28.6, -143.3); N(28.6, -160.1); N(28.8, -168.3); N(24.2, -136.5); N(24.2, -148.5); N(24.4, -153.9); N(24.2, -160.5); N(24.2, -168.5); // vườn tháp trong vườn sau chùa: giữa hai hàng tháp + lối phía tây hàng tháp
+  for (const [x, z] of [[28.6, -143.3], [28.6, -160.1], [28.8, -168.3], [24.2, -136.5], [24.2, -148.5], [24.4, -153.9], [24.2, -160.5], [24.2, -168.5]]) N(x + VB, z); // (2026-12-02: + VB) // vườn tháp trong vườn sau chùa: giữa hai hàng tháp + lối phía tây hàng tháp
   // sân chính điện (y 1.2, z −62…−74 (v4: sâu 12 m, tầng 1 bắt đầu từ −75,8); sau Tích Thiện Am và trước ba tầng đá trắng của 18-chinh-dien.js, nó tự thêm nút trên trục bậc thềm và trong điện):
   // chân + đỉnh hai bậc góc, rồi hai hàng nút (z −63,6…−64,6 và −68,5…−69,5) nối trục với hai cánh sân. Không còn lối đi hai bên / sau điện — các nút walk*/hallBack cũ đã bỏ.
   for (const [sx, s] of [[1, 'E'], [-1, 'W']]) {
@@ -157,7 +161,7 @@ function buildWorld2(G) {
   S.wander.push(...[[0, -11.6], [-12, -12], [12, -12], [-12.5, -26.5], [12.5, -26.5], [0, -30], [-7.5, -33], [7.5, -33], [BN.x, BN.z - 8],
     [12.4, -46], [-34.5, -27], [34.5, -37], [0, -59.6], [-8.5, -59.6], [-16, -56]].map(([x, z]) => ({ x, z })));
   S.hallFront.push(look(-1.9, -47.7, 0, A.tuongZ), look(1.9, -47.7, 0, A.tuongZ), look(-3.2, -48.3, 0, A.tuongZ), look(3.2, -48.3, 0, A.tuongZ), // bốn chỗ trong am nhìn lên tượng Phật (2026-12-02: theo toà mới)
-    look(BN.x, BN.z + 6.3, BN.x, BN.z), look(BN.x - 4.7, BN.z + 4.3, BN.x, BN.z), { x: 28.6, z: -148.9, yaw: PI }, look(26.8, -153.7, 28.6, -151.5)); // hai chỗ cuối: vái tháp Tổ trong vườn tháp (vườn sau chùa)
+    look(BN.x, BN.z + 6.3, BN.x, BN.z), look(BN.x - 4.7, BN.z + 4.3, BN.x, BN.z), { x: 28.6 + VB, z: -148.9, yaw: PI }, look(26.8 + VB, -153.7, 28.6 + VB, -151.5)); // hai chỗ cuối: vái tháp Tổ trong vườn tháp (vườn sau chùa)
   S.photo.push(
     { ...look(0, -12.4, 0, -42), subject: { x: 0, z: -42 } }, { ...look(6.4, -26.6, 3.7, -32), subject: { x: 3.7, z: -32 } },
     { ...look(-34.5, -17.5, -34.5, -42), subject: { x: -34.5, z: -42 } }); // 2026-11-26: hành lang dời ra x ±34,5
@@ -169,7 +173,7 @@ function buildWorld2(G) {
       cam: { pos: [5.6, 3.7, -47.6], look: [1.0, 3.8, A.tower.z] }, camP: { pos: [6.5, 3.2, -51.6], look: [0.7, 3.8, A.tower.z] } }, // 2026-12-02: máy quay trong toà mới (ván lót x ±7,14, z ≤ −47,12; trước: (4,3; 3,4; −44,4), camP (5,4; 2,9; −50,6) dưới ván gác lửng cũ); camP: màn hình dọc, nhìn qua vai người đẩy; 50-activities-c.js chia trước hệ số lùi máy
     baoNghiem: { center: { x: BN.x, z: BN.z }, ringR: BN.ringR, ringIn: 4.1, ringOut: 5.4, poi: { x: BN.x, z: BN.z - BN.ringR, r: 2.4 } }, // 2026-11-26: vành nhiễu nới ra 4,1…5,4 theo đế tháp mới; poi ở phía bắc, giữa lối (trước: 3,1…4,4, poi BN.z − 4,2)
     quanAm: { statue: null }, // tượng nghìn tay do 09 dựng; 17-quan-am-cac.js (gọi từ 17-dien-phu.js) đặt vào Quan Âm Các mới và điền poi / stand / cam
-    vuonThap: { poi: { x: 25.0, z: -148.9, r: 2.4 }, stand: { x: 24.4, z: -151.5, yaw: PI / 2 }, seat: L.vuonThap.bench, cam: { pos: [22.2, 2.6, -147.1], look: [28.6, 2.6, -152.0] } }, // trong vườn sau chùa từ 2026-11-26
+    vuonThap: { poi: { x: 25.0 + VB, z: -148.9, r: 2.4 }, stand: { x: 24.4 + VB, z: -151.5, yaw: PI / 2 }, seat: L.vuonThap.bench, cam: { pos: [22.2 + VB, 2.6, -147.1], look: [28.6 + VB, 2.6, -152.0] } }, // 2026-12-02: + VB (vườn nới ngang) // trong vườn sau chùa từ 2026-11-26
     linhThu: { poi: { x: 0, z: -27.2, r: 2.4 }, animals: L.animals },
     sites: [
       { id: 'cau-da', name: 'Cầu đá & ao Long Trì', rects: [[-11, 11, -21.5, -12.5]] },

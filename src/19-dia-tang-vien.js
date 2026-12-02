@@ -51,7 +51,8 @@ function buildDiaTangVien(G) {
   // ---------- Ranh giới đi lại: chỉ trong dải z của vườn mới được đi quá x −37 (đối xứng với sân Tàng Kinh Các) ----------
   safe('ranh giới', () => {
     const baseResolve = col.resolve, X0 = T.wallX - 0.7;
-    col.x0At = (z) => (z > CT.z0 - 0.3 && z < CT.z1 + 0.3 ? Math.min(col.bounds.x0, X0) : col.bounds.x0); // 22-di-chua-chung.js dùng để kẹp vị trí người chơi khác
+    const prev = col.x0At; // 2026-12-02: nối tiếp hàm có sẵn (vườn sau chùa đã nới ngang dựng trước, 19-vuon-sau.js) thay vì ghi đè
+    col.x0At = (z) => { const v = prev ? prev(z) : col.bounds.x0; return z > CT.z0 - 0.3 && z < CT.z1 + 0.3 ? Math.min(v, X0) : v; }; // 22-di-chua-chung.js dùng để kẹp vị trí người chơi khác
     col.resolve = function (p, r) {
       if (p.x < -35.5 && p.z > CT.z0 - 0.3 && p.z < CT.z1 + 0.3) {
         const b = this.bounds, keep = b.x0; b.x0 = Math.min(keep, X0);

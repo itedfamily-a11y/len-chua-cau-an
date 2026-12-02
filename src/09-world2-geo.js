@@ -856,8 +856,9 @@ function buildWorld2Geo(G) {
     col.box(tx - 0.3, ms.z - 0.47, tx + 0.3, ms.z + 0.47, 'table');
     W.smokeSpots && W.smokeSpots.push([tx, 0.95, ms.z]);
     bench(VT.bench);
-    stele(26.25, -136.9, 0, ['VƯỜN THÁP', 'phỏng theo chùa Phật Tích'], 1.1);
-    stoneLantern(26.0, -154.9, 0, true); stoneLantern(26.0, -148.1, 0, true); stoneLantern(26.2, -166.0, 0, true);
+    const VB = typeof VUON_NGANG === 'object' && VUON_NGANG ? VUON_NGANG.ben : 0; // 2026-12-02: vườn sau nới ngang, vườn tháp dời ra VB (08-world2.js đã dời VT)
+    stele(26.25 + VB, -136.9, 0, ['VƯỜN THÁP', 'phỏng theo chùa Phật Tích'], 1.1);
+    stoneLantern(26.0 + VB, -154.9, 0, true); stoneLantern(26.0 + VB, -148.1, 0, true); stoneLantern(26.2 + VB, -166.0, 0, true);
   }
 
   // =====================================================================
@@ -892,7 +893,8 @@ function buildWorld2Geo(G) {
   frangipani(-18.6, -13.6, 81); frangipani(18.6, -13.6, 82); // dời ra sân trước điện Địa Tạng / Dược Sư (17-dien-phu.js)
   for (const sx of [-1, 1]) { bonsai(sx * 10.9, -13.2); bonsai(sx * 7.6, -23.2); }
   cypress(-12.8, -55.5, 1.1, 91); cypress(-18.4, -55.0, 1.0, 92);
-  cypress(31.5, -136.9, 1.1, 93); cypress(31.35, -166.7, 1.0, 94); cypress(31.4, -154.1, 1.1, 95); frangipani(25.25, -142.7, 83); frangipani(28.6, -156.3, 84); // ba cây tùng + hai cây hoa sứ của vườn tháp (trong vườn sau chùa từ 2026-11-26)
+  { const VB = typeof VUON_NGANG === 'object' && VUON_NGANG ? VUON_NGANG.ben : 0; // 2026-12-02: + VB theo vườn tháp
+    cypress(31.5 + VB, -136.9, 1.1, 93); cypress(31.35 + VB, -166.7, 1.0, 94); cypress(31.4 + VB, -154.1, 1.1, 95); frangipani(25.25 + VB, -142.7, 83); frangipani(28.6 + VB, -156.3, 84); } // ba cây tùng + hai cây hoa sứ của vườn tháp (trong vườn sau chùa từ 2026-11-26)
 
   // =====================================================================
   //  GỘP & ĐƯA VÀO CẢNH

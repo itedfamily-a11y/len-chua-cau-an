@@ -293,6 +293,11 @@ function qualityTick(raw) {
 // mỗi tầng có lối đi ≈ 2,2 m bên hông (tầng 3 = hiên quanh điện, từ tường điện x ±18,5). Hai cổng nách vào vườn sau dời ra giữa sân bên (tâm x ±28,4; trước ±22,4).
 // Đọc ở 05-world (tường z −118), 09-world2-geo (tường kè dưới tầng 1), 18-chinh-dien (ba tầng, lan can, vật cản, độ cao, nút đường), 19-vuon-sau (cổng, lối đá, cây, đèn). Tâm cổng giữ 28,4 để cột tường vườn rơi đúng cột góc (±36,3; −118).
 const NEN_CD = { hx: [25.4, 23.2, 21.0], cong: 28.4 };
+// 2026-12-02 (chủ chùa: "mở rộng hồ thêm nữa, tăng diện tích vườn hoa đăng rộng hơn nữa, rộng gấp 1,5 lần hiện tại"): vườn sau chùa và hồ sen nới ngang gấp 1,5 lần, chiều dài giữ nguyên.
+// rong: nửa bề ngang lòng vườn (trước 36: vườn 72 m → 108 m; tường bên x ±54,3); ho: nửa bề ngang mặt nước hồ (trước 16: hồ 32 m → 48 m);
+// ben: các khu trên hai dải cỏ bên hồ (vườn tháp phía đông, bảo tháp – điện Văn Thù phía tây, hoa đại, rừng trúc) dời ra xa trục chừng này mét.
+// Đọc ở 05-world (viền núi xa), 08-world2 / 09-world2-geo (vườn tháp, bảo tháp), 13-scenery (dải cây và lối đi bộ ngoài tường vườn), 19-vuon-sau (cả vườn).
+const VUON_NGANG = { rong: 54, ho: 24, ben: 14 };
 const VUON_DAI = 28; // 2026-11-28: vườn sau chùa kéo dài thêm về phía sau chừng này mét so với bản v5 (tường sau z −188,2 → −216,2) để hồ sen dài thêm. Mọi con số "phía sau vườn" ở 05-world, 08-world2, 13-scenery, 19-vuon-sau đều cộng thêm hằng này: muốn đổi chiều dài vườn chỉ sửa ở đây (sông tự lùi theo)
 G.collide = {
   list: [],

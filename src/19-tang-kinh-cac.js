@@ -122,7 +122,8 @@ function buildTangKinhCac(G) {
   // ---------- Ranh giới đi lại: chỉ trong dải z của sân mới được đi quá x 37 ----------
   safe('ranh giới', () => {
     const baseResolve = col.resolve, X1 = T.wallX + 0.7;
-    col.x1At = (z) => (z > CT.z0 - 0.3 && z < CT.z1 + 0.3 ? Math.max(col.bounds.x1, X1) : col.bounds.x1); // 22-di-chua-chung.js dùng để kẹp vị trí người chơi khác
+    const prev = col.x1At; // 2026-12-02: nối tiếp hàm có sẵn (vườn sau chùa đã nới ngang dựng trước, 19-vuon-sau.js) thay vì ghi đè
+    col.x1At = (z) => { const v = prev ? prev(z) : col.bounds.x1; return z > CT.z0 - 0.3 && z < CT.z1 + 0.3 ? Math.max(v, X1) : v; }; // 22-di-chua-chung.js dùng để kẹp vị trí người chơi khác
     col.resolve = function (p, r) {
       if (p.x > 35.5 && p.z > CT.z0 - 0.3 && p.z < CT.z1 + 0.3) {
         const b = this.bounds, keep = b.x1; b.x1 = Math.max(keep, X1);

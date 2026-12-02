@@ -30,8 +30,8 @@ function installBanDo(G) {
   const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif';
   const SERIF = '"Noto Serif", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif';
 
-  // ---------- khung bản đồ: mọi chỗ đi được (x −72…83, z −217…76) và một ít lề ----------
-  const RECT = { x0: -80, x1: 88, z0: -222, z1: 80 };
+  // ---------- khung bản đồ: mọi chỗ đi được (x −80…117, z −217…76) và một ít lề ----------
+  const RECT = { x0: -80, x1: 120, z0: -222, z1: 80 }; // 2026-12-02: x1 88 → 120 (vườn Quan Âm gấp 4, tường đông x 116,3)
   const RW = RECT.x1 - RECT.x0, RH = RECT.z1 - RECT.z0;
   const trongKhung = (x, z) => Number.isFinite(x) && Number.isFinite(z) && x >= RECT.x0 && x <= RECT.x1 && z >= RECT.z0 && z <= RECT.z1;
 
@@ -69,7 +69,8 @@ function installBanDo(G) {
   if (S_QA) {
     const pf = W.quanAmCac && W.quanAmCac.site && W.quanAmCac.site.platform;
     if (Array.isArray(pf) && pf.length >= 4) kR('Quan Âm Các', pf[0] - 1.5, pf[1] + 1.5, pf[2] - 1.5, pf[3] + 1.5);
-    kC('Hồ Cam Lộ', HO_QA.x, HO_QA.z, 7.3);
+    kC('Hồ Cam Lộ', HO_QA.x, HO_QA.z, HO_QA.rl || 7.3);
+    kRc('Lối Ba Mươi Ba Ứng Thân', S_QA.vong); // 2026-12-02: phần đất mới của vườn gấp 4
     kRc('Vườn Quan Âm', S_QA.court);
   }
   if (S_DS) { kC('Đài đèn Dược Sư', DD_DS.x, DD_DS.z, 7.3); kRc('Vườn Dược Sư', S_DS.court); }
@@ -178,7 +179,7 @@ function installBanDo(G) {
     for (const s of [S_DT, S_QA, S_DS]) if (s) hcn(s.court, CO);
     if (L2 && L2.pond) hcn(L2.pond, NUOC);
     if (VS && VS.pond) { const p = VS.pond; g.fillStyle = NUOC; g.beginPath(); rr(g, p.x0, p.z0, p.x1, p.z1, p.r || 4); g.fill(); }
-    if (S_QA) { g.fillStyle = NUOC; g.beginPath(); g.arc(HO_QA.x, HO_QA.z, 5.45, 0, TAU); g.fill(); }
+    if (S_QA) { g.fillStyle = NUOC; g.beginPath(); g.arc(HO_QA.x, HO_QA.z, (HO_QA.rw || 5.4) + 0.05, 0, TAU); g.fill(); }
     if (VS && VS.island) { g.fillStyle = DA; g.beginPath(); g.arc(VS.island.x, VS.island.z, VS.island.r || 5.5, 0, TAU); g.fill(); }
     for (const c of G.collide.list) {
       const l = LOAI[c.tag]; if (!l) continue; // bỏ thẻ lạ, đồ vặt (ghế, đèn), mặt nước (đã vẽ), lưới cột nhỏ của hai toà mô hình (dtd, dst)

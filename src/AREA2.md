@@ -311,3 +311,13 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - On the west the new front edge of the garden is the south wall of Vườn Dược Sư, so there is no second wall beside it.
 - Shared numbers: `VUON_NGANG` in `00-core.js`.
 - Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Back garden and lotus pond 1.5× wider".
+
+## Vườn Quan Âm rộng gấp 4 lần (2026-12-02)
+
+- Owner: "Mở rộng diện tích vườn quan âm lên gấp 4 lần hiện tại".
+- The garden is now 79 × 81 m (was 43 × 38 m): it runs east to x 116 and along the compound east wall from the back garden (whose wall it shares) to 4 m short of the Tàng Kinh Các court. The gate did not move.
+- The Cam Lồ pond is 1.5 times larger, with a bigger rock island; the six inscribed stepping stones are spaced out. Quan Âm Các, the Đại Bi stele and the purple bamboo grove moved back with the pond; the grove has 18 more clumps; the gate path is longer, with a second pair of white-lily beds.
+- New: "Lối Ba Mươi Ba Ứng Thân", a long paved loop with 33 stone lanterns around a lawn with a round lily bed (the Universal Gate chapter of the Lotus Sutra: the Bodhisattva appears in many forms to help people), with a stele and a stopping point where it branches off the gate path. New orchard with benches beyond the hall.
+- Outside: the ground is flat up to the new walls, the east village moved 34 m further east, the 2D map frame reaches x 120.
+- Fixed on the way: walking into the wall the back garden shares with a side garden could slide the player sideways to the compound edge.
+- Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Vườn Quan Âm 4× larger".

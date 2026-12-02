@@ -162,7 +162,9 @@ function buildVuonSau(G) {
   // Cùng cách với sân Tàng Kinh Các / các vườn bên: x0At / x1At cho 22-di-chua-chung.js kẹp vị trí người chơi khác, resolve nới ranh giới trong lúc đẩy-ra
   safe('ranh giới', () => {
     if (RX <= 36.6) return;
-    const XB = RX + 1.0, inZ = (z) => z < -117.9 && z > RECT.z0 - 1.2, p0 = col.x0At, p1 = col.x1At, baseResolve = col.resolve;
+    // mép trước −117,0 (trước −117,9): tường nam chung với vườn bên ở z −117,3 chặn tâm người chơi ở −117,95, mỗi bước đẩy-ra đi quá −117,9 thì ranh giới x ±37 kẹp người chơi
+    // trượt ngang về x ±36,65 (thấy khi kiểm vườn Quan Âm gấp 4, 2026-12-02); dải z −117,9…−117,0 ở x > 36,6 toàn tường nên nới tới đó không mở lối nào
+    const XB = RX + 1.0, inZ = (z) => z < -117.0 && z > RECT.z0 - 1.2, p0 = col.x0At, p1 = col.x1At, baseResolve = col.resolve;
     col.x0At = (z) => { const v = p0 ? p0(z) : col.bounds.x0; return inZ(z) ? Math.min(v, -XB) : v; };
     col.x1At = (z) => { const v = p1 ? p1(z) : col.bounds.x1; return inZ(z) ? Math.max(v, XB) : v; };
     col.resolve = function (p, r) {

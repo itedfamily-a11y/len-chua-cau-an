@@ -736,7 +736,8 @@ function updateCamera(dt) {
   let lookUp = 0.3;
   if (G.size.h > G.size.w) {
     const b = document.body.classList, h = G.size.h;
-    lookUp = !b.contains('touch') ? 0.75 : U.clamp((0.355 * h - (b.contains('chung-bar') ? 274 : 178) - 14) / (0.1125 * h), -0.9, 0.75);
+    // (điện thoại dọc ≤ 560px: từ lần hai 2026-12-02 các nút đi chùa chung là một cột sát mép phải, giữa đáy chỉ còn cần điều khiển)
+    lookUp = !b.contains('touch') ? 0.75 : U.clamp((0.355 * h - (b.contains('chung-bar') && G.size.w > 560 ? 274 : 178) - 14) / (0.1125 * h), -0.9, 0.75);
   }
   cam.lookUp = cam.lookUp == null ? lookUp : U.damp(cam.lookUp, lookUp, 3, dt);
   _fl.copy(cam.target); _fl.y += cam.lookUp;

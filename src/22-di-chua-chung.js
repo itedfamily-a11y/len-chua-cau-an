@@ -813,6 +813,23 @@ function installDiChuaChung(G) {
   @media (max-height:500px) and (orientation:landscape) and (max-width:700px){
     body.touch #chungBar{left:calc(160px + var(--sl));transform:none} /* màn ngang hẹp: thanh đứng ngay bên phải cần điều khiển thay vì giữa màn */
   }
+  /* Điện thoại, lần hai (2026-12-02, chủ trò: "giao diện này vẫn chưa ổn lắm, tôi cần gọn hơn nữa"): mỗi nút là một ô nhỏ 58×54
+     (biểu tượng trên, chữ ngắn dưới); ô số người thu nhỏ và ẩn khi chưa có ai. Dọc: một cột sát mép phải ngay trên nút hành động,
+     giữa màn để trống cho nhân vật (trước đây viên micro + hàng ba nút nằm giữa đáy màn). Ngang: một hàng ô nhỏ ở đáy. */
+  @media (max-width:560px),(max-height:500px) and (orientation:landscape){
+    body.touch #chungBar > .chung-g{flex-direction:column;justify-content:center;width:58px;height:54px;padding:5px 2px 4px;gap:3px;border-radius:14px}
+    body.touch #chungBar > .chung-g svg{width:22px;height:22px}
+    body.touch #chungBar > .chung-g .l{display:block;font-size:11.5px;line-height:1.1;font-weight:700;white-space:nowrap}
+    body.touch #chungBar .chung-n{order:-2;height:30px;padding:0 9px;gap:4px;font-size:13px;border-radius:15px}
+    body.touch #chungBar .chung-n svg{width:17px;height:17px}
+    body.touch #chungBar .chung-n.zero{display:none}
+    body.touch.chung-bar #actionBtn{bottom:calc(70px + var(--sb))}
+  }
+  @media (max-width:560px){
+    body.touch #chungBar{left:auto;right:calc(12px + var(--sr));bottom:calc(114px + var(--sb));transform:none;flex-direction:column;align-items:flex-end;gap:8px}
+    body.touch.chung-bar #actionBtn{bottom:calc(36px + var(--sb))}
+    body.touch #chungKhay,body.touch #chungKhay.tren-mic{left:auto;right:calc(100% + 8px);bottom:0;transform:none;flex-direction:column;align-items:stretch} /* khay mở sang trái cột */
+  }
   .chung-st{font-size:13px;color:var(--gold2);margin-top:6px;min-height:18px}
   .chung-dg{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
   .chung-dg:empty,.chung-adv.hidden{display:none}
@@ -926,7 +943,7 @@ function installDiChuaChung(G) {
     document.body.classList.toggle('chung-bar', on); // điện thoại xoay ngang: nút hành động nhích lên, nhường hàng đáy cho thanh này
     if (!on) dongKhay();
     const n = liveCount();
-    if (n !== shownN) { shownN = n; nTxt.textContent = String(n); }
+    if (n !== shownN) { shownN = n; nTxt.textContent = String(n); nEl.classList.toggle('zero', n === 0); } // điện thoại: chưa có ai thì ẩn ô số người (CSS)
   }
   window.addEventListener('keydown', (e) => { // phím 1 / 2 / 3: cử chỉ (máy tính); bỏ qua tổ hợp Ctrl / Alt / ⌘ và khi đang mở hướng dẫn
     if (!room || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || G.activity.current || G.ui.panelOpen || !G.started || tutOpen()) return;

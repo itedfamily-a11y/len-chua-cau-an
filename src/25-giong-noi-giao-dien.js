@@ -42,6 +42,7 @@ function installGiongNoiUI(G) {
   const IOS_DENIED = 'Bạn chưa cho phép dùng micro. Trên iPhone: bấm aA trên thanh địa chỉ → Cài đặt trang web → Micro → Cho phép.'; // thay cho TEXT['err-NotAllowedError'] trên iPhone / iPad
   const UI = { // chữ cố định của nút, danh sách và khối cài đặt (không phải câu báo)
     // nút micro, nút nổi, danh sách người
+    micOffS: 'Micro', micOpeningS: 'Đang mở…', micOnS: 'Tắt mic', // chữ ngắn cho nút ô nhỏ trên điện thoại (từ 2026-12-02, xem GON dưới đây)
     micOff: 'Bật micro để nói', micOpening: 'Đang mở micro…', micOn: 'Micro đang bật · Tắt', // chữ trên nút micro theo trạng thái (nút luôn có chữ, ở mọi cỡ màn)
     micAria: 'Micro nói chuyện', micTitle: 'Bật/tắt micro', micKey: ' (phím V)',
     hintMic: 'Trong nhóm đã có bạn rồi. Bấm "Bật micro để nói" ở dưới màn hình để nói chuyện với nhau.', // nhắc một lần mỗi lần tải trang, khi có người cùng nhóm mà micro của mình chưa mở
@@ -112,6 +113,8 @@ function installGiongNoiUI(G) {
     body.touch #chungMic{position:static;margin:0;order:-1;max-width:none}
     body.touch #chungChat{bottom:auto;top:calc(66px + var(--st))} /* ngay dưới hàng nút trên cùng: bàn phím màn ngang che gần hết nửa dưới */
   }
+  /* điện thoại dọc (từ lần hai 2026-12-02): micro cũng là một ô nhỏ trong cột bên phải, đứng đầu cột (dưới ô số người); viền vàng để dễ thấy */
+  @media (max-width:560px){body.touch #chungMic{position:static;margin:0;order:-1;max-width:none}}
   .voice-block .snd-h{margin-top:10px}
   .voice-short{margin-top:10px}
   .chung-person.vg{flex-wrap:wrap} /* màn hẹp: hai nút xuống dòng dưới tên thay vì ép tên còn vài chữ */
@@ -128,6 +131,8 @@ function installGiongNoiUI(G) {
   const SVG_MIC = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/><path d="M9 21h6"/></svg>';
   const bar = document.getElementById('chungBar'), talk = document.getElementById('chungTalk');
   const mic = U.el('button', 'ibtn chung-g chung-mic hidden'); mic.type = 'button'; mic.id = 'chungMic';
+  // cỡ màn điện thoại (dọc ≤ 560px, hay xoay ngang thấp): cùng điều kiện với CSS kiểu "ô nhỏ" của thanh đi chùa chung (22-di-chua-chung.js)
+  const GON = window.matchMedia ? matchMedia('(max-width:560px),(max-height:500px) and (orientation:landscape)') : { matches: false };
   const micL = U.el('span', 'l', UI.micOff);
   mic.innerHTML = SVG_MIC; mic.appendChild(micL);
   mic.setAttribute('aria-label', UI.micAria); mic.setAttribute('aria-pressed', 'false'); mic.setAttribute('aria-busy', 'false');
@@ -143,7 +148,8 @@ function installGiongNoiUI(G) {
     mic.classList.toggle('on', st === 'open');
     mic.setAttribute('aria-pressed', String(st === 'open'));
     mic.setAttribute('aria-busy', String(st === 'opening'));
-    const label = st === 'open' ? UI.micOn : st === 'opening' ? UI.micOpening : UI.micOff;
+    const gon = G.isTouch && GON.matches; // điện thoại: nút micro là một ô nhỏ (biểu tượng + chữ ngắn) trong cột / hàng đi chùa chung
+    const label = st === 'open' ? (gon ? UI.micOnS : UI.micOn) : st === 'opening' ? (gon ? UI.micOpeningS : UI.micOpening) : (gon ? UI.micOffS : UI.micOff);
     if (micL.textContent !== label) micL.textContent = label;
     const title = dim ? DIM[why] : !V.available ? UI.micNeed : micTitle;
     if (mic.title !== title) mic.title = title;
@@ -361,6 +367,7 @@ function installGiongNoiUI(G) {
   // ---------- Vẽ lại theo trạng thái ----------
   function paintAll() { paintMic(); paintPill(); }
   for (const ev of ['voice:state', 'voice:change', 'chung:change', 'sound:change', 'activity:start', 'activity:end', 'enter']) G.events.on(ev, paintAll);
+  G.events.on('resize', paintMic); // xoay máy: đổi giữa chữ ngắn (ô nhỏ) và chữ đủ
   paintAll();
 
   // =====================================================================

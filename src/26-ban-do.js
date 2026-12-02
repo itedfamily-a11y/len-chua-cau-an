@@ -348,7 +348,7 @@ function installBanDo(G) {
 #banDoNho.tat{display:none}
 @media (min-width:1100px){#banDoNho{--bdn:164px}}
 @media (max-height:440px){#banDoNho{--bdn:96px}}
-@media (max-width:560px){#banDoNho{--bdn:108px;right:auto;left:calc(10px + var(--sl));top:calc(66px + var(--st))}}
+@media (max-width:560px){#banDoNho{--bdn:96px;right:auto;left:calc(10px + var(--sl));top:calc(66px + var(--st))}}
 @media (max-width:560px) and (max-height:440px){#banDoNho{--bdn:88px}}
 body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
 .panel.ban-do{max-width:min(96vw,1080px);height:min(94vh,940px);height:min(94dvh,940px);max-height:none}

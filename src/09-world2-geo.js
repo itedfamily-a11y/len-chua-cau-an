@@ -879,7 +879,7 @@ function buildWorld2Geo(G) {
       box(S, sx * (Cq.inner + 1.6), 2.62, zc, 0.16, 0.14, zl, C.woodD);                                           // thanh dọc để treo đèn
       for (const z of cols) box(S, sx * (Cq.inner + 1.5), 2.62, z, 3.1, 0.2, 0.2, C.woodD);                       // xà ngang gác lên tường
       boxMM(S, sx * (Cq.inner + 2.7), 2.0, Cq.z0 - 0.6, sx * (Cq.inner + 3.5), 2.86, z1 + 0.6, K.plaster);                       // dải tường trát nối tường bao lên mép mái
-      addRoof(S, sx * (Cq.inner + 1.45), 2.98, zr, z1 - Cq.z0 + 1.5, 3.9, 1.2, { ry: PI / 2, curl: 0.25, sag: 0.05, seg: 18, metal: M }); // seg 18 (v4, mái dài 101,5 m): dải ngói rộng ≈ 5,6 m như khi mái dài 67,5 m (12 dải) / 83,5 m (15 dải)
+      addRoof(S, sx * (Cq.inner + 1.45), 2.98, zr, z1 - Cq.z0 + 1.5, 3.9, 1.2, { ry: PI / 2, curl: 0.25, sag: 0.05, seg: Math.max(4, Math.round((z1 - Cq.z0 + 1.5) / 5.6)), metal: M }); // dải ngói rộng ≈ 5,6 m như khi mái dài 67,5 m (12 dải) / 83,5 m (15 dải) / 101,5 m (v4, 18 dải); 2026-12-02 hành lang rút ngắn tới z −65: mái 53,5 m dãy tây (10 dải), 43,9 m dãy đông (8 dải)
       cols.forEach((z, k) => { if (k % 2 === 0 && k + 1 < cols.length) hangLanternInto(S, LB, sx * (Cq.inner + 1.6), 2.55, (z + cols[k + 1]) / 2, 0.3, 0.9); }); // đèn lồng mỗi hai gian
     }
     G.roofZones.push([Cq.inner - 0.4, Cq.inner + 3.2, Cq.z0 - 1, (L.corridorZ1 ? L.corridorZ1(1) : Cq.z1) + 0.5], [-(Cq.inner + 3.2), -(Cq.inner - 0.4), Cq.z0 - 1, -12.5]); // trong hành lang máy quay đứng gần như trong điện (có mái)

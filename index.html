@@ -1880,7 +1880,7 @@ function buildWorld(G) {
 
   // độ cao mặt cỏ (phẳng khắp vùng đi lại được, nhấp nhô dần ra xa) — dùng chung cho cảnh vật bên ngoài
   G.terrainY = (x, z) => {
-    const ox = Math.max(0, Math.abs(x) - (x > 0 ? (typeof TKC_SITE !== 'undefined' ? TKC_SITE.flatX : 32) : (typeof DT_SITE !== 'undefined' ? DT_SITE.flatX : 32))), oz = Math.max(0, z - 77, -197.2 - VUON_DAI - z), dOut = Math.hypot(ox, oz); // 2026-11-27: phía đông phẳng tới x 87 cho sân Tàng Kinh Các (19-tang-kinh-cac.js) // v5: −197,2 = tường sau vườn (−188,2) − 9 m (v4: −109 = tường bao −118 + 9): phẳng (−0,03) khắp vườn và quanh vườn |x| ≤ 57, z ≥ −222,2
+    const ox = Math.max(0, Math.abs(x) - (x > 0 ? (typeof TKC_SITE !== 'undefined' ? TKC_SITE.flatX : 32) : Math.max(typeof DT_SITE !== 'undefined' ? DT_SITE.flatX : 32, typeof DS_SITE !== 'undefined' && DS_SITE.flatX ? DS_SITE.flatX : 0))), oz = Math.max(0, z - 77, -197.2 - VUON_DAI - z), dOut = Math.hypot(ox, oz); // 2026-11-27: phía đông phẳng tới x 87 cho sân Tàng Kinh Các (19-tang-kinh-cac.js) // v5: −197,2 = tường sau vườn (−188,2) − 9 m (v4: −109 = tường bao −118 + 9): phẳng (−0,03) khắp vườn và quanh vườn |x| ≤ 57, z ≥ −222,2
     return (Math.sin(x * 0.031) * Math.cos(z * 0.027) * 3.2 + Math.sin(x * 0.012 + 1.3) * 4) * U.smoothstep(25, 120, dOut) - 0.03;
   };
   // =====================================================================
@@ -1956,24 +1956,28 @@ function buildWorld(G) {
   // 2026-11-26 (tháp phù văn ra sân sau; sân chùa rộng bằng vườn sau chùa): tường bên dời từ x ±24 ra x ±36,3 (mặt trong ±36,0, vật cản 36,0…36,6), nối thẳng với tường bên của vườn (19-vuon-sau.js);
   // tường trước z 31 kéo dài tới ±36,3, cổng ±7 giữ nguyên
   const WALL_X = 36.3;
-  { // 2026-11-30: cổng sang vườn Dược Sư (19-duoc-su-vien.js) trên cánh tây của tường trước, đối xứng với cổng vườn Quan Âm: chừa khoảng DS_SITE.gate (x −25,02…−18,98; cột tường x −24,3 rơi vào khoảng hở, cột x −18,3 sát mép cổng nên bỏ)
-    const tg = typeof DS_SITE !== 'undefined' ? DS_SITE.gate : null;
-    if (tg) { wall(-WALL_X, 31, tg.x0, 31, { posts: [-WALL_X, -30.3] }); wall(tg.x1, 31, -7.0, 31, { posts: [-12.3] }); }
-    else wall(-WALL_X, 31, -7.0, 31);
-  }
-  { // 2026-11-30: cổng sang vườn Quan Âm (19-quan-am-vien.js) trên cánh đông của tường trước: chừa khoảng QA_SITE.gate (x 18,98…25,02; hai cột tường x 19 và 25 rơi vào khoảng hở nên bỏ)
-    const sg = typeof QA_SITE !== 'undefined' ? QA_SITE.gate : null, PS = [7, 13, 19, 25, 31, WALL_X];
-    if (sg) { wall(7.0, 31, sg.x0, 31, { posts: PS.filter((x) => x < sg.x0) }); wall(sg.x1, 31, WALL_X, 31, { posts: PS.filter((x) => x > sg.x1) }); }
-    else wall(7.0, 31, WALL_X, 31, { posts: PS });
-  } // phía đông thêm cột góc (36,3; 31); phía tây cột mặc định mỗi 6 m từ đầu mút, đã gồm cột góc
+  // 2026-12-02 (chủ chùa: "Điện Dược Sư di chuyển sang phía bên trái Đại Hùng Bảo Điện, còn Quan Âm Các chuyển sang bên phải…"): vườn Dược Sư và vườn Quan Âm rời
+  // phía ngoài tường trước, sang hai bên chính điện → tường trước liền lại như trước 2026-11-30 (hai khoảng hở x −25,02…−18,98 và 18,98…25,02 đã bỏ);
+  // hai cổng vườn nay nằm trên tường hông, tâm z −79 (DS_SITE.gate bên tây, QA_SITE.gate bên đông), dựng chung với cổng vườn Địa Tạng / Tàng Kinh Các ở khối tường bên dưới
+  wall(-WALL_X, 31, -7.0, 31);
+  wall(7.0, 31, WALL_X, 31, { posts: [7, 13, 19, 25, 31, WALL_X] }); // phía đông thêm cột góc (36,3; 31); phía tây cột mặc định mỗi 6 m từ đầu mút, đã gồm cột góc
   { // tường bên: cột mỗi 6 m từ z −112 tới 26, thêm cột góc z 31; cột góc (±36,3; −118) do đoạn tường z −118 của 19-vuon-sau.js dựng
     const sidePosts = []; for (let z = -112; z < 26.01; z += 6) sidePosts.push(z); sidePosts.push(31);
-    const wg = typeof DT_SITE !== 'undefined' ? DT_SITE.gate : null; // 2026-11-30: cổng sang vườn Địa Tạng (19-dia-tang-vien.js): tường tây chừa khoảng DT_SITE.gate, đối xứng với cổng Tàng Kinh Các bên tường đông
-    if (wg) { wall(-WALL_X, -118, -WALL_X, wg.z0, { posts: sidePosts.filter((z) => z < wg.z0) }); wall(-WALL_X, wg.z1, -WALL_X, 31, { posts: sidePosts.filter((z) => z > wg.z1) }); }
-    else wall(-WALL_X, -118, -WALL_X, 31, { posts: sidePosts });
-    const eg =typeof TKC_SITE !== 'undefined' ? TKC_SITE.gate : null; // cổng sang sân Tàng Kinh Các: tường đông chừa khoảng TKC_SITE.gate. 2026-11-28: z −6,42…−0,38 cho cổng ba gian (19-cong-tkc.js; hai đoạn tường dừng ở hai cột con, cột tường z −4 rơi vào khoảng hở nên bỏ). 2026-11-27: z 9…13, giữa hai cột z 8 và z 14
-    if (eg) { wall(WALL_X, -118, WALL_X, eg.z0, { posts: sidePosts.filter((z) => z < eg.z0) }); wall(WALL_X, eg.z1, WALL_X, 31, { posts: sidePosts.filter((z) => z > eg.z1) }); }
-    else wall(WALL_X, -118, WALL_X, 31, { posts: sidePosts }); // tường sau lùi từ z −84 về −100 (v3), rồi về −118 (v4: sân chính điện sâu 12 m, chính điện sâu 27 m trên nền ba bậc)
+    // mỗi bên tường một danh sách khoảng hở { z0, z1 } (cổng ba gian 19-cong-tkc.js): đoạn tường dừng ở mép khoảng hở, cột tường cách mép dưới 0,3 m thì bỏ (cổng có cột con riêng)
+    const benTuong = (x, hos) => {
+      const ds = hos.filter((h) => h && Number.isFinite(h.z0) && Number.isFinite(h.z1)).sort((a, b) => a.z0 - b.z0);
+      let z = -118;
+      for (const h of ds.concat([{ z0: 31, z1: 31 }])) {
+        const a = z, b = h.z0;
+        if (b - a > 0.05) wall(x, a, x, b, { posts: sidePosts.filter((p) => p > a + 0.3 && p < b - 0.3 || (p === 31 && b === 31)) });
+        z = h.z1;
+      }
+    };
+    // tây: cổng vườn Địa Tạng (2026-11-30, 19-dia-tang-vien.js, DT_SITE.gate) và cổng vườn Dược Sư (2026-12-02, 19-duoc-su-vien.js, DS_SITE.gate z −82,02…−75,98)
+    benTuong(-WALL_X, [typeof DT_SITE !== 'undefined' ? DT_SITE.gate : null, typeof DS_SITE !== 'undefined' ? DS_SITE.gate : null]);
+    // đông: cổng sân Tàng Kinh Các (TKC_SITE.gate; 2026-11-28: z −6,42…−0,38 cho cổng ba gian, cột tường z −4 rơi vào khoảng hở nên bỏ; 2026-11-27: z 9…13)
+    // và cổng vườn Quan Âm (2026-12-02, 19-quan-am-vien.js, QA_SITE.gate z −82,02…−75,98; hai cột tường z −82 và −76 rơi vào khoảng hở nên bỏ)
+    benTuong(WALL_X, [typeof TKC_SITE !== 'undefined' ? TKC_SITE.gate : null, typeof QA_SITE !== 'undefined' ? QA_SITE.gate : null]); // tường sau lùi từ z −84 về −100 (v3), rồi về −118 (v4: sân chính điện sâu 12 m, chính điện sâu 27 m trên nền ba bậc)
     col.box(36.6, 30.7, 37.4, 31.3, 'wall'); col.box(-37.4, 30.7, -36.6, 31.3, 'wall'); // 2026-11-26: chặn khe 0,4 m giữa mặt ngoài tường bên và ranh giới đi lại ±37 ở hai góc trước (như hai hộp chặn của vườn ở z −118)
   }
   // v5 (vườn sau chùa): tường sau chia ba đoạn, chừa hai cổng nách x ±(21,4…23,4) rộng 2,0 m, cột x −18…18 như cũ. 2026-11-26: tường z −118 nay chạy suốt bề ngang sân — hai đoạn ngoài (|x| 24,3…36,6) do 19-vuon-sau.js dựng, hai đoạn ngắn 0,9 m ở đây nối vào cổng nách; không còn tường bên x ±24 nên không còn cột góc ±24
@@ -2435,7 +2439,7 @@ function buildWorld(G) {
     // như 13-scenery.js (lề 12 m), thêm viền vườn (lề 6 m). k tối đa 1,6 (v4: 1,4): núi 24 nằm ngay sau đoạn sông mới, ở k = 1,4 không thoát được dù thu chân còn 60 %. W.farCones: số đo từng nón cho kiểm thử
     const KEEP = []; W.farCones = [];
     {
-      const cp = (W.riverCP = [[205, -160], [150, -140], [100, -136], [84, -170 - VUON_DAI / 2], [64, -204 - VUON_DAI], [34, -218 - VUON_DAI], [0, -220 - VUON_DAI], [-34, -218 - VUON_DAI], [-64, -204 - VUON_DAI], [-77, -170 - VUON_DAI / 2], [-78, -128], /* 2026-11-28: năm điểm sau vườn lùi thêm VUON_DAI, hai điểm chuyển tiếp lùi một nửa */ [-83, -70], [-85, -30], [-85, 8], [-82, 40], /* 2026-11-30: bốn điểm phía tây lùi ra 7…17 m (trước: −76, −68, −74, −70) nhường đất cho vườn Địa Tạng (19-dia-tang-vien.js, tường tây x −71,3) */ [-76, 76], [-92, 110], [-112, 140]]);
+      const cp = (W.riverCP = [[205, -160], [150, -140], [100, -136], [84, -170 - VUON_DAI / 2], [64, -204 - VUON_DAI], [34, -218 - VUON_DAI], [0, -220 - VUON_DAI], [-34, -218 - VUON_DAI], [-64, -204 - VUON_DAI], [-84, -170 - VUON_DAI / 2], [-95, -128], /* 2026-11-28: năm điểm sau vườn lùi thêm VUON_DAI, hai điểm chuyển tiếp lùi một nửa */ [-97, -70], /* 2026-12-02: ba điểm này lùi ra tây (trước: −77, −78, −83) nhường đất cho vườn Dược Sư bên trái chính điện (19-duoc-su-vien.js, tường tây x −79,6) */ [-85, -30], [-85, 8], [-82, 40], /* 2026-11-30: bốn điểm phía tây lùi ra 7…17 m (trước: −76, −68, −74, −70) nhường đất cho vườn Địa Tạng (19-dia-tang-vien.js, tường tây x −71,3) */ [-76, 76], [-92, 110], [-112, 140]]);
       const i0 = cp.findIndex((p) => p[0] === 100 && p[1] === -136), i1 = cp.findIndex((p) => p[0] === -85 && p[1] === -30);
       for (let i = i0; i < i1; i++) for (let k = 0; k < 8; k++) { // Catmull-Rom cùng công thức 13-scenery.js (điểm lân cận lấy từ cả danh sách), 8 điểm mỗi đoạn
         const p0 = cp[Math.max(0, i - 1)], p1 = cp[i], p2 = cp[i + 1], p3 = cp[Math.min(cp.length - 1, i + 2)], u = k / 8, u2 = u * u, u3 = u2 * u;
@@ -2445,8 +2449,8 @@ function buildWorld(G) {
       for (const [x, z] of [[-38.3, -60], [38.3, -60], [-38.3, 0], [38.3, 0], [-38.3, 33], [38.3, 33]]) KEEP.push([x, z, 6]); // 2026-11-26: tường bên ±36,3 → điểm cách tường 2 m (trước ±26, tường ±24); (±38,3; 33) ứng với góc trước (±36,3; 31), góc sau (±36,3; −118) đã nằm trong viền vườn ngay dưới
       if (typeof TKC_SITE !== 'undefined') for (const z of [TKC_SITE.wallZN, (TKC_SITE.wallZN + TKC_SITE.wallZS) / 2, TKC_SITE.wallZS]) KEEP.push([TKC_SITE.wallX, z, 8]); // 2026-11-27: tường đông của sân Tàng Kinh Các
       if (typeof DT_SITE !== 'undefined') for (const z of [DT_SITE.wallZN, (DT_SITE.wallZN + DT_SITE.wallZS) / 2, DT_SITE.wallZS]) KEEP.push([DT_SITE.wallX, z, 8]); // 2026-11-30: tường tây của vườn Địa Tạng
-      if (typeof QA_SITE !== 'undefined') KEEP.push([QA_SITE.wallXE, QA_SITE.wallZS, 8], [QA_SITE.wallXE, 52, 8], [33, QA_SITE.wallZS, 8]); // 2026-11-30: góc đông nam, tường đông, tường nam của vườn Quan Âm
-      if (typeof DS_SITE !== 'undefined') KEEP.push([DS_SITE.wallXW, DS_SITE.wallZS, 8], [DS_SITE.wallXW, 52, 8], [-33, DS_SITE.wallZS, 8]); // 2026-11-30: góc tây nam, tường tây, tường nam của vườn Dược Sư
+      if (typeof QA_SITE !== 'undefined') { const c = QA_SITE.court; KEEP.push([c.x1, c.z0, 8], [c.x1, (c.z0 + c.z1) / 2, 8], [c.x1, c.z1, 8]); } // tường đông của vườn Quan Âm (2026-12-02: vườn sang bên phải chính điện; 2026-11-30: ba góc ngoài tường trước)
+      if (typeof DS_SITE !== 'undefined') { const c = DS_SITE.court; KEEP.push([c.x0, c.z0, 8], [c.x0, (c.z0 + c.z1) / 2, 8], [c.x0, c.z1, 8]); } // tường tây của vườn Dược Sư (2026-12-02: vườn sang bên trái chính điện)
       for (let t = 0; t <= 72; t += 12) KEEP.push([-36 + t, -118, 6], [-36 + t, -188 - VUON_DAI, 6]); // viền vườn: cạnh trước (z −118) và cạnh sau (z −188 − VUON_DAI), mỗi 12 m
       for (let z = -130; z > -188 - VUON_DAI; z -= 12) KEEP.push([-36.6, z, 6], [36.6, z, 6]);        // hai cạnh bên (x ±36,6)
     }
@@ -3962,7 +3966,9 @@ function buildWorld2(G) {
         { x: 26.8, z: -163.5, r: 1.0, h: 4.4 }, { x: 30.4, z: -163.1, r: 0.85, h: 3.6 },
       ],
       bench: { x: 25.5, z: -151.5, yaw: PI / 2, y: 0.42 } },             // ghế đá nhìn về tháp Tổ (dùng cho hoạt động thở)
-    corridors: { inner: 33.1, outer: 36.0, z0: -113, z1: -13, cols: Array.from({ length: 32 }, (_, k) => -13.6 - k * 3.2), // 32 cột: z −13,6 … −112,8; 2026-11-26: hai dãy dời ra ngoài +12,3 m cùng tường bao (cột trong 20,8 → 33,1, tường ngoài 23,7 → 36,0)
+    corridors: { inner: 33.1, outer: 36.0, z0: -65, z1: -13, cols: Array.from({ length: 17 }, (_, k) => -13.6 - k * 3.2), // 17 cột: z −13,6 … −64,8; 2026-11-26: hai dãy dời ra ngoài +12,3 m cùng tường bao (cột trong 20,8 → 33,1, tường ngoài 23,7 → 36,0)
+      // 2026-12-02 chủ chùa: "…Quan Âm Các chuyển sang bên phải Đại Hùng Bảo Điện. Thu ngắn lối đi 2 bên đi" — hai dãy bỏ 15 gian đầu bắc (trước: z0 −113, 32 cột tới −112,8):
+      // nay chỉ chạy dọc sân giữa, dừng ngang mép trước sân chính điện (z −65), để tường hông ngang chính điện trống cho hai cổng vườn mới (tâm z −79: vườn Dược Sư bên tây, vườn Quan Âm bên đông)
       z1E: -22.6 }, // 2026-11-28 chủ chùa: "thu gọn mái hiên đỏ lại sang bên trái" — dãy ĐÔNG bỏ ba gian đầu nam (cột z −13,6 / −16,8 / −20,0): cột đầu z −23,2, mái tới z −22,1, chừa khoảng sân trước cổng Tàng Kinh Các mới (z −3,4). Dãy tây giữ z1 −13. Cột của từng dãy: corridorCols(sx)
     pondBenches: [{ x: -6.5, z: -22.6, yaw: 0, y: 0.42 }, { x: 6.5, z: -22.6, yaw: 0, y: 0.42 }],
   });
@@ -4092,7 +4098,7 @@ function buildWorld2(G) {
       { id: 'quan-am', name: 'Quan Âm Các', rects: [[17.25, 32.45, 7.92, 27.18]] }, // nền toà điện (17-quan-am-cac.js ghi đè bằng SITE.platform). 2026-11-28: dời vào góc đông nam sân trước, tâm (24,85; 17,55), mặt chính quay tây, nền 15,2 × 19,26 m. Trước đó [13.62, 32.88, -8.55, 6.65] (27/11) và [11.4, 21.5, -1, 7.2]
       { id: 'bao-nghiem', name: 'Bảo tháp', rects: [[BN.x - 6, BN.x + 6, BN.z - 6, BN.z + 6]] }, // trong vườn sau chùa từ 2026-11-26 (rect cũ [−20,4…−11,5; −45…−35] theo BN)
       { id: 'vuon-thap', name: 'Vườn tháp', rects: [[23.3, 32.3, -169.5, -135.5]] }, // trong vườn sau chùa từ 2026-11-26
-      { id: 'hanh-lang', name: 'Hành lang', rects: [[-35.9, -32.9, -113, -13], [32.9, 35.9, -113, L.corridorZ1(1)]] }, // 2026-11-26: hành lang dời ra x ±(32,9…35,9); 2026-11-28: dãy đông tới z −22,6
+      { id: 'hanh-lang', name: 'Hành lang', rects: [[-35.9, -32.9, L.corridors.z0, -13], [32.9, 35.9, L.corridors.z0, L.corridorZ1(1)]] }, // 2026-11-26: hành lang dời ra x ±(32,9…35,9); 2026-11-28: dãy đông tới z −22,6; 2026-12-02: hai dãy dừng ở z −65 (trước −113)
     ],
   };
   W.places.push({ label: 'Cầu đá – ao Long Trì', desc: 'Cầu đá vồng qua ao sen sau sân chùa', icon: 'lotus', x: 0, z: -12.2 },
@@ -5199,7 +5205,7 @@ function buildWorld2Geo(G) {
       box(S, sx * (Cq.inner + 1.6), 2.62, zc, 0.16, 0.14, zl, C.woodD);                                           // thanh dọc để treo đèn
       for (const z of cols) box(S, sx * (Cq.inner + 1.5), 2.62, z, 3.1, 0.2, 0.2, C.woodD);                       // xà ngang gác lên tường
       boxMM(S, sx * (Cq.inner + 2.7), 2.0, Cq.z0 - 0.6, sx * (Cq.inner + 3.5), 2.86, z1 + 0.6, K.plaster);                       // dải tường trát nối tường bao lên mép mái
-      addRoof(S, sx * (Cq.inner + 1.45), 2.98, zr, z1 - Cq.z0 + 1.5, 3.9, 1.2, { ry: PI / 2, curl: 0.25, sag: 0.05, seg: 18, metal: M }); // seg 18 (v4, mái dài 101,5 m): dải ngói rộng ≈ 5,6 m như khi mái dài 67,5 m (12 dải) / 83,5 m (15 dải)
+      addRoof(S, sx * (Cq.inner + 1.45), 2.98, zr, z1 - Cq.z0 + 1.5, 3.9, 1.2, { ry: PI / 2, curl: 0.25, sag: 0.05, seg: Math.max(4, Math.round((z1 - Cq.z0 + 1.5) / 5.6)), metal: M }); // dải ngói rộng ≈ 5,6 m như khi mái dài 67,5 m (12 dải) / 83,5 m (15 dải) / 101,5 m (v4, 18 dải); 2026-12-02 hành lang rút ngắn tới z −65: mái 53,5 m dãy tây (10 dải), 43,9 m dãy đông (8 dải)
       cols.forEach((z, k) => { if (k % 2 === 0 && k + 1 < cols.length) hangLanternInto(S, LB, sx * (Cq.inner + 1.6), 2.55, (z + cols[k + 1]) / 2, 0.3, 0.9); }); // đèn lồng mỗi hai gian
     }
     G.roofZones.push([Cq.inner - 0.4, Cq.inner + 3.2, Cq.z0 - 1, (L.corridorZ1 ? L.corridorZ1(1) : Cq.z1) + 0.5], [-(Cq.inner + 3.2), -(Cq.inner - 0.4), Cq.z0 - 1, -12.5]); // trong hành lang máy quay đứng gần như trong điện (có mái)
@@ -7395,8 +7401,8 @@ function buildScenery(G) {
   const TK = typeof TKC_SITE !== 'undefined' ? TKC_SITE.keep : null;
   const DTK = typeof DT_SITE !== 'undefined' ? DT_SITE.keep : null; // 2026-11-30: vườn Địa Tạng phía tây (19-dia-tang-vien.js): chừa y như sân Tàng Kinh Các
   const inK = (K, x, z, r) => !!K && x > K.x0 - r && x < K.x1 + r && z > K.z0 - r && z < K.z1 + r;
-  const QAK = typeof QA_SITE !== 'undefined' ? QA_SITE.keep : null; // 2026-11-30: vườn Quan Âm phía đông nam, ngoài tường trước (19-quan-am-vien.js)
-  const DSK = typeof DS_SITE !== 'undefined' ? DS_SITE.keep : null; // 2026-11-30: vườn Dược Sư phía tây nam, ngoài tường trước (19-duoc-su-vien.js)
+  const QAK = typeof QA_SITE !== 'undefined' ? QA_SITE.keep : null; // vườn Quan Âm (19-quan-am-vien.js): 2026-11-30 phía đông nam ngoài tường trước; 2026-12-02 sang bên phải chính điện, ngoài tường đông
+  const DSK = typeof DS_SITE !== 'undefined' ? DS_SITE.keep : null; // vườn Dược Sư (19-duoc-su-vien.js): 2026-11-30 phía tây nam ngoài tường trước; 2026-12-02 sang bên trái chính điện, ngoài tường tây
   const inTK = (x, z, r = 0) => inK(TK, x, z, r) || inK(DTK, x, z, r) || inK(QAK, x, z, r) || inK(DSK, x, z, r);
   function canPlace(x, z, r) {
     if (col.hit(x, z, r)) return false;
@@ -7587,7 +7593,7 @@ function buildScenery(G) {
   const EXC = [], BOATS = [];    // vùng cấm dựng ruộng: hình tròn {x,z,r}
   for (const K of [TK, DTK, QAK, DSK]) if (K) for (let x = K.x0 + 6; x < K.x1 + 6; x += 12) for (let z = K.z0 + 6; z < K.z1 + 6; z += 12) EXC.push({ x: Math.min(x, K.x1 - 6), z: Math.min(z, K.z1 - 6), r: 9 }); // (2026-11-30: thêm vườn Địa Tạng phía tây) // 2026-11-27: sân Tàng Kinh Các nằm ngoài tầm canPlace của ruộng xa nên phủ bằng các hình tròn
   safe('sông', () => {
-    const CP = W.riverCP || [[205, -160], [150, -140], [100, -136], [84, -170 - VUON_DAI / 2], [64, -204 - VUON_DAI], [34, -218 - VUON_DAI], [0, -220 - VUON_DAI], [-34, -218 - VUON_DAI], [-64, -204 - VUON_DAI], [-77, -170 - VUON_DAI / 2], [-78, -128], [-83, -70], [-85, -30], [-85, 8], [-82, 40], [-76, 76], [-92, 110], [-112, 140]]; // danh sách điểm điều khiển nằm ở 05-world.js (cùng nguồn với núi xa); v5: đoạn giữa vòng ra sau vườn sau chùa. Bản sao sau || chỉ để dự phòng nếu khối núi xa của 05 chưa chạy (hai danh sách phải giống hệt nhau)
+    const CP = W.riverCP || [[205, -160], [150, -140], [100, -136], [84, -170 - VUON_DAI / 2], [64, -204 - VUON_DAI], [34, -218 - VUON_DAI], [0, -220 - VUON_DAI], [-34, -218 - VUON_DAI], [-64, -204 - VUON_DAI], [-84, -170 - VUON_DAI / 2], [-95, -128], [-97, -70], [-85, -30], [-85, 8], [-82, 40], [-76, 76], [-92, 110], [-112, 140]]; // danh sách điểm điều khiển nằm ở 05-world.js (cùng nguồn với núi xa); v5: đoạn giữa vòng ra sau vườn sau chùa. Bản sao sau || chỉ để dự phòng nếu khối núi xa của 05 chưa chạy (hai danh sách phải giống hệt nhau)
     const dense = [];
     for (let i = 0; i < CP.length - 1; i++) {
       const p0 = CP[Math.max(0, i - 1)], p1 = CP[i], p2 = CP[i + 1], p3 = CP[Math.min(CP.length - 1, i + 2)];
@@ -7681,8 +7687,8 @@ function buildScenery(G) {
   //  ĐƯỜNG LÀNG, XÓM LÀNG
   // =====================================================================
   const ROADS = [
-    { w: 2.6, pts: [[-106, 24], [-93, 25], [-77, 26], [-68, 36], /* 2026-11-30: bốn điểm đầu dời theo sông và cầu (sông lùi ra x ≈ −84 nhường đất cho vườn Địa Tạng); trước: (−96; 24), (−84; 25), (−72; 26), (−60; 34) */ [-66, 54], [-64, 77], [-48, 89], [-14, 92], /* cùng ngày: bốn điểm này vòng ra ngoài vườn Dược Sư (tường tây x −60,3 từ khi dựng Tháp Dược Sư, tường nam z 74,3); trước: (−52; 52), (−42; 70), (−26; 84), (−12; 91) */ [-2, 94]] },
-    { w: 2.6, pts: [[60, 48], [59, 62], [56, 76], [40, 88], [14, 93], [2, 96]] }, // 2026-11-30: ba điểm giữa lùi ra đông / nam nhường đất cho vườn Quan Âm (tường đông x 52,3, tường nam z 74,3); trước: (54; 62), (44; 76), (30; 87)
+    { w: 2.6, pts: [[-106, 24], [-93, 25], [-77, 26], [-68, 36], /* 2026-11-30: bốn điểm đầu dời theo sông và cầu (sông lùi ra x ≈ −84 nhường đất cho vườn Địa Tạng); trước: (−96; 24), (−84; 25), (−72; 26), (−60; 34) */ [-52, 52], [-42, 70], [-26, 84], [-12, 91], /* 2026-12-02: vườn Dược Sư sang bên trái chính điện nên bốn điểm này về lại chỗ cũ (từ 2026-11-30 chúng vòng ra ngoài vườn: (−66; 54), (−64; 77), (−48; 89), (−14; 92)) */ [-2, 94]] },
+    { w: 2.6, pts: [[60, 48], [54, 62], [44, 76], [30, 87], [14, 93], [2, 96]] }, // 2026-12-02: vườn Quan Âm sang bên phải chính điện nên ba điểm giữa về lại chỗ cũ (từ 2026-11-30 chúng lùi ra đông / nam: (59; 62), (56; 76), (40; 88))
   ];
   const roadDist = (x, z, roads) => { let m = 1e9; for (const r of roads) for (let i = 0; i < r.pts.length - 1; i++) m = Math.min(m, Math.sqrt(segD2(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1])) - r.w / 2); return m; };
   function laneStrip(R, pts, w, hex, lift) {
@@ -7700,7 +7706,7 @@ function buildScenery(G) {
   const VILL = [
     { x: 86, z: 56, r: 25, n: 11, dinh: { x: 63, z: 44, s: 1.0 } },
     { x: -118, z: 24, r: 24, n: 9, gate: { x: -104, z: 24.4, yaw: PI / 2 } }, // 2026-11-30: xóm tây lùi 10 m theo sông (trước: tâm x −108, cổng làng x −94)
-    { x: 70, z: -86, r: 20, n: 7, dinh: { x: 52, z: -78, s: 0.85 } },
+    { x: 108, z: -88, r: 20, n: 7, dinh: { x: 92, z: -80, s: 0.85 } }, // 2026-12-02: xóm đông lùi ra 38 m (trước: tâm (70; −86), đình (52; −78)) nhường đất cho vườn Quan Âm bên phải chính điện (tường đông x 79,6)
   ];
   safe('xóm làng', () => {
     for (const v of VILL) {
@@ -9455,7 +9461,8 @@ function buildDiaTangDien(G, A, O) {
   // 2026-11-30 (lần ba), chủ chùa: "Mở 1 khu đất rộng cho Địa Tạng Vương Bồ Tát…" → lầu ra đứng giữa vườn Địa Tạng ngoài tường TÂY (19-dia-tang-vien.js, DT_SITE):
   // tâm (−56; −3,4), mặt chính vẫn quay về ĐÔNG, thẳng trục cổng vườn. Đĩa nền thế giới x −65,63…−46,37, z −13,03…6,23. Không có DT_SITE thì đứng ở góc tây nam như lần hai.
   const DS = O.site || (typeof DT_SITE !== 'undefined' ? DT_SITE : null); // O.site: chỗ đặt do 17-dien-phu.js chỉ định (từ khi hai toà đổi chỗ: DS_SITE.lau)
-  const OX = DS ? DS.ox : -25.4, OZ = DS ? DS.oz : 20.1, YAW = PI / 2, FY = 1.365, RD = 9.63, CAO = 15;
+  // 2026-12-02: vườn Dược Sư dời sang bên trái chính điện (19-duoc-su-vien.js) → lầu đứng ở (−58,3; −101,6), mặt chính quay về NAM: chỗ đặt mang theo yaw (không ghi thì π/2 = quay về đông như trước)
+  const OX = DS ? DS.ox : -25.4, OZ = DS ? DS.oz : 20.1, YAW = DS && Number.isFinite(DS.yaw) ? DS.yaw : PI / 2, FY = 1.365, RD = 9.63, CAO = 15;
   const fr = A.frame(OX, OZ, YAW);
   const wx = (x, z) => fr.X(x, z), wz = (x, z) => fr.Z(x, z);   // điểm cục bộ → thế giới
   const wbox = (x0, z0, x1, z1) => { // hộp cục bộ → hộp thế giới [x0, x1, z0, z1]
@@ -10176,7 +10183,7 @@ function buildDienPhu(G) {
   const coDS = DST || !!(O_LAU && O_LAU.id === 'duoc-su');                                             // Dược Sư đã có toà theo mô hình: không dựng toà bằng mã nữa
   const specs = coDS ? [] : [
     Object.assign({ id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', name: 'ĐIỆN DƯỢC SƯ', deity: drugBuddha },
-      DSH ? { x0: DSH.x0, x1: DSH.x1, z0: DSH.z0, z1: DSH.z1, face: 'E', floorH: 0.6, tiers: 2, scale: 0.8, haloY: 2.3, extra: [] }
+      DSH ? { x0: DSH.x0, x1: DSH.x1, z0: DSH.z0, z1: DSH.z1, face: DSH.face || 'E', floorH: 0.6, tiers: 2, scale: 0.8, haloY: 2.3, extra: [] } // 2026-12-02: vườn dời sang bên trái chính điện, DS_SITE.hall.face = 'S'
         : { x0: 11.5, x1: 19.5, z0: -26, z1: -18, face: 'S', floorH: 0.45, tiers: 1, scale: 0.62, haloY: 1.8, extra: [[16.8, -27.4, 'dsBack']] }),
     // Điện Địa Tạng (2026-11-30): toà điện nhỏ 8 × 8 m ở x −19,5…−11,5, z −26…−18 đã bỏ; lầu bát giác mới do buildDiaTangDien (17-dia-tang-dien.js) dựng, gọi dưới chỗ `const built`
     // Quan Âm Các (2026-11-27): toà điện nhỏ 9 × 8,2 m ở x 12,5…21,5, z −1…7,2 đã bỏ; toà mới do buildQuanAmCac (17-quan-am-cac.js) dựng, gọi ngay dưới chỗ `const built`
@@ -10792,6 +10799,8 @@ function buildQuanAmCac(G, A) {
   // 2026-11-30, chủ chùa (sau khi mở vườn Địa Tạng): "làm tương tự với Quan Âm Các" → toà điện rời góc đông nam sân trước, ra đứng trong VƯỜN QUAN ÂM mới mở
   // ngoài tường trước (19-quan-am-vien.js, QA_SITE): tâm (40,3; 53), mặt chính vẫn quay về TÂY, nhìn ra hồ sen. Nền thế giới x 32,7…47,9, z 43,37…62,63.
   // Không có QA_SITE thì đứng ở góc đông nam như cũ.
+  // 2026-12-02, chủ chùa: "…Quan Âm Các chuyển sang bên phải Đại Hùng Bảo Điện": cả vườn sang bên phải chính điện, ngoài tường đông sân chùa (19-quan-am-vien.js) →
+  // tâm (58,3; −97,3), yaw 0: mặt chính quay về NAM như chính điện, nhìn ra hồ Cam Lồ. Nền thế giới x 48,67…67,93, z −104,9…−89,7. QA_SITE.ox / oz / yaw là toạ độ thế giới.
   const QS = typeof QA_SITE !== 'undefined' ? QA_SITE : null;
   const OX = QS ? QS.ox : 24.85, OZ = QS ? QS.oz : 17.55, YAW = QS ? QS.yaw : -Math.PI / 2, FY = 1.0;   // gốc mô hình; sàn điện cao 1 m
   const PX = 9.63, PZ = 7.6, RX = 9.42, RZ = 7.42, SX = 11.46, SZ = 9.46, SW = 1.2;
@@ -14554,6 +14563,78 @@ function buildDiaTangVien(G) {
   });
 }
 
+// ----- 19-doi-cho-vuon.js -----
+// =====================================================================
+//  DỜI NGUYÊN KHỐI MỘT KHU VƯỜN (2026-12-02)
+//  Chủ chùa: "Điện Dược Sư di chuyển sang phía bên trái Đại Hùng Bảo Điện, còn Quan Âm Các chuyển sang bên phải Đại Hùng Bảo Điện. Thu ngắn lối đi 2 bên đi".
+//  Vườn Quan Âm (19-quan-am-vien.js) và vườn Dược Sư (19-duoc-su-vien.js) vẫn được VẼ bằng đúng những con số cũ, ở chỗ cũ ngoài tường trước, cổng trên
+//  tường trước (gọi là "hệ vẽ": QA_SITE.ve / DS_SITE.ve). Vẽ xong, vuonDoi xoay cả khu 90° quanh tâm cổng và dời tới chỗ mới: cổng nằm trên tường hông
+//  sân chùa, ngang chính điện. Cùng ý với G.frame (00-core.js): ghi mốc trước khi dựng, dời mọi thứ thêm vào sau mốc, mỗi thứ một lần.
+//  Xoay bội số 90° nên hộp vật cản vẫn thẳng trục (chỉ đổi hai góc), elip đổi hai bán trục.
+//  - vuonMoc(G) → mốc (độ dài các danh sách + hàm độ cao lúc ấy).
+//  - vuonDoi(G, moc, D), D = { px, pz: tâm cổng trong hệ vẽ; gx, gz: tâm cổng ở thế giới; q: +1 xoay +90° (vườn bên đông), −1 xoay −90° (vườn bên tây);
+//                              bbox: { x0, x1, z0, z1 } vùng thế giới của vườn (cho hàm độ cao) }
+//    → { P(x, z) → [X, Z] (hệ vẽ → thế giới), L(X, Z) → [x, z] (ngược lại), hop(x0, z0, x1, z1) → [X0, X1, Z0, Z1], th (góc xoay) }.
+//    Dời: vật cản, khối chắn máy quay, vật thêm vào cảnh (vị trí + hướng), nút dẫn đường, nơi chốn (W.places), điểm hoạt động (G.poi, tính lại độ cao),
+//    quầng sáng, đom đóm, cánh hoa, khói, chỗ ngồi, chỗ đứng cây / đèn đá cho mô hình thay vào (G.cayDat / G.denDat), vùng cấm trang trí, vùng mái,
+//    nguồn ánh đèn đêm mới (19-den-dem.js). Lớp độ cao do vườn thêm vào (mặt đảo, phiến đá) được đọc qua L() rồi cộng lên nền ở chỗ mới.
+//  KHÔNG dời được: hàm móc khác (ranh giới đi lại col.resolve / x0At / x1At, hàm inside / surfaceAt của vườn) và vật tải về sau (mô hình cổng):
+//  vườn tự viết những thứ ấy theo toạ độ thế giới, cổng dựng SAU khi dời.
+// =====================================================================
+function vuonMoc(G) {
+  const W = G.world || {};
+  const n = (a) => (a ? a.length : 0);
+  return {
+    col: G.collide.list.length, blk: G.cam.blockers.length, kids: G.scene.children.length, nav: G.nav.nodes.length, poi: G.poi ? G.poi.list.length : 0,
+    places: n(W.places), glow: n(W.glows), petal: n(W.petalSources), smoke: n(W.smokeSpots), seats: n(W.seats), ff: n(W.fireflyAreas),
+    cay: n(G.cayDat), den: n(G.denDat), ban: n(G.decorBans), roof: n(G.roofZones),
+    nguon: Object.keys((G.denDem && G.denDem.nguonDa) || {}), h: G.heightAt,
+  };
+}
+function vuonDoi(G, m, D) {
+  const { THREE } = G, W = G.world || {}, q = D.q > 0 ? 1 : -1, th = q * Math.PI / 2;
+  const P = (x, z) => [D.gx + q * (z - D.pz), D.gz - q * (x - D.px)];   // = xoay rotation.y = th quanh tâm cổng rồi dời (cùng quy ước với three và A.frame)
+  const L = (X, Z) => [D.px - q * (Z - D.gz), D.pz + q * (X - D.gx)];
+  const hop = (x0, z0, x1, z1) => { const a = P(x0, z0), b = P(x1, z1); return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])]; };
+  const xz = (o) => { const p = P(o.x, o.z); o.x = p[0]; o.z = p[1]; };
+  const sau = (a, i0) => (a ? a.slice(i0) : []);
+  // vật cản, khối chắn máy quay
+  for (const c of sau(G.collide.list, m.col)) {
+    if (c.t === 1) { const b = hop(c.x0, c.z0, c.x1, c.z1); c.x0 = b[0]; c.x1 = b[1]; c.z0 = b[2]; c.z1 = b[3]; }
+    else { xz(c); if (c.t === 2) { const t = c.rx; c.rx = c.rz; c.rz = t; } }
+  }
+  for (const b of sau(G.cam.blockers, m.blk)) { const h = hop(b.min.x, b.min.z, b.max.x, b.max.z); b.min.x = h[0]; b.max.x = h[1]; b.min.z = h[2]; b.max.z = h[3]; }
+  // vật thêm vào cảnh: lưới gộp (đỉnh ở toạ độ hệ vẽ, gốc ở 0), biển chữ, mặt nước… — dời vị trí, xoay thêm th
+  const qR = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), th);
+  for (const o of sau(G.scene.children, m.kids)) {
+    const p = P(o.position.x, o.position.z); o.position.x = p[0]; o.position.z = p[1];
+    o.quaternion.premultiply(qR); o.updateMatrix(); o.matrixWorldNeedsUpdate = true;
+  }
+  // danh sách điểm
+  for (const n of sau(G.nav.nodes, m.nav)) xz(n);
+  G.nav.built = false;
+  for (const [a, i0] of [[W.places, m.places], [W.glows, m.glow], [W.petalSources, m.petal], [W.fireflyAreas, m.ff], [G.cayDat, m.cay], [G.denDat, m.den]]) for (const o of sau(a, i0)) xz(o);
+  for (const s of sau(W.seats, m.seats)) { xz(s); if (Number.isFinite(s.yaw)) s.yaw += th; }
+  for (const s of sau(W.smokeSpots, m.smoke)) { const p = P(s[0], s[2]); s[0] = p[0]; s[2] = p[1]; }
+  for (const a of [sau(G.decorBans, m.ban), sau(G.roofZones, m.roof)]) for (const r of a) { const h = hop(r[0], r[2], r[1], r[3]); r[0] = h[0]; r[1] = h[1]; r[2] = h[2]; r[3] = h[3]; }
+  // nguồn ánh đèn đêm vườn mới tạo (đoạn đèn ở toạ độ thế giới trong vật liệu: dời theo)
+  const ND = (G.denDem && G.denDem.nguonDa) || {};
+  for (const k of Object.keys(ND)) if (m.nguon.indexOf(k) < 0) for (const v of ND[k].uni.ddA.value.concat(ND[k].uni.ddB.value)) { const p = P(v.x, v.z); v.x = p[0]; v.z = p[1]; }
+  // độ cao: phần vườn thêm vào (so với nền lúc đánh mốc) đọc ở hệ vẽ rồi cộng lên nền ở chỗ mới
+  const h0 = m.h, hV = G.heightAt, bb = D.bbox;
+  if (hV !== h0 && bb) {
+    G.heightAt = (X, Z) => {
+      const b = h0(X, Z);
+      if (X < bb.x0 || X > bb.x1 || Z < bb.z0 || Z > bb.z1) return b;
+      const l = L(X, Z), d = hV(l[0], l[1]) - h0(l[0], l[1]);
+      return d > 1e-4 ? b + d : b;
+    };
+  }
+  // điểm hoạt động: dời rồi tính lại độ cao (vòng sáng dưới chân đọc p.y)
+  if (G.poi) for (const p of sau(G.poi.list, m.poi)) { xz(p); p.y = G.heightAt(p.x, p.z); }
+  return { P, L, hop, th };
+}
+
 // ----- 19-duoc-su-vien.js -----
 // =====================================================================
 //  VƯỜN DƯỢC SƯ — KHU ĐẤT MỚI NGOÀI CÁNH TÂY TƯỜNG TRƯỚC (2026-11-30)
@@ -14581,21 +14662,42 @@ function buildDiaTangVien(G) {
 // (17-duoc-su-thap.js, DS_SITE.thap). Chân tháp rộng 25,5 m nên vườn nới về tây 8 m (tường tây x −52,3 → −60,3); đường làng và con diều phía tây lùi theo (13-scenery.js).
 // 2026-11-30 (tối), chủ chùa: "Đổi điện địa tạng và điện dược sư cho nhau" → hai toà đổi chỗ: vườn này nay có LẦU BÁT GIÁC (17-dia-tang-dien.js) làm điện Dược Sư,
 // bảo tháp sang vườn Địa Tạng. `toa` nói toà nào đứng ở đây ('lau' | 'thap'), 17-dien-phu.js đọc; chỗ đặt ở `lau` / `thap`. Tường tây giữ ở x −60,3.
+// 2026-12-02, chủ chùa: "Điện Dược Sư di chuyển sang phía bên trái Đại Hùng Bảo Điện, còn Quan Âm Các chuyển sang bên phải Đại Hùng Bảo Điện. Thu ngắn lối đi 2 bên đi".
+// → Cả vườn (tường, trang trí, điện Dược Sư) sang BÊN TRÁI CHÍNH ĐIỆN: ngoài tường TÂY của sân chùa, ngang chính điện. Mọi con số bên dưới vẫn là "HỆ VẼ" (chỗ cũ
+// ngoài cánh tây tường trước, DS_SITE.ve); vẽ xong, 19-doi-cho-vuon.js xoay cả vườn −90° quanh tâm cổng (−22; 31) và dời tới (−36,3; −79). Ra thế giới:
+// cổng trên tường tây sân chùa, mặt chính quay về ĐÔNG (vào sân bên của chính điện); trục cổng → sân đài đèn → bia → vườn thuốc chạy từ đông sang tây;
+// lầu bát giác (điện Dược Sư) đứng phía BẮC sân đài đèn, mặt chính quay về NAM như chính điện. Lòng vườn thế giới x −79,3…−36,6, z −117,0…−71,2.
+// Sông phía tây lùi ra (05-world.js W.riverCP), địa hình phẳng tới x −84 (flatX). Hai dãy hành lang đỏ rút ngắn, dừng ở z −65 (08-world2.js).
+// Hướng nói trong các lời chú thích bên dưới (bắc, nam, đông, tây) là hướng trong hệ vẽ; ra thế giới: bắc → đông, tây → bắc, nam → tây, đông → nam.
+// Ngoài file này chỉ đọc phần thế giới của DS_SITE (05-world, 13-scenery, 17-dien-phu, 17-dia-tang-dien, 17-duoc-su-thap, 26-ban-do).
 const DS_SITE = {
-  toa: 'lau', lau: { ox: -44.6, oz: 53.0 },               // tâm lầu bát giác (đĩa nền bán kính 9,63; mặt chính quay về đông, bậc chính nhìn ra đài đèn)
-  thap: { ox: -44.6, oz: 53.0 },                          // trục bảo tháp chín tầng nếu đổi lại (17-duoc-su-thap.js): chân bậc đông ở x −31,85, chân bậc tây ở x −57,35
-  hall: { x0: -46.5, x1: -37.0, z0: 47.25, z1: 58.75 },   // toà điện dựng bằng mã (chỉ dùng khi không có 17-duoc-su-thap.js): sâu 9,5 m (x), rộng 11,5 m (z); mặt chính ở mép x1, quay về đông
-  court: { x0: -60.0, x1: -14.2, z0: 31.3, z1: 74.0 },    // lòng vườn (45,8 × 42,7 m)
-  wallXW: -60.3, wallXE: -13.9, wallZS: 74.3,             // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 và đoạn nối x −60,3…−36,6
-  gate: { x0: -25.02, x1: -18.98 },                       // khoảng trống trên tường trước = bề ngang nền đá của cổng ba gian (tâm x −22)
-  keep: { x0: -62.6, x1: -13.4, z0: 29.0, z1: 76.6 },     // vùng cảnh vật ngoài tường phải chừa (mép đông chỉ chừa 0,5 m, như vườn Quan Âm)
+  // ---- thế giới ----
+  toa: 'lau', lau: { ox: -58.3, oz: -101.6, yaw: 0 },     // tâm lầu bát giác (đĩa nền bán kính 9,63); yaw 0: mặt chính quay về nam, bậc chính nhìn ra đài đèn
+  thap: { ox: -58.3, oz: -101.6 },                        // trục bảo tháp chín tầng nếu đổi lại (17-duoc-su-thap.js; tháp không xoay: lối chính vẫn quay về đông)
+  hall: { x0: -64.05, x1: -52.55, z0: -103.5, z1: -94.0, face: 'S' }, // toà điện dựng bằng mã (chỉ dùng khi không có mô hình): rộng 11,5 m (x), sâu 9,5 m (z), mặt chính ở mép z1, quay về nam
+  court: { x0: -79.3, x1: -36.6, z0: -117.0, z1: -71.2 }, // lòng vườn
+  gate: { z0: -82.02, z1: -75.98 },                       // khoảng trống trên tường tây sân chùa (x −36,3) = bề ngang nền đá cổng ba gian, tâm z −79 (05-world.js chừa)
+  keep: { x0: -81.9, x1: -36.0, z0: -119.6, z1: -68.6 },  // vùng cảnh vật ngoài tường phải chừa (2,3 m quanh ba bức tường vườn)
+  flatX: 59,                                              // địa hình phẳng tới x = −(flatX + 25) = −84 (05-world.js G.terrainY lấy số lớn hơn giữa vườn này và vườn Địa Tạng)
+  daiDen: { x: -58.3, z: -79.0 },                         // tâm sân đài đèn bảy tầng
+  nhan: [-58, -66.5],                                     // chỗ in tên vườn trên bảng lớn (26-ban-do.js), ngay ngoài tường nam của vườn
+  doi: { px: -22, pz: 31, gx: -36.3, gz: -79, q: -1 },    // hệ vẽ → thế giới: tâm cổng (−22; 31) tới (−36,3; −79), xoay −90°
+  // ---- hệ vẽ (chỗ cũ, 2026-11-30): chỉ file này dùng ----
+  ve: {
+    lau: { ox: -44.6, oz: 53.0 },                         // tâm lầu bát giác (mặt chính quay về đông, bậc chính nhìn ra đài đèn)
+    thap: { ox: -44.6, oz: 53.0 },                        // trục bảo tháp chín tầng nếu đổi lại: chân bậc đông ở x −31,85, chân bậc tây ở x −57,35
+    hall: { x0: -46.5, x1: -37.0, z0: 47.25, z1: 58.75 }, // toà điện dựng bằng mã: sâu 9,5 m (x), rộng 11,5 m (z); mặt chính ở mép x1, quay về đông
+    court: { x0: -60.0, x1: -14.2, z0: 31.3, z1: 74.0 },  // lòng vườn (45,8 × 42,7 m)
+    wallXW: -60.3, wallXE: -13.9, wallZS: 74.3,           // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 (ở thế giới: tường tây sân chùa)
+    gate: { x0: -25.02, x1: -18.98 },                     // khoảng trống trên tường trước = bề ngang nền đá của cổng ba gian (tâm x −22)
+  },
 };
 function buildDuocSuVien(G) {
   const { THREE, util: U, scene } = G;
   const GB = G.build, W = G.world, col = G.collide;
   if (!GB || !W || !G.mats || !G.nav) return;
   const { C, BOX, box, boxMM, cyl, addRoof, addSign, glow } = GB;
-  const PI = Math.PI, TAU = PI * 2, T = DS_SITE, CT = T.court, HL = T.hall;
+  const PI = Math.PI, TAU = PI * 2, T = Object.assign({ toa: DS_SITE.toa }, DS_SITE.ve), CT = T.court, HL = T.hall; // T: hệ vẽ (xem đầu file); toa lấy ở phần thế giới
   const GX = (T.gate.x0 + T.gate.x1) / 2, GZ = 31;          // tâm cổng
   const HX = GX, HZ = (HL.z0 + HL.z1) / 2, RL = 7.3;         // sân tròn: tâm (trên trục cổng và trục điện), bán kính
   const BZ = 62.9;                                           // z của bia
@@ -14606,13 +14708,14 @@ function buildDuocSuVien(G) {
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[vườn Dược Sư]', name, e); if (G.errors) G.errors.push('Vườn Dược Sư/' + name + ': ' + (e && e.message)); } };
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const LAT = { rect: [], ring: [] };
-  const V = (W.duocSuVien = { site: T, inside, surfaceAt: null, lat: LAT });
+  const V = (W.duocSuVien = { site: DS_SITE, inside, surfaceAt: null, lat: LAT }); // inside / surfaceAt đổi sang toạ độ thế giới ở khối "dời chỗ" cuối hàm; lat ở hệ vẽ
   let latMat = null; // vật liệu của lưới lối lát: gắn ánh đèn đêm (khối "đèn vườn" bên dưới)
   const BIA = { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' };
+  const MOC = typeof vuonMoc === 'function' && typeof vuonDoi === 'function' ? vuonMoc(G) : null; // 2026-12-02: mốc trước khi vẽ (19-doi-cho-vuon.js)
 
-  // ---------- Ranh giới đi lại: trong dải z của vườn được đi quá x −37 tới tường tây của vườn ----------
+  // ---------- Ranh giới đi lại (thế giới, 2026-12-02): trong dải z của vườn được đi quá x −37 tới tường tây của vườn (x −79,6) ----------
   safe('ranh giới', () => {
-    const baseResolve = col.resolve, X0 = T.wallXW - 0.7, prev = col.x0At, inZ = (z) => z > GZ && z < T.wallZS + 0.3;
+    const KC = MOC ? DS_SITE.court : CT, baseResolve = col.resolve, X0 = MOC ? KC.x0 - 1.0 : T.wallXW - 0.7, prev = col.x0At, inZ = MOC ? (z) => z > KC.z0 - 0.6 && z < KC.z1 + 0.6 : (z) => z > GZ && z < T.wallZS + 0.3;
     col.x0At = (z) => { const v = prev ? prev(z) : col.bounds.x0; return inZ(z) ? Math.min(v, X0) : v; }; // 22-di-chua-chung.js kẹp vị trí người chơi khác
     col.resolve = function (p, r) {
       if (p.x < -35.5 && inZ(p.z)) {
@@ -14635,7 +14738,7 @@ function buildDuocSuVien(G) {
     if (TH) { // quanh chân tháp: bảy nút trên sân lát (bán kính 14,7; phía đông là nút SanTay của sân đài đèn), nối với chân bốn bậc của tháp
       for (let k = 1; k < 8; k++) { const a = (k / 8) * TAU, r = TR0 + (k === 4 ? 0.1 : 0.3); N(TH.ox + Math.cos(a) * r, TH.oz + Math.sin(a) * r, 'Thap' + k); }
     } else { N(HL.x0 - 3.0, HZ, 'SauDien'); N(-42.0, HL.z0 - 2.2, 'HoiBac'); N(-42.0, HL.z1 + 2.2, 'HoiNam'); N(HL.x1 + 1.6, HL.z0 - 2.2, 'GocDB'); N(HL.x1 + 1.6, HL.z1 + 2.2, 'GocDN'); }
-    W.places.push({ label: 'Vườn Dược Sư', desc: 'Khu vườn phía tây nam quanh ' + (LA_THAP ? 'Tháp' : 'điện') + ' Dược Sư, qua cổng ba gian trên cánh tây của tường trước', icon: 'gate', x: GX, z: 34.4 },
+    W.places.push({ label: 'Vườn Dược Sư', desc: 'Khu vườn bên trái chính điện quanh ' + (LA_THAP ? 'Tháp' : 'điện') + ' Dược Sư, qua cổng ba gian trên tường tây của sân chùa', icon: 'gate', x: GX, z: 34.4 },
       { label: 'Đài đèn Dược Sư', desc: 'Cây đèn bảy tầng, bốn mươi chín ngọn, giữa mười hai trụ đèn lưu ly', icon: 'lantern', x: HX, z: HZ - 4.4 },
       { label: 'Bia Tiêu tai Diên thọ', desc: 'Câu niệm danh hiệu Đức Phật Dược Sư', icon: 'lotus', x: GX, z: 61.0 },
       { label: 'Vườn thuốc nam', desc: 'Giếng Lưu Ly và câu “Nam dược trị Nam nhân” của Thiền sư Tuệ Tĩnh', icon: 'lotus', x: GX - 0.2, z: 68.0 });
@@ -14661,11 +14764,14 @@ function buildDuocSuVien(G) {
     wall(T.wallXE, GZ + 0.3, T.wallXE, T.wallZS, 'cuoi');         // tường đông: từ mặt ngoài tường trước xuống nam (sau dãy hàng hương hoa); cột cuối nhường cột góc
     wall(T.wallXW, T.wallZS, T.wallXE, T.wallZS);                 // tường nam (cột đầu = cột góc tây nam)
     wall(T.wallXW, GZ, T.wallXW, T.wallZS, 'cuoi');               // tường tây (cột đầu = cột góc tây bắc)
-    wall(T.wallXW, GZ, -36.6, GZ, 'hai');                         // đoạn nối tường bắc, tới góc tây nam của sân chùa
+    if (!MOC) wall(T.wallXW, GZ, -36.6, GZ, 'hai');               // đoạn nối tường bắc, tới góc tây nam của sân chùa (2026-12-02: sau khi dời, đoạn này nằm đúng trên tường tây sân chùa — 05-world.js đã có, không dựng)
     box(S, T.wallXE, 1.0, T.wallZS, 0.62, 2.0, 0.62, C.ochreD); box(S, T.wallXE, 2.08, T.wallZS, 0.78, 0.16, 0.78, C.ridge); // cột góc đông nam
   });
-  safe('cổng', () => { // cùng mô hình, cùng màu gỗ cổ với cổng Tàng Kinh Các; mặt chính quay về bắc; vế trên ở tấm trái (đứng trong sân trước nhìn ra), kết vần trắc
-    if (typeof buildCongTKC === 'function') buildCongTKC(G, T, { phu: true, key: 'congDuocSu', ma: 'cong-duoc-su', ten: 'cổng vườn Dược Sư', gx: GX, gz: GZ, yaw: PI, bien: 'VƯỜN DƯỢC SƯ', tre: 5.0, lech: 113.3,
+  // cổng: cùng mô hình, cùng màu gỗ cổ với cổng Tàng Kinh Các; vế trên ở tấm trái (đứng trong sân chùa nhìn ra), kết vần trắc.
+  // 2026-12-02: dựng SAU khi dời vườn (mô hình cổng tải về sau, không qua bước dời được), thẳng toạ độ thế giới: tâm (−36,3; −79) trên tường tây sân chùa, mặt chính quay về ĐÔNG
+  const dungCong = () => safe('cổng', () => {
+    const D = DS_SITE.doi;
+    if (typeof buildCongTKC === 'function') buildCongTKC(G, MOC ? DS_SITE : T, { phu: true, key: 'congDuocSu', ma: 'cong-duoc-su', ten: 'cổng vườn Dược Sư', gx: MOC ? D.gx : GX, gz: MOC ? D.gz : GZ, yaw: MOC ? PI / 2 : PI, bien: 'VƯỜN DƯỢC SƯ', tre: 5.0, lech: 113.3,
       cauDoi: [['Lưu', 'Ly', 'Soi', 'Sáng', 'Thân', 'Tâm', 'Bệnh'], ['Diệu', 'Dược', 'Chữa', 'Lành', 'Khổ', 'Não', 'Đời']] });
   });
 
@@ -14935,7 +15041,8 @@ function buildDuocSuVien(G) {
     G.poi.add({ id: 'dsv-bia', label: 'Đọc bia Tiêu tai Diên thọ', icon: 'lotus', x: GX, z: 61.0, r: 2.0, desc: 'Câu niệm danh hiệu Đức Phật Dược Sư',
       onAction: () => bang('Bia Tiêu tai Diên thọ', [
         '“Nam mô Tiêu tai Diên thọ Dược Sư Phật” là câu niệm quen thuộc trong các khoá lễ cầu an. Tiêu tai là mong tai ương qua đi; diên thọ là mong sống lâu, sống khoẻ.',
-        (LA_THAP ? 'Tháp Dược Sư mở lối chính về hướng đông, tượng Phật ngồi trong khám ở gian cửa đông' : 'Điện Dược Sư quay mặt về hướng đông') + ': theo kinh, cõi Tịnh Lưu Ly của Ngài ở phương Đông. Hai trụ ' + (LA_THAP ? 'dưới chân bậc' : 'trước điện') + ' mang tên Nhật Quang và Nguyệt Quang, hai vị Bồ Tát thường đứng hai bên Ngài.',
+        (MOC ? (LA_THAP ? 'Tháp Dược Sư đứng bên trái chính điện, tượng Phật ngồi trong khám ở gian cửa đông' : 'Điện Dược Sư đứng bên trái chính điện, quay mặt về hướng nam như chính điện') + '. Theo kinh, cõi Tịnh Lưu Ly của Ngài ở phương Đông.'
+          : (LA_THAP ? 'Tháp Dược Sư mở lối chính về hướng đông, tượng Phật ngồi trong khám ở gian cửa đông' : 'Điện Dược Sư quay mặt về hướng đông') + ': theo kinh, cõi Tịnh Lưu Ly của Ngài ở phương Đông.') + ' Hai trụ ' + (LA_THAP ? 'dưới chân bậc' : 'trước điện') + ' mang tên Nhật Quang và Nguyệt Quang, hai vị Bồ Tát thường đứng hai bên Ngài.',
         'Lời cầu an là để lòng mình yên và nhớ chăm sóc sức khoẻ cho mình, cho người thân.',
       ]) });
     G.poi.add({ id: 'dsv-thuoc-nam', label: 'Vườn thuốc nam', icon: 'lotus', x: GX - 0.2, z: 68.0, r: 2.0, desc: 'Giếng Lưu Ly và lời của Thiền sư Tuệ Tĩnh',
@@ -14956,6 +15063,17 @@ function buildDuocSuVien(G) {
     if (LB.list.length) { const m = LB.mesh(G.mats.lantern, { cast: false, receive: false }); m.name = 'dsv:den'; scene.add(m); }
     for (const g of own) g.dispose();
   });
+
+  // ---------- Dời cả vườn sang bên trái chính điện (2026-12-02, 19-doi-cho-vuon.js), rồi mới dựng cổng ----------
+  safe('dời chỗ', () => {
+    if (!MOC) return;
+    const K = DS_SITE.court, D = vuonDoi(G, MOC, Object.assign({ bbox: { x0: K.x0 - 0.5, x1: K.x1 + 0.5, z0: K.z0 - 0.5, z1: K.z1 + 0.5 } }, DS_SITE.doi));
+    const sf = V.surfaceAt;
+    V.inside = (x, z) => { const l = D.L(x, z); return inside(l[0], l[1]); };   // 05-world.js (hộp bóng), 10-audio.js gọi bằng toạ độ thế giới
+    V.surfaceAt = (x, z) => { const l = D.L(x, z); return sf(l[0], l[1]); };
+    V.doi = D;
+  });
+  dungCong();
 }
 
 // ----- 19-nuoc-ca.js -----
@@ -15660,19 +15778,37 @@ function installQuanAmHo(G) {
 //  - Số liệu bố cục: QA_SITE (đầu file; 05-world.js, 13-scenery.js, 17-quan-am-cac.js cùng đọc). Chạy sau vườn Địa Tạng, trước 12 và 13 (99-boot.js).
 //  - Trạng thái: W.quanAmVien = { site, inside(x, z), surfaceAt(x, z) → 'stone' | 'grass' | null, lat, ho: { x, z, r } }; cổng: W.congQuanAm.
 // =====================================================================
+// 2026-12-02, chủ chùa: "Điện Dược Sư di chuyển sang phía bên trái Đại Hùng Bảo Điện, còn Quan Âm Các chuyển sang bên phải Đại Hùng Bảo Điện. Thu ngắn lối đi 2 bên đi".
+// → Cả vườn (tường, trang trí, Quan Âm Các) sang BÊN PHẢI CHÍNH ĐIỆN: ngoài tường ĐÔNG của sân chùa, ngang chính điện. Mọi con số bên dưới vẫn là "HỆ VẼ" (chỗ cũ
+// ngoài cánh đông tường trước, QA_SITE.ve); vẽ xong, 19-doi-cho-vuon.js xoay cả vườn +90° quanh tâm cổng (22; 31) và dời tới (36,3; −79). Ra thế giới:
+// cổng trên tường đông sân chùa, mặt chính quay về TÂY (vào sân bên của chính điện); trục cổng → hồ Cam Lồ → bia Đại Bi → rừng trúc chạy từ tây sang đông;
+// Quan Âm Các đứng phía BẮC hồ, mặt chính quay về NAM như chính điện, nhìn ra hồ. Lòng vườn thế giới x 36,6…79,3, z −109,0…−71,2.
+// Hai dãy hành lang đỏ trong sân chùa rút ngắn, dừng ở z −65 (08-world2.js), để đoạn tường hông ngang chính điện trống chỗ mở cổng.
+// Hướng nói trong các lời chú thích bên dưới (bắc, nam, đông, tây) là hướng trong hệ vẽ; ra thế giới: bắc → tây, đông → bắc, nam → đông, tây → nam.
+// Ngoài file này chỉ đọc phần thế giới của QA_SITE (05-world, 13-scenery, 17-quan-am-cac, 26-ban-do).
 const QA_SITE = {
-  ox: 40.3, oz: 53.0, yaw: -Math.PI / 2,                 // Quan Âm Các: tâm toà điện và hướng (mặt chính quay về tây, ra hồ)
-  court: { x0: 14.2, x1: 52.0, z0: 31.3, z1: 74.0 },     // lòng vườn
-  wallXW: 13.9, wallXE: 52.3, wallZS: 74.3,              // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 và đoạn nối x 36,6…52,3
-  gate: { x0: 18.98, x1: 25.02 },                        // khoảng trống trên tường trước = bề ngang nền đá của cổng ba gian (tâm x 22)
-  keep: { x0: 13.4, x1: 54.6, z0: 29.0, z1: 76.6 },      // vùng cảnh vật ngoài tường phải chừa (mép tây chỉ chừa 0,5 m để cây đa ở (10,8; 63,5) giữ nguyên chỗ)
+  // ---- thế giới ----
+  ox: 58.3, oz: -97.3, yaw: 0,                           // Quan Âm Các: tâm toà điện và hướng (yaw 0: mặt chính quay về nam, ra hồ)
+  court: { x0: 36.6, x1: 79.3, z0: -109.0, z1: -71.2 },  // lòng vườn
+  gate: { z0: -82.02, z1: -75.98 },                      // khoảng trống trên tường đông sân chùa (x 36,3) = bề ngang nền đá cổng ba gian, tâm z −79 (05-world.js chừa)
+  keep: { x0: 36.0, x1: 81.9, z0: -111.6, z1: -68.6 },   // vùng cảnh vật ngoài tường phải chừa (2,3 m quanh ba bức tường vườn)
+  ho: { x: 58.3, z: -79.0 },                             // tâm hồ Cam Lồ
+  nhan: [58, -66.5],                                     // chỗ in tên vườn trên bảng lớn (26-ban-do.js), ngay ngoài tường nam của vườn
+  doi: { px: 22, pz: 31, gx: 36.3, gz: -79, q: 1 },      // hệ vẽ → thế giới: tâm cổng (22; 31) tới (36,3; −79), xoay +90°
+  // ---- hệ vẽ (chỗ cũ, 2026-11-30): chỉ file này dùng ----
+  ve: {
+    ox: 40.3, oz: 53.0, yaw: -Math.PI / 2,               // Quan Âm Các: tâm toà điện và hướng (mặt chính quay về tây, ra hồ)
+    court: { x0: 14.2, x1: 52.0, z0: 31.3, z1: 74.0 },   // lòng vườn
+    wallXW: 13.9, wallXE: 52.3, wallZS: 74.3,            // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 (ở thế giới: tường đông sân chùa)
+    gate: { x0: 18.98, x1: 25.02 },                      // khoảng trống trên tường trước = bề ngang nền đá của cổng ba gian (tâm x 22)
+  },
 };
 function buildQuanAmVien(G) {
   const { THREE, util: U, scene } = G;
   const GB = G.build, W = G.world, col = G.collide;
   if (!GB || !W || !G.mats || !G.nav) return;
   const { C, BOX, box, boxMM, cyl, lathe, branch, addSign, glow } = GB;
-  const PI = Math.PI, TAU = PI * 2, T = QA_SITE, CT = T.court;
+  const PI = Math.PI, TAU = PI * 2, T = QA_SITE.ve, CT = T.court; // T: hệ vẽ (xem đầu file)
   const GX = (T.gate.x0 + T.gate.x1) / 2, GZ = 31;          // tâm cổng
   const HX = GX, HZ = T.oz, RW = 5.4, RK = 5.75, RL = 7.3;   // hồ: tâm, bán kính mặt nước, mép ngoài bờ kè, mép ngoài vòng lối lát
   const RD = 2.2, YD = 0.36, YS = 0.30;                      // đảo: bán kính, độ cao mặt; mặt phiến đá và cầu
@@ -15681,12 +15817,13 @@ function buildQuanAmVien(G) {
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const LAT = { rect: [], ring: [] };
   let latMat = null; // vật liệu của lưới lối lát: gắn ánh đèn đêm của các cột đèn (khối "đèn vườn" bên dưới)
-  const V = (W.quanAmVien = { site: T, inside, surfaceAt: null, lat: LAT, ho: { x: HX, z: HZ, r: RW } });
+  const V = (W.quanAmVien = { site: QA_SITE, inside, surfaceAt: null, lat: LAT, ho: { x: HX, z: HZ, r: RW } }); // inside / surfaceAt / ho đổi sang toạ độ thế giới ở khối "dời chỗ" cuối hàm; lat ở hệ vẽ
   const BIA = { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' };
+  const MOC = typeof vuonMoc === 'function' && typeof vuonDoi === 'function' ? vuonMoc(G) : null; // 2026-12-02: mốc trước khi vẽ (19-doi-cho-vuon.js)
 
-  // ---------- Ranh giới đi lại: trong dải z của vườn được đi quá x 37 tới tường đông của vườn ----------
+  // ---------- Ranh giới đi lại (thế giới, 2026-12-02): trong dải z của vườn được đi quá x 37 tới tường đông của vườn (x 79,6) ----------
   safe('ranh giới', () => {
-    const baseResolve = col.resolve, X1 = T.wallXE + 0.7, prev = col.x1At, inZ = (z) => z > GZ && z < T.wallZS + 0.3;
+    const KC = MOC ? QA_SITE.court : CT, baseResolve = col.resolve, X1 = KC.x1 + 1.0, prev = col.x1At, inZ = MOC ? (z) => z > KC.z0 - 0.6 && z < KC.z1 + 0.6 : (z) => z > GZ && z < T.wallZS + 0.3;
     col.x1At = (z) => { const v = prev ? prev(z) : col.bounds.x1; return inZ(z) ? Math.max(v, X1) : v; }; // 22-di-chua-chung.js kẹp vị trí người chơi khác
     col.resolve = function (p, r) {
       if (p.x > 35.5 && inZ(p.z)) {
@@ -15719,7 +15856,7 @@ function buildQuanAmVien(G) {
     N(HX, HZ - 1.5, 'DaoBac'); N(HX + 1.5, HZ, 'DaoDong'); N(HX, HZ + 1.5, 'DaoNam');
     N(GX, 61.0, 'Bia'); N(25.5, 61.2, 'TrucDau'); N(26.6, 65.3, 'Truc1'); N(24.0, 68.6, 'Truc2'); N(21.9, 69.0, 'LangNghe');
     N(30.5, 37.5, 'BacGiua'); N(43.0, 36.5, 'DongBac'); N(33.0, 68.6, 'NamGiua'); N(44.0, 69.6, 'DongNam');
-    W.places.push({ label: 'Vườn Quan Âm', desc: 'Khu vườn phía đông nam quanh Quan Âm Các, qua cổng ba gian trên cánh đông của tường trước', icon: 'gate', x: GX, z: 34.4 },
+    W.places.push({ label: 'Vườn Quan Âm', desc: 'Khu vườn bên phải chính điện quanh Quan Âm Các, qua cổng ba gian trên tường đông của sân chùa', icon: 'gate', x: GX, z: 34.4 },
       { label: 'Hồ Cam Lồ', desc: 'Hồ sen tròn; sáu phiến đá khắc sáu chữ dẫn ra đảo có tịnh bình', icon: 'lotus', x: HX, z: HZ - 6.5 },
       { label: 'Bia Đại Bi', desc: 'Câu niệm danh hiệu Bồ Tát Quan Thế Âm, trước rừng trúc', icon: 'lotus', x: GX, z: 61.0 },
       { label: 'Rừng trúc tía', desc: 'Lối đá nhỏ trong rừng trúc dẫn tới phiến đá "Lắng nghe"', icon: 'lotus', x: 21.9, z: 69.0 });
@@ -15745,11 +15882,14 @@ function buildQuanAmVien(G) {
     wall(T.wallXW, GZ + 0.3, T.wallXW, T.wallZS, 'cuoi');         // tường tây: từ mặt ngoài tường trước xuống nam; cột cuối nhường cột góc tây nam (cột đầu của tường nam)
     wall(T.wallXW, T.wallZS, T.wallXE, T.wallZS);                 // tường nam
     wall(T.wallXE, GZ, T.wallXE, T.wallZS, 'cuoi');               // tường đông; cột cuối nhường cột góc đông nam
-    wall(36.6, GZ, T.wallXE, GZ, 'dau');                          // đoạn nối tường bắc, từ góc đông nam của sân chùa
+    if (!MOC) wall(36.6, GZ, T.wallXE, GZ, 'dau');                // đoạn nối tường bắc, từ góc đông nam của sân chùa (2026-12-02: sau khi dời, đoạn này nằm đúng trên tường đông sân chùa — 05-world.js đã có, không dựng)
     box(S, T.wallXE, 1.0, T.wallZS, 0.62, 2.0, 0.62, C.ochreD); box(S, T.wallXE, 2.08, T.wallZS, 0.78, 0.16, 0.78, C.ridge); // cột góc đông nam
   });
-  safe('cổng', () => { // cùng mô hình, cùng màu gỗ cổ với cổng Tàng Kinh Các; mặt chính quay về bắc; vế trên ở tấm trái (đứng trong sân trước nhìn ra), kết vần trắc
-    if (typeof buildCongTKC === 'function') buildCongTKC(G, T, { phu: true, key: 'congQuanAm', ma: 'cong-quan-am', ten: 'cổng vườn Quan Âm', gx: GX, gz: GZ, yaw: PI, bien: 'VƯỜN QUAN ÂM', tre: 4.4, lech: 71.9,
+  // cổng: cùng mô hình, cùng màu gỗ cổ với cổng Tàng Kinh Các; vế trên ở tấm trái (đứng trong sân chùa nhìn ra), kết vần trắc.
+  // 2026-12-02: dựng SAU khi dời vườn (mô hình cổng tải về sau, không qua bước dời được), thẳng toạ độ thế giới: tâm (36,3; −79) trên tường đông sân chùa, mặt chính quay về TÂY
+  const dungCong = () => safe('cổng', () => {
+    const D = QA_SITE.doi;
+    if (typeof buildCongTKC === 'function') buildCongTKC(G, MOC ? QA_SITE : T, { phu: true, key: 'congQuanAm', ma: 'cong-quan-am', ten: 'cổng vườn Quan Âm', gx: MOC ? D.gx : GX, gz: MOC ? D.gz : GZ, yaw: MOC ? -PI / 2 : PI, bien: 'VƯỜN QUAN ÂM', tre: 4.4, lech: 71.9,
       cauDoi: [['Nghìn', 'Mắt', 'Dõi', 'Trông', 'Đời', 'Khổ', 'Nạn'], ['Nghìn', 'Tay', 'Nâng', 'Đỡ', 'Kẻ', 'Lầm', 'Than']] });
   });
 
@@ -16021,6 +16161,17 @@ function buildQuanAmVien(G) {
     if (LB.list.length) { const m = LB.mesh(G.mats.lantern, { cast: false, receive: false }); m.name = 'qav:den'; scene.add(m); }
     for (const g of own) g.dispose();
   });
+
+  // ---------- Dời cả vườn sang bên phải chính điện (2026-12-02, 19-doi-cho-vuon.js), rồi mới dựng cổng ----------
+  safe('dời chỗ', () => {
+    if (!MOC) return;
+    const K = QA_SITE.court, D = vuonDoi(G, MOC, Object.assign({ bbox: { x0: K.x0 - 0.5, x1: K.x1 + 0.5, z0: K.z0 - 0.5, z1: K.z1 + 0.5 } }, QA_SITE.doi));
+    const sf = V.surfaceAt;
+    V.inside = (x, z) => { const l = D.L(x, z); return inside(l[0], l[1]); };   // 05-world.js (hộp bóng), 10-audio.js gọi bằng toạ độ thế giới
+    V.surfaceAt = (x, z) => { const l = D.L(x, z); return sf(l[0], l[1]); };
+    V.ho = { x: QA_SITE.ho.x, z: QA_SITE.ho.z, r: RW }; V.doi = D;
+  });
+  dungCong();
 }
 
 // ----- 19-sen-ho.js -----
@@ -22514,6 +22665,8 @@ function installBanDo(G) {
   const S_DT = typeof DT_SITE !== 'undefined' ? DT_SITE : null;
   const S_QA = typeof QA_SITE !== 'undefined' ? QA_SITE : null;
   const S_DS = typeof DS_SITE !== 'undefined' ? DS_SITE : null;
+  // 2026-12-02: hai vườn dời sang hai bên chính điện (19-doi-cho-vuon.js) → tâm hồ Cam Lồ, tâm sân đài đèn và chỗ in tên vườn đọc ở QA_SITE / DS_SITE (trước: số cứng ở chỗ cũ ngoài tường trước)
+  const HO_QA = (S_QA && S_QA.ho) || { x: 22, z: 53 }, DD_DS = (S_DS && S_DS.daiDen) || { x: -22, z: 53 };
   const VS = G.vuonSau || null, L2 = G.L2 || null;
   const trongCN = (c, x, z) => !!c && x >= c.x0 && x <= c.x1 && z >= c.z0 && z <= c.z1;
   const thap = W.thapDuocSu && W.thapDuocSu.site && Number.isFinite(W.thapDuocSu.site.ox) ? W.thapDuocSu.site : null; // bảo tháp chín tầng
@@ -22533,10 +22686,10 @@ function installBanDo(G) {
   if (S_QA) {
     const pf = W.quanAmCac && W.quanAmCac.site && W.quanAmCac.site.platform;
     if (Array.isArray(pf) && pf.length >= 4) kR('Quan Âm Các', pf[0] - 1.5, pf[1] + 1.5, pf[2] - 1.5, pf[3] + 1.5);
-    kC('Hồ Cam Lộ', 22, 53, 7.3);
+    kC('Hồ Cam Lộ', HO_QA.x, HO_QA.z, 7.3);
     kRc('Vườn Quan Âm', S_QA.court);
   }
-  if (S_DS) { kC('Đài đèn Dược Sư', -22, 53, 7.3); kRc('Vườn Dược Sư', S_DS.court); }
+  if (S_DS) { kC('Đài đèn Dược Sư', DD_DS.x, DD_DS.z, 7.3); kRc('Vườn Dược Sư', S_DS.court); }
   if (VS && VS.rect) {
     if (VS.island) kC('Đảo tượng Quan Âm', VS.island.x, VS.island.z, (VS.island.r || 5.5) + 0.6);
     if (VS.pavilion) kC('Thủy tạ', VS.pavilion.x, VS.pavilion.z, (VS.pavilion.R || 3.4) + 0.8);
@@ -22568,8 +22721,8 @@ function installBanDo(G) {
   const VUNG = [['Sân trước', 22, 21], ['Sân giữa', 22, -40], ['Chính điện', 0, -108], ['Vườn sau chùa', 0, -211], ['Lối vào', 0, 78]];
   if (S_TKC) VUNG.push(['Sân Tàng Kinh Các', 59.3, -35.5]);
   if (S_DT) VUNG.push(['Vườn Địa Tạng', -53.8, -35.5]);
-  if (S_QA) VUNG.push(['Vườn Quan Âm', 33, 78]);
-  if (S_DS) VUNG.push(['Vườn Dược Sư', -37, 78]);
+  if (S_QA) VUNG.push(['Vườn Quan Âm'].concat(S_QA.nhan || [33, 78]));
+  if (S_DS) VUNG.push(['Vườn Dược Sư'].concat(S_DS.nhan || [-37, 78]));
 
   // ---------- nơi chốn: W.places + điểm hoạt động (G.poi) gộp những chỗ trùng nhau ----------
   const poiHien = (p) => {
@@ -22642,7 +22795,7 @@ function installBanDo(G) {
     for (const s of [S_DT, S_QA, S_DS]) if (s) hcn(s.court, CO);
     if (L2 && L2.pond) hcn(L2.pond, NUOC);
     if (VS && VS.pond) { const p = VS.pond; g.fillStyle = NUOC; g.beginPath(); rr(g, p.x0, p.z0, p.x1, p.z1, p.r || 4); g.fill(); }
-    if (S_QA) { g.fillStyle = NUOC; g.beginPath(); g.arc(22, 53, 5.45, 0, TAU); g.fill(); }
+    if (S_QA) { g.fillStyle = NUOC; g.beginPath(); g.arc(HO_QA.x, HO_QA.z, 5.45, 0, TAU); g.fill(); }
     if (VS && VS.island) { g.fillStyle = DA; g.beginPath(); g.arc(VS.island.x, VS.island.z, VS.island.r || 5.5, 0, TAU); g.fill(); }
     for (const c of G.collide.list) {
       const l = LOAI[c.tag]; if (!l) continue; // bỏ thẻ lạ, đồ vặt (ghế, đèn), mặt nước (đã vẽ), lưới cột nhỏ của hai toà mô hình (dtd, dst)
@@ -27372,8 +27525,8 @@ function installActivitiesC(G) {
     ['tượng Quan Âm giữa hồ (mô hình 3D)', typeof installQuanAmHo === 'function' ? installQuanAmHo : null], // 19-quan-am-ho.js: sau vườn sau chùa (đọc bệ tượng của G.vuonSau): thay thân tượng dựng bằng mã bằng mô hình tải về khi người chơi tới gần, lỗi thì giữ tượng cũ
     ['Tàng Kinh Các (sân đông)', typeof buildTangKinhCac === 'function' ? buildTangKinhCac : null], // 19-tang-kinh-cac.js: sân mới ngoài tường đông, cổng nách, lầu hai tầng (mô hình tải sau); trước 12 và 13 vì hai nơi này đọc vật cản, nút dẫn đường, vùng chừa lúc dựng
     ['vườn Địa Tạng (khu tây)', typeof buildDiaTangVien === 'function' ? buildDiaTangVien : null], // 19-dia-tang-vien.js: khu đất mới ngoài tường tây quanh lầu Địa Tạng (tường bao, cổng ba gian cùng mẫu cổng Tàng Kinh Các, lối lát, bia đại nguyện, non bộ, đài minh châu, đèn tưởng niệm, vườn hồng); trước 12 và 13 như Tàng Kinh Các
-    ['vườn Quan Âm (khu đông nam)', typeof buildQuanAmVien === 'function' ? buildQuanAmVien : null], // 19-quan-am-vien.js: khu đất mới ngoài cánh đông tường trước quanh Quan Âm Các (tường bao, cổng ba gian, hồ Cam Lồ với sáu phiến đá, bia Đại Bi, rừng trúc, liễu, luống huệ trắng); trước 12 và 13
-    ['vườn Dược Sư (khu tây nam)', typeof buildDuocSuVien === 'function' ? buildDuocSuVien : null], // 19-duoc-su-vien.js: khu đất mới ngoài cánh tây tường trước quanh điện Dược Sư, đối xứng với vườn Quan Âm (tường bao, cổng ba gian, đài đèn bảy tầng 49 ngọn, mười hai trụ đèn lưu ly, luống thuốc nam, giếng Lưu Ly, bia); trước 12 và 13
+    ['vườn Quan Âm (bên phải chính điện)', typeof buildQuanAmVien === 'function' ? buildQuanAmVien : null], // 19-quan-am-vien.js: khu đất mới ngoài cánh đông tường trước quanh Quan Âm Các (tường bao, cổng ba gian, hồ Cam Lồ với sáu phiến đá, bia Đại Bi, rừng trúc, liễu, luống huệ trắng); trước 12 và 13
+    ['vườn Dược Sư (bên trái chính điện)', typeof buildDuocSuVien === 'function' ? buildDuocSuVien : null], // 19-duoc-su-vien.js: khu đất mới ngoài cánh tây tường trước quanh điện Dược Sư, đối xứng với vườn Quan Âm (tường bao, cổng ba gian, đài đèn bảy tầng 49 ngọn, mười hai trụ đèn lưu ly, luống thuốc nam, giếng Lưu Ly, bia); trước 12 và 13
     ['trang trí sân chùa', typeof buildDecorInside === 'function' ? buildDecorInside : null],
     ['biển báo trước cổng', typeof buildGateSign === 'function' ? buildGateSign : null], // trước cảnh vật: quầy hàng tự lùi chỗ
     ['cảnh vật quanh chùa', typeof buildScenery === 'function' ? buildScenery : null],

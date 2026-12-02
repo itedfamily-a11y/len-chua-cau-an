@@ -63,7 +63,8 @@ function buildDiaTangDien(G, A, O) {
   // 2026-11-30 (lần ba), chủ chùa: "Mở 1 khu đất rộng cho Địa Tạng Vương Bồ Tát…" → lầu ra đứng giữa vườn Địa Tạng ngoài tường TÂY (19-dia-tang-vien.js, DT_SITE):
   // tâm (−56; −3,4), mặt chính vẫn quay về ĐÔNG, thẳng trục cổng vườn. Đĩa nền thế giới x −65,63…−46,37, z −13,03…6,23. Không có DT_SITE thì đứng ở góc tây nam như lần hai.
   const DS = O.site || (typeof DT_SITE !== 'undefined' ? DT_SITE : null); // O.site: chỗ đặt do 17-dien-phu.js chỉ định (từ khi hai toà đổi chỗ: DS_SITE.lau)
-  const OX = DS ? DS.ox : -25.4, OZ = DS ? DS.oz : 20.1, YAW = PI / 2, FY = 1.365, RD = 9.63, CAO = 15;
+  // 2026-12-02: vườn Dược Sư dời sang bên trái chính điện (19-duoc-su-vien.js) → lầu đứng ở (−58,3; −101,6), mặt chính quay về NAM: chỗ đặt mang theo yaw (không ghi thì π/2 = quay về đông như trước)
+  const OX = DS ? DS.ox : -25.4, OZ = DS ? DS.oz : 20.1, YAW = DS && Number.isFinite(DS.yaw) ? DS.yaw : PI / 2, FY = 1.365, RD = 9.63, CAO = 15;
   const fr = A.frame(OX, OZ, YAW);
   const wx = (x, z) => fr.X(x, z), wz = (x, z) => fr.Z(x, z);   // điểm cục bộ → thế giới
   const wbox = (x0, z0, x1, z1) => { // hộp cục bộ → hộp thế giới [x0, x1, z0, z1]

@@ -338,7 +338,7 @@ function buildDienPhu(G) {
   const coDS = DST || !!(O_LAU && O_LAU.id === 'duoc-su');                                             // Dược Sư đã có toà theo mô hình: không dựng toà bằng mã nữa
   const specs = coDS ? [] : [
     Object.assign({ id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', name: 'ĐIỆN DƯỢC SƯ', deity: drugBuddha },
-      DSH ? { x0: DSH.x0, x1: DSH.x1, z0: DSH.z0, z1: DSH.z1, face: 'E', floorH: 0.6, tiers: 2, scale: 0.8, haloY: 2.3, extra: [] }
+      DSH ? { x0: DSH.x0, x1: DSH.x1, z0: DSH.z0, z1: DSH.z1, face: DSH.face || 'E', floorH: 0.6, tiers: 2, scale: 0.8, haloY: 2.3, extra: [] } // 2026-12-02: vườn dời sang bên trái chính điện, DS_SITE.hall.face = 'S'
         : { x0: 11.5, x1: 19.5, z0: -26, z1: -18, face: 'S', floorH: 0.45, tiers: 1, scale: 0.62, haloY: 1.8, extra: [[16.8, -27.4, 'dsBack']] }),
     // Điện Địa Tạng (2026-11-30): toà điện nhỏ 8 × 8 m ở x −19,5…−11,5, z −26…−18 đã bỏ; lầu bát giác mới do buildDiaTangDien (17-dia-tang-dien.js) dựng, gọi dưới chỗ `const built`
     // Quan Âm Các (2026-11-27): toà điện nhỏ 9 × 8,2 m ở x 12,5…21,5, z −1…7,2 đã bỏ; toà mới do buildQuanAmCac (17-quan-am-cac.js) dựng, gọi ngay dưới chỗ `const built`

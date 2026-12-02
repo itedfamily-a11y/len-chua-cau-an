@@ -48,6 +48,8 @@ function installBanDo(G) {
   const S_DT = typeof DT_SITE !== 'undefined' ? DT_SITE : null;
   const S_QA = typeof QA_SITE !== 'undefined' ? QA_SITE : null;
   const S_DS = typeof DS_SITE !== 'undefined' ? DS_SITE : null;
+  // 2026-12-02: hai vườn dời sang hai bên chính điện (19-doi-cho-vuon.js) → tâm hồ Cam Lồ, tâm sân đài đèn và chỗ in tên vườn đọc ở QA_SITE / DS_SITE (trước: số cứng ở chỗ cũ ngoài tường trước)
+  const HO_QA = (S_QA && S_QA.ho) || { x: 22, z: 53 }, DD_DS = (S_DS && S_DS.daiDen) || { x: -22, z: 53 };
   const VS = G.vuonSau || null, L2 = G.L2 || null;
   const trongCN = (c, x, z) => !!c && x >= c.x0 && x <= c.x1 && z >= c.z0 && z <= c.z1;
   const thap = W.thapDuocSu && W.thapDuocSu.site && Number.isFinite(W.thapDuocSu.site.ox) ? W.thapDuocSu.site : null; // bảo tháp chín tầng
@@ -67,10 +69,10 @@ function installBanDo(G) {
   if (S_QA) {
     const pf = W.quanAmCac && W.quanAmCac.site && W.quanAmCac.site.platform;
     if (Array.isArray(pf) && pf.length >= 4) kR('Quan Âm Các', pf[0] - 1.5, pf[1] + 1.5, pf[2] - 1.5, pf[3] + 1.5);
-    kC('Hồ Cam Lộ', 22, 53, 7.3);
+    kC('Hồ Cam Lộ', HO_QA.x, HO_QA.z, 7.3);
     kRc('Vườn Quan Âm', S_QA.court);
   }
-  if (S_DS) { kC('Đài đèn Dược Sư', -22, 53, 7.3); kRc('Vườn Dược Sư', S_DS.court); }
+  if (S_DS) { kC('Đài đèn Dược Sư', DD_DS.x, DD_DS.z, 7.3); kRc('Vườn Dược Sư', S_DS.court); }
   if (VS && VS.rect) {
     if (VS.island) kC('Đảo tượng Quan Âm', VS.island.x, VS.island.z, (VS.island.r || 5.5) + 0.6);
     if (VS.pavilion) kC('Thủy tạ', VS.pavilion.x, VS.pavilion.z, (VS.pavilion.R || 3.4) + 0.8);
@@ -102,8 +104,8 @@ function installBanDo(G) {
   const VUNG = [['Sân trước', 22, 21], ['Sân giữa', 22, -40], ['Chính điện', 0, -108], ['Vườn sau chùa', 0, -211], ['Lối vào', 0, 78]];
   if (S_TKC) VUNG.push(['Sân Tàng Kinh Các', 59.3, -35.5]);
   if (S_DT) VUNG.push(['Vườn Địa Tạng', -53.8, -35.5]);
-  if (S_QA) VUNG.push(['Vườn Quan Âm', 33, 78]);
-  if (S_DS) VUNG.push(['Vườn Dược Sư', -37, 78]);
+  if (S_QA) VUNG.push(['Vườn Quan Âm'].concat(S_QA.nhan || [33, 78]));
+  if (S_DS) VUNG.push(['Vườn Dược Sư'].concat(S_DS.nhan || [-37, 78]));
 
   // ---------- nơi chốn: W.places + điểm hoạt động (G.poi) gộp những chỗ trùng nhau ----------
   const poiHien = (p) => {
@@ -176,7 +178,7 @@ function installBanDo(G) {
     for (const s of [S_DT, S_QA, S_DS]) if (s) hcn(s.court, CO);
     if (L2 && L2.pond) hcn(L2.pond, NUOC);
     if (VS && VS.pond) { const p = VS.pond; g.fillStyle = NUOC; g.beginPath(); rr(g, p.x0, p.z0, p.x1, p.z1, p.r || 4); g.fill(); }
-    if (S_QA) { g.fillStyle = NUOC; g.beginPath(); g.arc(22, 53, 5.45, 0, TAU); g.fill(); }
+    if (S_QA) { g.fillStyle = NUOC; g.beginPath(); g.arc(HO_QA.x, HO_QA.z, 5.45, 0, TAU); g.fill(); }
     if (VS && VS.island) { g.fillStyle = DA; g.beginPath(); g.arc(VS.island.x, VS.island.z, VS.island.r || 5.5, 0, TAU); g.fill(); }
     for (const c of G.collide.list) {
       const l = LOAI[c.tag]; if (!l) continue; // bỏ thẻ lạ, đồ vặt (ghế, đèn), mặt nước (đã vẽ), lưới cột nhỏ của hai toà mô hình (dtd, dst)

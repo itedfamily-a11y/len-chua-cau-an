@@ -41,6 +41,8 @@ function buildQuanAmCac(G, A) {
   // 2026-11-30, chủ chùa (sau khi mở vườn Địa Tạng): "làm tương tự với Quan Âm Các" → toà điện rời góc đông nam sân trước, ra đứng trong VƯỜN QUAN ÂM mới mở
   // ngoài tường trước (19-quan-am-vien.js, QA_SITE): tâm (40,3; 53), mặt chính vẫn quay về TÂY, nhìn ra hồ sen. Nền thế giới x 32,7…47,9, z 43,37…62,63.
   // Không có QA_SITE thì đứng ở góc đông nam như cũ.
+  // 2026-12-02, chủ chùa: "…Quan Âm Các chuyển sang bên phải Đại Hùng Bảo Điện": cả vườn sang bên phải chính điện, ngoài tường đông sân chùa (19-quan-am-vien.js) →
+  // tâm (58,3; −97,3), yaw 0: mặt chính quay về NAM như chính điện, nhìn ra hồ Cam Lồ. Nền thế giới x 48,67…67,93, z −104,9…−89,7. QA_SITE.ox / oz / yaw là toạ độ thế giới.
   const QS = typeof QA_SITE !== 'undefined' ? QA_SITE : null;
   const OX = QS ? QS.ox : 24.85, OZ = QS ? QS.oz : 17.55, YAW = QS ? QS.yaw : -Math.PI / 2, FY = 1.0;   // gốc mô hình; sàn điện cao 1 m
   const PX = 9.63, PZ = 7.6, RX = 9.42, RZ = 7.42, SX = 11.46, SZ = 9.46, SW = 1.2;

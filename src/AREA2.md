@@ -331,3 +331,14 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Not replaced: bamboo by the compound walls, around the villages and in the two back-garden corners.
 - Files: `assets/mo-hinh/truc-sagano.glb` (170 KB) and `truc-sagano-nhe.glb` (44 KB, phones); module `src/19-truc-mo-hinh.js`; converter `tests-local/truc-tools/truc-lam.mjs`.
 - Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Bamboo grove of Vườn Quan Âm replaced by a downloaded bamboo model".
+
+## Vườn Quan Âm: lối rừng trúc, rồi lên núi tới Quan Âm Các (2026-12-02)
+
+- Owner, with the two downloaded files `sagano_bamboo_forest.glb` and `mountain_terrain_-_haytor_dartmoor_national_park.glb`: "Tôi muốn từ cổng đi vào sẽ đi qua rừng Trúc như địa hình GLB, sau đó đi lên trên là quan âm các ở trên, cho phép mở rộng diện tích vườn quan âm"; "từ cổng ở đây là cổng vườn quan âm, ko phải cổng chùa".
+- The garden is now one straight walk east from its gate: a short entry court, a 40 m paved lane between two brushwood fences through a tall bamboo forest (about 1 440 culms on desktops, half on phones; the canopy closes overhead), the Cam Lồ pond crossed on its stepping stones, the Đại Bi stele, then three flights of stone stairs (54 steps, two landings) up a natural hill to a paved terrace 9 m above the garden, where Quan Âm Các stands looking back down the axis.
+- The hill is a piece of the photogrammetry scan "Mountain terrain - Haytor Dartmoor National Park" by Chris Bibb (Sketchfab, CC BY 4.0, credited at the end of the Settings panel), reshaped: flat top, stair trough, grass-and-rock slopes. It is climbed by the stairs only; the slopes are closed to walking. The fence texture comes from the Sagano bamboo model (Asadawut.Kaewma, CC BY 4.0).
+- The quiet spot "Lắng nghe" (stele, bench) is now a clearing just north of the lane, reached by a gap in the fence halfway along. The slab "TỬ TRÚC LÂM" stands at the forest entrance.
+- The garden grew to 145 × 81 m (east wall at x 182); the east village moved a further 70 m east; the 2D map frame reaches x 188 and names the forest, the stairs, the terrace and the hill.
+- Fallbacks: without the hill file the hill is drawn from its height grid in plain colours; without the bamboo file every third culm is drawn as code bamboo; without the fence image a drawn texture is used.
+- Files: `assets/mo-hinh/nui-quan-am.glb` (591 KB) and `nui-quan-am-nhe.glb` (174 KB, phones), `assets/tuong/rao-truc.webp` (40 KB); modules `src/19-rung-truc.js`, `src/19-nui-quan-am.js`; converter `tests-local/nui-tools/` (`LENH.md`).
+- Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Vườn Quan Âm: bamboo-forest entry lane, then a hill with Quan Âm Các on top".

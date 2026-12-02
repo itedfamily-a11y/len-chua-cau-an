@@ -10,6 +10,10 @@
 //  Mỗi khóm 6–8 thân, gốc nằm trong vòng 0,5 m quanh tâm (vật cản của khóm vẫn là vòng tròn bán kính 0,6 m), thân giữa đứng thẳng, các thân ngoài
 //  ngả ra ngoài; số thân, dáng, độ cao lấy theo seed của khóm nên ai chơi cũng thấy cùng một rừng trúc. Vật cản, lối đi, đom đóm, tên nơi chốn không đổi.
 //  Mỗi dáng × mức × phần là một InstancedMesh; cả rừng đổi mức cùng lúc theo khoảng cách từ máy quay tới mép rừng (CFG.gan).
+//  2026-12-02 (cùng ngày): rừng trúc dời ra LỐI VÀO vườn (19-rung-truc.js) và trồng theo kiểu rừng Sagano — hàng trong G.trucDat có don = 1 là một THÂN LẺ
+//  ({ x, y, z, seed, don, s, huong: [dx, dz], nga, thua }): đứng đúng chỗ, cỡ s, ngả về huong một góc nga; ~1 450 thân (bản nhẹ bỏ hàng thua = 1, còn một nửa).
+//  Vì số thân nhiều gấp năm, mức chi tiết nay xét TỪNG THÂN: thân cách máy quay dưới CFG.gan (40 m) vẽ ở mức g, xa hơn ở mức x; máy quay đi quá CFG.buoc mới xét lại
+//  (chép ma trận sang lưới của mức tương ứng, đổi .count). Hàng không có don vẫn là khóm 6–8 thân như trước (hiện không còn nơi nào ghi khóm).
 //  Thân và lá đung đưa nhẹ trong gió (dời đỉnh trong shader, ngọn lệch chừng 10–15 cm); máy bật "giảm chuyển động" thì đứng yên.
 //  Trúc dựng bằng mã (lưới 'qav:truc', G.trucCu) là bản dự phòng: ẩn khi mô hình hiện.
 //  Tải 2 giây sau khi game chạy; máy bật "tiết kiệm dữ liệu" thì không tải. Lỗi: giữ trúc dựng bằng mã, một dòng console.warn;
@@ -28,7 +32,7 @@ function installTrucMoHinh(G) {
     url: 'assets/mo-hinh/truc-sagano.glb', urlNhe: 'assets/mo-hinh/truc-sagano-nhe.glb',
     start: 2.0,            // giây sau khi game chạy thì bắt đầu tải
     retryAfter: 45,        // giây; lần thử lại dùng bản nhẹ
-    gan: 40, tre: 3,       // m từ máy quay tới mép rừng: gần hơn thì dùng mức g; khoảng trễ quanh ngưỡng
+    gan: 40, buoc: 2.5,    // 2026-12-02: mức chi tiết xét TỪNG THÂN — thân cách máy quay dưới gan mét dùng mức g, xa hơn dùng mức x; máy quay đi quá buoc mét mới xét lại (trước: cả rừng đổi cùng lúc ở 40 m)
     than: [6, 8],          // số thân mỗi khóm (ít nhất, nhiều nhất)
     toa: 0.5,              // m: gốc thân cách tâm khóm xa nhất (vật cản của khóm là vòng tròn bán kính 0,6 m)
     co: [0.78, 1.12],      // mỗi thân cao thấp khác nhau: hệ số co giãn
@@ -37,7 +41,7 @@ function installTrucMoHinh(G) {
     gio: 0.0016,           // đung đưa: ngọn lệch ≈ gio × (độ cao)² mét (0 = đứng yên)
   };
   const CREDIT = {
-    text: 'Trúc trong rừng trúc vườn Quan Âm là mô hình 3D "Sagano Bamboo Forest" của Asadawut.Kaewma trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (tách sáu cây khỏi cảnh rừng, dựng lại thân thành ống tròn, lược bớt cụm lá, chỉnh pháp tuyến lá, nâng sáng và ghép ảnh bề mặt, thu nhỏ).',
+    text: 'Trúc trong rừng trúc ở lối vào vườn Quan Âm là mô hình 3D "Sagano Bamboo Forest" của Asadawut.Kaewma trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (tách sáu cây khỏi cảnh rừng, dựng lại thân thành ống tròn, lược bớt cụm lá, chỉnh pháp tuyến lá, nâng sáng và ghép ảnh bề mặt, thu nhỏ).',
     href: 'https://sketchfab.com/3d-models/sagano-bamboo-forest-bb3928c27f73482cab8810f21e821a6c',
     licence: 'https://creativecommons.org/licenses/by/4.0/', // CC BY 4.0: nêu tên tác giả, nguồn, giấy phép (kèm đường dẫn) và việc đã chỉnh sửa
   };
@@ -105,56 +109,85 @@ function installTrucMoHinh(G) {
     const thang = dangs.reduce((a, b) => (lech(a) <= lech(b) ? a : b));                // dáng đứng thẳng nhất: thân giữa khóm
 
     // 2. chỗ đứng từng thân (tất định theo seed của khóm)
+    // 2026-12-02: hàng trong G.trucDat có don = 1 là MỘT THÂN LẺ của rừng trúc lối vào (19-rung-truc.js): đứng đúng chỗ (x, z), cỡ t.s, ngả về hướng t.huong
+    // một góc t.nga (rad) để tán khép lại trên lối; hàng có thua = 1 bị bỏ ở bản nhẹ (điện thoại, máy yếu). Hàng không có don vẫn là khóm 6–8 thân như cũ.
     const list = {}; dangs.forEach((k) => (list[k] = []));
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const t of DAT) {
       if (!Number.isFinite(t.x) || !Number.isFinite(t.z)) continue;
       const r = U.rng((t.seed | 0) * 13 + 5), rr = (a, b) => a + (b - a) * r();
-      const n = CFG.than[0] + Math.floor(r() * (CFG.than[1] - CFG.than[0] + 1)), a0 = r() * TAU, goc = [];
-      for (let k = 0; k < n; k++) {
-        let a = 0, x = 0, z = 0, lan = 0;
-        do { a = a0 + ((k + rr(-0.3, 0.3)) / n) * TAU; const d = k === 0 ? rr(0, 0.1) : rr(0.2, CFG.toa); x = Math.cos(a) * d; z = Math.sin(a) * d; } while (++lan < 8 && goc.some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.17));
-        goc.push([x, z]);
-        const dang = k === 0 ? thang : dangs[Math.floor(r() * dangs.length) % dangs.length], ng = idx[dang].u.nghieng || [0, 0];
-        // thân ngả ra ngoài khóm: xoay sao cho hướng nghiêng của dáng trùng hướng từ tâm khóm ra gốc thân (lệch ngẫu nhiên ±0,7 rad)
-        const yaw = lech(dang) > 0.15 ? Math.atan2(+ng[1], +ng[0]) - (a + rr(-0.7, 0.7)) : r() * TAU;
-        const s = rr(CFG.co[0], CFG.co[1]) * (k === 0 ? 1.06 : 1);
-        list[dang].push({ x: t.x + x, y: t.y || 0, z: t.z + z, yaw, s });
+      if (t.don) {
+        if (t.thua && !coG) continue;
+        const dang = dangs[Math.floor(r() * dangs.length) % dangs.length], ng = idx[dang].u.nghieng || [0, 0], h = Array.isArray(t.huong) ? t.huong : null;
+        const yaw = h && lech(dang) > 0.15 ? Math.atan2(+ng[1], +ng[0]) - (Math.atan2(h[1], h[0]) + rr(-0.5, 0.5)) : r() * TAU;
+        list[dang].push({ x: t.x, y: t.y || 0, z: t.z, yaw, s: (+t.s || 1) * rr(0.94, 1.06), h: h && t.nga ? h : null, nga: +t.nga || 0 });
+      } else {
+        const n = CFG.than[0] + Math.floor(r() * (CFG.than[1] - CFG.than[0] + 1)), a0 = r() * TAU, goc = [];
+        for (let k = 0; k < n; k++) {
+          let a = 0, x = 0, z = 0, lan = 0;
+          do { a = a0 + ((k + rr(-0.3, 0.3)) / n) * TAU; const d = k === 0 ? rr(0, 0.1) : rr(0.2, CFG.toa); x = Math.cos(a) * d; z = Math.sin(a) * d; } while (++lan < 8 && goc.some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.17));
+          goc.push([x, z]);
+          const dang = k === 0 ? thang : dangs[Math.floor(r() * dangs.length) % dangs.length], ng = idx[dang].u.nghieng || [0, 0];
+          // thân ngả ra ngoài khóm: xoay sao cho hướng nghiêng của dáng trùng hướng từ tâm khóm ra gốc thân (lệch ngẫu nhiên ±0,7 rad)
+          const yaw = lech(dang) > 0.15 ? Math.atan2(+ng[1], +ng[0]) - (a + rr(-0.7, 0.7)) : r() * TAU;
+          const s = rr(CFG.co[0], CFG.co[1]) * (k === 0 ? 1.06 : 1);
+          list[dang].push({ x: t.x + x, y: t.y || 0, z: t.z + z, yaw, s, h: null, nga: 0 });
+        }
       }
       x0 = Math.min(x0, t.x); x1 = Math.max(x1, t.x); z0 = Math.min(z0, t.z); z1 = Math.max(z1, t.z);
     }
     const CX = (x0 + x1) / 2, CZ = (z0 + z1) / 2, RR = Math.hypot(x1 - x0, z1 - z0) / 2 + 3;   // vòng tròn bao cả rừng (tán vươn ra ngoài gốc chừng 3 m)
 
-    // 3. InstancedMesh: mỗi dáng × mức × phần
-    const hold = new THREE.Group(), gG = new THREE.Group(), gX = new THREE.Group();
-    hold.name = 'trucMoHinh'; gG.name = 'truc:g'; gX.name = 'truc:x'; hold.add(gG, gX);
-    const dummy = new THREE.Object3D();
-    let trisG = 0, trisX = 0, count = 0;
+    // 3. InstancedMesh: mỗi dáng × mức × phần. Ma trận từng thân giữ sẵn trong N.M; mỗi lần xét mức chi tiết chỉ chép ma trận sang lưới mức g hoặc mức x
+    const hold = new THREE.Group(); hold.name = 'trucMoHinh';
+    const dummy = new THREE.Object3D(), qY = new THREE.Quaternion(), qN = new THREE.Quaternion(), truc = new THREE.Vector3(), LEN = new THREE.Vector3(0, 1, 0);
+    const NHOM = [];
+    let trisX = 0, count = 0;
     for (const dang of dangs) {
       const L = list[dang]; if (!L.length) continue;
-      count += L.length;
+      const n = L.length, M = new Float32Array(16 * n), P = new Float32Array(2 * n);
+      L.forEach((q, i) => {
+        qY.setFromAxisAngle(LEN, q.yaw);
+        if (q.h) { truc.set(q.h[1], 0, -q.h[0]).normalize(); qN.setFromAxisAngle(truc, q.nga); qY.premultiply(qN); }   // ngả cả thân về hướng h (trục quay nằm ngang, vuông góc với h)
+        dummy.position.set(q.x, q.y, q.z); dummy.quaternion.copy(qY); dummy.scale.setScalar(q.s); dummy.updateMatrix(); dummy.matrix.toArray(M, i * 16);
+        P[2 * i] = q.x; P[2 * i + 1] = q.z;
+      });
+      const N = { n, M, P, g: [], x: [], tg: 0, tx: 0 };
       for (const muc of coG ? ['g', 'x'] : ['x']) for (const phan of ['than', 'la']) {
-        const D = idx[dang][muc][phan], im = new THREE.InstancedMesh(D.geo, D.mat, L.length);
-        L.forEach((q, i) => { dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(0, q.yaw, 0); dummy.scale.setScalar(q.s); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
-        im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
+        const D = idx[dang][muc][phan], im = new THREE.InstancedMesh(D.geo, D.mat, n);
+        im.instanceMatrix.array.set(M); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();                   // quả cầu bao tính một lần với đủ mọi thân
+        if (coG) im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         im.castShadow = true; im.receiveShadow = phan === 'than'; im.matrixAutoUpdate = false; im.name = 'truc:' + dang + ':' + muc + ':' + phan;
-        (muc === 'g' ? gG : gX).add(im);
-        if (muc === 'g') trisG += D.tris * L.length; else trisX += D.tris * L.length;
+        hold.add(im); N[muc].push(im);
+        if (muc === 'g') N.tg += D.tris; else N.tx += D.tris;
       }
+      NHOM.push(N); count += n; trisX += N.tx * n;
     }
     if (!count) throw new Error('không đặt được thân trúc nào');
 
-    // 4. mức chi tiết: cả rừng đổi cùng lúc theo khoảng cách từ máy quay tới mép rừng
-    const cp = G.camera.position;
+    // 4. mức chi tiết theo từng thân: thân gần máy quay (dưới CFG.gan) vẽ ở mức g, còn lại mức x. Bóng đổ không dựng lại khi đổi mức (hai mức cùng dáng)
+    const cp = G.camera.position; let lx = 1e9, lz = 1e9;
     S.lod = (force, at) => { // at: vị trí khác máy quay chính (máy quay chụp ảnh chia sẻ)
-      const p = at || cp, d = Math.hypot(Math.max(0, Math.hypot(p.x - CX, p.z - CZ) - RR), Math.max(0, p.y - 10));
-      const lv = !coG ? 'x' : d < CFG.gan + (S.lv === 'g' ? CFG.tre : -CFG.tre) ? 'g' : 'x';
-      if (lv === S.lv && !force) return;
-      const doi = lv !== S.lv;
-      S.lv = lv; gG.visible = lv === 'g'; gX.visible = lv === 'x'; S.tris = lv === 'g' ? trisG : trisX;
-      if (doi) G.renderer.shadowMap.needsUpdate = true;
+      const p = at || cp;
+      if (!coG) { if (S.lv !== 'x') { S.lv = 'x'; S.gan = 0; S.tris = trisX; } return; }
+      if (!force && Math.abs(p.x - lx) + Math.abs(p.z - lz) < CFG.buoc) return;
+      lx = p.x; lz = p.z;
+      const R = CFG.gan;
+      if (!force && S.gan === 0 && Math.hypot(p.x - CX, p.z - CZ) > RR + R) return;      // còn xa cả rừng và mọi thân đang ở mức x: khỏi xét
+      const R2 = R * R; let tris = 0, gan = 0;
+      for (const N of NHOM) {
+        let a = 0, b = 0;
+        for (let i = 0; i < N.n; i++) {
+          const dx = N.P[2 * i] - p.x, dz = N.P[2 * i + 1] - p.z, src = N.M.subarray(16 * i, 16 * i + 16);
+          if (dx * dx + dz * dz < R2) { for (const im of N.g) im.instanceMatrix.array.set(src, 16 * a); a++; } else { for (const im of N.x) im.instanceMatrix.array.set(src, 16 * b); b++; }
+        }
+        for (const im of N.g) { im.count = a; im.visible = a > 0; im.instanceMatrix.needsUpdate = true; }
+        for (const im of N.x) { im.count = b; im.visible = b > 0; im.instanceMatrix.needsUpdate = true; }
+        tris += a * N.tg + b * N.tx; gan += a;
+      }
+      S.gan = gan; S.tris = tris; S.lv = gan ? 'g' : 'x';
     };
-    S.lod(true);
+    S.gan = -1; S.lod(true);
     scene.add(hold); hold.updateMatrixWorld(true);
     S.show = (on) => { // true: trúc mô hình; false: trúc dựng bằng mã (để so sánh / gỡ lỗi)
       on = !!on; hold.visible = on;
@@ -164,7 +197,7 @@ function installTrucMoHinh(G) {
     };
     S.show(true);
     for (const m of CU) if (m.geometry) m.geometry.dispose();                          // trả bộ nhớ đồ hoạ của trúc cũ; hiện lại thì Three.js tự đẩy lên lại
-    S.count = count; S.hold = hold; S.tam = { x: CX, z: CZ, r: RR }; S.trisMuc = { g: trisG, x: trisX };
+    S.count = count; S.hold = hold; S.tam = { x: CX, z: CZ, r: RR }; S.trisMuc = { g: NHOM.reduce((t, N) => t + N.tg * N.n, 0), x: trisX };
   }
 
   async function load() {

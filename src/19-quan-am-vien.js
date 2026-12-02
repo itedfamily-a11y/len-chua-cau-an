@@ -38,21 +38,32 @@
 // lối cổng dài ra với hai đôi luống huệ, Quan Âm Các lùi theo mép hồ, bia Đại Bi và rừng trúc tía dời theo (rừng trúc thêm 18 khóm), thảm cỏ có
 // thêm cây; phần đất mới phía nam (hệ vẽ: phía tây) là LỐI BA MƯƠI BA ỨNG THÂN: vòng lối lát dài 165 m với ba mươi ba ngọn đèn đá quanh thảm cỏ
 // và bồn huệ tròn, bia giải nghĩa ở chỗ rẽ từ lối cổng (Phẩm Phổ Môn: Bồ Tát hiện nhiều thân để giúp người); phía đông (hệ vẽ: nam) thêm vườn cây, ghế đá.
+// 2026-12-02 (cùng ngày, sau khi vườn gấp 4), chủ chùa gửi mô hình rừng trúc Sagano và địa hình Haytor: "Tôi muốn từ cổng đi vào sẽ đi qua rừng Trúc như địa hình GLB,
+// sau đó đi lên trên là quan âm các ở trên, cho phép mở rộng diện tích vườn quan âm" ("cổng ở đây là cổng vườn quan âm, ko phải cổng chùa").
+// Bố cục mới, tất cả trên một trục z −79 (thế giới), đi từ tây sang đông:
+//   cổng (36,3) → sân cổng (bia tên vườn, đôi đèn đá, đôi luống huệ) → LỐI RỪNG TRÚC x 43…83 (19-rung-truc.js: hai hàng rào cành trúc, trúc mô hình dày hai bên,
+//   tán khép trên đầu, khoảng trống "Lắng nghe" ở phía bắc lối) → HỒ CAM LỒ tâm x 93,3 (phiến đá sáu chữ dẫn qua đảo) → BIA ĐẠI BI x 105,9 (lối tách đôi vòng quanh bia)
+//   → BẬC ĐÁ ba đợt từ x 110,4 lên SÂN ĐỈNH NÚI cao 9 m (19-nui-quan-am.js: núi dựng từ mô hình địa hình) → QUAN ÂM CÁC tâm (148,5; −79), mặt quay về tây.
+// Tường đông của vườn lùi ra x 182,3 (lòng vườn tới x 182; trước 116), xóm đông lùi ra x 212 (13-scenery.js), khung bản đồ tới x 188 (26-ban-do.js).
+// Bỏ: cầu đá và sân nhỏ sang điện cũ (điện không còn ở bờ bắc hồ), lối rẽ từ lối cổng sang vòng lối Ứng Thân (nay vào vòng lối từ bờ nam hồ; bia giải nghĩa dời tới đó),
+// rừng trúc cũ sau bia (32 khóm), hai đôi luống huệ dài và đèn thấp dọc lối cổng cũ. Số trong hệ vẽ: x_vẽ = −57 − Z, z_vẽ = X − 5,3.
 const QA_SITE = {
   // ---- thế giới ----
-  ox: 69.3, oz: -101.0, yaw: 0,                          // Quan Âm Các: tâm toà điện và hướng (yaw 0: mặt chính quay về nam, ra hồ)
-  court: { x0: 36.6, x1: 116.0, z0: -117.0, z1: -36.0 }, // lòng vườn (2026-12-02 gấp 4; trước x 36,6…79,3, z −109,0…−71,2)
+  ox: 148.5, oz: -79.0, yaw: -Math.PI / 2, y: 9.0,       // Quan Âm Các trên sân đỉnh núi: tâm toà điện, hướng (mặt chính quay về tây, xuống bậc đá và hồ), cao độ sân (17-quan-am-cac.js đọc); trước (69,3; −101), yaw 0, y 0
+  court: { x0: 36.6, x1: 182.0, z0: -117.0, z1: -36.0 }, // lòng vườn (2026-12-02 gấp 4: x 36,6…116; cùng ngày thêm núi: tới x 182)
   gate: { z0: -82.02, z1: -75.98 },                      // khoảng trống trên tường đông sân chùa (x 36,3) = bề ngang nền đá cổng ba gian, tâm z −79 (05-world.js chừa)
-  keep: { x0: 36.0, x1: 118.6, z0: -119.6, z1: -33.4 },  // vùng cảnh vật ngoài tường phải chừa (2,3 m quanh ba bức tường vườn)
-  ho: { x: 69.3, z: -79.0, rw: 8.1, rl: 10.0 },          // tâm hồ Cam Lồ, bán kính mặt nước, bán kính ngoài vòng lối lát (26-ban-do.js)
+  keep: { x0: 36.0, x1: 184.6, z0: -119.6, z1: -33.4 },  // vùng cảnh vật ngoài tường phải chừa (2,3 m quanh ba bức tường vườn)
+  ho: { x: 93.3, z: -79.0, rw: 8.1, rl: 10.0 },          // tâm hồ Cam Lồ, bán kính mặt nước, bán kính ngoài vòng lối lát (26-ban-do.js); file này vẽ hồ ở z_vẽ = ho.x − 5,3
+  rung: { x0: 43.0, x1: 83.0, z: -79.0, rao: 2.3, bac: -96.0, nam: -66.0, nghe: [63.0, -88.6] }, // rừng trúc lối vào (19-rung-truc.js): hai đầu lối, trục lối, hàng rào cách trục, mép bắc và mép nam của rừng, tâm khoảng trống "Lắng nghe"
+  nui: { x: 142.0, z: -79.0, cao: 9.0, san: { x0: 131.5, x1: 161.5, z0: -93.0, z1: -65.0 }, chan: 110.4, rong: 3.6 }, // núi cuối vườn (19-nui-quan-am.js): tâm mô hình, cao độ sân đỉnh, sân đỉnh, x chân bậc đá, bề ngang bậc
   vong: { x0: 39.3, x1: 111.3, z0: -63.5, z1: -39.5 },   // lối Ba Mươi Ba Ứng Thân (26-ban-do.js: "đang ở đâu")
   nhan: [75.3, -51.5],                                   // chỗ in tên vườn trên bảng lớn (26-ban-do.js): giữa thảm cỏ trong vòng lối Ứng Thân
   doi: { px: 22, pz: 31, gx: 36.3, gz: -79, q: 1 },      // hệ vẽ → thế giới: tâm cổng (22; 31) tới (36,3; −79), xoay +90°
   // ---- hệ vẽ (chỗ cũ, 2026-11-30): chỉ file này dùng ----
   ve: {
-    ox: 44.0, oz: 64.0, yaw: -Math.PI / 2,               // Quan Âm Các: tâm toà điện và hướng (mặt chính quay về tây, ra hồ); trước (40,3; 53)
-    court: { x0: -21.0, x1: 60.0, z0: 31.3, z1: 110.7 }, // lòng vườn; trước x 14,2…52,0, z 31,3…74,0
-    wallXW: -21.3, wallXE: 60.3, wallZS: 111.0,          // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 (ở thế giới: tường đông sân chùa)
+    ox: 44.0, oz: 64.0, yaw: -Math.PI / 2,               // chỗ Quan Âm Các cũ trong hệ vẽ (không còn dùng: toà điện đã lên núi, toạ độ thế giới ở trên)
+    court: { x0: -21.0, x1: 60.0, z0: 31.3, z1: 176.7 }, // lòng vườn; trước z tới 110,7
+    wallXW: -21.3, wallXE: 60.3, wallZS: 177.0,          // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 (ở thế giới: tường đông sân chùa)
     gate: { x0: 18.98, x1: 25.02 },                      // khoảng trống trên tường trước = bề ngang nền đá của cổng ba gian (tâm x 22)
   },
 };
@@ -63,11 +74,11 @@ function buildQuanAmVien(G) {
   const { C, BOX, box, boxMM, cyl, lathe, branch, addSign, glow } = GB;
   const PI = Math.PI, TAU = PI * 2, T = QA_SITE.ve, CT = T.court; // T: hệ vẽ (xem đầu file)
   const GX = (T.gate.x0 + T.gate.x1) / 2, GZ = 31;          // tâm cổng
-  const HX = GX, HZ = T.oz, RW = 8.1, RK = 8.45, RL = 10.0;  // hồ: tâm, bán kính mặt nước, mép ngoài bờ kè, mép ngoài vòng lối lát (2026-12-02: gấp 1,5; trước 5,4 / 5,75 / 7,3)
+  const HX = GX, HZ = QA_SITE.ho.x - 5.3, RW = 8.1, RK = 8.45, RL = 10.0;  // hồ: tâm, bán kính mặt nước, mép ngoài bờ kè, mép ngoài vòng lối lát (2026-12-02: gấp 1,5; trước 5,4 / 5,75 / 7,3)
   const RD = 3.2, YD = 0.36, YS = 0.30;                      // đảo: bán kính (trước 2,2), độ cao mặt; mặt phiến đá và cầu
   const KH = RW / 5.4;                                       // hệ số to ra của hồ: số tảng kè, lá sen, vật cản quanh mép tính theo
   const BZ = HZ + RL + 2.6;                                  // z của bia Đại Bi (76,6; trước 62,9)
-  const TL = BZ - 62.9;                                      // rừng trúc tía, lối đá nhỏ, phiến "Lắng nghe" dời theo bia (số cũ + TL)
+  const CHAN = QA_SITE.nui.chan - 5.3;                       // z của chân bậc đá lên núi (105,1)
   // LỐI BA MƯƠI BA ỨNG THÂN (2026-12-02, vườn gấp 4): vòng lối hình sân vận động ở phần đất mới phía tây hệ vẽ — hai cạnh thẳng x = VX ± VR (z VZ0…VZ1),
   // hai đầu nửa vòng tròn; ba mươi ba ngọn đèn đá ở mép trong lối, cách đều theo đường giữa lối
   const VX = -5.5, VZ0 = 46, VZ1 = 94, VR = 11, VW = 1.0, VL = VZ1 - VZ0, VP = 2 * VL + 2 * PI * VR; // tâm, hai đầu đoạn thẳng, bán kính đường giữa lối, nửa bề rộng lối, chu vi (165 m)
@@ -79,7 +90,6 @@ function buildQuanAmVien(G) {
     s -= VL; const a = PI + s / VR; return [VX + VR * Math.cos(a), VZ0 + VR * Math.sin(a), Math.cos(a), Math.sin(a)];
   };
   const SO_DEN = 33, BUOC = VP / SO_DEN, S0 = 2.5;           // ba mươi ba ngọn đèn; ngọn đầu cách chỗ lối rẽ từ lối cổng (z 45,2…47) 2,5 m
-  const RZ = 46.1;                                           // z giữa của lối rẽ từ lối cổng sang vòng lối (giữa hai đôi luống huệ)
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[vườn Quan Âm]', name, e); if (G.errors) G.errors.push('Vườn Quan Âm/' + name + ': ' + (e && e.message)); } };
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
   const LAT = { rect: [], ring: [] };
@@ -102,7 +112,7 @@ function buildQuanAmVien(G) {
   });
 
   // ---------- Độ cao: phiến đá, cầu, đảo; dốc 0,6 m ở ba đầu lối cho chân khỏi giật ----------
-  const trenLoi = (dx, dz) => (Math.abs(dx) <= 0.78 && Math.abs(dz) <= RK + 0.6) || (Math.abs(dz) <= 0.78 && dx >= 0 && dx <= RK + 0.6);
+  const trenLoi = (dx, dz) => Math.abs(dx) <= 0.78 && Math.abs(dz) <= RK + 0.6;   // dải phiến đá bắc – nam (hệ vẽ) qua đảo; nhánh cầu sang điện cũ đã bỏ
   safe('độ cao', () => {
     const base = G.heightAt;
     G.heightAt = (x, z) => {
@@ -118,24 +128,23 @@ function buildQuanAmVien(G) {
   // ---------- Dẫn đường, bản đồ ----------
   safe('dẫn đường', () => {
     const N = (x, z, id) => G.nav.add(x, z, 'qav' + id);
-    N(GX, 28.9, 'CongNgoai'); N(GX, 33.3, 'CongTrong'); N(GX, 40.0, 'Loi'); N(GX, RZ, 'Loi2'); N(GX, 52.0, 'Loi3');
+    N(GX, 28.9, 'CongNgoai'); N(GX, 33.3, 'CongTrong'); N(GX, 36.2, 'Loi'); N(GX, 44.0, 'Loi2'); N(GX, 54.0, 'Loi3'); N(GX, 64.0, 'Loi4'); N(GX, 73.5, 'Loi5');   // dọc lối rừng trúc
     const RN = RK + 0.85; // vòng lối quanh hồ, mỗi 22,5°: dây cung giữa hai nút kề nhau còn cách vật cản mép hồ (bán kính RW + 0,1 + 0,36) hơn 0,45 m (Ho0 = bờ đông, Ho4 = nam, Ho8 = tây, Ho12 = bắc)
     for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; N(HX + Math.cos(a) * RN, HZ + Math.sin(a) * RN, 'Ho' + k); }
     N(HX, HZ - 1.7, 'DaoBac'); N(HX + 1.7, HZ, 'DaoDong'); N(HX, HZ + 1.7, 'DaoNam');
-    N(GX, BZ - 1.9, 'Bia'); N(25.5, 61.2 + TL, 'TrucDau'); N(26.6, 65.3 + TL, 'Truc1'); N(24.0, 68.6 + TL, 'Truc2'); N(21.9, 69.0 + TL, 'LangNghe');
-    N(30.5, 37.5, 'BacGiua'); N(43.0, 36.5, 'DongBac'); N(50.5, 42.0, 'DongBac2'); N(57.0, 50.0, 'DongBac3'); N(57.0, 64.0, 'SauDien');
-    N(33.0, 74.5, 'DienNam'); N(35.5, 79.0, 'NamGiua'); N(44.0, 79.5, 'DongNam'); N(53.5, 77.8, 'DongNam2');
+    N(GX, BZ - 1.9, 'Bia'); N(26.0, 99.0, 'BiaDong'); N(18.0, 99.0, 'BiaTay'); N(GX, 103.0, 'SauBia');   // vòng hai bên bia rồi chụm lại sau bia, trước chân bậc đá
+    N(31.5, 33.2, 'BacGiua'); N(27.5, 32.2, 'BacCong'); N(17.0, 32.3, 'NamCong'); N(11.5, 34.2, 'NamCong2');   // sân cổng: lách giữa tường và bia tên vườn / đèn đá sang hai dải cỏ bắc, nam N(43.0, 36.5, 'DongBac'); N(50.5, 42.0, 'DongBac2'); N(57.0, 50.0, 'DongBac3'); N(57.0, 64.0, 'SauDien');
+    N(41.5, 71.0, 'DienNam'); N(35.5, 79.0, 'NamGiua'); N(44.0, 79.5, 'DongNam'); N(53.5, 77.8, 'DongNam2');
     N(43.0, 87.5, 'Vuon1'); N(53.0, 88.0, 'Vuon2'); N(38.5, 97.5, 'Vuon3'); N(48.5, 98.0, 'Vuon4'); N(57.5, 97.0, 'Vuon5'); N(43.0, 107.5, 'Vuon6'); N(53.0, 107.8, 'Vuon7');
-    N(16.5, 101.0, 'Nam1'); N(25.0, 101.0, 'Nam2'); N(33.0, 101.0, 'Nam3');
+    N(16.5, 102.6, 'Nam1'); N(25.6, 102.6, 'Nam2'); N(33.0, 101.0, 'Nam3');
     // lối Ba Mươi Ba Ứng Thân: một nút giữa mỗi hai ngọn đèn, hai lối rẽ, bốn nút trên thảm cỏ trong vòng
     for (let i = 0; i < SO_DEN; i++) { const p = vongDiem(S0 + (i + 0.5) * BUOC); N(p[0], p[1], 'Vong' + i); }
-    N(13.5, RZ, 'VongRe'); N(9.4, HZ, 'VongHo');
+    N(9.4, HZ, 'VongHo');
     N(VX, 58.0, 'Co1'); N(VX, 82.0, 'Co2'); N(VX - 6.5, (VZ0 + VZ1) / 2, 'Co3'); N(VX + 6.5, (VZ0 + VZ1) / 2, 'Co4');
-    W.places.push({ label: 'Vườn Quan Âm', desc: 'Khu vườn bên phải chính điện quanh Quan Âm Các, qua cổng ba gian trên tường đông của sân chùa', icon: 'gate', x: GX, z: 34.4 },
+    W.places.push({ label: 'Vườn Quan Âm', desc: 'Khu vườn bên phải chính điện: qua cổng ba gian là lối rừng trúc, hồ Cam Lồ rồi bậc đá lên Quan Âm Các trên núi', icon: 'gate', x: GX, z: 34.4 },
       { label: 'Hồ Cam Lồ', desc: 'Hồ sen tròn; sáu phiến đá khắc sáu chữ dẫn ra đảo có tịnh bình', icon: 'lotus', x: HX, z: HZ - RN },
       { label: 'Bia Đại Bi', desc: 'Câu niệm danh hiệu Bồ Tát Quan Thế Âm, trước rừng trúc', icon: 'lotus', x: GX, z: BZ - 1.9 },
-      { label: 'Rừng trúc', desc: 'Lối đá nhỏ trong rừng trúc dẫn tới phiến đá "Lắng nghe"', icon: 'lotus', x: 21.9, z: 69.0 + TL },
-      { label: 'Lối Ba Mươi Ba Ứng Thân', desc: 'Vòng lối lát có ba mươi ba ngọn đèn đá quanh thảm cỏ và bồn huệ trắng', icon: 'lotus', x: 10.5, z: RZ });
+      { label: 'Lối Ba Mươi Ba Ứng Thân', desc: 'Vòng lối lát có ba mươi ba ngọn đèn đá quanh thảm cỏ và bồn huệ trắng', icon: 'lotus', x: 9.4, z: HZ });
   });
 
   // ---------- Tường, cổng ----------
@@ -190,9 +199,8 @@ function buildQuanAmVien(G) {
     };
     rect(GX - 2.0, GZ + 0.95, GX + 2.0, HZ - RL + 0.2);   // lối chính: cổng → hồ
     ring(HX, HZ, RK - 0.05, RL, 96);                      // vòng lối quanh hồ
-    rect(HX + RL - 0.3, HZ - 2.4, T.ox - 9.4, HZ + 2.4);  // sân nhỏ trước bậc chính của Quan Âm Các (chân bậc ở x T.ox − 9,4)
-    rect(GX - 2.6, HZ + RL - 0.2, GX + 2.6, BZ - 0.75);   // sân trước bia Đại Bi
-    rect(VX + VR + VW, RZ - 0.9, GX - 1.9, RZ + 0.9);     // lối rẽ từ lối chính sang vòng lối Ứng Thân (giữa hai đôi luống huệ)
+    rect(GX - 2.6, HZ + RL - 0.2, GX + 2.6, BZ - 2.4);    // lối từ hồ tới sân bia Đại Bi
+    rect(GX - 4.4, BZ - 2.4, GX + 4.4, CHAN + 0.5);       // sân bia: lối tách đôi vòng hai bên bia rồi chụm lại ở chân bậc đá lên núi (19-nui-quan-am.js)
     rect(VX + VR + VW, HZ - 0.9, HX - RL + 0.3, HZ + 0.9); // lối nối vòng lối quanh hồ với vòng lối Ứng Thân
     // vòng lối Ứng Thân: dải rộng 2·VW dọc đường giữa lối, lấy mẫu mỗi ~1,2 m (chỗ nối cạnh thẳng với nửa vòng tròn trơn nên dây cung không gãy)
     D = VONG;
@@ -309,14 +317,13 @@ function buildQuanAmVien(G) {
   safe('trục cổng', () => {
     for (const s of [-1, 1]) denDa(GX + s * 2.75, 33.75);
     bia(27.5, 33.5, 'bac', 1.7, 1.4, ['VƯỜN QUAN ÂM', 'Từ bi · Lắng nghe', 'Cứu khổ'], 1.5, 1.2);   // bên trái lối vào, mặt chữ quay ra cổng
-    luongHue(GX - 5.0, 35.4, GX - 2.5, RZ - 1.9, 611); luongHue(GX + 2.5, 35.4, GX + 5.0, RZ - 1.9, 613);   // đôi luống đầu (tới lối rẽ sang vòng lối Ứng Thân)
-    luongHue(GX - 5.0, RZ + 1.9, GX - 2.5, 53.6, 615); luongHue(GX + 2.5, RZ + 1.9, GX + 5.0, 53.6, 617);   // 2026-12-02: đôi luống thứ hai, lối cổng dài ra theo hồ
+    luongHue(GX - 4.6, 34.9, GX - 2.5, 36.9, 611); luongHue(GX + 2.5, 34.9, GX + 4.6, 36.9, 613);   // đôi luống huệ trắng trước cửa rừng trúc (trước: hai đôi luống dài dọc lối cổng)
   });
 
   // ---------- Hồ Cam Lồ: bờ kè, mặt nước, sen, phiến đá sáu chữ, đảo đá với tịnh bình, cầu đá sang bờ đông ----------
   safe('hồ cam lồ', () => {
     const rnd = U.rng(2711), rr = (a, b) => a + (b - a) * rnd();
-    const moLoi = (dx, dz) => (Math.abs(dx) < 1.1 && Math.abs(dz) > 1) || (Math.abs(dz) < 1.1 && dx > 1);   // ba chỗ hở của bờ kè: bắc, nam, đông
+    const moLoi = (dx, dz) => Math.abs(dx) < 1.1 && Math.abs(dz) > 1;   // hai chỗ hở của bờ kè: bắc, nam (hệ vẽ; ở thế giới là tây và đông, trên trục cổng – núi)
     // mặt nước
     const water = new THREE.Mesh(new THREE.CircleGeometry(RW + 0.05, 80), W.water ? W.water.material : new THREE.MeshPhongMaterial({ color: 0x1f5566, shininess: 90 }));
     water.rotation.x = -PI / 2; water.position.set(HX, 0.17, HZ); water.receiveShadow = true; water.matrixAutoUpdate = false; water.updateMatrix(); water.name = 'qav:nuoc'; scene.add(water);
@@ -329,9 +336,9 @@ function buildQuanAmVien(G) {
     }
     // vật cản: mép hồ (bán kính RW + 0,1), chừa ba lối; hai mép mỗi lối trên nước; mép đảo, chừa ba lối; tảng đá giữa đảo
     const NV = Math.round(56 * KH), NI = Math.round(30 * RD / 2.2);
-    for (let i = 0; i < NV; i++) { const a = (i / NV) * TAU, dx = Math.cos(a) * (RW + 0.1), dz = Math.sin(a) * (RW + 0.1); if (!((Math.abs(dx) < 1.2 && Math.abs(dz) > 1) || (Math.abs(dz) < 1.2 && dx > 1))) col.circle(HX + dx, HZ + dz, 0.36, 'pond'); }
-    for (const s of [-1, 1]) { col.box(HX + s * 0.98 - 0.06, HZ - RW - 0.2, HX + s * 0.98 + 0.06, HZ - RD + 0.1, 'pond'); col.box(HX + s * 0.98 - 0.06, HZ + RD - 0.1, HX + s * 0.98 + 0.06, HZ + RW + 0.2, 'pond'); col.box(HX + RD - 0.1, HZ + s * 0.98 - 0.06, HX + RW + 0.2, HZ + s * 0.98 + 0.06, 'pond'); }
-    for (let i = 0; i < NI; i++) { const a = (i / NI) * TAU, dx = Math.cos(a) * (RD + 0.12), dz = Math.sin(a) * (RD + 0.12); if (!((Math.abs(dx) < 1.0 && Math.abs(dz) > 1) || (Math.abs(dz) < 1.0 && dx > 1))) col.circle(HX + dx, HZ + dz, 0.26, 'pond'); }
+    for (let i = 0; i < NV; i++) { const a = (i / NV) * TAU, dx = Math.cos(a) * (RW + 0.1), dz = Math.sin(a) * (RW + 0.1); if (!(Math.abs(dx) < 1.2 && Math.abs(dz) > 1)) col.circle(HX + dx, HZ + dz, 0.36, 'pond'); }
+    for (const s of [-1, 1]) { col.box(HX + s * 0.98 - 0.06, HZ - RW - 0.2, HX + s * 0.98 + 0.06, HZ - RD + 0.1, 'pond'); col.box(HX + s * 0.98 - 0.06, HZ + RD - 0.1, HX + s * 0.98 + 0.06, HZ + RW + 0.2, 'pond'); }
+    for (let i = 0; i < NI; i++) { const a = (i / NI) * TAU, dx = Math.cos(a) * (RD + 0.12), dz = Math.sin(a) * (RD + 0.12); if (!(Math.abs(dx) < 1.0 && Math.abs(dz) > 1)) col.circle(HX + dx, HZ + dz, 0.26, 'pond'); }
     col.circle(HX, HZ, 0.5, 'rock');
     // đảo đá
     cyl(S, HX, YD / 2 - 0.02, HZ, RD, RD + 0.14, YD + 0.04, C.stone, 20); cyl(F, HX, YD + 0.005, HZ, RD - 0.12, RD - 0.12, 0.01, 0xb7b1a3, 20);
@@ -358,16 +365,13 @@ function buildQuanAmVien(G) {
       m.rotation.set(-PI / 2, 0, PI); m.updateMatrix();                                                       // nằm ngửa trên mặt đá, đầu chữ hướng về nam: người đi từ cổng vào đọc xuôi
     }
     for (const z of [HZ - RK - 0.3, HZ + RK + 0.3]) box(S, HX, 0.07, z, 1.5, 0.14, 0.5, C.stoneD);
-    // cầu đá phẳng từ đảo sang bờ đông
-    boxMM(S, HX + RD - 0.05, YS - 0.2, HZ - 0.72, HX + RK + 0.02, YS, HZ + 0.72, C.stoneL); for (const s of [-1, 1]) boxMM(S, HX + RD, YS, HZ + s * 0.72 - 0.07, HX + RK, YS + 0.09, HZ + s * 0.72 + 0.07, C.stoneD);
-    box(S, HX + RK + 0.3, 0.07, HZ, 0.5, 0.14, 1.5, C.stoneD);
     // sen: lá và hoa trên mặt nước (tránh ba lối và đảo)
     const PAD = new THREE.CylinderGeometry(1, 1, 0.02, 9); own.push(PAD);
     const CANH = new THREE.ConeGeometry(0.05, 0.2, 4); own.push(CANH);
     const pads = [];
     for (let i = 0, nPad = Math.round(46 * KH * KH); i < nPad; i++) {
       let x = 0, z = 0, ok = false;
-      for (let t = 0; t < 40 && !ok; t++) { const a = rr(0, TAU), d = Math.sqrt(rr(0.2, 1)) * (RW - 0.55); x = Math.cos(a) * d; z = Math.sin(a) * d; ok = d > RD + 0.6 && !(Math.abs(x) < 1.25) && !(Math.abs(z) < 1.25 && x > 0) && pads.every((q) => Math.hypot(q[0] - x, q[1] - z) > 0.9); }
+      for (let t = 0; t < 40 && !ok; t++) { const a = rr(0, TAU), d = Math.sqrt(rr(0.2, 1)) * (RW - 0.55); x = Math.cos(a) * d; z = Math.sin(a) * d; ok = d > RD + 0.6 && !(Math.abs(x) < 1.25) && pads.every((q) => Math.hypot(q[0] - x, q[1] - z) > 0.9); }
       if (!ok) continue;
       const r = rr(0.26, 0.5); pads.push([x, z, r]);
       F.add(PAD, i % 2 ? 0x4f8a3c : 0x3f7a33, { p: [HX + x, 0.19, HZ + z], s: [r, 1, r], r: [0, rr(0, TAU), 0] });
@@ -386,26 +390,12 @@ function buildQuanAmVien(G) {
   safe('liễu', () => {
     // 2026-12-02: hồ to ra → liễu lùi ra theo (bán kính ≈ 12,7); đôi liễu phía Quan Âm Các đứng xéo hơn để chừa lối từ bờ hồ sang thảm cỏ sau điện
     lieu(HX - 8.8, HZ - 9.2, 1.0, 801); lieu(HX + 10.2, HZ - 7.6, 1.06, 802); lieu(HX - 8.9, HZ + 9.2, 1.04, 803); lieu(HX + 10.2, HZ + 7.6, 0.98, 804);
-    for (const s of [-1, 1]) denDa(T.ox - 10.0, HZ + s * 3.0);
   });
 
-  // ---------- Phía nam: bia Đại Bi, rừng trúc tía, phiến đá "Lắng nghe" ----------
+  // ---------- Bia Đại Bi giữa sân bia, trước chân bậc đá lên núi (rừng trúc và phiến đá "Lắng nghe" nay ở lối vào: 19-rung-truc.js) ----------
   safe('bia đại bi, rừng trúc', () => {
     bia(GX, BZ, 'bac', 2.9, 2.0, ['ĐẠI TỪ ĐẠI BI', 'Nam mô Đại từ Đại bi', 'Cứu khổ Cứu nạn', 'Quan Thế Âm Bồ Tát'], 2.6, 1.8);
     for (const s of [-1, 1]) denDa(GX + s * 2.55, BZ - 0.35);
-    // lối đá nhỏ uốn vào rừng trúc
-    // 2026-12-02: cả rừng trúc dời theo bia (z + TL); số cũ giữ nguyên để dễ so
-    const LOI = [[25.6, 62.5], [26.25, 63.55], [26.65, 64.7], [26.7, 65.9], [26.35, 67.0], [25.6, 67.9], [24.6, 68.55], [23.5, 68.95]].map(([x, z]) => [x, z + TL]);
-    LOI.forEach(([x, z], i) => { const n = LOI[Math.min(LOI.length - 1, i + 1)], p = LOI[Math.max(0, i - 1)]; box(S, x, 0.035, z, 0.95, 0.07, 0.62, i % 2 ? C.stoneL : 0xb9ae9b, { r: [0, Math.atan2(n[0] - p[0], n[1] - p[1]), 0], j: 0.05 }); });
-    cyl(F, 21.8, 0.02, 69.2 + TL, 2.1, 2.1, 0.02, 0xb7b1a3, 16);                                               // khoảng trống rải sỏi
-    bia(21.8, 71.3 + TL, 'bac', 1.9, 1.0, ['LẮNG NGHE', 'tiếng trúc, tiếng gió', 'tiếng lòng mình'], 1.7, 0.9);
-    ghe(19.5, 69.2 + TL);
-    box(S, 16.3, 0.3, 62.0 + TL, 1.9, 0.6, 0.3, C.stoneD); addSign(['TỬ TRÚC LÂM'], 1.7, 0.42, 16.3, 0.33, 61.845 + TL, PI, Object.assign({}, BIA, { ppu: 300 })); col.box(15.35, 61.8 + TL, 17.25, 62.2 + TL, 'stele'); // phiến đá tên rừng trúc, mặt chữ quay về bắc
-    [[16.2, 64.8], [18.8, 64.3], [24.4, 65.5], [15.9, 68.3], [18.2, 66.7], [17.6, 71.8], [20.3, 73.0], [23.9, 72.5], [26.6, 71.3], [28.9, 69.1], [29.3, 65.5], [28.7, 72.7], [15.8, 72.6], [29.6, 62.6]].forEach(([x, z], i) => truc(x, z + TL, 900 + i));
-    // 2026-12-02: rừng trúc rộng ra ba phía (tây, nam, đông) thêm 18 khóm, chừa lối đá nhỏ và khoảng trống "Lắng nghe" ở giữa
-    [[11.5, 77.5], [12.8, 81.0], [10.6, 84.2], [12.6, 87.6], [10.4, 90.8], [15.0, 90.5], [18.5, 91.6], [22.0, 90.8], [25.5, 91.8], [29.0, 90.4], [32.2, 88.0],
-      [16.8, 95.0], [20.6, 96.0], [24.4, 95.4], [28.2, 96.2], [31.6, 93.6], [32.4, 80.2], [33.6, 84.6]].forEach(([x, z], i) => truc(x, z, 940 + i));
-    W.fireflyAreas.push({ x: 21.8, z: 69 + TL, r: 9 });
   });
 
   // ---------- Thảm cỏ bắc và nam của điện: cây tán tròn ----------
@@ -415,7 +405,10 @@ function buildQuanAmVien(G) {
     cayTron(57.0, 38.0, 0.98); cayTron(40.5, 46.0, 1.06); cayTron(53.0, 47.5, 1.0);         // thảm cỏ bắc điện
     cayTron(57.3, 58.0, 0.92); cayTron(57.3, 70.0, 0.95);                                   // sau điện
     cayTron(12.0, 37.0, 1.02);                                                              // giữa lối cổng và vòng lối Ứng Thân
-    for (const [x, z, s] of [[12.0, 104.5, 1.0], [20.5, 106.5, 0.96], [29.0, 104.5, 1.04], [36.5, 107.0, 0.98], [-16.0, 107.5, 1.0], [5.0, 107.5, 0.97]]) cayTron(x, z, s); // dọc tường nam (thế giới: đông)
+    for (const [x, z, s] of [[12.0, 104.5, 1.0], [29.0, 104.5, 1.04], [36.5, 107.0, 0.98], [-16.0, 107.5, 1.0], [5.0, 107.5, 0.97]]) cayTron(x, z, s); // hàng cây dọc tường đông cũ, nay là hàng cây chân núi phía tây (bỏ cây đứng giữa chân bậc đá)
+    // 2026-12-02 (núi cuối vườn): cây dọc chân núi phía bắc, phía nam và sát tường đông mới (thế giới x 122…180)
+    for (const [x, z, s] of [[56.5, 116.7, 1.0], [57.0, 129.7, 1.05], [57.5, 144.7, 0.97], [57.0, 159.7, 1.03], [56.0, 172.7, 1.0], [-16.5, 118.7, 1.02], [-17.0, 132.7, 0.98], [-17.5, 146.7, 1.04], [-16.5, 160.7, 1.0], [-17.0, 172.7, 0.96],
+      [3.0, 174.2, 1.0], [22.0, 174.6, 1.06], [41.0, 174.2, 0.98]]) cayTron(x, z, s);
   });
 
   // ---------- Vườn cây phía nam Quan Âm Các (2026-12-02, phần đất mới): cây tán tròn, ghế đá dưới bóng cây ----------
@@ -430,7 +423,7 @@ function buildQuanAmVien(G) {
   // bia giải nghĩa đứng ở chỗ rẽ từ lối cổng, mặt chữ quay về lối rẽ; ba ghế đá ngoài cạnh xa nhìn vào vòng.
   safe('vòng ứng thân', () => {
     for (let i = 0; i < SO_DEN; i++) { const p = vongDiem(S0 + i * BUOC); DV.add(denDa(p[0] - p[2] * 1.6, p[1] - p[3] * 1.6)); }
-    bia(10.5, RZ + 3.3, 'bac', 2.2, 1.3, ['BA MƯƠI BA ỨNG THÂN', 'Phẩm Phổ Môn · Kinh Pháp Hoa', 'ba mươi ba ngọn đèn'], 2.0, 1.1);
+    bia(9.4, HZ + 2.4, 'bac', 2.2, 1.3, ['BA MƯƠI BA ỨNG THÂN', 'Phẩm Phổ Môn · Kinh Pháp Hoa', 'ba mươi ba ngọn đèn'], 2.0, 1.1);
     // bồn huệ tròn giữa thảm cỏ: bờ đá, đất, từng khóm lá với ngồng hoa trắng như luống huệ ở lối cổng
     const bx = VX, bz = (VZ0 + VZ1) / 2, br = 3.2, rnd = U.rng(733), rr = (a, b) => a + (b - a) * rnd();
     cyl(S, bx, 0.13, bz, br, br + 0.05, 0.26, C.stoneD, 32); cyl(F, bx, 0.265, bz, br - 0.18, br - 0.18, 0.01, 0x5a4332, 32);
@@ -456,11 +449,12 @@ function buildQuanAmVien(G) {
     const DD = typeof denDem === 'function' ? denDem(G) : null;
     if (!DD) return;
     const diem = [];
-    for (const goc of [-112.5, -67.5, 67.5, 112.5, 157.5, 202.5]) {
+    for (const goc of [-112.5, -67.5, -22.5, 22.5, 67.5, 112.5, 157.5, 202.5]) { // 2026-12-02: thêm hai cột ở bờ bắc (chỗ sân trước bậc điện cũ)
       const a = goc * PI / 180, x = HX + Math.cos(a) * (RL + 0.35), z = HZ + Math.sin(a) * (RL + 0.35);
       diem.push(DD.cot(S, LB, x, z, HX - x, HZ - z));
     }
-    for (const z of [36, 40, 43.5, 49.5]) for (const x of [GX - 2.25, GX + 2.25]) diem.push(DD.tru(S, LB, x, z)); // 2026-12-02: lối cổng dài ra, tám đèn thấp (trước sáu, z 36…42)
+    for (const x of [GX - 2.25, GX + 2.25]) diem.push(DD.tru(S, LB, x, 37.3));                                    // đôi đèn thấp ở cửa rừng trúc
+    for (let i = 0; i < 8; i++) diem.push(DD.tru(S, LB, GX + (i % 2 ? 2.02 : -2.02), 40.5 + i * 5));              // 2026-12-02: tám đèn thấp so le dọc lối rừng trúc, sát chân hàng rào
     for (const d of DQ) if (!DV.has(d)) diem.push([d.x, 1.52, d.z]); // đèn đá của vườn (đầu đèn cao 1,52); 2026-12-02: chỉ đèn của vườn này (trước lọc G.denDat theo khung hệ vẽ, nay khung trùm cả đèn lối vào chùa)
     if (latMat) DD.gan(latMat, DD.nguon('qav', diem.map(([x, y, z]) => [x, y, z, x, y, z]), { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
     // vòng lối Ứng Thân: nguồn riêng cho lưới lát riêng (ba mươi ba ngọn đèn đá; một nguồn chung sẽ quá nhiều điểm cho mỗi điểm ảnh)
@@ -486,12 +480,7 @@ function buildQuanAmVien(G) {
         '“Nam mô Đại từ Đại bi Cứu khổ Cứu nạn Quan Thế Âm Bồ Tát” là câu niệm quen thuộc của người Việt mỗi khi gặp lúc khó khăn hay mong người thân được bình an.',
         'Đại từ là đem niềm vui đến cho người; đại bi là làm vơi nỗi khổ của người. Tượng nghìn mắt nghìn tay trong Quan Âm Các nói cùng một ý: mắt để thấy ai đang cần, tay để giúp.',
       ]) });
-    G.poi.add({ id: 'qav-lang-nghe', label: 'Rừng trúc – Lắng nghe', icon: 'lotus', x: 21.9, z: 69.0 + TL, r: 2.0, desc: 'Ngồi nghe tiếng trúc',
-      onAction: () => bang('Rừng trúc', [
-        'Danh hiệu Quan Thế Âm có nghĩa là người lắng nghe tiếng kêu của thế gian. Trong tranh tượng, Ngài thường ngồi giữa rừng trúc tía (Tử Trúc Lâm).',
-        'Ngồi lại đây một lát, nghe tiếng trúc và tiếng gió. Lắng nghe người khác cho trọn vẹn cũng là một cách giúp người.',
-      ]) });
-    G.poi.add({ id: 'qav-ung-than', label: 'Ba mươi ba ứng thân', icon: 'lotus', x: 10.5, z: RZ + 1.4, r: 2.0, desc: 'Vòng lối ba mươi ba ngọn đèn đá',
+    G.poi.add({ id: 'qav-ung-than', label: 'Ba mươi ba ứng thân', icon: 'lotus', x: 9.4, z: HZ + 0.7, r: 2.0, desc: 'Vòng lối ba mươi ba ngọn đèn đá',
       onAction: () => bang('Lối Ba Mươi Ba Ứng Thân', [
         'Phẩm Phổ Môn trong Kinh Pháp Hoa kể rằng Bồ Tát Quan Thế Âm tuỳ theo người cần được giúp mà hiện ra những thân khác nhau; người xưa đếm thành ba mươi ba ứng thân.',
         'Ba mươi ba ngọn đèn đá dọc vòng lối này nhắc ý ấy: lòng từ bi không chọn một hình dáng nào, chỉ cần có người đang cần giúp.',

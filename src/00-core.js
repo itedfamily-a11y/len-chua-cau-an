@@ -734,6 +734,9 @@ function updateCamera(dt) {
   let want = cam.dist;
   _ray.origin.copy(cam.target); _ray.direction.copy(_dir);
   for (const b of cam.blockers) { if (_ray.intersectBox(b, _hit)) { const d = _hit.distanceTo(cam.target) - 0.3; if (d < want) want = Math.max(1.2, d); } }
+  if (cam.dia) for (let d = 0.6; d < want; d += 0.6) { // 2026-12-02: đất dốc (núi vườn Quan Âm, 19-nui-quan-am.js đặt cam.dia(x, z) = cao độ mặt đất) không phải khối hộp: dò dọc tia ngắm, dừng máy quay trước khi nó chui xuống sườn núi
+    if (cam.target.y + _dir.y * d < cam.dia(cam.target.x + _dir.x * d, cam.target.z + _dir.z * d) + 0.45) { want = Math.max(1.2, d - 0.5); break; }
+  }
   cam.collDist = want < cam.collDist ? U.damp(cam.collDist, want, 25, dt) : U.damp(cam.collDist, want, 4, dt);
   _fp.copy(cam.target).addScaledVector(_dir, cam.collDist);
   if (_fp.y < 0.4) _fp.y = 0.4;

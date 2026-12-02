@@ -450,7 +450,7 @@ function buildScenery(G) {
   const VILL = [
     { x: 86, z: 56, r: 25, n: 11, dinh: { x: 63, z: 44, s: 1.0 } },
     { x: -118, z: 24, r: 24, n: 9, gate: { x: -104, z: 24.4, yaw: PI / 2 } }, // 2026-11-30: xóm tây lùi 10 m theo sông (trước: tâm x −108, cổng làng x −94)
-    { x: 142, z: -84, r: 20, n: 7, dinh: { x: 126, z: -76, s: 0.85 } }, // 2026-12-02 (lần hai): vườn Quan Âm gấp 4, tường đông ra x 116,3 → xóm lùi tiếp 34 m (trước: tâm (108; −88), đình (92; −80)); 2026-12-02: xóm đông lùi ra 38 m (trước: tâm (70; −86), đình (52; −78)) nhường đất cho vườn Quan Âm bên phải chính điện (tường đông x 79,6)
+    { x: 212, z: -84, r: 20, n: 7, dinh: { x: 196, z: -76, s: 0.85 } }, // 2026-12-02 (lần ba): vườn Quan Âm thêm núi, tường đông ra x 182,3 → xóm lùi tiếp 70 m (trước: tâm (142; −84), đình (126; −76)) // 2026-12-02 (lần hai): vườn Quan Âm gấp 4, tường đông ra x 116,3 → xóm lùi tiếp 34 m (trước: tâm (108; −88), đình (92; −80)); 2026-12-02: xóm đông lùi ra 38 m (trước: tâm (70; −86), đình (52; −78)) nhường đất cho vườn Quan Âm bên phải chính điện (tường đông x 79,6)
   ];
   safe('xóm làng', () => {
     for (const v of VILL) {

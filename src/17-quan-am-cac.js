@@ -44,17 +44,21 @@ function buildQuanAmCac(G, A) {
   // 2026-12-02, chủ chùa: "…Quan Âm Các chuyển sang bên phải Đại Hùng Bảo Điện": cả vườn sang bên phải chính điện, ngoài tường đông sân chùa (19-quan-am-vien.js) →
   // tâm (58,3; −97,3), yaw 0: mặt chính quay về NAM như chính điện, nhìn ra hồ Cam Lồ. Nền thế giới x 48,67…67,93, z −104,9…−89,7. QA_SITE.ox / oz / yaw là toạ độ thế giới.
   // 2026-12-02, vườn Quan Âm gấp 4 (hồ to ra, dời vào giữa vườn): tâm (69,3; −101,0), nền thế giới x 59,67…78,93, z −108,6…−93,4; tường bắc của vườn (z −117,3) cách sau điện 6,8 m.
+  // 2026-12-02, chủ chùa: "từ cổng đi vào sẽ đi qua rừng Trúc… sau đó đi lên trên là quan âm các ở trên": toà điện lên SÂN ĐỈNH NÚI ở cuối vườn (19-nui-quan-am.js):
+  // tâm (148,5; −79), yaw −90° (mặt chính quay về TÂY, nhìn xuống bậc đá, hồ Cam Lồ và rừng trúc), mặt đất dưới chân cao QA_SITE.y = 9 m (H bên dưới).
   const QS = typeof QA_SITE !== 'undefined' ? QA_SITE : null;
   const OX = QS ? QS.ox : 24.85, OZ = QS ? QS.oz : 17.55, YAW = QS ? QS.yaw : -Math.PI / 2, FY = 1.0;   // gốc mô hình; sàn điện cao 1 m
+  const H = (QS && +QS.y) || 0;   // 2026-12-02: cao độ mặt đất dưới chân toà điện (sân đỉnh núi vườn Quan Âm, QA_SITE.y); mọi độ cao thế giới bên dưới cộng thêm H
   const PX = 9.63, PZ = 7.6, RX = 9.42, RZ = 7.42, SX = 11.46, SZ = 9.46, SW = 1.2;
   const fr = A.frame(OX, OZ, YAW);
+  if (H) fr.mat.setPosition(OX, H, OZ);   // nội thất gom lưới qua fr.mat (A.flush) lên theo
   const wx = (x, z) => fr.X(x, z), wz = (x, z) => fr.Z(x, z);   // điểm cục bộ → thế giới
   const wbox = (x0, z0, x1, z1) => { // hộp cục bộ → hộp thế giới [x0, x1, z0, z1] (xoay bội số 90° nên vẫn thẳng trục)
     const xs = [wx(x0, z0), wx(x1, z1), wx(x0, z1), wx(x1, z0)], zs = [wz(x0, z0), wz(x1, z1), wz(x0, z1), wz(x1, z0)];
     return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
   };
   const cbox = (x0, z0, x1, z1, tag) => { const b = wbox(x0, z0, x1, z1); col.box(b[0], b[2], b[1], b[3], tag); };
-  const SITE = { ox: OX, oz: OZ, yaw: YAW, floor: FY, platform: wbox(-PX, -PZ, PX, PZ), bbox: wbox(-SX, -SZ, SX, SZ),
+  const SITE = { ox: OX, oz: OZ, yaw: YAW, y: H, floor: FY, platform: wbox(-PX, -PZ, PX, PZ), bbox: wbox(-SX, -SZ, SX, SZ),
     url: 'assets/mo-hinh/quan-am-cac.glb', urlLo: 'assets/mo-hinh/quan-am-cac-nhe.glb' };
   { const st = W.ext && W.ext.sites && W.ext.sites.find((s) => s.id === 'quan-am'); if (st) st.rects = [SITE.platform.slice()]; } // ô "dấu ấn hành hương" (08-world2.js) đi theo nền điện
   const WALLS = [ // tim vách [x0, z0, x1, z1], dày 0,2 m
@@ -95,15 +99,16 @@ function buildQuanAmCac(G, A) {
   // ---------- độ cao: nền 1 m, bốn bậc là dốc thẳng ----------
   A.floors.push((x, z) => {
     const ax = Math.abs(fr.lx(x, z)), az = Math.abs(fr.lz(x, z));
-    if (ax <= PX && az <= PZ) return FY;
-    if (ax <= SW && az <= SZ) return FY * U.clamp((SZ - az) / (SZ - PZ), 0, 1);
-    if (az <= SW && ax <= SX) return FY * U.clamp((SX - ax) / (SX - PX), 0, 1);
+    if (ax <= PX && az <= PZ) return H + FY;
+    if (ax <= SW && az <= SZ) return H + FY * U.clamp((SZ - az) / (SZ - PZ), 0, 1);
+    if (az <= SW && ax <= SX) return H + FY * U.clamp((SX - ax) / (SX - PX), 0, 1);
+    if (H && ax <= SX + 1.35 && az <= SZ + 1.35) return H;   // dải sân sát chân nền và chân bậc (trên núi: sân đỉnh)
     return null;
   });
 
   // ---------- máy quay: dưới mái thì giữ máy thấp; vách và khối mái chắn tia ngắm ----------
   G.roofZones.push(SITE.platform.slice());
-  const blk = (x0, y0, z0, x1, y1, z1) => { const b = wbox(x0, z0, x1, z1); G.cam.blockers.push(new THREE.Box3(new THREE.Vector3(b[0], y0, b[2]), new THREE.Vector3(b[1], y1, b[3]))); };
+  const blk = (x0, y0, z0, x1, y1, z1) => { const b = wbox(x0, z0, x1, z1); G.cam.blockers.push(new THREE.Box3(new THREE.Vector3(b[0], y0 + H, b[2]), new THREE.Vector3(b[1], y1 + H, b[3]))); };
   // vách bao (z ±6, hồi x ±8) có dải vách trên tới mái; vách ngăn trong chỉ cao 3 m
   for (const [x0, z0, x1, z1] of WALLS) { const outer = (Math.abs(z0) > 5.9 && Math.abs(z1) > 5.9) || (Math.abs(x0) > 7.9 && Math.abs(x1) > 7.9); blk(x0 - 0.1, FY, z0 - 0.1, x1 + 0.1, outer ? 6.5 : 4.0, z1 + 0.1); }
   blk(-10.3, 4.3, -8.3, 10.3, 10.4, 8.3);                                   // khối hai tầng mái
@@ -122,10 +127,11 @@ function buildQuanAmCac(G, A) {
   A.cushion(T, 0, FY, C1, true); A.cushion(T, -1.7, FY, C1); A.cushion(T, 1.7, FY, C1); A.cushion(T, 0, FY, C2); A.cushion(T, -1.7, FY, C2); A.cushion(T, 1.7, FY, C2);
   glow(0, FY + TH + 0.3, TZ, 1.5, [0.5, 0.36, 0.16], false);                  // quầng sáng nhỏ ở bàn thờ (toạ độ cục bộ, toWorldFx đổi ra thế giới)
   A.flush(T, fr); A.toWorldFx(fr, g0, s0);
-  addSign(['QUAN ÂM CÁC'], 3.0, 0.62, wx(0, 6.95), 6.35, wz(0, 6.95), YAW, { ppu: 260 });  // biển treo giữa hai tầng mái, mặt chính (y 6,04…6,66: dưới diềm mái trên ở 6,7)
+  if (H) { for (const q of W.glows.slice(g0)) q.y += H; for (const q of (W.smokeSpots || []).slice(s0)) q[1] += H; }   // toWorldFx chỉ đổi x, z
+  addSign(['QUAN ÂM CÁC'], 3.0, 0.62, wx(0, 6.95), 6.35 + H, wz(0, 6.95), YAW, { ppu: 260 });  // biển treo giữa hai tầng mái, mặt chính (y 6,04…6,66: dưới diềm mái trên ở 6,7)
 
   // ---------- tượng: đặt lên bệ, mặt quay ra cửa (mặt chính); điểm đứng và máy quay của "Lần chuỗi hạt" ----------
-  const alt = { x: wx(0, PZC), z: wz(0, PZC) }, sy = FY + PH + 0.08, ss = 1.12;
+  const alt = { x: wx(0, PZC), z: wz(0, PZC) }, sy = H + FY + PH + 0.08, ss = 1.12;
   if (Q && Q.statue) {
     const st = Q.statue;
     st.position.set(alt.x, sy, alt.z); st.rotation.y = YAW; st.scale.setScalar(ss); scene.add(st);
@@ -133,7 +139,7 @@ function buildQuanAmCac(G, A) {
     if (env && Q.mats) for (const m of Q.mats) { m.envMap = env; if (m.userData.metalEnv != null) m.metalness = m.userData.metalEnv; m.emissive.setHex(0x000000); m.needsUpdate = true; W.banTho.envMats.push(m); }
     Q.poi = { x: wx(0, C2 + 0.9), z: wz(0, C2 + 0.9), r: 2.2 };                                     // sau hàng bồ đoàn thứ hai, trong điện
     Q.stand = { x: wx(0, TF + 0.5), z: wz(0, TF + 0.5), yaw: U.yawTo(wx(0, TF + 0.5), wz(0, TF + 0.5), alt.x, alt.z) }; // sát bàn thờ, quay vào tượng
-    Q.cam = { pos: [wx(0.8, 5.4), FY + 2.0, wz(0.8, 5.4)], look: [alt.x, sy + 2.05 * ss, alt.z] };            // sát cửa trong (cách tượng ~8 m), máy thấp: trên màn hình dọc lõi máy quay kéo lùi tới ×1,5, ra ngoài thềm; máy ở y 3 thì tia ngắm vẫn lọt dưới dải vách trên cửa (y 4) và thấy trọn tượng
+    Q.cam = { pos: [wx(0.8, 5.4), H + FY + 2.0, wz(0.8, 5.4)], look: [alt.x, sy + 2.05 * ss, alt.z] };            // sát cửa trong (cách tượng ~8 m), máy thấp: trên màn hình dọc lõi máy quay kéo lùi tới ×1,5, ra ngoài thềm; máy ở y 3 thì tia ngắm vẫn lọt dưới dải vách trên cửa (y 4) và thấy trọn tượng
   }
 
   // ---------- nút dẫn đường (17-dien-phu.js thêm vào đồ thị) và chỗ đứng cho khách ----------
@@ -151,12 +157,12 @@ function buildQuanAmCac(G, A) {
   ];
   const spots = [[-1.7, C1], [1.7, C1], [0, C2], [-1.7, C2], [1.7, C2]].map(([x, z]) => ({ x: wx(x, z), z: wz(x, z), yaw: U.yawTo(wx(x, z), wz(x, z), alt.x, alt.z) }));
   const h = {
-    id: 'quan-am-cac', title: 'Quan Thế Âm Bồ Tát', extra: [], lamp: [wx(0, 1.4), FY + 3.8, wz(0, 1.4)], lampK: 0.85, // đèn điểm dùng chung của 17: đặt giữa gian, cách tượng hơn 4 m; mạnh hơn nữa thì tượng (vốn tự sáng 0,55) bị bạc màu
-    cushion: { x: wx(0, C1), z: wz(0, C1), y: FY + 0.16, yaw: U.yawTo(wx(0, C1), wz(0, C1), alt.x, alt.z) }, altar: alt,
+    id: 'quan-am-cac', title: 'Quan Thế Âm Bồ Tát', extra: [], lamp: [wx(0, 1.4), H + FY + 3.8, wz(0, 1.4)], lampK: 0.85, // đèn điểm dùng chung của 17: đặt giữa gian, cách tượng hơn 4 m; mạnh hơn nữa thì tượng (vốn tự sáng 0,55) bị bạc màu
+    cushion: { x: wx(0, C1), z: wz(0, C1), y: H + FY + 0.16, yaw: U.yawTo(wx(0, C1), wz(0, C1), alt.x, alt.z) }, altar: alt,
     front: { x: wx(0, 6.9), z: wz(0, 6.9) },                                                            // điểm "Lễ Quan Âm": trên thềm, ngay trước ba gian cửa
     nodes, spots,
-    cam: { pos: [wx(0.3, 5.6), FY + 2.5, wz(0.3, 5.6)], look: [wx(1.8, PZC), sy + ss * 1.25, wz(1.8, PZC)] }, // trong điện, sát cửa; nhìn lệch phải để tượng nằm bên trái bảng
-    camP: { pos: [wx(0, 13.4), FY + 1.9, wz(0, 13.4)], look: [wx(0, 1.5), FY - 1.9, wz(0, 1.5)] },          // màn hình dọc hẹp: đứng ngoài sân nhìn qua ba gian cửa
+    cam: { pos: [wx(0.3, 5.6), H + FY + 2.5, wz(0.3, 5.6)], look: [wx(1.8, PZC), sy + ss * 1.25, wz(1.8, PZC)] }, // trong điện, sát cửa; nhìn lệch phải để tượng nằm bên trái bảng
+    camP: { pos: [wx(0, 13.4), H + FY + 1.9, wz(0, 13.4)], look: [wx(0, 1.5), H + FY - 1.9, wz(0, 1.5)] },          // màn hình dọc hẹp: đứng ngoài sân nhìn qua ba gian cửa
   };
 
   // =====================================================================
@@ -177,7 +183,7 @@ function buildQuanAmCac(G, A) {
     addRoof(SB, 0, 4.3, 0, 20.6, 16.6, 2.1, { curl: 0.45, sag: 0.1, seg: 8, color: RC, under: 0x8a5a3a, edge: 0x5a2420, metal: MB }); // under sáng: mặt dưới mái chỉ nhận ánh hắt từ đất, màu sẫm sẽ ra đen kịt
     for (const s of [-1, 1]) { boxMM(SB, -7.0, 6.0, s * 5.2 - 0.08, 7.0, 6.8, s * 5.2 + 0.08, 0x6a2a22); boxMM(SB, s * 7.0 - 0.08, 6.0, -5.2, s * 7.0 + 0.08, 6.8, 5.2, 0x6a2a22); } // dải vách giữa hai tầng mái (chỉ bốn mặt, để lòng điện thông lên mái)
     addRoof(SB, 0, 6.7, 0, 18.2, 14.6, 3.5, { curl: 0.45, sag: 0.08, seg: 8, color: RC, under: 0x8a5a3a, edge: 0x5a2420, metal: MB });
-    const mv = (B, o) => { if (!B.list.length) return; const m = B.mesh(G.mats.vc, o); m.name = 'qac:tam'; m.position.set(OX, 0, OZ); m.rotation.y = YAW; m.matrixAutoUpdate = false; m.updateMatrix(); standIn.add(m); };
+    const mv = (B, o) => { if (!B.list.length) return; const m = B.mesh(G.mats.vc, o); m.name = 'qac:tam'; m.position.set(OX, H, OZ); m.rotation.y = YAW; m.matrixAutoUpdate = false; m.updateMatrix(); standIn.add(m); };
     mv(SB, { cast: true, receive: true }); mv(FB, { cast: false, receive: true }); mv(MB, { cast: false, receive: true });
   }
   scene.add(standIn);
@@ -197,14 +203,14 @@ function buildQuanAmCac(G, A) {
   let nguonQAC = null;
   if (DD) {
     const SB = U.batch(), LBD = U.batch();
-    const treoL = (x, z, y) => DD.treo(SB, LBD, wx(x, z), y, wz(x, z));
+    const treoL = (x, z, y) => DD.treo(SB, LBD, wx(x, z), y + H, wz(x, z));
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { treoL(sx * 9.72, sz * 7.82, 4.45); treoL(sx * 8.72, sz * 6.95, 6.85); } // đầu đao mái dưới, mái trên
     for (const [x, y] of [[0, 4.32], [2.29, 4.32], [-2.29, 4.32], [4.57, 4.34], [-4.57, 4.34], [6.86, 4.4], [-6.86, 4.4]]) treoL(x, 7.0, y); // hiên mặt chính (ra hồ): giữa các gian cột
     for (const [x, y] of [[0, 4.32], [4.57, 4.34], [-4.57, 4.34]]) treoL(x, -7.0, y);                                                    // hiên sau
     for (const sx of [-1, 1]) for (const [z, y] of [[0, 4.3], [4.8, 4.35], [-4.8, 4.35]]) treoL(sx * 9.0, z, y);                           // hai đầu hồi
     for (const [B, mat] of [[SB, G.mats.vc], [LBD, G.mats.lantern]]) { if (!B.list.length) continue; const m = B.mesh(mat, { cast: false, receive: false }); m.name = 'qac:den'; den.add(m); }
     const vong = (X, Z, y) => { const P = [[-X, -Z], [X, -Z], [X, Z], [-X, Z]]; return P.map((p, i) => { const q = P[(i + 1) % 4]; return [wx(p[0], p[1]), y, wz(p[0], p[1]), wx(q[0], q[1]), y, wz(q[0], q[1])]; }); };
-    nguonQAC = DD.nguon('qac', vong(9.1, 7.1, 4.0).concat(vong(8.6, 6.85, 6.35)), { sang: 1.5, tat: 1.0, tran: 1.3, nen: 0.1 });
+    nguonQAC = DD.nguon('qac', vong(9.1, 7.1, 4.0 + H).concat(vong(8.6, 6.85, 6.35 + H)), { sang: 1.5, tat: 1.0, tran: 1.3, nen: 0.1 });
   }
   scene.add(den);
 
@@ -250,7 +256,7 @@ function buildQuanAmCac(G, A) {
     if (tris < 1000) throw new Error('mô hình quá ít mặt: ' + tris);
     if (!maps) throw new Error('mô hình không có ảnh bề mặt');
     for (const m of swap.keys()) m.dispose();
-    const hold = new THREE.Group(); hold.name = 'qac:mo-hinh'; hold.position.set(OX, 0, OZ); hold.rotation.y = YAW; hold.add(root); hold.updateMatrixWorld(true);
+    const hold = new THREE.Group(); hold.name = 'qac:mo-hinh'; hold.position.set(OX, H, OZ); hold.rotation.y = YAW; hold.add(root); hold.updateMatrixWorld(true);
     scene.add(hold);
     V.mesh = hold; V.tris = Math.round(tris);
     V.show = (model) => { hold.visible = !!model; standIn.visible = !model; den.visible = !!model; if (Q) Q.creditHall = model ? CREDIT : null; try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ } };

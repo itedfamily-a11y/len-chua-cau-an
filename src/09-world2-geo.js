@@ -270,7 +270,14 @@ function buildWorld2Geo(G) {
   // (sau z −67,8 trên tường chắn hai bên là ba tầng đá trắng của 18-chinh-dien.js nên lan can thấp bên hông chỉ còn đoạn sân z −62…−75,4 (v4; v3: −67,8))
   blockWall(10.75, -62, 15.2, -62, 0.5, 17); blockWall(-15.2, -62, -10.75, -62, 0.5, 18);
   blockWall(18.8, -62, 20.45, -62, 0.5, 19); blockWall(-20.45, -62, -18.8, -62, 0.5, 23);
-  blockWall(20.2, -62.25, 20.2, -117.7, 0.5, 20); blockWall(-20.2, -62.25, -20.2, -117.7, 0.5, 22); // v4: đến mặt trong tường bao sau (z −117,7)
+  // 2026-12-02: ba tầng đá của chính điện nới ra hai bên (NEN_CD, 00-core.js): tường kè hai bên sân chính điện dừng ở mặt trước tầng 1 (z −75,8), rồi chạy ra theo mặt trước tầng 1 tới góc x ±NEN_CD.hx[0]
+  // và dọc mặt bên tầng 1 về tới mặt trong tường bao (z −117,7) — tầng 1 (y 1,2…2,4) đứng trên khối kè cao 1,2 này ở phần ngoài x ±20,2 (sân bên y 0). Trước: một đoạn x ±20,2 từ −62,25 tới −117,7
+  {
+    const X1 = NEN_CD.hx[0];
+    blockWall(20.2, -62.25, 20.2, -75.8, 0.5, 20); blockWall(-20.2, -62.25, -20.2, -75.8, 0.5, 22);
+    blockWall(20.2, -75.8, X1, -75.8, 0.5, 24); blockWall(-X1, -75.8, -20.2, -75.8, 0.5, 25);
+    blockWall(X1, -75.8, X1, -117.7, 0.5, 26); blockWall(-X1, -75.8, -X1, -117.7, 0.5, 27);
+  }
   function balustrade(x0, z0, x1, z1, first, last) { // lan can đá thấp: trụ đầu nụ sen, thanh trên, chấn song
     const alongX = Math.abs(x1 - x0) >= Math.abs(z1 - z0), len = Math.abs(alongX ? x1 - x0 : z1 - z0);
     const n = Math.max(1, Math.round(len / 2.2)), sp = len / n, yb = TH + 0.1;

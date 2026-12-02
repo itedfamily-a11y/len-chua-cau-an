@@ -1,6 +1,6 @@
 // =====================================================================
 //  VƯỜN SAU CHÙA (module 19-vuon-sau): khu vườn có tường bao, rộng ~5 000 m² (72 × 69,3 m) ngay sau Đại Hùng Bảo Điện.
-//  Chính điện không mở cửa sau: vào vườn bằng hai cổng nách ở hai bên sân chùa, sau hai sân bên (từ 2026-11-26 hai dãy hành lang dời ra x ±33,1…36; cổng x ±(21,4…23,4), tường sau của sân chùa z −118).
+//  Chính điện không mở cửa sau: vào vườn bằng hai cổng nách ở hai bên sân chùa, sau hai sân bên (từ 2026-11-26 hai dãy hành lang dời ra x ±33,1…36; cổng x ±(21,4…23,4), tường sau của sân chùa z −118; 2026-12-02: cổng dời ra x ±(27,4…29,4) vì ba tầng đá chính điện nới ra ±25,4).
 //  Trong vườn: hồ sen giữa vườn với đảo đá và tượng Quan Âm đứng (phỏng theo, không nêu tên một pho tượng thật), thủy tạ lục giác bên hồ
 //  (hoạt động "Ngồi ngắm hồ sen"), hàng cây cảnh, cây bồ đề có ghế đá quanh gốc, rừng trúc, hoa đại, tùng, mai, quất, đèn đá, đom đóm.
 //  Phần này gồm: (1) cấu trúc — tường, cổng, thảm cỏ, lối đá, bờ hồ + mặt nước, sàn thủy tạ, bồn bồ đề, vật cản, nút dẫn đường, chỗ cho khách AI,
@@ -30,7 +30,12 @@ function buildVuonSau(G) {
   const DAI = typeof VUON_DAI === 'number' ? VUON_DAI : 0, ZS = -DAI;              // ZS: độ dời (âm) của nửa nam so với bản v5
   const TK = 3.0;                                                                  // bệ sen + tượng lớn gấp mấy lần bản v5 (tượng dựng bằng mã 3,0 m → 9,0 m)
   const RECT = { x0: -36, x1: 36, z0: -187.6 - DAI, z1: -118.3 };                 // lòng vườn (72 × 97,3 m khi DAI = 28; bản v5: 72 × 69,3 m = 4 990 m²)
-  const GATES = [{ x0: -23.4, x1: -21.4, z: -118 }, { x0: 21.4, x1: 23.4, z: -118 }]; // hai cổng nách trên tường sau của sân chùa
+  // hai cổng nách trên tường sau của sân chùa. 2026-12-02: ba tầng đá chính điện nới ra ±25,4 (NEN_CD, 00-core.js) nên cổng dời ra giữa sân bên: tâm x ±28,4 (trước ±22,4), cổng x ±(27,4…29,4);
+  // lối đá từ cổng chạy chéo về góc lối vòng (±21, −133), thêm nhánh ngắn nối thềm đá trước bồn cây cảnh; tùng, đèn đá, bồn mai – quất quanh cổng xếp lại theo lối mới
+  const GC = NEN_CD.cong;
+  const GATES = [{ x0: -GC - 1, x1: -GC + 1, z: -118 }, { x0: GC - 1, x1: GC + 1, z: -118 }];
+  const loiX = (z) => GC + ((21 - GC) * (-118.3 - z)) / 14.7;                       // tâm lối chính ở độ sâu z (phía đông)
+  const LOI_CONG = [[GC, -118.3, 21, -133], [20.0, -123.8, loiX(-123.8), -123.8]];   // [ax, az, bx, bz] cho phía đông (x > 0; phía tây lấy đối xứng): lối chính cổng → góc lối vòng; nhánh thềm cây cảnh → lối chính
   // hồ: x0…z1 là mép NƯỚC; bờ đá rộng 0,4 m nằm ngoài mép nước (như bờ ao Long Trì, 09-world2-geo.js); mặt nước y 0,04 (mặt đất lưới cỏ y −0,03 chưa khoét được, nên không hạ nước xuống −0,25)
   const POND = { x0: -16, x1: 16, z0: -162 - DAI, z1: -138, r: 4, water: 0.04, rimTop: 0.25, rim: 0.4 }; // 32 × 52 m khi DAI = 28 (bản v5: 32 × 24 m)
   const PCZ = (POND.z0 + POND.z1) / 2, PHX = (POND.x1 - POND.x0) / 2, PHZ = (POND.z1 - POND.z0) / 2;      // tâm hồ theo z, nửa bề ngang, nửa chiều dài
@@ -53,8 +58,8 @@ function buildVuonSau(G) {
   const LANTERNS = [
     [-23.2, -140], [-23.2, -157], [-23.2, -164], [23.2, -140], [23.2, -157], [23.2, -164],  // dọc lối vòng (phía ngoài; chừa đoạn z −149…−151 phía đông cho lối lên thủy tạ)
     [-2.1, -129], [2.1, -129], [-2.1, -169.5 + ZS], [2.1, -169.5 + ZS],                     // hai bên lối trục
-    [-24.2, -127.5], [24.2, -127.5],                                                         // dọc lối từ cổng
-    [-19.9, -120.4], [19.9, -120.4],                                                         // một đèn trong mỗi cổng
+    [-(GC - 1.8), -128.0], [GC - 1.8, -128.0],                                               // dọc lối từ cổng (phía ngoài lối; 2026-12-02: trước (±24,2; −127,5))
+    [-(GC - 3.8), -120.8], [GC - 3.8, -120.8],                                               // một đèn trong mỗi cổng (phía trong lối; trước (±19,9; −120,4))
     ...(DAI >= 20 ? [[-23.2, -176], [23.2, -176], [-23.2, -162 + ZS], [23.2, -162 + ZS]] : []), // 2026-11-28: đoạn lối vòng mới dọc phần hồ kéo dài (phía nam vườn tháp / bảo tháp)
   ].map(([x, z]) => ({ x, z }));
   const benchAt = (x, z, yaw, where) => ({ x, z, yaw, y: 0.42, where });             // ghế đá 1,8 × 0,55, mặt ghế cao 0,42 trên nền
@@ -69,9 +74,9 @@ function buildVuonSau(G) {
   // hàng hoa đại hai bên; cả hai phía bỏ ba cây z −140 / −150 / −160 (2026-11-26: phía đông là vườn tháp, 08-world2.js G.L2.vuonThap; phía tây là tháp Báo Nghiêm, G.L2.baoNghiem; cùng dựng ở 09-world2-geo.js)
   const FRANGI = []; for (const sx of [-1, 1]) [-130, -140, -150, -160, -170].forEach((z, i) => { if (!(z <= -140 && z >= -160)) FRANGI.push({ x: sx * 29, z, seed: 700 + i + (sx > 0 ? 5 : 0) }); });
   for (const sx of [-1, 1]) for (let z = -182, i = 0; z > RECT.z0 + 16; z -= 12, i++) FRANGI.push({ x: sx * 29, z, seed: 720 + i + (sx > 0 ? 10 : 0) }); // 2026-11-28: thêm hoa đại dọc hai dải bên của phần vườn kéo dài
-  const CYPRESS = []; for (const sx of [-1, 1]) for (const z of [-121.6, -125.6]) CYPRESS.push({ x: sx * 26.4, z, s: 1.5, seed: 800 + CYPRESS.length });
+  const CYPRESS = []; for (const sx of [-1, 1]) for (const [x, z] of [[GC + 2.0, -121.6], [GC, -125.6]]) CYPRESS.push({ x: sx * x, z, s: 1.5, seed: 800 + CYPRESS.length }); // hàng tùng song song mép ngoài lối từ cổng (2026-12-02: trước x ±26,4)
   const BAMBOO = [{ x: -30, z: -181 + ZS, r: 4.4, seed: 900 }, { x: 30, z: -181 + ZS, r: 4.4, seed: 901 }];
-  const BEDS = [{ x: -30.8, z: -122.4, w: 4.0, d: 1.6 }, { x: 30.8, z: -122.4, w: 4.0, d: 1.6 }]; // bồn mai – quất gần mỗi cổng
+  const BEDS = [{ x: -(GC + 4.6), z: -124.0, w: 4.0, d: 1.6 }, { x: GC + 4.6, z: -124.0, w: 4.0, d: 1.6 }]; // bồn mai – quất gần mỗi cổng (2026-12-02: trước (±30,8; −122,4); nay sau hàng tùng, cách tường bên 1 m)
   // hai điểm dạo gần chỗ đứng mới của hoạt động (đèn hoa đăng ở (0, −136,9), dải lụa ở (0, −171,75)) dời sang bên: cách chỗ đứng ≥ 2,5 m và không nằm trên lối đi thẳng tới chỗ đứng
   const STROLL = [[-6, -125.8, 0], [6, -125.8, 0], [-21, -146, PI / 2], [21, -146, -PI / 2], [-21, -154, PI / 2], [21, -154, -PI / 2], [-3.4, -135.2, U.yawTo(-3.4, -135.2, STATUE.x, STATUE.z)], [-3.2, -168.9 + ZS, U.yawTo(-3.2, -168.9 + ZS, PLANTER.x, PLANTER.z)]];
   const LAN_REL = { x: 0, z: -139.1 };                                            // chỗ đặt đèn hoa đăng xuống nước (cách mép nước bắc 1,1 m); lá sen, hoa, nụ cách chỗ này ≥ 1,8 m
@@ -108,7 +113,7 @@ function buildVuonSau(G) {
   const inside = (x, z) => x >= RECT.x0 && x <= RECT.x1 && z >= RECT.z0 && z <= RECT.z1;
   const onStone = (x, z) => {
     if (x >= APRON.x0 && x <= APRON.x1 && z <= APRON.z1 && z >= APRON.z0) return true;                       // thềm trước bồn cây cảnh
-    for (const s of [-1, 1]) if (segD(x, z, s * 22.4, -118.3, s * 21, -133) <= PATHW) return true;             // lối từ cổng
+    for (const s of [-1, 1]) for (const [ax, az, bx, bz] of LOI_CONG) if (segD(x, z, s * ax, az, s * bx, bz) <= PATHW) return true; // lối từ cổng (+ nhánh nối thềm cây cảnh)
     if (abs(sdRR(x, z, LOOP.cx, LOOP.cz, LOOP.hx, LOOP.hz, LOOP.r)) <= PATHW) return true;                    // lối vòng quanh hồ
     if (abs(x) <= PATHW && ((z <= APRON.z1 && z >= POND.z1) || (z <= POND.z0 && z >= -172.5 + ZS))) return true; // lối trục: thềm → bờ hồ, bờ hồ → bồn bồ đề
     return false;
@@ -144,7 +149,7 @@ function buildVuonSau(G) {
   // =====================================================================
   //  VẬT CẢN (mặt phẳng XZ, như col.* của các module khác)
   // =====================================================================
-  const WALLS = [[-36.6, -187.9 + ZS, 36.6, -187.9 + ZS], [36.3, -188.2 + ZS, 36.3, -118], [-36.3, -188.2 + ZS, -36.3, -118], [24.3, -118, 36.6, -118], [-36.6, -118, -24.3, -118]]; // sau, hai bên, hai đoạn chắn phía trước
+  const WALLS = [[-36.6, -187.9 + ZS, 36.6, -187.9 + ZS], [36.3, -188.2 + ZS, 36.3, -118], [-36.3, -188.2 + ZS, -36.3, -118], [GC + 1.9, -118, 36.6, -118], [-36.6, -118, -GC - 1.9, -118]]; // sau, hai bên, hai đoạn chắn phía trước (2026-12-02: từ ±30,3, trước ±24,3 — cổng dời ra ±28,4)
   const benchCols = (b) => { for (const s of [-0.75, 0.75]) col.circle(b.x + Math.cos(b.yaw) * s, b.z - Math.sin(b.yaw) * s, 0.22, 'bench'); };
   safe('vật cản', () => {
     for (const [x0, z0, x1, z1] of WALLS) {
@@ -194,8 +199,8 @@ function buildVuonSau(G) {
     const N = (x, z, id) => G.nav.add(x, z, id);
     for (const s of [-1, 1]) {
       const t = s < 0 ? 'T' : 'D';                                                    // T = tây (x âm), D = đông
-      N(s * 22.4, -116.5, 'vuonCongTrong' + t); N(s * 22.4, -120.2, 'vuonCongNgoai' + t);   // hai nút ở hai bên cổng (nối với nút sân bên (±27, −110) của 08-world2.js; từ 2026-11-26 hành lang ở x ±33,1…36)
-      N(s * 22.3, -124.3, 'vuonLoiCong' + t); N(s * 21.6, -129); N(s * 21, -133);
+      N(s * GC, -116.5, 'vuonCongTrong' + t); N(s * GC, -120.2, 'vuonCongNgoai' + t);       // hai nút ở hai bên cổng (nối với nút sân bên (±29,3, −110) của 08-world2.js; từ 2026-11-26 hành lang ở x ±33,1…36; 2026-12-02 cổng dời ±22,4 → ±28,4)
+      N(s * loiX(-124.3), -124.3, 'vuonLoiCong' + t); N(s * loiX(-129), -129); N(s * 21, -133); // dọc lối chéo từ cổng tới góc lối vòng
       N(s * 12, -124.3); N(s * 6, -124.3); N(s * 17.5, -124.3);                         // thềm trước bồn cây cảnh
       N(s * 7.5, -133); N(s * 15, -133); N(s * 19.24, -134.76);                          // vòng quanh hồ: cạnh bắc + góc
       for (const z of [-139, -161 + ZS]) N(s * 21, z);                                   // hai đầu cạnh đông / tây
@@ -291,7 +296,7 @@ function buildVuonSau(G) {
   count('cổng nách', () => {
     for (const g of GATES) {
       const cx = (g.x0 + g.x1) / 2, sx = Math.sign(cx);
-      for (const px of [sx * 21.15, sx * 23.65]) { box(S, px, 1.45, g.z, 0.5, 2.9, 0.7, C.ochreD); box(S, px, 2.98, g.z, 0.66, 0.16, 0.86, C.ridge); }
+      for (const px of [cx - 1.25, cx + 1.25]) { box(S, px, 1.45, g.z, 0.5, 2.9, 0.7, C.ochreD); box(S, px, 2.98, g.z, 0.66, 0.16, 0.86, C.ridge); }
       box(S, cx, 3.0, g.z, 3.1, 0.2, 0.5, C.woodD);                                                                 // xà ngang trên hai trụ
       addRoof(S, cx, 3.1, g.z, 3.8, 1.9, 0.9, { curl: 0.3, seg: 4, metal: GD });
       boxMM(Fl, g.x0, 0, g.z - 0.5, g.x1, 0.024, g.z + 0.5, C.stoneL);                                              // ngưỡng đá lấp khe giữa nền sân (z −118) và vườn (z −118,3)

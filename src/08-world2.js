@@ -81,7 +81,7 @@ function buildWorld2(G) {
   // tầng nền chính điện nới ra ±20.2 sau z=-62: tường chắn trước chừa hai bậc góc (x ±15.2…18.8), tường hai bên (từ 2026-11-26 nhìn ra sân bên x ±(20,5…33,1); hành lang đã dời ra x ±33,1) chạy đến mặt trong tường bao; phía sau không có tường kè
   col.box(10.7, -62.3, 15.2, -61.7, 'terrace'); col.box(-15.2, -62.3, -10.7, -61.7, 'terrace');
   col.box(18.8, -62.3, 20.5, -61.7, 'terrace'); col.box(-20.5, -62.3, -18.8, -61.7, 'terrace');
-  col.box(19.9, -117.7, 20.5, -62.3, 'terrace'); col.box(-20.5, -117.7, -19.9, -62.3, 'terrace'); // tường hai bên chạy đến mặt trong tường bao sau (z −117,7)
+  col.box(19.9, -75.8, 20.5, -62.3, 'terrace'); col.box(-20.5, -75.8, -19.9, -62.3, 'terrace'); // tường hai bên của sân chính điện, tới mặt trước tầng 1 (2026-12-02: trước chạy tới −117,7; nay sau z −75,8 là ba tầng đá nới ra ±NEN_CD.hx[0], vật cản của chúng ở 18-chinh-dien.js — hộp cũ sẽ nằm giữa lối đi hiên quanh điện)
   // má hai bậc góc (mép x = ±15.2 và ±18.8, dọc theo bậc)
   for (const sx of [-1, 1]) for (const ex of [15.2, 18.8]) col.box(sx * ex - 0.1, -62.3, sx * ex + 0.1, -59.3, 'terrace');
   // linh thú (thân dài theo trục x vì quay vào lối giữa)
@@ -123,7 +123,7 @@ function buildWorld2(G) {
   const N = (x, z, id) => G.nav.add(x, z, id);
   N(0, -11.6, 'backCourt'); N(-11.8, -11.6); N(11.8, -11.6); N(-18.5, -11.6); N(18.5, -11.6);
   for (const sx of [-1, 1]) for (const z of [-15, -24, -33, -42, -51, -59.5, -68.5, -77.5, -86.5, -95, -104, -112.5]) N(sx * 34.5, z); // 2026-11-26: hành lang dời ra x ±34,5 (+12,3). v4: hành lang dài thêm 18 m → thêm nút z −104, −112,5
-  for (const sx of [-1, 1]) for (const z of [-20, -35, -50, -70, -90, -110]) N(sx * 27, z); // 2026-11-26: sân bên mới x ±(20,5…33,1), cách nhau 15–20 m; nối hành lang ↔ sân giữa ↔ hai cổng nách của vườn sau chùa (cổng ở (±22,4; −116,5))
+  for (const sx of [-1, 1]) for (const z of [-20, -35, -50, -70, -90, -110]) N(sx * (z < -75 ? 29.3 : 27), z); // 2026-11-26: sân bên mới x ±(20,5…33,1), cách nhau 15–20 m; nối hành lang ↔ sân giữa ↔ hai cổng nách của vườn sau chùa. 2026-12-02: cạnh ba tầng đá (đã nới ra ±25,4) sân bên còn x ±(25,65…33,1): nút dời ra ±29,3; cổng ở (±28,4; −116,5)
   N(-12.2, -17); N(12.2, -17); N(-12.2, -22.6); N(12.2, -22.6); N(-6.5, -21.2); N(6.5, -21.2);
   N(0, -12.8, 'bridgeS'); N(0, -21.4, 'bridgeN'); N(0, -22.6, 'stairsBottom'); N(0, -26.2, 'stairsTop');
   N(0, -32); N(0, -38); N(0, -43.2, 'amFront');

@@ -82,7 +82,7 @@ function buildDecorInside(G) {
     if (inR(x, z, r, -2.6, 2.6, -13.4, 31)) return true;     // lối giữa sân trước, đến đầu cầu
     if (inR(x, z, r, -2.6, 2.6, -62, -13.4)) return true;    // lối giữa phía sau: cầu → bậc → tầng nền → trước Tích Thiện Am
     if (inR(x, z, r, -2.6, 2.6, -65.5, -57)) return true;    // lối giữa sân chính điện (sau Tích Thiện Am)
-    if (inR(x, z, r, -20.4, 20.4, -117.8, -73.8)) return true;  // toàn bộ nền ba tầng đá trắng + bậc thềm + chính điện (18-chinh-dien.js): x ±20,4, z −117,8…−73,8 (v4; v3: −99,8…−65,8)
+    if (inR(x, z, r, -NEN_CD.hx[0] - 0.5, NEN_CD.hx[0] + 0.5, -117.8, -73.8)) return true;  // toàn bộ nền ba tầng đá trắng + bậc thềm + chính điện (18-chinh-dien.js): x ±25,9, z −117,8…−73,8 (2026-12-02: ba tầng nới ra ±25,4; trước x ±20,4. v4; v3: −99,8…−65,8)
     if (inR(x, z, r, -20.2, 20.2, -73.8, -62.3)) return true;  // sân chính điện trước chân tầng 1 (y 1,2, z −62,3…−73,8; v4 sâu 12 m): sư tử đồng, chỗ đứng chắp tay, nút đường — để trống, không bồn hoa / chậu / ghế
     if (inR(x, z, r, -8.5, 8.5, 28.6, 40)) return true;
     if (inR(x, z, r, -4.4, 4.4, -25.4, -22.6)) return true;  // bậc trước tầng nền

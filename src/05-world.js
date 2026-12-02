@@ -407,7 +407,9 @@ function buildWorld(G) {
     col.box(36.6, 30.7, 37.4, 31.3, 'wall'); col.box(-37.4, 30.7, -36.6, 31.3, 'wall'); // 2026-11-26: chặn khe 0,4 m giữa mặt ngoài tường bên và ranh giới đi lại ±37 ở hai góc trước (như hai hộp chặn của vườn ở z −118)
   }
   // v5 (vườn sau chùa): tường sau chia ba đoạn, chừa hai cổng nách x ±(21,4…23,4) rộng 2,0 m, cột x −18…18 như cũ. 2026-11-26: tường z −118 nay chạy suốt bề ngang sân — hai đoạn ngoài (|x| 24,3…36,6) do 19-vuon-sau.js dựng, hai đoạn ngắn 0,9 m ở đây nối vào cổng nách; không còn tường bên x ±24 nên không còn cột góc ±24
-  wall(-24.3, -118, -23.4, -118, { posts: [] }); wall(-21.4, -118, 21.4, -118, { posts: [-18, -12, -6, 0, 6, 12, 18] }); wall(23.4, -118, 24.3, -118, { posts: [] });
+  // 2026-12-02: ba tầng đá chính điện nới ra ±25,4 nên hai cổng nách dời ra giữa sân bên, tâm x ±NEN_CD.cong (28,4; trước ±22,4): cổng x ±(27,4…29,4), đoạn giữa dài thêm, thêm cột ±24
+  { const g0 = NEN_CD.cong - 1, g1 = NEN_CD.cong + 1, w1 = NEN_CD.cong + 1.9; // w1: đầu đoạn tường của 19-vuon-sau.js (cột tường vườn mỗi 6 m từ đây rơi đúng cột góc ±36,3)
+    wall(-w1, -118, -g1, -118, { posts: [] }); wall(-g0, -118, g0, -118, { posts: [-24, -18, -12, -6, 0, 6, 12, 18, 24] }); wall(g1, -118, w1, -118, { posts: [] }); }
 
   // ---------- Cột gỗ đỏ ----------
   function column(x, z, y0, h, r = 0.24, collide = true) {

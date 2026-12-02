@@ -55,7 +55,8 @@ function buildChinhDien(G) {
   const ZL = [-64.9, -69.05, -72.95, -76.85, -81.42, -85.98, -90.55], CROWS = [-69.05, -72.95, -76.85];
   const BAYS = ZL.slice(1).map((z, i) => (z + ZL[i]) / 2); // tâm sáu ô trần (cửa sổ hai bên, đèn lồng, ô sáng gác mái)
   const ROWS = [-65.8, -67.1, -68.4, -69.7, -71.0, -72.3, -73.6, -74.9, -76.2, -77.5]; // 10 hàng bồ đoàn, bước 1,3 m
-  const NO_FP = [-20.4, 20.4, -117.8, -73.8]; // THẾ GIỚI: khuôn viên nền đá + điện: dọn nút dẫn đường / chỗ đứng cũ nằm trong đó
+  const HX = NEN_CD.hx;                     // THẾ GIỚI: nửa bề ngang tầng 1 / 2 / 3 của nền đá (2026-12-02: 25,4 / 23,2 / 21,0; trước 20,2 / 19,6 / 19,0)
+  const NO_FP = [-HX[0] - 0.2, HX[0] + 0.2, -117.8, -73.8]; // THẾ GIỚI: khuôn viên nền đá + điện: dọn nút dẫn đường / chỗ đứng cũ nằm trong đó
 
   // ---------- Bảng màu ----------
   const K = {
@@ -133,6 +134,9 @@ function buildChinhDien(G) {
   //  Thang trên trục |x| ≤ 7: ba chặng 6 bậc (cao 0,2 / sâu 0,3): F1 z −74 → −75,8 (y 1,2 → 2,4), F2 −77,6 → −79,4 (→ 3,6), F3 −81,2 → −83 (→ 4,8);
   //  hai bên thềm rồng (|x| < 1,3) là hai chặng bậc, má thang đá 7 ≤ |x| ≤ 7,5. Chiếu nghỉ: L1 −75,8…−77,6, L2 −79,4…−81,2, sân thượng −83…−85,3 trước cột hiên (z −85,9).
   //  Độ cao dưới chân (G.heightAt) bọc ở cuối hàm; vật cản (tường mặt tầng, má thang, lan can, chặn lối hẹp) dựng ngay trong khối này.
+  //  2026-12-02: hai bên nới rộng theo NEN_CD.hx (00-core.js): tầng 1 x ±25,4, tầng 2 ±23,2, tầng 3 ±21,0 (mặt trước, mặt sau, thang giữ nguyên) — mỗi tầng có lối đi ≈ 2,2 m bên hông,
+  //  tầng 3 thành hiên đi quanh điện (tường điện x ±18,5, sau lưng điện z −113,2…−116,5). Phần tầng 1 ngoài x ±20,2 đứng trên tường kè cao 1,2 của 09-world2-geo.js (sân bên y 0).
+  //  Bỏ ba hộp "chặn lối hẹp" ở góc trước; mặt lát hai bên có đường chỉ ngang mỗi 1,8 m; nút dẫn đường dọc ba lối bên (cuối hàm).
   // =====================================================================
   const baseMeshes = [];
   let baseTris = 0;
@@ -159,9 +163,9 @@ function buildChinhDien(G) {
 
     const SX = 7, RW = 1.3, CHW = 0.5;                       // nửa bề rộng thang / nửa bề rộng thềm rồng / dày má thang
     const TIER = [
-      { hx: 20.2, zf: -75.8, zb: -117.7, y0: 1.2, y1: 2.4 },
-      { hx: 19.6, zf: -79.4, zb: -117.1, y0: 2.4, y1: 3.6 },
-      { hx: 19.0, zf: -83.0, zb: -116.5, y0: 3.6, y1: 4.8 },
+      { hx: HX[0], zf: -75.8, zb: -117.7, y0: 1.2, y1: 2.4 },   // 2026-12-02: hx 20,2 → 25,4 (NEN_CD)
+      { hx: HX[1], zf: -79.4, zb: -117.1, y0: 2.4, y1: 3.6 },   // 19,6 → 23,2
+      { hx: HX[2], zf: -83.0, zb: -116.5, y0: 3.6, y1: 4.8 },   // 19,0 → 21,0
     ];
     const FL = [{ zf: -74.0, zt: -75.8, y0: 1.2 }, { zf: -77.6, zt: -79.4, y0: 2.4 }, { zf: -81.2, zt: -83.0, y0: 3.6 }];
     const INS = 0.16;                                        // tâm lan can lùi vào so với mép tầng
@@ -184,12 +188,18 @@ function buildChinhDien(G) {
 
     // ---------- Mặt lát: đường chỉ trên phần chiếu của từng tầng, đường giữa ấm màu (lối "ngự đạo" chạy suốt trục) ----------
     {
-      const xg = []; for (let x = SX + 0.5 + 1.8; x < 20.0; x += 1.8) xg.push(x);                   // đường chỉ dọc z ở hai cánh: 9,3 11,1 … 18,3
+      const xg = []; for (let x = SX + 0.5 + 1.8; x < HX[0] - 0.3; x += 1.8) xg.push(x);            // đường chỉ dọc z ở hai cánh: 9,3 11,1 … 23,7
       TIER.forEach((T, i) => {
-        const zNext = i < 2 ? TIER[i + 1].zf : ZF + DZ, hxc = i < 2 ? T.hx - 0.1 : 18.5; // tầng 3: tới mặt ngoài tường trước điện (thế giới −86,3)
+        const zNext = i < 2 ? TIER[i + 1].zf : ZF + DZ, hxc = T.hx - 0.1;             // tầng 3: tới mặt ngoài tường trước điện (thế giới −86,3); 2026-12-02: chiếu trước chạy tới góc tầng
         for (const s of [-1, 1]) for (const x of xg) if (x < hxc) lnZ(s * x, T.zf - 0.04, zNext + 0.04, T.y1);
         const zm = (T.zf + zNext) / 2;
         lnX(SX + 0.5, hxc, zm, T.y1); lnX(-hxc, -(SX + 0.5), zm, T.y1);
+        // 2026-12-02: lối đi bên hông (từ mặt tầng trên / tường điện ra tới mép tầng): đường chỉ giữa lối + đường chỉ ngang mỗi 1,8 m
+        const xin = i < 2 ? TIER[i + 1].hx : XW, xm = (xin + hxc) / 2;
+        for (const s of [-1, 1]) {
+          lnZ(s * xm, zNext, T.zb + 0.1, T.y1);
+          for (let z = zNext - 1.8; z > T.zb + 0.6; z -= 1.8) lnX(s > 0 ? xin : -hxc, s > 0 ? hxc : -xin, z, T.y1);
+        }
       });
       // đường giữa (|x| < 1,3) trên ba chiếu: tông ấm + hai đường viền
       for (const [za, zb2, y] of [[-75.8, -77.6, 2.4], [-79.4, -81.2, 3.6], [-83.0, ZF + DZ, 4.8]]) {
@@ -332,7 +342,7 @@ function buildChinhDien(G) {
         if (i > 0) col.box(-T.hx, T.zb + INS - 0.17, T.hx, T.zb + INS + 0.17, 'rail');  // lan can mép sau
       });
       FL.forEach((F) => sb(SX, F.zt, SX + CHW, F.zf, 'cheek'));                           // má thang (chỉ dọc chặng; chiếu nghỉ để ngỏ với cánh tầng)
-      sb(19.6, -79.7, 20.2, -79.1, 'rail'); sb(19.0, -83.3, 19.6, -82.7, 'rail'); sb(18.5, -85.6, 19.0, -85.0, 'rail'); // (v4: dời −8 so với v3) chặn lối hẹp bên cạnh tầng 2, tầng 3 và dải 0,5 m cạnh tường điện
+      // 2026-12-02: bỏ ba hộp chặn lối hẹp ở góc trước (cạnh tầng 2, tầng 3, dải 0,5 m cạnh tường điện): ba lối bên hông nay rộng ≈ 2,2 m, đi vòng từ chiếu trước ra sau được
     }
 
     // ---------- Gộp mesh (vào scene thế giới) ----------
@@ -751,7 +761,15 @@ function buildChinhDien(G) {
       N(sx * 14, -77); N(sx * 10.5, -80.3); N(sx * 18.5, -82);        // cánh tầng 1 (y 2,4) và tầng 2 (y 3,6), đi lên từ chiếu nghỉ (nút (±10,5, −80,3) nối chiếu nghỉ 2 với (±18,5, −82): má thang chắn đường thẳng)
       N(sx * 4.6, -66.3 + DZ); N(sx * 4.6, -73.0 + DZ); N(sx * 11.6, -66.3 + DZ); N(sx * 11.6, -73.0 + DZ); N(sx * 13.6, -79.4 + DZ); N(sx * 7.0, -79.6 + DZ);
       for (const z of [-66, -72, -78, -84, -89]) N(sx * 16.9, z + DZ);   // gian bên (thế giới −88 … −111)
+      // 2026-12-02: ba lối đi bên hông (giữa lan can mép tầng dưới và mặt tầng trên; tầng 3: giữa tường điện / cột hiên góc và lan can), nối từ chiếu trước của từng tầng
+      const x1 = (HX[1] + HX[0] - 0.33) / 2, x2 = (HX[2] + HX[1] - 0.33) / 2, x3 = (18.9 + HX[2] - 0.33) / 2; // ≈ 24,1 / 21,9 / 19,8
+      N(sx * x1, -77.6); for (const z of [-90, -103, -116.6]) N(sx * x1, z);                  // tầng 1 (y 2,4): góc trước → hết lối (sát tường bao)
+      N(sx * x2, -81.3); for (const z of [-93, -105, -115.9]) N(sx * x2, z);                  // tầng 2 (y 3,6)
+      N(sx * 17.6, -85.75); N(sx * x3, -85.2); for (const z of [-100, -114.4]) N(sx * x3, z); // tầng 3 (y 4,8): chiếu trước (giữa giá lọng và tường điện) → hiên bên → góc sau
+      N(sx * 7.6, -114.4);                                                                    // hiên sau lưng điện (giữa tường sau z −113,2 và hàng cột hiên sau z −115,77)
+      N(sx * 2.6, -85.65); N(sx * 10.4, -85.65);                                              // chiếu trước tầng 3: nối nút giữa (0, −84,2) với góc điện — đi dải z ≈ −85,65 giữa tường điện và hạc / vạc / giá lọng (hạc (±5,8; −84,2) r 0,8 chắn đường chéo)
     }
+    N(0, -114.4);
     G.nav.built = false;
   });
 
@@ -777,11 +795,12 @@ function buildChinhDien(G) {
 
   // ĐỘ CAO MẶT ĐẤT trong khu nền (thế giới), bọc lên trên chuỗi heightAt hiện có (00-core → 08 …); cố ý cài Ở CUỐI hàm. Thang trên trục, ba tầng 4,8 / 3,6 / 2,4, hai cánh sân trước tầng 1 ở 1,2.
   // v4: hộp |x| ≤ 20,2, −117,7 ≤ z ≤ −74 (ngoài hộp: chuỗi cũ — 1,2 trên sân chính điện / tầng nền, 0 ở hành lang)
+  // 2026-12-02: hộp rộng tới |x| ≤ HX[0] (25,4); ngoài |x| 20,2 mà chưa tới mặt trước tầng 1 (z > −75,8) là sân bên (chuỗi cũ, y 0)
   safe('heightAt', () => {
     const base = G.heightAt;
     G.heightAt = (x, z) => {
       const ax = Math.abs(x);
-      if (ax <= 20.2 && z <= -74 && z >= -117.7) {
+      if (ax <= HX[0] && z <= -74 && z >= -117.7) {
         if (ax <= 7 && z > -83) {                                 // trục bậc thang (|x| ≤ 7)
           if (z > -75.8) return 1.2 + (1.2 * (-74 - z)) / 1.8;    // F1
           if (z > -77.6) return 2.4;                              // L1
@@ -789,10 +808,10 @@ function buildChinhDien(G) {
           if (z > -81.2) return 3.6;                              // L2
           return 3.6 + (1.2 * (-81.2 - z)) / 1.8;                 // F3 (−81,2 … −83)
         }
-        if (ax <= 19.0 && z <= -83) return 4.8;                   // tầng 3 (nền điện)
-        if (ax <= 19.6 && z <= -79.4) return 3.6;                 // tầng 2
-        if (ax <= 20.2 && z <= -75.8) return 2.4;                 // tầng 1
-        return 1.2;                                               // hai cánh sân trước tầng 1 (z −74 … −75,8)
+        if (ax <= HX[2] && z <= -83) return 4.8;                  // tầng 3 (nền điện + hiên quanh điện)
+        if (ax <= HX[1] && z <= -79.4) return 3.6;                // tầng 2
+        if (z <= -75.8) return 2.4;                               // tầng 1
+        if (ax <= 20.2) return 1.2;                               // hai cánh sân trước tầng 1 (z −74 … −75,8)
       }
       return base(x, z);
     };

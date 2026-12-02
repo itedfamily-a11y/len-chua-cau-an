@@ -281,3 +281,12 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - The pair of hoa biểu pillars behind the hall moved 2.3 m further back (z −60.9) so the wider eaves do not touch them.
 - Until the model loads, or if it fails, a stand-in built from blocks is shown. Credit in Settings (CC BY 4.0, no non-commercial limit).
 - Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Tích Thiện Am replaced by the owner's model".
+
+## Ba tầng nền chính điện có lối đi (2026-12-02)
+
+- Owner, with a screenshot from the east side court: "3 hiên này sát vào nhau, mở rộng ra để lấy lối đi lại".
+- The white stone base of the main hall is wider on both sides: tier 1 x ±25.4, tier 2 ±23.2, tier 3 ±21.0 (was ±20.2 / ±19.6 / ±19.0). Each tier now has a walkway about 2.2 m wide along its side, with its own balustrade; the top tier is a porch that goes right round the hall, behind it too. Fronts, stairs and the dragon ramps are unchanged.
+- The part of tier 1 that sticks out over the side court stands on the same block retaining wall as the rest of the base.
+- The two side gates into the back garden moved out to the middle of the (now narrower) side courts: x ±28.4 (was ±22.4). Behind each gate the stone path now runs diagonally to the corner of the pond loop, with a short branch to the bonsai terrace; the cypresses, two stone lamps and the mai–quất bed were rearranged around it.
+- Shared numbers: `NEN_CD` in `00-core.js`.
+- Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Main hall tiers widened".

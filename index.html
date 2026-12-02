@@ -674,6 +674,10 @@ function qualityTick(raw) {
 // =====================================================================
 //  VA CHẠM: hình tròn / hộp / elip trên mặt phẳng XZ
 // =====================================================================
+// 2026-12-02 (chủ chùa: "3 hiên này sát vào nhau, mở rộng ra để lấy lối đi lại"): ba tầng nền đá trắng của chính điện nới ra hai bên — nửa bề ngang tầng 1 / 2 / 3 (trước: 20,2 / 19,6 / 19,0, mỗi tầng chỉ thụt 0,6 m),
+// mỗi tầng có lối đi ≈ 2,2 m bên hông (tầng 3 = hiên quanh điện, từ tường điện x ±18,5). Hai cổng nách vào vườn sau dời ra giữa sân bên (tâm x ±28,4; trước ±22,4).
+// Đọc ở 05-world (tường z −118), 09-world2-geo (tường kè dưới tầng 1), 18-chinh-dien (ba tầng, lan can, vật cản, độ cao, nút đường), 19-vuon-sau (cổng, lối đá, cây, đèn). Tâm cổng giữ 28,4 để cột tường vườn rơi đúng cột góc (±36,3; −118).
+const NEN_CD = { hx: [25.4, 23.2, 21.0], cong: 28.4 };
 const VUON_DAI = 28; // 2026-11-28: vườn sau chùa kéo dài thêm về phía sau chừng này mét so với bản v5 (tường sau z −188,2 → −216,2) để hồ sen dài thêm. Mọi con số "phía sau vườn" ở 05-world, 08-world2, 13-scenery, 19-vuon-sau đều cộng thêm hằng này: muốn đổi chiều dài vườn chỉ sửa ở đây (sông tự lùi theo)
 G.collide = {
   list: [],
@@ -1973,7 +1977,9 @@ function buildWorld(G) {
     col.box(36.6, 30.7, 37.4, 31.3, 'wall'); col.box(-37.4, 30.7, -36.6, 31.3, 'wall'); // 2026-11-26: chặn khe 0,4 m giữa mặt ngoài tường bên và ranh giới đi lại ±37 ở hai góc trước (như hai hộp chặn của vườn ở z −118)
   }
   // v5 (vườn sau chùa): tường sau chia ba đoạn, chừa hai cổng nách x ±(21,4…23,4) rộng 2,0 m, cột x −18…18 như cũ. 2026-11-26: tường z −118 nay chạy suốt bề ngang sân — hai đoạn ngoài (|x| 24,3…36,6) do 19-vuon-sau.js dựng, hai đoạn ngắn 0,9 m ở đây nối vào cổng nách; không còn tường bên x ±24 nên không còn cột góc ±24
-  wall(-24.3, -118, -23.4, -118, { posts: [] }); wall(-21.4, -118, 21.4, -118, { posts: [-18, -12, -6, 0, 6, 12, 18] }); wall(23.4, -118, 24.3, -118, { posts: [] });
+  // 2026-12-02: ba tầng đá chính điện nới ra ±25,4 nên hai cổng nách dời ra giữa sân bên, tâm x ±NEN_CD.cong (28,4; trước ±22,4): cổng x ±(27,4…29,4), đoạn giữa dài thêm, thêm cột ±24
+  { const g0 = NEN_CD.cong - 1, g1 = NEN_CD.cong + 1, w1 = NEN_CD.cong + 1.9; // w1: đầu đoạn tường của 19-vuon-sau.js (cột tường vườn mỗi 6 m từ đây rơi đúng cột góc ±36,3)
+    wall(-w1, -118, -g1, -118, { posts: [] }); wall(-g0, -118, g0, -118, { posts: [-24, -18, -12, -6, 0, 6, 12, 18, 24] }); wall(g1, -118, w1, -118, { posts: [] }); }
 
   // ---------- Cột gỗ đỏ ----------
   function column(x, z, y0, h, r = 0.24, collide = true) {
@@ -3991,7 +3997,7 @@ function buildWorld2(G) {
   // tầng nền chính điện nới ra ±20.2 sau z=-62: tường chắn trước chừa hai bậc góc (x ±15.2…18.8), tường hai bên (từ 2026-11-26 nhìn ra sân bên x ±(20,5…33,1); hành lang đã dời ra x ±33,1) chạy đến mặt trong tường bao; phía sau không có tường kè
   col.box(10.7, -62.3, 15.2, -61.7, 'terrace'); col.box(-15.2, -62.3, -10.7, -61.7, 'terrace');
   col.box(18.8, -62.3, 20.5, -61.7, 'terrace'); col.box(-20.5, -62.3, -18.8, -61.7, 'terrace');
-  col.box(19.9, -117.7, 20.5, -62.3, 'terrace'); col.box(-20.5, -117.7, -19.9, -62.3, 'terrace'); // tường hai bên chạy đến mặt trong tường bao sau (z −117,7)
+  col.box(19.9, -75.8, 20.5, -62.3, 'terrace'); col.box(-20.5, -75.8, -19.9, -62.3, 'terrace'); // tường hai bên của sân chính điện, tới mặt trước tầng 1 (2026-12-02: trước chạy tới −117,7; nay sau z −75,8 là ba tầng đá nới ra ±NEN_CD.hx[0], vật cản của chúng ở 18-chinh-dien.js — hộp cũ sẽ nằm giữa lối đi hiên quanh điện)
   // má hai bậc góc (mép x = ±15.2 và ±18.8, dọc theo bậc)
   for (const sx of [-1, 1]) for (const ex of [15.2, 18.8]) col.box(sx * ex - 0.1, -62.3, sx * ex + 0.1, -59.3, 'terrace');
   // linh thú (thân dài theo trục x vì quay vào lối giữa)
@@ -4033,7 +4039,7 @@ function buildWorld2(G) {
   const N = (x, z, id) => G.nav.add(x, z, id);
   N(0, -11.6, 'backCourt'); N(-11.8, -11.6); N(11.8, -11.6); N(-18.5, -11.6); N(18.5, -11.6);
   for (const sx of [-1, 1]) for (const z of [-15, -24, -33, -42, -51, -59.5, -68.5, -77.5, -86.5, -95, -104, -112.5]) N(sx * 34.5, z); // 2026-11-26: hành lang dời ra x ±34,5 (+12,3). v4: hành lang dài thêm 18 m → thêm nút z −104, −112,5
-  for (const sx of [-1, 1]) for (const z of [-20, -35, -50, -70, -90, -110]) N(sx * 27, z); // 2026-11-26: sân bên mới x ±(20,5…33,1), cách nhau 15–20 m; nối hành lang ↔ sân giữa ↔ hai cổng nách của vườn sau chùa (cổng ở (±22,4; −116,5))
+  for (const sx of [-1, 1]) for (const z of [-20, -35, -50, -70, -90, -110]) N(sx * (z < -75 ? 29.3 : 27), z); // 2026-11-26: sân bên mới x ±(20,5…33,1), cách nhau 15–20 m; nối hành lang ↔ sân giữa ↔ hai cổng nách của vườn sau chùa. 2026-12-02: cạnh ba tầng đá (đã nới ra ±25,4) sân bên còn x ±(25,65…33,1): nút dời ra ±29,3; cổng ở (±28,4; −116,5)
   N(-12.2, -17); N(12.2, -17); N(-12.2, -22.6); N(12.2, -22.6); N(-6.5, -21.2); N(6.5, -21.2);
   N(0, -12.8, 'bridgeS'); N(0, -21.4, 'bridgeN'); N(0, -22.6, 'stairsBottom'); N(0, -26.2, 'stairsTop');
   N(0, -32); N(0, -38); N(0, -43.2, 'amFront');
@@ -4584,7 +4590,14 @@ function buildWorld2Geo(G) {
   // (sau z −67,8 trên tường chắn hai bên là ba tầng đá trắng của 18-chinh-dien.js nên lan can thấp bên hông chỉ còn đoạn sân z −62…−75,4 (v4; v3: −67,8))
   blockWall(10.75, -62, 15.2, -62, 0.5, 17); blockWall(-15.2, -62, -10.75, -62, 0.5, 18);
   blockWall(18.8, -62, 20.45, -62, 0.5, 19); blockWall(-20.45, -62, -18.8, -62, 0.5, 23);
-  blockWall(20.2, -62.25, 20.2, -117.7, 0.5, 20); blockWall(-20.2, -62.25, -20.2, -117.7, 0.5, 22); // v4: đến mặt trong tường bao sau (z −117,7)
+  // 2026-12-02: ba tầng đá của chính điện nới ra hai bên (NEN_CD, 00-core.js): tường kè hai bên sân chính điện dừng ở mặt trước tầng 1 (z −75,8), rồi chạy ra theo mặt trước tầng 1 tới góc x ±NEN_CD.hx[0]
+  // và dọc mặt bên tầng 1 về tới mặt trong tường bao (z −117,7) — tầng 1 (y 1,2…2,4) đứng trên khối kè cao 1,2 này ở phần ngoài x ±20,2 (sân bên y 0). Trước: một đoạn x ±20,2 từ −62,25 tới −117,7
+  {
+    const X1 = NEN_CD.hx[0];
+    blockWall(20.2, -62.25, 20.2, -75.8, 0.5, 20); blockWall(-20.2, -62.25, -20.2, -75.8, 0.5, 22);
+    blockWall(20.2, -75.8, X1, -75.8, 0.5, 24); blockWall(-X1, -75.8, -20.2, -75.8, 0.5, 25);
+    blockWall(X1, -75.8, X1, -117.7, 0.5, 26); blockWall(-X1, -75.8, -X1, -117.7, 0.5, 27);
+  }
   function balustrade(x0, z0, x1, z1, first, last) { // lan can đá thấp: trụ đầu nụ sen, thanh trên, chấn song
     const alongX = Math.abs(x1 - x0) >= Math.abs(z1 - z0), len = Math.abs(alongX ? x1 - x0 : z1 - z0);
     const n = Math.max(1, Math.round(len / 2.2)), sp = len / n, yb = TH + 0.1;
@@ -6335,7 +6348,7 @@ function buildDecorInside(G) {
     if (inR(x, z, r, -2.6, 2.6, -13.4, 31)) return true;     // lối giữa sân trước, đến đầu cầu
     if (inR(x, z, r, -2.6, 2.6, -62, -13.4)) return true;    // lối giữa phía sau: cầu → bậc → tầng nền → trước Tích Thiện Am
     if (inR(x, z, r, -2.6, 2.6, -65.5, -57)) return true;    // lối giữa sân chính điện (sau Tích Thiện Am)
-    if (inR(x, z, r, -20.4, 20.4, -117.8, -73.8)) return true;  // toàn bộ nền ba tầng đá trắng + bậc thềm + chính điện (18-chinh-dien.js): x ±20,4, z −117,8…−73,8 (v4; v3: −99,8…−65,8)
+    if (inR(x, z, r, -NEN_CD.hx[0] - 0.5, NEN_CD.hx[0] + 0.5, -117.8, -73.8)) return true;  // toàn bộ nền ba tầng đá trắng + bậc thềm + chính điện (18-chinh-dien.js): x ±25,9, z −117,8…−73,8 (2026-12-02: ba tầng nới ra ±25,4; trước x ±20,4. v4; v3: −99,8…−65,8)
     if (inR(x, z, r, -20.2, 20.2, -73.8, -62.3)) return true;  // sân chính điện trước chân tầng 1 (y 1,2, z −62,3…−73,8; v4 sâu 12 m): sư tử đồng, chỗ đứng chắp tay, nút đường — để trống, không bồn hoa / chậu / ghế
     if (inR(x, z, r, -8.5, 8.5, 28.6, 40)) return true;
     if (inR(x, z, r, -4.4, 4.4, -25.4, -22.6)) return true;  // bậc trước tầng nền
@@ -12192,7 +12205,8 @@ function buildChinhDien(G) {
   const ZL = [-64.9, -69.05, -72.95, -76.85, -81.42, -85.98, -90.55], CROWS = [-69.05, -72.95, -76.85];
   const BAYS = ZL.slice(1).map((z, i) => (z + ZL[i]) / 2); // tâm sáu ô trần (cửa sổ hai bên, đèn lồng, ô sáng gác mái)
   const ROWS = [-65.8, -67.1, -68.4, -69.7, -71.0, -72.3, -73.6, -74.9, -76.2, -77.5]; // 10 hàng bồ đoàn, bước 1,3 m
-  const NO_FP = [-20.4, 20.4, -117.8, -73.8]; // THẾ GIỚI: khuôn viên nền đá + điện: dọn nút dẫn đường / chỗ đứng cũ nằm trong đó
+  const HX = NEN_CD.hx;                     // THẾ GIỚI: nửa bề ngang tầng 1 / 2 / 3 của nền đá (2026-12-02: 25,4 / 23,2 / 21,0; trước 20,2 / 19,6 / 19,0)
+  const NO_FP = [-HX[0] - 0.2, HX[0] + 0.2, -117.8, -73.8]; // THẾ GIỚI: khuôn viên nền đá + điện: dọn nút dẫn đường / chỗ đứng cũ nằm trong đó
 
   // ---------- Bảng màu ----------
   const K = {
@@ -12270,6 +12284,9 @@ function buildChinhDien(G) {
   //  Thang trên trục |x| ≤ 7: ba chặng 6 bậc (cao 0,2 / sâu 0,3): F1 z −74 → −75,8 (y 1,2 → 2,4), F2 −77,6 → −79,4 (→ 3,6), F3 −81,2 → −83 (→ 4,8);
   //  hai bên thềm rồng (|x| < 1,3) là hai chặng bậc, má thang đá 7 ≤ |x| ≤ 7,5. Chiếu nghỉ: L1 −75,8…−77,6, L2 −79,4…−81,2, sân thượng −83…−85,3 trước cột hiên (z −85,9).
   //  Độ cao dưới chân (G.heightAt) bọc ở cuối hàm; vật cản (tường mặt tầng, má thang, lan can, chặn lối hẹp) dựng ngay trong khối này.
+  //  2026-12-02: hai bên nới rộng theo NEN_CD.hx (00-core.js): tầng 1 x ±25,4, tầng 2 ±23,2, tầng 3 ±21,0 (mặt trước, mặt sau, thang giữ nguyên) — mỗi tầng có lối đi ≈ 2,2 m bên hông,
+  //  tầng 3 thành hiên đi quanh điện (tường điện x ±18,5, sau lưng điện z −113,2…−116,5). Phần tầng 1 ngoài x ±20,2 đứng trên tường kè cao 1,2 của 09-world2-geo.js (sân bên y 0).
+  //  Bỏ ba hộp "chặn lối hẹp" ở góc trước; mặt lát hai bên có đường chỉ ngang mỗi 1,8 m; nút dẫn đường dọc ba lối bên (cuối hàm).
   // =====================================================================
   const baseMeshes = [];
   let baseTris = 0;
@@ -12296,9 +12313,9 @@ function buildChinhDien(G) {
 
     const SX = 7, RW = 1.3, CHW = 0.5;                       // nửa bề rộng thang / nửa bề rộng thềm rồng / dày má thang
     const TIER = [
-      { hx: 20.2, zf: -75.8, zb: -117.7, y0: 1.2, y1: 2.4 },
-      { hx: 19.6, zf: -79.4, zb: -117.1, y0: 2.4, y1: 3.6 },
-      { hx: 19.0, zf: -83.0, zb: -116.5, y0: 3.6, y1: 4.8 },
+      { hx: HX[0], zf: -75.8, zb: -117.7, y0: 1.2, y1: 2.4 },   // 2026-12-02: hx 20,2 → 25,4 (NEN_CD)
+      { hx: HX[1], zf: -79.4, zb: -117.1, y0: 2.4, y1: 3.6 },   // 19,6 → 23,2
+      { hx: HX[2], zf: -83.0, zb: -116.5, y0: 3.6, y1: 4.8 },   // 19,0 → 21,0
     ];
     const FL = [{ zf: -74.0, zt: -75.8, y0: 1.2 }, { zf: -77.6, zt: -79.4, y0: 2.4 }, { zf: -81.2, zt: -83.0, y0: 3.6 }];
     const INS = 0.16;                                        // tâm lan can lùi vào so với mép tầng
@@ -12321,12 +12338,18 @@ function buildChinhDien(G) {
 
     // ---------- Mặt lát: đường chỉ trên phần chiếu của từng tầng, đường giữa ấm màu (lối "ngự đạo" chạy suốt trục) ----------
     {
-      const xg = []; for (let x = SX + 0.5 + 1.8; x < 20.0; x += 1.8) xg.push(x);                   // đường chỉ dọc z ở hai cánh: 9,3 11,1 … 18,3
+      const xg = []; for (let x = SX + 0.5 + 1.8; x < HX[0] - 0.3; x += 1.8) xg.push(x);            // đường chỉ dọc z ở hai cánh: 9,3 11,1 … 23,7
       TIER.forEach((T, i) => {
-        const zNext = i < 2 ? TIER[i + 1].zf : ZF + DZ, hxc = i < 2 ? T.hx - 0.1 : 18.5; // tầng 3: tới mặt ngoài tường trước điện (thế giới −86,3)
+        const zNext = i < 2 ? TIER[i + 1].zf : ZF + DZ, hxc = T.hx - 0.1;             // tầng 3: tới mặt ngoài tường trước điện (thế giới −86,3); 2026-12-02: chiếu trước chạy tới góc tầng
         for (const s of [-1, 1]) for (const x of xg) if (x < hxc) lnZ(s * x, T.zf - 0.04, zNext + 0.04, T.y1);
         const zm = (T.zf + zNext) / 2;
         lnX(SX + 0.5, hxc, zm, T.y1); lnX(-hxc, -(SX + 0.5), zm, T.y1);
+        // 2026-12-02: lối đi bên hông (từ mặt tầng trên / tường điện ra tới mép tầng): đường chỉ giữa lối + đường chỉ ngang mỗi 1,8 m
+        const xin = i < 2 ? TIER[i + 1].hx : XW, xm = (xin + hxc) / 2;
+        for (const s of [-1, 1]) {
+          lnZ(s * xm, zNext, T.zb + 0.1, T.y1);
+          for (let z = zNext - 1.8; z > T.zb + 0.6; z -= 1.8) lnX(s > 0 ? xin : -hxc, s > 0 ? hxc : -xin, z, T.y1);
+        }
       });
       // đường giữa (|x| < 1,3) trên ba chiếu: tông ấm + hai đường viền
       for (const [za, zb2, y] of [[-75.8, -77.6, 2.4], [-79.4, -81.2, 3.6], [-83.0, ZF + DZ, 4.8]]) {
@@ -12469,7 +12492,7 @@ function buildChinhDien(G) {
         if (i > 0) col.box(-T.hx, T.zb + INS - 0.17, T.hx, T.zb + INS + 0.17, 'rail');  // lan can mép sau
       });
       FL.forEach((F) => sb(SX, F.zt, SX + CHW, F.zf, 'cheek'));                           // má thang (chỉ dọc chặng; chiếu nghỉ để ngỏ với cánh tầng)
-      sb(19.6, -79.7, 20.2, -79.1, 'rail'); sb(19.0, -83.3, 19.6, -82.7, 'rail'); sb(18.5, -85.6, 19.0, -85.0, 'rail'); // (v4: dời −8 so với v3) chặn lối hẹp bên cạnh tầng 2, tầng 3 và dải 0,5 m cạnh tường điện
+      // 2026-12-02: bỏ ba hộp chặn lối hẹp ở góc trước (cạnh tầng 2, tầng 3, dải 0,5 m cạnh tường điện): ba lối bên hông nay rộng ≈ 2,2 m, đi vòng từ chiếu trước ra sau được
     }
 
     // ---------- Gộp mesh (vào scene thế giới) ----------
@@ -12888,7 +12911,15 @@ function buildChinhDien(G) {
       N(sx * 14, -77); N(sx * 10.5, -80.3); N(sx * 18.5, -82);        // cánh tầng 1 (y 2,4) và tầng 2 (y 3,6), đi lên từ chiếu nghỉ (nút (±10,5, −80,3) nối chiếu nghỉ 2 với (±18,5, −82): má thang chắn đường thẳng)
       N(sx * 4.6, -66.3 + DZ); N(sx * 4.6, -73.0 + DZ); N(sx * 11.6, -66.3 + DZ); N(sx * 11.6, -73.0 + DZ); N(sx * 13.6, -79.4 + DZ); N(sx * 7.0, -79.6 + DZ);
       for (const z of [-66, -72, -78, -84, -89]) N(sx * 16.9, z + DZ);   // gian bên (thế giới −88 … −111)
+      // 2026-12-02: ba lối đi bên hông (giữa lan can mép tầng dưới và mặt tầng trên; tầng 3: giữa tường điện / cột hiên góc và lan can), nối từ chiếu trước của từng tầng
+      const x1 = (HX[1] + HX[0] - 0.33) / 2, x2 = (HX[2] + HX[1] - 0.33) / 2, x3 = (18.9 + HX[2] - 0.33) / 2; // ≈ 24,1 / 21,9 / 19,8
+      N(sx * x1, -77.6); for (const z of [-90, -103, -116.6]) N(sx * x1, z);                  // tầng 1 (y 2,4): góc trước → hết lối (sát tường bao)
+      N(sx * x2, -81.3); for (const z of [-93, -105, -115.9]) N(sx * x2, z);                  // tầng 2 (y 3,6)
+      N(sx * 17.6, -85.75); N(sx * x3, -85.2); for (const z of [-100, -114.4]) N(sx * x3, z); // tầng 3 (y 4,8): chiếu trước (giữa giá lọng và tường điện) → hiên bên → góc sau
+      N(sx * 7.6, -114.4);                                                                    // hiên sau lưng điện (giữa tường sau z −113,2 và hàng cột hiên sau z −115,77)
+      N(sx * 2.6, -85.65); N(sx * 10.4, -85.65);                                              // chiếu trước tầng 3: nối nút giữa (0, −84,2) với góc điện — đi dải z ≈ −85,65 giữa tường điện và hạc / vạc / giá lọng (hạc (±5,8; −84,2) r 0,8 chắn đường chéo)
     }
+    N(0, -114.4);
     G.nav.built = false;
   });
 
@@ -12914,11 +12945,12 @@ function buildChinhDien(G) {
 
   // ĐỘ CAO MẶT ĐẤT trong khu nền (thế giới), bọc lên trên chuỗi heightAt hiện có (00-core → 08 …); cố ý cài Ở CUỐI hàm. Thang trên trục, ba tầng 4,8 / 3,6 / 2,4, hai cánh sân trước tầng 1 ở 1,2.
   // v4: hộp |x| ≤ 20,2, −117,7 ≤ z ≤ −74 (ngoài hộp: chuỗi cũ — 1,2 trên sân chính điện / tầng nền, 0 ở hành lang)
+  // 2026-12-02: hộp rộng tới |x| ≤ HX[0] (25,4); ngoài |x| 20,2 mà chưa tới mặt trước tầng 1 (z > −75,8) là sân bên (chuỗi cũ, y 0)
   safe('heightAt', () => {
     const base = G.heightAt;
     G.heightAt = (x, z) => {
       const ax = Math.abs(x);
-      if (ax <= 20.2 && z <= -74 && z >= -117.7) {
+      if (ax <= HX[0] && z <= -74 && z >= -117.7) {
         if (ax <= 7 && z > -83) {                                 // trục bậc thang (|x| ≤ 7)
           if (z > -75.8) return 1.2 + (1.2 * (-74 - z)) / 1.8;    // F1
           if (z > -77.6) return 2.4;                              // L1
@@ -12926,10 +12958,10 @@ function buildChinhDien(G) {
           if (z > -81.2) return 3.6;                              // L2
           return 3.6 + (1.2 * (-81.2 - z)) / 1.8;                 // F3 (−81,2 … −83)
         }
-        if (ax <= 19.0 && z <= -83) return 4.8;                   // tầng 3 (nền điện)
-        if (ax <= 19.6 && z <= -79.4) return 3.6;                 // tầng 2
-        if (ax <= 20.2 && z <= -75.8) return 2.4;                 // tầng 1
-        return 1.2;                                               // hai cánh sân trước tầng 1 (z −74 … −75,8)
+        if (ax <= HX[2] && z <= -83) return 4.8;                  // tầng 3 (nền điện + hiên quanh điện)
+        if (ax <= HX[1] && z <= -79.4) return 3.6;                // tầng 2
+        if (z <= -75.8) return 2.4;                               // tầng 1
+        if (ax <= 20.2) return 1.2;                               // hai cánh sân trước tầng 1 (z −74 … −75,8)
       }
       return base(x, z);
     };
@@ -16802,7 +16834,7 @@ function tuongGach(G) {
 // ----- 19-vuon-sau.js -----
 // =====================================================================
 //  VƯỜN SAU CHÙA (module 19-vuon-sau): khu vườn có tường bao, rộng ~5 000 m² (72 × 69,3 m) ngay sau Đại Hùng Bảo Điện.
-//  Chính điện không mở cửa sau: vào vườn bằng hai cổng nách ở hai bên sân chùa, sau hai sân bên (từ 2026-11-26 hai dãy hành lang dời ra x ±33,1…36; cổng x ±(21,4…23,4), tường sau của sân chùa z −118).
+//  Chính điện không mở cửa sau: vào vườn bằng hai cổng nách ở hai bên sân chùa, sau hai sân bên (từ 2026-11-26 hai dãy hành lang dời ra x ±33,1…36; cổng x ±(21,4…23,4), tường sau của sân chùa z −118; 2026-12-02: cổng dời ra x ±(27,4…29,4) vì ba tầng đá chính điện nới ra ±25,4).
 //  Trong vườn: hồ sen giữa vườn với đảo đá và tượng Quan Âm đứng (phỏng theo, không nêu tên một pho tượng thật), thủy tạ lục giác bên hồ
 //  (hoạt động "Ngồi ngắm hồ sen"), hàng cây cảnh, cây bồ đề có ghế đá quanh gốc, rừng trúc, hoa đại, tùng, mai, quất, đèn đá, đom đóm.
 //  Phần này gồm: (1) cấu trúc — tường, cổng, thảm cỏ, lối đá, bờ hồ + mặt nước, sàn thủy tạ, bồn bồ đề, vật cản, nút dẫn đường, chỗ cho khách AI,
@@ -16832,7 +16864,12 @@ function buildVuonSau(G) {
   const DAI = typeof VUON_DAI === 'number' ? VUON_DAI : 0, ZS = -DAI;              // ZS: độ dời (âm) của nửa nam so với bản v5
   const TK = 3.0;                                                                  // bệ sen + tượng lớn gấp mấy lần bản v5 (tượng dựng bằng mã 3,0 m → 9,0 m)
   const RECT = { x0: -36, x1: 36, z0: -187.6 - DAI, z1: -118.3 };                 // lòng vườn (72 × 97,3 m khi DAI = 28; bản v5: 72 × 69,3 m = 4 990 m²)
-  const GATES = [{ x0: -23.4, x1: -21.4, z: -118 }, { x0: 21.4, x1: 23.4, z: -118 }]; // hai cổng nách trên tường sau của sân chùa
+  // hai cổng nách trên tường sau của sân chùa. 2026-12-02: ba tầng đá chính điện nới ra ±25,4 (NEN_CD, 00-core.js) nên cổng dời ra giữa sân bên: tâm x ±28,4 (trước ±22,4), cổng x ±(27,4…29,4);
+  // lối đá từ cổng chạy chéo về góc lối vòng (±21, −133), thêm nhánh ngắn nối thềm đá trước bồn cây cảnh; tùng, đèn đá, bồn mai – quất quanh cổng xếp lại theo lối mới
+  const GC = NEN_CD.cong;
+  const GATES = [{ x0: -GC - 1, x1: -GC + 1, z: -118 }, { x0: GC - 1, x1: GC + 1, z: -118 }];
+  const loiX = (z) => GC + ((21 - GC) * (-118.3 - z)) / 14.7;                       // tâm lối chính ở độ sâu z (phía đông)
+  const LOI_CONG = [[GC, -118.3, 21, -133], [20.0, -123.8, loiX(-123.8), -123.8]];   // [ax, az, bx, bz] cho phía đông (x > 0; phía tây lấy đối xứng): lối chính cổng → góc lối vòng; nhánh thềm cây cảnh → lối chính
   // hồ: x0…z1 là mép NƯỚC; bờ đá rộng 0,4 m nằm ngoài mép nước (như bờ ao Long Trì, 09-world2-geo.js); mặt nước y 0,04 (mặt đất lưới cỏ y −0,03 chưa khoét được, nên không hạ nước xuống −0,25)
   const POND = { x0: -16, x1: 16, z0: -162 - DAI, z1: -138, r: 4, water: 0.04, rimTop: 0.25, rim: 0.4 }; // 32 × 52 m khi DAI = 28 (bản v5: 32 × 24 m)
   const PCZ = (POND.z0 + POND.z1) / 2, PHX = (POND.x1 - POND.x0) / 2, PHZ = (POND.z1 - POND.z0) / 2;      // tâm hồ theo z, nửa bề ngang, nửa chiều dài
@@ -16855,8 +16892,8 @@ function buildVuonSau(G) {
   const LANTERNS = [
     [-23.2, -140], [-23.2, -157], [-23.2, -164], [23.2, -140], [23.2, -157], [23.2, -164],  // dọc lối vòng (phía ngoài; chừa đoạn z −149…−151 phía đông cho lối lên thủy tạ)
     [-2.1, -129], [2.1, -129], [-2.1, -169.5 + ZS], [2.1, -169.5 + ZS],                     // hai bên lối trục
-    [-24.2, -127.5], [24.2, -127.5],                                                         // dọc lối từ cổng
-    [-19.9, -120.4], [19.9, -120.4],                                                         // một đèn trong mỗi cổng
+    [-(GC - 1.8), -128.0], [GC - 1.8, -128.0],                                               // dọc lối từ cổng (phía ngoài lối; 2026-12-02: trước (±24,2; −127,5))
+    [-(GC - 3.8), -120.8], [GC - 3.8, -120.8],                                               // một đèn trong mỗi cổng (phía trong lối; trước (±19,9; −120,4))
     ...(DAI >= 20 ? [[-23.2, -176], [23.2, -176], [-23.2, -162 + ZS], [23.2, -162 + ZS]] : []), // 2026-11-28: đoạn lối vòng mới dọc phần hồ kéo dài (phía nam vườn tháp / bảo tháp)
   ].map(([x, z]) => ({ x, z }));
   const benchAt = (x, z, yaw, where) => ({ x, z, yaw, y: 0.42, where });             // ghế đá 1,8 × 0,55, mặt ghế cao 0,42 trên nền
@@ -16871,9 +16908,9 @@ function buildVuonSau(G) {
   // hàng hoa đại hai bên; cả hai phía bỏ ba cây z −140 / −150 / −160 (2026-11-26: phía đông là vườn tháp, 08-world2.js G.L2.vuonThap; phía tây là tháp Báo Nghiêm, G.L2.baoNghiem; cùng dựng ở 09-world2-geo.js)
   const FRANGI = []; for (const sx of [-1, 1]) [-130, -140, -150, -160, -170].forEach((z, i) => { if (!(z <= -140 && z >= -160)) FRANGI.push({ x: sx * 29, z, seed: 700 + i + (sx > 0 ? 5 : 0) }); });
   for (const sx of [-1, 1]) for (let z = -182, i = 0; z > RECT.z0 + 16; z -= 12, i++) FRANGI.push({ x: sx * 29, z, seed: 720 + i + (sx > 0 ? 10 : 0) }); // 2026-11-28: thêm hoa đại dọc hai dải bên của phần vườn kéo dài
-  const CYPRESS = []; for (const sx of [-1, 1]) for (const z of [-121.6, -125.6]) CYPRESS.push({ x: sx * 26.4, z, s: 1.5, seed: 800 + CYPRESS.length });
+  const CYPRESS = []; for (const sx of [-1, 1]) for (const [x, z] of [[GC + 2.0, -121.6], [GC, -125.6]]) CYPRESS.push({ x: sx * x, z, s: 1.5, seed: 800 + CYPRESS.length }); // hàng tùng song song mép ngoài lối từ cổng (2026-12-02: trước x ±26,4)
   const BAMBOO = [{ x: -30, z: -181 + ZS, r: 4.4, seed: 900 }, { x: 30, z: -181 + ZS, r: 4.4, seed: 901 }];
-  const BEDS = [{ x: -30.8, z: -122.4, w: 4.0, d: 1.6 }, { x: 30.8, z: -122.4, w: 4.0, d: 1.6 }]; // bồn mai – quất gần mỗi cổng
+  const BEDS = [{ x: -(GC + 4.6), z: -124.0, w: 4.0, d: 1.6 }, { x: GC + 4.6, z: -124.0, w: 4.0, d: 1.6 }]; // bồn mai – quất gần mỗi cổng (2026-12-02: trước (±30,8; −122,4); nay sau hàng tùng, cách tường bên 1 m)
   // hai điểm dạo gần chỗ đứng mới của hoạt động (đèn hoa đăng ở (0, −136,9), dải lụa ở (0, −171,75)) dời sang bên: cách chỗ đứng ≥ 2,5 m và không nằm trên lối đi thẳng tới chỗ đứng
   const STROLL = [[-6, -125.8, 0], [6, -125.8, 0], [-21, -146, PI / 2], [21, -146, -PI / 2], [-21, -154, PI / 2], [21, -154, -PI / 2], [-3.4, -135.2, U.yawTo(-3.4, -135.2, STATUE.x, STATUE.z)], [-3.2, -168.9 + ZS, U.yawTo(-3.2, -168.9 + ZS, PLANTER.x, PLANTER.z)]];
   const LAN_REL = { x: 0, z: -139.1 };                                            // chỗ đặt đèn hoa đăng xuống nước (cách mép nước bắc 1,1 m); lá sen, hoa, nụ cách chỗ này ≥ 1,8 m
@@ -16910,7 +16947,7 @@ function buildVuonSau(G) {
   const inside = (x, z) => x >= RECT.x0 && x <= RECT.x1 && z >= RECT.z0 && z <= RECT.z1;
   const onStone = (x, z) => {
     if (x >= APRON.x0 && x <= APRON.x1 && z <= APRON.z1 && z >= APRON.z0) return true;                       // thềm trước bồn cây cảnh
-    for (const s of [-1, 1]) if (segD(x, z, s * 22.4, -118.3, s * 21, -133) <= PATHW) return true;             // lối từ cổng
+    for (const s of [-1, 1]) for (const [ax, az, bx, bz] of LOI_CONG) if (segD(x, z, s * ax, az, s * bx, bz) <= PATHW) return true; // lối từ cổng (+ nhánh nối thềm cây cảnh)
     if (abs(sdRR(x, z, LOOP.cx, LOOP.cz, LOOP.hx, LOOP.hz, LOOP.r)) <= PATHW) return true;                    // lối vòng quanh hồ
     if (abs(x) <= PATHW && ((z <= APRON.z1 && z >= POND.z1) || (z <= POND.z0 && z >= -172.5 + ZS))) return true; // lối trục: thềm → bờ hồ, bờ hồ → bồn bồ đề
     return false;
@@ -16946,7 +16983,7 @@ function buildVuonSau(G) {
   // =====================================================================
   //  VẬT CẢN (mặt phẳng XZ, như col.* của các module khác)
   // =====================================================================
-  const WALLS = [[-36.6, -187.9 + ZS, 36.6, -187.9 + ZS], [36.3, -188.2 + ZS, 36.3, -118], [-36.3, -188.2 + ZS, -36.3, -118], [24.3, -118, 36.6, -118], [-36.6, -118, -24.3, -118]]; // sau, hai bên, hai đoạn chắn phía trước
+  const WALLS = [[-36.6, -187.9 + ZS, 36.6, -187.9 + ZS], [36.3, -188.2 + ZS, 36.3, -118], [-36.3, -188.2 + ZS, -36.3, -118], [GC + 1.9, -118, 36.6, -118], [-36.6, -118, -GC - 1.9, -118]]; // sau, hai bên, hai đoạn chắn phía trước (2026-12-02: từ ±30,3, trước ±24,3 — cổng dời ra ±28,4)
   const benchCols = (b) => { for (const s of [-0.75, 0.75]) col.circle(b.x + Math.cos(b.yaw) * s, b.z - Math.sin(b.yaw) * s, 0.22, 'bench'); };
   safe('vật cản', () => {
     for (const [x0, z0, x1, z1] of WALLS) {
@@ -16996,8 +17033,8 @@ function buildVuonSau(G) {
     const N = (x, z, id) => G.nav.add(x, z, id);
     for (const s of [-1, 1]) {
       const t = s < 0 ? 'T' : 'D';                                                    // T = tây (x âm), D = đông
-      N(s * 22.4, -116.5, 'vuonCongTrong' + t); N(s * 22.4, -120.2, 'vuonCongNgoai' + t);   // hai nút ở hai bên cổng (nối với nút sân bên (±27, −110) của 08-world2.js; từ 2026-11-26 hành lang ở x ±33,1…36)
-      N(s * 22.3, -124.3, 'vuonLoiCong' + t); N(s * 21.6, -129); N(s * 21, -133);
+      N(s * GC, -116.5, 'vuonCongTrong' + t); N(s * GC, -120.2, 'vuonCongNgoai' + t);       // hai nút ở hai bên cổng (nối với nút sân bên (±29,3, −110) của 08-world2.js; từ 2026-11-26 hành lang ở x ±33,1…36; 2026-12-02 cổng dời ±22,4 → ±28,4)
+      N(s * loiX(-124.3), -124.3, 'vuonLoiCong' + t); N(s * loiX(-129), -129); N(s * 21, -133); // dọc lối chéo từ cổng tới góc lối vòng
       N(s * 12, -124.3); N(s * 6, -124.3); N(s * 17.5, -124.3);                         // thềm trước bồn cây cảnh
       N(s * 7.5, -133); N(s * 15, -133); N(s * 19.24, -134.76);                          // vòng quanh hồ: cạnh bắc + góc
       for (const z of [-139, -161 + ZS]) N(s * 21, z);                                   // hai đầu cạnh đông / tây
@@ -17093,7 +17130,7 @@ function buildVuonSau(G) {
   count('cổng nách', () => {
     for (const g of GATES) {
       const cx = (g.x0 + g.x1) / 2, sx = Math.sign(cx);
-      for (const px of [sx * 21.15, sx * 23.65]) { box(S, px, 1.45, g.z, 0.5, 2.9, 0.7, C.ochreD); box(S, px, 2.98, g.z, 0.66, 0.16, 0.86, C.ridge); }
+      for (const px of [cx - 1.25, cx + 1.25]) { box(S, px, 1.45, g.z, 0.5, 2.9, 0.7, C.ochreD); box(S, px, 2.98, g.z, 0.66, 0.16, 0.86, C.ridge); }
       box(S, cx, 3.0, g.z, 3.1, 0.2, 0.5, C.woodD);                                                                 // xà ngang trên hai trụ
       addRoof(S, cx, 3.1, g.z, 3.8, 1.9, 0.9, { curl: 0.3, seg: 4, metal: GD });
       boxMM(Fl, g.x0, 0, g.z - 0.5, g.x1, 0.024, g.z + 0.5, C.stoneL);                                              // ngưỡng đá lấp khe giữa nền sân (z −118) và vườn (z −118,3)

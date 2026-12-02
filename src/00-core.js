@@ -289,6 +289,10 @@ function qualityTick(raw) {
 // =====================================================================
 //  VA CHẠM: hình tròn / hộp / elip trên mặt phẳng XZ
 // =====================================================================
+// 2026-12-02 (chủ chùa: "3 hiên này sát vào nhau, mở rộng ra để lấy lối đi lại"): ba tầng nền đá trắng của chính điện nới ra hai bên — nửa bề ngang tầng 1 / 2 / 3 (trước: 20,2 / 19,6 / 19,0, mỗi tầng chỉ thụt 0,6 m),
+// mỗi tầng có lối đi ≈ 2,2 m bên hông (tầng 3 = hiên quanh điện, từ tường điện x ±18,5). Hai cổng nách vào vườn sau dời ra giữa sân bên (tâm x ±28,4; trước ±22,4).
+// Đọc ở 05-world (tường z −118), 09-world2-geo (tường kè dưới tầng 1), 18-chinh-dien (ba tầng, lan can, vật cản, độ cao, nút đường), 19-vuon-sau (cổng, lối đá, cây, đèn). Tâm cổng giữ 28,4 để cột tường vườn rơi đúng cột góc (±36,3; −118).
+const NEN_CD = { hx: [25.4, 23.2, 21.0], cong: 28.4 };
 const VUON_DAI = 28; // 2026-11-28: vườn sau chùa kéo dài thêm về phía sau chừng này mét so với bản v5 (tường sau z −188,2 → −216,2) để hồ sen dài thêm. Mọi con số "phía sau vườn" ở 05-world, 08-world2, 13-scenery, 19-vuon-sau đều cộng thêm hằng này: muốn đổi chiều dài vườn chỉ sửa ở đây (sông tự lùi theo)
 G.collide = {
   list: [],

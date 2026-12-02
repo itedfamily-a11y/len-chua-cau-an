@@ -266,7 +266,7 @@ function installBanDo(G) {
   // ---- khi nào chụp: các mô hình lớn đã tải xong (hoặc hỏng, hoặc bị bỏ qua) và đứng yên 1 giây; quá 50 s thì chụp luôn ----
   const DONG = /^(ready|failed|skipped)$/;
   const tietKiem = !!(navigator.connection && navigator.connection.saveData); // chế độ tiết kiệm dữ liệu: vài mô hình chỉ tải khi đi tới gần
-  const dsTai = () => [W.cayMoHinh, W.tangKinhCac, W.quanAmCac, W.dienDiaTang, W.thapDuocSu, W.congTKC, W.congDiaTang, W.congQuanAm, W.congDuocSu, G.denDa, G.tuongGach, G.beMat].filter(Boolean);
+  const dsTai = () => [W.chinhDienVo, W.cayMoHinh, W.tangKinhCac, W.quanAmCac, W.dienDiaTang, W.thapDuocSu, W.congTKC, W.congDiaTang, W.congQuanAm, W.congDuocSu, G.denDa, G.tuongGach, G.beMat].filter(Boolean);
   const chuKy = () => dsTai().map((o) => o.state).join(',');
   function daXong() {
     for (const o of dsTai()) { if (DONG.test(o.state || '')) continue; if (tietKiem && o.state === 'idle') continue; return false; }

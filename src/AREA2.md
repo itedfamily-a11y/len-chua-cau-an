@@ -261,3 +261,13 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - During activities the sound button works again (taps on it used to ring the bell or strike the mõ). Bell and mõ targets sit lower on a sideways phone, the fortune box moves to the right, the walking-around-the-stupa card no longer squeezes into three lines over the small map, and several small texts are bigger.
 - Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Phone UI tuned".
 - Second pass the same day, after the owner tried it on the live site: "giao diện này vẫn chưa ổn lắm, tôi cần gọn hơn nữa". On an upright phone the temple name is now one slim line ("Chùa An Lạc 1.265 người hôm nay"), the small map is smaller, and the multiplayer buttons (Micro, Cử chỉ, Nói) are small square buttons in a column at the right edge, above the action button, so the middle of the screen is free for the character. The people count only shows when someone else is there. Sideways: the same small buttons in one row at the bottom. Details: `src/API.md`, bullet "Phone UI, second pass: more compact (2026-12-02)".
+
+## Chính điện khoác vỏ mới (2026-12-02)
+
+- Owner, with the model "Chinese Hall" (LsWaterPipe, Sketchfab): "Thay bảo hùng đại điện bằng điện này".
+- From outside, Đại Hùng Bảo Điện is now this hall: wooden panel-door walls, a row of porch columns front and back, two tiers of grey-green tiled roof. It is stretched to stand exactly on the old white marble base; the board "ĐẠI HÙNG BẢO ĐIỆN" hangs on the upper storey.
+- Inside nothing changed: altar, statues, cushions, cranes, chanting and gõ mõ work as before. You walk in through the middle front bay.
+- At night five lanterns hang under the front porch and a warm light rises on the facade.
+- The model loads a few seconds after the game starts; until then, or if the download fails, the old hall built in code is shown.
+- The model's licence is non-commercial (CC BY-NC-SA 4.0): it must be removed if the game ever shows ads, charges money or takes donations. Credit in Settings.
+- Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Main hall exterior replaced by the owner's model".

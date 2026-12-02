@@ -67,6 +67,13 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   [Procedural asian architecture test 11](https://sketchfab.com/3d-models/procedural-asian-architecture-test-11-fea52a7cf45a4f5893c872c84da501e0) của ghostnoface,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giản lược từ 410 nghìn xuống 63 nghìn tam giác (vách cửa và lan can thành tấm phẳng dán ảnh),
   lưu ở `assets/mo-hinh/tang-kinh-cac.glb`, tải sau khi game chạy vài giây; chưa có file hoặc tải lỗi thì game hiện bản dựng tạm bằng khối hộp.
+  Vỏ ngoài chính điện Đại Hùng Bảo Điện (tường cửa bức bàn, hàng cột hiên, hai tầng mái ngói) dựng từ mô hình
+  [Chinese Hall](https://sketchfab.com/3d-models/chinese-hall-42672df3ccfd4215b5e4c7f4968c0969) của LsWaterPipe,
+  giấy phép [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (**phi thương mại**: phải gỡ nếu trò chơi có quảng cáo, thu tiền hoặc nhận quyên góp;
+  **chia sẻ tương tự**: hai tệp đã chỉnh sửa cũng theo CC BY-NC-SA 4.0),
+  đã chỉnh sửa (bỏ nền và bậc, bỏ hàng cột hai bên, mở gian giữa mặt trước làm cửa chính, kéo giãn cho khớp nền đá và nội thất cũ, nén ảnh bề mặt),
+  lưu thành `assets/mo-hinh/chinh-dien.glb` (0,8 MB, máy tính) và `assets/mo-hinh/chinh-dien-nhe.glb` (0,3 MB, điện thoại);
+  tải sau khi game chạy vài giây, chưa có file hoặc tải lỗi thì game hiện vỏ điện dựng bằng mã. Nội thất, ban thờ và nền đá ba tầng vẫn dựng bằng mã.
   Quan Âm Các (toà điện hai tầng mái trong vườn Quan Âm ngoài cánh đông tường trước, cửa quay ra hồ sen) dựng từ mô hình
   [Procedural asian architecture test 3](https://sketchfab.com/3d-models/procedural-asian-architecture-test-3-0384ffc832f44e979770b98a6d124f64) của ghostnoface,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (bỏ tấm trần, mở ba gian cửa, lan can và cửa thành tấm phẳng dán ảnh, giảm từ 429 nghìn xuống 133 nghìn tam giác, thu nhỏ ảnh bề mặt),

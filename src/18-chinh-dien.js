@@ -401,11 +401,15 @@ function buildChinhDien(G) {
   });
 
   // cột hiên, đà ngang, đèn lồng, bảng hiệu
+  // hienCu: vật cản tám cột hiên + quầng sáng bảy đèn lồng hiên — 18-chinh-dien-vo.js (vỏ mô hình, 2026-12-02) gỡ vật cản này và chỉ bật các quầng này khi vỏ cũ còn hiện
+  const hienCu = { cot: [], quang: [] };
   safe('hiên', () => {
-    for (const x of [-18, -13.4, -8, -2.6, 2.6, 8, 13.4, 18]) { columnInto(X.S, X.F, x, -63.9, Y0, YE - Y0, 0.56, false); colH.circle(x, -63.9, 0.66, 'col'); } // columnInto tự đặt vật cản ở toạ độ thế giới → tắt, tự đặt qua colH (v4: cột hiên cao 8,6 m, r 0,56)
+    for (const x of [-18, -13.4, -8, -2.6, 2.6, 8, 13.4, 18]) { columnInto(X.S, X.F, x, -63.9, Y0, YE - Y0, 0.56, false); hienCu.cot.push(colH.circle(x, -63.9, 0.66, 'col')); } // columnInto tự đặt vật cản ở toạ độ thế giới → tắt, tự đặt qua colH (v4: cột hiên cao 8,6 m, r 0,56)
     boxMM(X.S, -18.6, YE - 0.95, -64.25, 18.6, YE, -63.55, K.woodD);
     boxMM(X.G, -18.6, YE - 1.01, -64.27, 18.6, YE - 0.95, -63.53, K.gold);
+    const g0 = W.glows.length;
     for (const x of [-15.7, -10.7, -5.3, 0, 5.3, 10.7, 15.7]) hangLanternInto(X.S, X.L, x, YE - 1.01, -63.9, 0.8, 1.25);
+    for (let i = g0; i < W.glows.length; i++) hienCu.quang.push(W.glows[i]);
   });
 
   // cắt bỏ phần mái nằm trong hình chữ nhật xa..xb × za..zb (chỗ gian giữa cao: trần ở đó, không để mái tầng 1 chui vào lòng điện);
@@ -436,6 +440,7 @@ function buildChinhDien(G) {
     return o;
   };
 
+  let bienDien = null;
   safe('mái', () => {
     const M = X.M;
     const TILE = { color: 0xd6a334, ridge: 0xb8862a, edge: 0x8c5a1e }; // ngói lưu ly vàng kiểu cung đình: mặt ngói / bờ nóc + đầu đao / mép diềm
@@ -458,7 +463,7 @@ function buildChinhDien(G) {
     boxMM(I.S, -15.4, YE - 0.42, ZF - WT - 0.05, 15.4, YCE, ZF - WT, K.panelU); boxMM(I.S, -15.4, YE - 0.42, ZB + WT, 15.4, YCE, ZB + WT + 0.05, K.panelU); // (hạ mép dưới xuống YE − 0,42: che dải son của vách gác tầng 2 lộ ra trên đỉnh tường)
     for (const x of [-12.9, -8.7, 8.7, 12.9]) win(X.S, x, 12.4, NZ1, 2.6, 1.6, 'S', 5, 2);
     for (const sx of [-1, 1]) for (const z of BAYS) win(X.S, sx * 15.8, 12.4, z, 2.6, 1.6, sx > 0 ? 'E' : 'W', 5, 2);
-    sign(['ĐẠI HÙNG BẢO ĐIỆN'], 9.0, 1.7, 0, 12.35, NZ1 + 0.05, 0, { ppu: 200, bg1: '#1b1210', bg2: '#0d0908' });
+    bienDien = sign(['ĐẠI HÙNG BẢO ĐIỆN'], 9.0, 1.7, 0, 12.35, NZ1 + 0.05, 0, { ppu: 200, bg1: '#1b1210', bg2: '#0d0908' }); // 18-chinh-dien-vo.js dời biển lên vách gác của vỏ mô hình
     addRoof(X.S, 0, 13.9, ZC, 33.6, 28.6, 2.97, Object.assign({ curl: 0.6, sag: 0.1, seg: 16, thick: 0.2, metal: M }, TILE));
     // tầng 3: tường gác nhỏ + mái đỉnh có ngọc (mái đỉnh y 17,1: dòng addRoof dưới cùng là mái ĐỈNH — 19-cung-dinh.js đặt kìm nóc theo dòng này)
     boxMM(X.S, -10.4, 14.5, ZC - 6.4, 10.4, 17.1, ZC + 6.4, K.plasterD);
@@ -749,6 +754,10 @@ function buildChinhDien(G) {
     }
     G.nav.built = false;
   });
+
+  // VỎ NGOÀI MỚI (2026-12-02): mô hình "Chinese Hall" thay tường son, cột hiên, ba tầng mái của thân điện (ẩn các mesh "ngoai-*" khi đã tải) — 18-chinh-dien-vo.js.
+  // Nội thất, nền đá ba tầng, thang, mọi toạ độ logic giữ nguyên. Gọi sau bước "mesh" (quầng sáng của thân điện đã ở toạ độ thế giới).
+  if (typeof buildChinhDienVo === 'function') safe('vỏ điện (mô hình)', () => buildChinhDienVo(G, { meshOut, bien: bienDien, hienCu, DY, DZ, FLOOR, ZC }));
 
   // cắt cảnh: nội thất chỉ vẽ khi máy quay cách tâm điện dưới 52 m — tâm (0, 7 + DY, −77,75 + DZ) = (0, 9,88, −99,75) — và còn ở trước tường sau điện (z > ZB + DZ = −113,2); v5: từ vườn sau chùa (z < −113,2) không vẽ nội thất và bàn thờ
   let shown = true;

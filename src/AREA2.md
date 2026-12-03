@@ -366,3 +366,28 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Files: ten GLBs in `assets/mo-hinh/` (`hoa-cuc`, `hoa-cuc-dai`, `duong-xi`, `co-thuoc`, `cay-bach`, each with a `-nhe` phone version; 1.2 MB desktop set, 0.7 MB phone set); module `src/19-hoa-vuon.js`; converters `tests-local/hoa-tools/` (`LENH.md`).
 - Also fixed: four walking nodes on the north lawn of the garden had been lost in the previous change (they were inside a comment); visitors can route across that lawn again.
 - Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Vườn Quan Âm: flowers, ferns, medicinal herbs and conifers from five downloaded models".
+
+## Sen hồ Cam Lồ theo mô hình 3D (2026-12-03, tối)
+
+- Owner: many things in Vườn Quan Âm are "still blocks"; allowed to search Sketchfab for models so the garden looks real and alive.
+- First step (no new download): the lotus of Hồ Cam Lồ is now the same model as in the back-garden pond ("Lotus", 寅虎 yinhu, CC BY 4.0): real round leaves floating on the water, some raised on stems, about 29 flowers standing above the water (mostly white, a few pink), buds and seed pods. The old discs and cone flowers are the fallback.
+- It loads when the player comes within 95 m of the pond and is hidden when the camera is more than 150 m away. Module `src/19-sen-cam-lo.js`; no new asset file.
+- Not done yet (waiting for models) when this was written: willows, island rocks and vase, lamp posts and lane lights, benches, steles, the white flowers in the raised beds, the pond water. Most followed the same day: next section.
+- Details: `src/API.md`, bullet dated 2026-12-03 "Hồ Cam Lồ lotus from the existing lotus model".
+
+## Đồ vườn Quan Âm theo mô hình 3D: liễu, đá, tịnh bình, đèn, ghế, cỏ nến, rùa, bướm (2026-12-03, khuya)
+
+- Second step of the same request. The owner signed in to Sketchfab and allowed nine downloads ("Tôi đăng nhập, bạn tải"); all nine are CC BY 4.0 or CC0.
+- Replaced (the code-built versions stay as fallbacks, each in its own mesh):
+  - the four willows round Hồ Cam Lồ → "Willow" (evolveduk): real weeping crowns about 6 m tall whose strands reach over the ring path; they sway slightly;
+  - the willow sprig in the vase → the same willow model at one tenth of its size;
+  - the island's rocks → scanned rocks ("Rocks Set Stone Collection Scan", Pers Scans): one boulder in the middle carrying the vase, nine along the south rim;
+  - the white porcelain vase → a bronze kundika, a real ritual water ewer from the Cleveland Museum of Art (CC0) — the very vessel Quan Âm is shown holding;
+  - the five stone benches → "Stone Bench" (Maria Canitrot);
+  - the eight hanging lanterns round the pond → paper lanterns ("Japanese Style Lantern", Mizuchi Sensei) under the same wooden posts; they glow at night. The red seal on the paper is the author's mark and must stay (author's condition);
+  - the ten low stone lights at the forest door and along the bamboo lane → wooden-frame paper lamps ("Old Japanese Lamp : Andon", K), glowing at night.
+- Added: four rocks standing in the pond and two beside each willow (the latter are obstacles), eight clusters of cattails in the water along the kerb ("Cattail", Hakujin), five pond turtles basking on rocks, on the island and on the kerb (ffish.asia / floraZia.com, CC0; shown 1.6 × life size), and 14 tiger butterflies (same source, CC0) drifting round the daisy drifts, landing now and then, resting from dusk.
+- Phones get the light files and fewer extras (72 props instead of 101, 7 butterflies).
+- Everything loads a few seconds after the game starts; a file that fails leaves the old code-built prop in place. Credits: end of the Settings panel and README.
+- Still code-built here: lamp posts, steles, tuberose beds, pond kerb, stepping stones, flat water. Seven more models were shortlisted (dragonfly, dove, egret, tree frog, Bixi stele, scholar's rock, bonsai) but not downloaded.
+- Modules `src/19-do-vuon.js`, `src/19-buom.js`; places published by `19-quan-am-vien.js` as `W.quanAmVien.do`. Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Vườn Quan Âm: willows, rocks, vase, lamps, benches, cattails, turtles, butterflies".

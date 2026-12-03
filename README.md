@@ -105,7 +105,7 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   [Lotus](https://sketchfab.com/3d-models/lotus-a96bda0564d34674acc0431d32aad81a) của 寅虎 (yinhu),
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (tách cụm sen thành hoa, nụ, gương, lá; giảm từ 5,2 triệu mặt xuống còn vài nghìn; dựng lại nhị và cuống),
   lưu thành `assets/mo-hinh/sen-ho.glb` (95 KB, máy tính) và `assets/mo-hinh/sen-ho-nhe.glb` (75 KB, điện thoại);
-  tải một bản khi người chơi tới gần hồ, lỗi thì game dùng sen dựng bằng mã.
+  tải một bản khi người chơi tới gần hồ, lỗi thì game dùng sen dựng bằng mã. Sen trong hồ Cam Lồ ở vườn Quan Âm cũng dùng hai tệp này (hoa ngả trắng nhiều hơn).
   Tượng Quan Âm trên đảo giữa hồ sen dựng từ mô hình
   [Tsz Shan Monastery - Guan Yin Statue](https://sketchfab.com/3d-models/tsz-shan-monastery-guan-yin-statue-b9d823667b1e4bfb9b68e124ba4e28d9) của Patrick Kin Yu YOUNG
   (dữ liệu gốc của Chính quyền Đặc khu Hồng Kông), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
@@ -149,7 +149,22 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   dùng giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (**phi thương mại**: phải gỡ hai tệp `co-thuoc.glb`, `co-thuoc-nhe.glb` nếu trò chơi có quảng cáo, thu tiền hoặc nhận quyên góp);
   cả năm đã chỉnh sửa (tách từng khóm, từng cây khỏi cảnh gốc, giảm số mặt, thêm mức nhìn xa, chỉnh màu và ghép ảnh bề mặt, chỉnh pháp tuyến, đổi cỡ ra mét),
   lưu thành `assets/mo-hinh/hoa-cuc.glb`, `hoa-cuc-dai.glb`, `duong-xi.glb`, `co-thuoc.glb`, `cay-bach.glb` (máy tính, tổng 1,2 MB) và năm tệp cùng tên thêm đuôi `-nhe` (điện thoại, tổng 0,7 MB);
-  game tải lần lượt sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải), tệp nào lỗi thì vườn chỉ thiếu loài ấy. Huệ trắng trong các luống, sen và liễu quanh hồ vẫn dựng bằng mã.
+  game tải lần lượt sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải), tệp nào lỗi thì vườn chỉ thiếu loài ấy. Huệ trắng trong các luống vẫn dựng bằng mã.
+  Liễu, đá, tịnh bình, đèn, ghế đá và các con vật nhỏ trong vườn Quan Âm lấy từ chín mô hình:
+  [Willow](https://sketchfab.com/3d-models/willow-422de2372f3d46dfb314a0cd5da512fe) của evolveduk (bốn cây liễu quanh hồ Cam Lồ và cành dương liễu trong tịnh bình),
+  [Rocks Set Stone Collection Scan](https://sketchfab.com/3d-models/rocks-set-stone-collection-scan-b45a40fd145c4b9ba7bc5351d344db17) của Pers Scans (đá trên đảo, trên mặt hồ, cạnh gốc liễu),
+  [Stone Bench](https://sketchfab.com/3d-models/stone-bench-1337587058ba41ff8d70bdfc9dd04ec7) của Maria Canitrot (năm ghế đá),
+  [Japanese Style Lantern](https://sketchfab.com/3d-models/japanese-style-lantern-bedd61104d3b458b93fe2c78874ae8e0) của Mizuchi Sensei (tám đèn lồng giấy quanh hồ; dấu triện đỏ trên đèn là dấu của tác giả, tác giả yêu cầu giữ),
+  [Old Japanese Lamp : Andon](https://sketchfab.com/3d-models/old-japanese-lamp-andon-0f5cff9fb78b4657b26ddefff4e10fcf) của K (mười đèn thấp ở cửa rừng trúc và dọc lối rừng trúc) và
+  [Cattail](https://sketchfab.com/3d-models/cattail-00cf5598ba274050b784b8a4beb00f03) của Hakujin (cỏ nến ven hồ), đều theo giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+  [1921.631 Water Ewer for Rituals (Kundika)](https://sketchfab.com/3d-models/1921631-water-ewer-for-rituals-kundika-f469d0ee3bd9496bb5297c803d4b1e0c) của Cleveland Museum of Art (tịnh bình bằng đồng, hiện vật bảo tàng),
+  [Japanese Pond Turtle](https://sketchfab.com/3d-models/cc0-japanese-pond-turtle-b6377a0d28cf45349dda4945669e4ec1) (rùa) và
+  [Common Tiger, Salatura genutia](https://sketchfab.com/3d-models/cc0-common-tiger-salatura-genutia-ea300256d9dc460b871dee878080fe7c) (bướm hổ vằn) của ffish.asia / floraZia.com
+  thuộc phạm vi công cộng ([CC0](https://creativecommons.org/publicdomain/zero/1.0/));
+  tất cả đã chỉnh sửa (giảm số mặt, bỏ khung xương và hoạt ảnh, thu nhỏ và nén ảnh bề mặt, đổi cỡ ra mét; con bướm chỉ lấy một ảnh chụp mặt lưng của mẫu quét làm đôi cánh),
+  lưu thành `assets/mo-hinh/lieu.glb`, `da-canh.glb`, `tinh-binh.glb`, `ghe-da.glb`, `long-den.glb`, `den-andon.glb`, `co-nen.glb`, `rua.glb` (máy tính, tổng 2,7 MB),
+  tám tệp cùng tên thêm đuôi `-nhe` (điện thoại, tổng 1,0 MB) và `assets/mo-hinh/buom-canh.webp` (30 KB);
+  game tải lần lượt sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải), tệp nào lỗi thì món ấy giữ bản dựng bằng mã (đá nổi, cỏ nến, rùa, bướm là phần thêm: lỗi thì không có).
 - Nhân vật người chơi chọn được ở màn chào và trong *Cài đặt* (10 nhân vật): hai mô hình
   [AI Generated - Ancient Chinese Scholar](https://sketchfab.com/3d-models/ai-generated-ancient-chinese-scholar-a75bd588c991496f96f05ef92a23d910) của OGL (GaryLim) và
   [Chinese dress with irregular hemline](https://sketchfab.com/3d-models/chinese-dress-with-irregular-hemline-9b53c1ae37a84c90ac6d112511fecaa6) của Style3D Meta,

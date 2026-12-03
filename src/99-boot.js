@@ -29,7 +29,10 @@
     ['cây mô hình 3D (sồi, thông)', typeof installCayMoHinh === 'function' ? installCayMoHinh : null], // 13-cay-mo-hinh.js: sau mọi nơi dựng cây (05, 09, 12, 13, 19): các nơi ấy đã ghi chỗ đứng từng cây vào G.cayDat; tải hai file mô hình sau khi game chạy, lỗi thì giữ cây dựng bằng mã
     ['đèn đá (mô hình 3D)', typeof installDenDa === 'function' ? installDenDa : null], // 19-den-da.js: sau mọi nơi dựng đèn đá (05, 09, 12, 19-vuon-sau, 19-tang-kinh-cac): các nơi ấy đã ghi chỗ đứng từng đèn vào G.denDat; tải file mô hình sau khi game chạy, lỗi thì giữ đèn dựng bằng mã
     ['trúc mô hình 3D (rừng trúc vườn Quan Âm)', typeof installTrucMoHinh === 'function' ? installTrucMoHinh : null], // 19-truc-mo-hinh.js: sau vườn Quan Âm và rừng trúc lối vào (đọc G.trucDat / G.trucCu, toạ độ thế giới)
+    ['sen hồ Cam Lồ (mô hình 3D)', typeof installSenCamLo === 'function' ? installSenCamLo : null], // 19-sen-cam-lo.js: sau vườn Quan Âm (đọc W.quanAmVien.sen, lưới 'qav:sen'); dùng lại tệp sen của hồ vườn sau, lỗi thì giữ sen dựng bằng mã
+    ['đồ vườn Quan Âm (mô hình 3D)', typeof installDoVuon === 'function' ? installDoVuon : null], // 19-do-vuon.js: sau vườn Quan Âm (đọc W.quanAmVien.do và .sen): liễu, đá, tịnh bình, ghế, đèn, cỏ nến, rùa — tải sau khi game chạy, tệp nào lỗi thì giữ bản dựng bằng mã
     ['hoa cỏ vườn Quan Âm (mô hình 3D)', typeof installHoaVuon === 'function' ? installHoaVuon : null], // 19-hoa-vuon.js: sau mọi nơi dựng vật cản, cây, trúc trong vườn Quan Âm (đọc vật cản, lối lát, G.cayDat, G.trucDat, độ cao núi): ghi chỗ trồng vào G.hoaDat rồi tải năm tệp mô hình sau khi game chạy; tệp nào lỗi thì bỏ loài ấy
+    ['bướm vườn Quan Âm', typeof installBuom === 'function' ? installBuom : null], // 19-buom.js: sau hoa cỏ (đọc G.hoaDat: bướm bay quanh các đám cúc); ảnh cánh tải sau khi game chạy, lỗi thì không có bướm
     ['hiệu ứng', installFx],
     ['hậu kỳ', typeof installHauKy === 'function' ? installHauKy : null], // 07-hau-ky.js: bloom / AO / MSAA / chỉnh màu phim, chỉ chạy trong chính điện (G.post); tải addon three/addons không đồng bộ, lỗi thì vẽ thẳng như cũ
     ['nhân vật', installPlayer],

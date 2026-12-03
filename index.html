@@ -13558,6 +13558,142 @@ function beMat(G) {
   return T;
 }
 
+// ----- 19-buom.js -----
+// =====================================================================
+//  BƯỚM VƯỜN QUAN ÂM (2026-12-03)
+//  Chủ chùa: "... sao cho vườn quan âm chân thật nhìn 3D sống động hơn". Vài con bướm bay quanh các đám cúc trong vườn Quan Âm.
+//  ẢNH CÁNH: assets/mo-hinh/buom-canh.webp (512 × 265, nền trong suốt) — ảnh chụp thẳng từ trên xuống của mẫu bướm quét 3D
+//  "Common Tiger, Salatura genutia" (bướm hổ vằn, loài có ở Việt Nam) của ffish.asia / floraZia.com trên Sketchfab, giấy phép CC0. Mẫu quét nặng 337 nghìn mặt
+//  nên không đưa cả mô hình vào trò chơi: chỉ lấy ảnh mặt lưng, đầu hướng lên, trục thân ở giữa ảnh (lệnh ở tests-local/do-vuon-tools/buom).
+//  DỰNG: mỗi con là hai tấm phẳng (cánh trái, cánh phải) gập quanh trục thân; cả đàn là hai InstancedMesh, ma trận tính mỗi khung hình.
+//  BAY: mỗi con có vài khóm cúc gần nhau làm "nhà" (đọc G.hoaDat của 19-hoa-vuon.js: loài 'cuc', 'cucdai'); bay lượn quanh một khóm, thỉnh thoảng đậu xuống
+//  vài giây (cánh khép mở chậm) rồi sang khóm khác. Chập tối bướm tìm chỗ đậu và ở yên tới sáng. Máy bật "giảm chuyển động": bướm chỉ đậu, không bay.
+//  Bướm không phải vật cản, không đổ bóng. Máy quay cách vườn quá CFG.xa mét thì nghỉ (không tính, không vẽ). Bản nhẹ (máy cảm ứng / đồ hoạ thấp): nửa số con.
+//  Ảnh tải 9 giây sau khi game chạy; máy bật "tiết kiệm dữ liệu" hoặc ảnh lỗi thì không có bướm (một dòng console.warn).
+//  Trạng thái: G.world.buom = { state: 'idle' | 'loading' | 'ready' | 'failed' | 'skipped', so, con (từng con, để gỡ lỗi), credit, show(bool), cfg }. Ghi công: 19-do-vuon.js gộp vào đoạn của mình.
+// =====================================================================
+function installBuom(G) {
+  const { THREE, util: U, world: W, scene } = G;
+  const QS = typeof QA_SITE !== 'undefined' ? QA_SITE : null;
+  if (!THREE || !U || !W || !QS || !G.onUpdate || !G.camera || W.buom) return;
+  const CFG = {
+    url: 'assets/mo-hinh/buom-canh.webp',
+    so: 14, soNhe: 7,     // số con (bản máy tính, bản nhẹ)
+    sai: 0.17,            // m: sải cánh (bướm thật ≈ 0,08 m; để to hơn cho dễ thấy)
+    tiLe: 265 / 512,      // ảnh: chiều dọc thân / sải cánh
+    tam: 0.4997,          // ảnh: trục thân theo chiều ngang (0…1)
+    start: 9,             // giây sau khi game chạy thì tải ảnh
+    xa: 85,               // m: máy quay cách vườn quá chừng này thì nghỉ
+    toa: 2.4,             // m: bay quanh một khóm hoa trong vòng chừng này
+    nha: 12,              // m: các khóm trong vòng chừng này quanh khóm đầu là "nhà" của một con
+    tocDo: [0.7, 1.5],    // m/s
+    nhip: [8.5, 11.5],    // số lần vỗ cánh mỗi giây
+    dau: [2.5, 7.5],      // giây đậu mỗi lần
+  };
+  const S = (W.buom = { state: 'idle', so: 0, credit: null, show: null, shown: true, cfg: CFG, error: null });
+  const CREDIT = { la: 'bướm (ảnh cánh lấy từ mẫu quét)', goc: 'Common Tiger, Salatura genutia', tg: 'ffish.asia / floraZia.com', gp: 'CC0', gph: 'https://creativecommons.org/publicdomain/zero/1.0/', href: 'https://sketchfab.com/3d-models/cc0-common-tiger-salatura-genutia-ea300256d9dc460b871dee878080fe7c' };
+  const lowSaved = () => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; };
+  const nhe = () => !!G.isTouch || lowSaved() || !!(G.quality && G.quality.low);
+  const dungYen = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const TAU = Math.PI * 2, K = QS.court, NU = QS.nui, HO = QS.ho, rn = U.rng(40417);
+
+  // ---------- neo: các khóm cúc trên thảm cỏ và trên sườn tây của núi (hai bên bậc đá) ----------
+  const phang = [], nui = [];
+  for (const t of G.hoaDat || []) {
+    if ((t.loai !== 'cuc' && t.loai !== 'cucdai') || !(t.x > K.x0 + 2 && t.x < K.x1 - 2 && t.z > K.z0 + 2 && t.z < K.z1 - 2)) continue;
+    const q = { x: t.x, y: +t.y || 0, z: t.z, h: t.loai === 'cuc' ? 0.5 * (+t.s || 1) : 0.2 };
+    if (t.nui) { if (NU && t.x < NU.san.x0 - 1 && Math.abs(t.z - NU.z) < 16) nui.push(q); } else phang.push(q);
+  }
+  if (phang.length < 8) for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU + 0.3; phang.push({ x: HO.x + Math.cos(a) * (HO.rl + 2.2), y: 0, z: HO.z + Math.sin(a) * (HO.rl + 2.2), h: 0.4 }); }   // không có sổ hoa: bay quanh hồ Cam Lồ
+  const NEO = phang.concat(nui);
+
+  let grp = null, imA = null, imB = null, mat = null, now = 0, next = CFG.start, demCu = -1;
+  const B = [], dummy = new THREE.Object3D(), cp = G.camera.position;
+
+  const dich = (b, dau) => { // chọn đích mới: dau = true thì đậu xuống một khóm hoa
+    if (!b.a || rn() < 0.3) b.a = b.nha[Math.floor(rn() * b.nha.length) % b.nha.length];
+    const a = b.a, g = rn() * TAU, d = dau ? rn() * 0.3 : Math.sqrt(rn()) * CFG.toa;
+    b.tx = a.x + Math.cos(g) * d; b.tz = a.z + Math.sin(g) * d; b.ty = a.y + a.h + (dau ? 0 : 0.25 + rn() * 1.2); b.seDau = !!dau;
+  };
+
+  function dung(tex) {
+    const n = Math.min(nhe() ? CFG.soNhe : CFG.so, NEO.length);
+    if (!n) throw new Error('không có chỗ cho bướm');
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = Math.min(4, G.renderer.capabilities.getMaxAnisotropy()); tex.needsUpdate = true;
+    // cánh: tấm phẳng nằm ngang, bản lề là trục z (đầu bướm về +z); nhìn từ trên xuống với đầu hướng lên thì bên phải ảnh là phía −x
+    const l = CFG.tiLe / 2, canh = (x1, u1) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -l, x1, 0, -l, x1, 0, l, 0, 0, l], 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute([CFG.tam, 0, u1, 0, u1, 1, CFG.tam, 1], 2));
+      g.setIndex(x1 > 0 ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]);
+      return g;
+    };
+    mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
+    grp = new THREE.Group(); grp.name = 'buom'; grp.matrixAutoUpdate = false;
+    imA = new THREE.InstancedMesh(canh(CFG.tam, 0), mat, n); imB = new THREE.InstancedMesh(canh(-(1 - CFG.tam), 1), mat, n);
+    for (const im of [imA, imB]) { im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.matrixAutoUpdate = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); grp.add(im); }
+    imA.name = 'buom:trai'; imB.name = 'buom:phai';
+    // mỗi con: khóm đầu (hai phần ba trên thảm cỏ, còn lại trên sườn núi), các khóm quanh đó làm nhà
+    for (let i = 0; i < n; i++) {
+      const src = nui.length && i % 3 === 2 ? nui : phang, a0 = src[Math.floor(((i + 0.5) / n) * src.length + rn() * 7) % src.length], nha = [a0];
+      for (let k = 0, t = 0; nha.length < 9 && t < 400; t++) { const q = NEO[(k = (k + 1 + Math.floor(rn() * NEO.length)) % NEO.length)]; if (q !== a0 && Math.hypot(q.x - a0.x, q.z - a0.z) < CFG.nha && Math.abs(q.y - a0.y) < 3) nha.push(q); }
+      const b = { nha, a: a0, x: a0.x, y: a0.y + a0.h, z: a0.z, vx: 0, vy: 0, vz: 0, tx: 0, ty: 0, tz: 0, seDau: false, dau: 1, cho: rn() * 4, ph: rn() * TAU, v: CFG.tocDo[0] + rn() * (CFG.tocDo[1] - CFG.tocDo[0]), f: CFG.nhip[0] + rn() * (CFG.nhip[1] - CFG.nhip[0]), s: CFG.sai * (0.85 + rn() * 0.3), yaw: rn() * TAU };
+      B.push(b);
+    }
+    scene.add(grp); S.so = n; S.credit = CREDIT; S.con = B;   // con: từng con bướm (đọc chỗ đang bay khi gỡ lỗi)
+    S.show = (on) => { S.shown = !!on; grp.visible = S.shown; S.credit = S.shown ? CREDIT : null; };
+  }
+
+  function buoc(dt, t) {
+    const dem = G.denDem && G.denDem.dem ? G.denDem.dem.value : 0, ngu = dungYen || dem > 0.55;
+    if (Math.abs(dem - demCu) > 0.01) { demCu = dem; mat.color.setScalar(0.95 - 0.6 * dem); }
+    for (let i = 0; i < B.length; i++) {
+      const b = B[i];
+      let phi, nghieng = 0;
+      if (b.dau) {
+        b.cho -= dt;
+        if (b.cho <= 0 && !ngu) { b.dau = 0; dich(b, false); }
+        phi = dungYen ? 0.9 : 1.02 + 0.3 * Math.sin(t * 1.5 + b.ph);                         // đậu: cánh dựng, khép mở chậm
+      } else {
+        const dx = b.tx - b.x, dy = b.ty - b.y, dz = b.tz - b.z, d = Math.hypot(dx, dy, dz);
+        if (d < 0.14) {
+          if (b.seDau) { b.dau = 1; b.cho = CFG.dau[0] + rn() * (CFG.dau[1] - CFG.dau[0]); b.vx = b.vy = b.vz = 0; b.x = b.tx; b.y = b.ty; b.z = b.tz; }
+          else dich(b, ngu || rn() < 0.3);
+        } else {
+          const k = Math.min(1, dt * (d < 0.6 ? 6 : 2.6)), v = (b.v * (b.seDau && d < 0.6 ? 0.45 : 1)) / d;
+          b.vx += (dx * v - b.vx) * k; b.vy += (dy * v - b.vy) * k; b.vz += (dz * v - b.vz) * k;
+          b.x += b.vx * dt; b.y += (b.vy + (d > 0.6 ? Math.sin(t * 6.3 + b.ph) * 0.22 : 0)) * dt; b.z += b.vz * dt;   // bay dập dờn
+          if (b.vx * b.vx + b.vz * b.vz > 1e-4) b.yaw = Math.atan2(b.vx, b.vz);
+        }
+        phi = 0.25 + 1.0 * Math.sin(t * TAU * b.f + b.ph); nghieng = -0.3;                    // bay: vỗ cánh, đầu hơi ngẩng
+      }
+      dummy.position.set(b.x, b.y, b.z); dummy.scale.setScalar(b.s);
+      dummy.rotation.set(nghieng, b.yaw, phi, 'YXZ'); dummy.updateMatrix(); imA.setMatrixAt(i, dummy.matrix);
+      dummy.rotation.set(nghieng, b.yaw, -phi, 'YXZ'); dummy.updateMatrix(); imB.setMatrixAt(i, dummy.matrix);
+    }
+    imA.instanceMatrix.needsUpdate = true; imB.instanceMatrix.needsUpdate = true;
+  }
+
+  G.onUpdate((dt, t) => {
+    now = t || 0;
+    if (S.state === 'ready') {
+      if (!S.shown) return;
+      const gan = Math.hypot(Math.max(K.x0 - cp.x, 0, cp.x - K.x1), Math.max(K.z0 - cp.z, 0, cp.z - K.z1)) < CFG.xa;
+      grp.visible = gan;
+      if (gan) buoc(Math.min(dt || 0, 0.05), now);
+      return;
+    }
+    if (S.state !== 'idle' || now < next) return;
+    const conn = navigator.connection;
+    if (conn && conn.saveData) { S.state = 'skipped'; return; }                              // máy bật "tiết kiệm dữ liệu"
+    S.state = 'loading';
+    new THREE.TextureLoader().load(CFG.url, (tex) => {
+      try { dung(tex); S.state = 'ready'; } catch (e) { S.state = 'failed'; S.error = (e && e.message) || String(e); console.warn('[bướm] không dựng được: ' + S.error); }
+    }, undefined, () => { S.state = 'failed'; S.error = 'không tải được ảnh cánh'; console.warn('[bướm] không tải được ' + CFG.url + ' — vườn không có bướm'); });
+  }, 58);
+}
+
 // ----- 19-cong-tkc.js -----
 // =====================================================================
 //  CỔNG SÂN TÀNG KINH CÁC (2026-11-28) — cổng ba gian, mái giữa cao, dựng theo mô hình "Vietnam Temple Gate" của ptdtch (Sketchfab, CC BY 4.0)
@@ -14412,14 +14548,14 @@ function denDem(G) {
     KB.lanternInto(SB, LB, x, y, z, s, THAN, MAU);
     return [x, y, z];
   }
-  function cot(SB, LB, x, z, hx, hz, s = 0.5) { // cột đèn gỗ: đế đá, thân 2,5 m, mũ, cần vươn 0,55 m về (hx, hz), đèn treo ở đầu cần
+  function cot(SB, LB, x, z, hx, hz, s = 0.5, DB, DL) { // cột đèn gỗ: đế đá, thân 2,5 m, mũ, cần vươn 0,55 m về (hx, hz), đèn treo ở đầu cần; DB / DL (2026-12-03, không bắt buộc): mẻ riêng cho dây + thân đèn lồng và cho phần sáng của nó, để nơi gọi thay đèn lồng bằng mô hình mà vẫn giữ cột
     const C = KB.C, l = Math.hypot(hx, hz) || 1, ux = hx / l, uz = hz / l, H = 2.74, ARM = 0.55;
     KB.box(SB, x, 0.12, z, 0.36, 0.24, 0.36, C.stoneD); KB.box(SB, x, 0.27, z, 0.24, 0.06, 0.24, C.stone);
     KB.box(SB, x, 0.3 + (H - 0.3) / 2, z, 0.12, H - 0.3, 0.12, 0x5a3420);
     KB.box(SB, x, H + 0.04, z, 0.2, 0.08, 0.2, 0x3e2416); KB.box(SB, x, H + 0.11, z, 0.1, 0.06, 0.1, C.gold);
     KB.box(SB, x + ux * ARM / 2, H - 0.14, z + uz * ARM / 2, 0.07, 0.07, ARM, 0x5a3420, { r: [0, Math.atan2(ux, uz), 0] }); // cần: hộp dọc trục z rồi xoay về (ux, uz)
     if (G.collide) G.collide.circle(x, z, 0.22, 'lamppost');
-    return treo(SB, LB, x + ux * (ARM - 0.06), H - 0.18, z + uz * (ARM - 0.06), s, 0.14);
+    return treo(DB || SB, DL || LB, x + ux * (ARM - 0.06), H - 0.18, z + uz * (ARM - 0.06), s, 0.14);
   }
   function tru(SB, LB, x, z) { // đèn thấp ven lối: trụ đá 0,46 m, đầu đèn vuông tự sáng, mũ đá
     const C = KB.C;
@@ -14819,6 +14955,286 @@ function buildDiaTangVien(G) {
     if (F.list.length) { const m = F.mesh(G.mats.vc, { cast: false, receive: true }); m.name = 'dtv:phang'; scene.add(m); }
     if (LB.list.length) { const m = LB.mesh(G.mats.lantern, { cast: false, receive: false }); m.name = 'dtv:den'; scene.add(m); }
     for (const g of own) g.dispose();
+  });
+}
+
+// ----- 19-do-vuon.js -----
+// =====================================================================
+//  ĐỒ VƯỜN QUAN ÂM — LIỄU, ĐÁ CẢNH, TỊNH BÌNH, ĐÈN, GHẾ ĐÁ, CỎ NẾN, RÙA THEO MÔ HÌNH 3D (2026-12-03)
+//  Chủ chùa: "Còn rất nhiều hiệu ứng ở đây vẫn là các khối, cho phép truy cập https://sketchfab.com/ để tìm ... sao cho vườn quan âm chân thật nhìn 3D
+//  sống động hơn". Tám mô hình trên Sketchfab (chủ chùa đăng nhập, cho tải), đã chuyển cho vừa trò chơi (lệnh ở tests-local/do-vuon-tools):
+//      liễu rủ             "Willow" — evolveduk, CC BY 4.0                                              → lieu.glb       (loài 'lieu': thân + lá)
+//      đá cảnh             "Rocks Set Stone Collection Scan" — Pers Scans, CC BY 4.0                    → da-canh.glb    (loài 'da': 5 tảng đá quét từ đá thật)
+//      tịnh bình           "1921.631 Water Ewer for Rituals (Kundika)" — Cleveland Museum of Art, CC0   → tinh-binh.glb  (loài 'binh': bình nước làm lễ bằng đồng, hiện vật bảo tàng)
+//      ghế đá              "Stone Bench" — Maria Canitrot, CC BY 4.0                                    → ghe-da.glb     (loài 'ghe')
+//      đèn lồng giấy       "Japanese Style Lantern" — Mizuchi Sensei, CC BY 4.0                         → long-den.glb   (loài 'longden': giấy tự sáng + khung)
+//      đèn thấp ven lối    "Old Japanese Lamp : Andon" — K, CC BY 4.0                                   → den-andon.glb  (loài 'andon': tự sáng)
+//      cỏ nến              "Cattail" — Hakujin, CC BY 4.0                                               → co-nen.glb     (loài 'conen': 3–4 dáng)
+//      rùa                 "Japanese Pond Turtle" — ffish.asia / floraZia.com, CC0                      → rua.glb        (loài 'rua': 2 dáng)
+//  Mỗi tệp có bản máy tính và bản nhẹ (thêm đuôi -nhe: máy cảm ứng / đồ hoạ thấp). Trong tệp, mỗi nút là một lưới, extras { loai, dang, phan, cao, rong, … }.
+//  THAY CÁI GÌ (chỗ đặt đọc ở W.quanAmVien.do, 19-quan-am-vien.js ghi bằng toạ độ thế giới; lưới dựng bằng mã của món ấy ẩn đi khi mô hình hiện, tệp lỗi thì giữ):
+//      bốn cây liễu quanh hồ Cam Lồ ('qav:lieu') và cành dương liễu trong tịnh bình ('qav:canh-lieu': chính mô hình liễu thu nhỏ còn một phần mười) · đá lô nhô mép
+//      nam đảo và tảng đá giữa đảo ('qav:da-dao') · tịnh bình trên tảng đá ('qav:binh') · năm ghế đá ('qav:ghe') · tám đèn lồng treo trên cột đèn quanh hồ ('qav:long', cột gỗ giữ nguyên) · mười đèn thấp ở cửa
+//      rừng trúc và dọc lối rừng trúc ('qav:den-thap').
+//  THÊM CÁI GÌ: đá nổi trên mặt hồ, đá cạnh gốc liễu (có vật cản, đặt khi tệp đá tải xong), cụm cỏ nến ven mép nước, rùa phơi nắng trên đá, trên đảo và bờ kè.
+//  Quầng sáng đêm, ánh đèn trên lối lát, vật cản của cột đèn / ghế / liễu không đổi (vẫn do 19-quan-am-vien.js và 19-den-dem.js lo).
+//  BỘ TẢI: tám tệp tải lần lượt, 6 giây sau khi game chạy; tệp lỗi thử lại một lần sau 45 giây bằng bản nhẹ, vẫn lỗi thì bỏ (một dòng console.warn, món ấy giữ bản
+//  dựng bằng mã). Máy bật "tiết kiệm dữ liệu" thì không tải. Mỗi dáng × phần là một InstancedMesh. Liễu, đá, ghế, bình có đổ bóng. Liễu và cỏ nến đung đưa nhẹ
+//  (máy bật "giảm chuyển động": đứng yên). Đèn tự sáng theo giờ (G.denDem.dem: ngày mờ, đêm rõ).
+//  Trạng thái: G.world.doVuon = { state: 'idle' | 'loading' | 'ready' | 'failed' | 'skipped', tep: { <tên tệp>: { state, url, error, count } }, count, tris,
+//  hang (chỗ đặt theo loài), show(bool), credit, cfg }. Ghi công ở cuối bảng Cài đặt (chỉ những tệp đã tải được; kèm bướm của 19-buom.js nếu có).
+// =====================================================================
+function installDoVuon(G) {
+  const { THREE, util: U, world: W, scene } = G;
+  const QS = typeof QA_SITE !== 'undefined' ? QA_SITE : null, QV = W && W.quanAmVien, DO = QV && QV.do, col = G.collide;
+  if (!THREE || !U || !QS || !DO || !G.renderer || !G.onUpdate || W.doVuon) return;
+
+  const BY = 'https://creativecommons.org/licenses/by/4.0/', C0 = 'https://creativecommons.org/publicdomain/zero/1.0/';
+  const CFG = {
+    dir: 'assets/mo-hinh/',
+    // loai: loài trong tệp; an: khoá trong W.quanAmVien.do.luoi (các lưới dựng bằng mã phải ẩn khi tệp hiện); bong: có đổ bóng;
+    // gio: [a, b] ngọn lệch ≈ a × (độ cao)² + b × (khoảng cách tới trục thân)² mét; sang: [ngày, đêm] độ tự sáng; mau: hệ số nhân màu theo tên vật liệu trong tệp
+    tep: [
+      { ten: 'lieu', loai: 'lieu', an: 'lieu', bong: true, gio: [0, 0.0042], la: 'liễu rủ quanh hồ Cam Lồ', goc: 'Willow', tg: 'evolveduk', gp: 'CC BY 4.0', gph: BY, href: 'https://sketchfab.com/3d-models/willow-422de2372f3d46dfb314a0cd5da512fe' },
+      { ten: 'da-canh', loai: 'da', an: 'da', bong: true, la: 'đá cảnh trên đảo, trên mặt hồ và cạnh gốc liễu', goc: 'Rocks Set Stone Collection Scan', tg: 'Pers Scans', gp: 'CC BY 4.0', gph: BY, href: 'https://sketchfab.com/3d-models/rocks-set-stone-collection-scan-b45a40fd145c4b9ba7bc5351d344db17' },
+      { ten: 'tinh-binh', loai: 'binh', an: 'binh', bong: true, la: 'tịnh bình trên đảo đá', goc: '1921.631 Water Ewer for Rituals (Kundika)', tg: 'Cleveland Museum of Art', gp: 'CC0', gph: C0, href: 'https://sketchfab.com/3d-models/1921631-water-ewer-for-rituals-kundika-f469d0ee3bd9496bb5297c803d4b1e0c' },
+      { ten: 'ghe-da', loai: 'ghe', an: 'ghe', bong: true, la: 'ghế đá', goc: 'Stone Bench', tg: 'Maria Canitrot', gp: 'CC BY 4.0', gph: BY, href: 'https://sketchfab.com/3d-models/stone-bench-1337587058ba41ff8d70bdfc9dd04ec7' },
+      { ten: 'long-den', loai: 'longden', an: 'long', sang: [0.3, 1.0], la: 'đèn lồng giấy quanh hồ', goc: 'Japanese Style Lantern', tg: 'Mizuchi Sensei', gp: 'CC BY 4.0', gph: BY, href: 'https://sketchfab.com/3d-models/japanese-style-lantern-bedd61104d3b458b93fe2c78874ae8e0' },
+      { ten: 'den-andon', loai: 'andon', an: 'thap', sang: [0.25, 1.0], la: 'đèn thấp dọc lối rừng trúc', goc: 'Old Japanese Lamp : Andon', tg: 'K', gp: 'CC BY 4.0', gph: BY, href: 'https://sketchfab.com/3d-models/old-japanese-lamp-andon-0f5cff9fb78b4657b26ddefff4e10fcf' },
+      { ten: 'co-nen', loai: 'conen', gio: [0.03, 0], la: 'cỏ nến ven hồ', goc: 'Cattail', tg: 'Hakujin', gp: 'CC BY 4.0', gph: BY, href: 'https://sketchfab.com/3d-models/cattail-00cf5598ba274050b784b8a4beb00f03' },
+      { ten: 'rua', loai: 'rua', la: 'rùa phơi nắng', goc: 'Japanese Pond Turtle', tg: 'ffish.asia / floraZia.com', gp: 'CC0', gph: C0, href: 'https://sketchfab.com/3d-models/cc0-japanese-pond-turtle-b6377a0d28cf45349dda4945669e4ec1' },
+    ],
+    start: 6.0, cach: 0.5,   // giây sau khi game chạy thì tải tệp đầu; nghỉ giữa hai tệp
+    retryAfter: 45,          // giây; lần thử lại dùng bản nhẹ
+    cat: 0.4,                // ngưỡng cắt alpha của lá
+    lieu: 0.82,              // cỡ liễu so với mô hình (mô hình cao 7,4 m, tán rộng 8,3 m)
+    canh: 0.09,              // cỡ cành dương liễu trong tịnh bình so với mô hình liễu (cao ≈ 0,67 m, toả ≈ 0,75 m)
+    longden: 1.2,            // cỡ đèn lồng so với mô hình (mô hình cao 0,52 m kể cả móc)
+    rua: 1.6,                // cỡ rùa so với mô hình (mô hình dài 0,2 m như rùa thật; để to hơn cho dễ thấy)
+    da3: 0.821,              // chiều cao tảng đá dáng 3 trong da-canh.glb (rùa nằm trên đỉnh tảng đá nổi; đổi tệp đá thì sửa số này)
+    mau: {},                 // hệ số nhân màu theo tên vật liệu trong tệp, vd { 'tinh-binh': [1.2, 1.2, 1.2] }
+  };
+  const S = (W.doVuon = { state: 'idle', tep: {}, count: 0, tris: 0, hang: null, show: null, credit: null, shown: true, cfg: CFG, small: false, error: null });
+  const lowSaved = () => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; };
+  const nhe = () => !!G.isTouch || lowSaved() || !!(G.quality && G.quality.low);
+  const dungYen = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const TAU = Math.PI * 2, DOr = Math.PI / 180;
+  const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[đồ vườn]', name, e); if (G.errors) G.errors.push('Đồ vườn Quan Âm/' + name + ': ' + (e && e.message)); } };
+
+  // ---------- chỗ đặt (toạ độ thế giới; số ngẫu nhiên cố định: ai chơi cũng thấy cùng một vườn) ----------
+  // một hàng: { x, y, z, s (số, hoặc hàm của extras dáng được chọn), yaw, dang (số | mảng), thua (bỏ ở bản nhẹ), can (tên tệp phải tải xong trước), vc (bán kính vật cản thêm khi đặt) }
+  const HANG = (S.hang = { lieu: [], da: [], binh: [], ghe: [], longden: [], andon: [], conen: [], rua: [] });
+  const them = (loai, o) => { o.seed = 500 + HANG[loai].length * 13; HANG[loai].push(o); return o; };
+  const r = U.rng(81207), rr = (a, b) => a + (b - a) * r();
+  const HO = QS.ho, hx = HO.x, hz = HO.z, RW = HO.rw, WY = (QV.sen && +QV.sen.y) || 0.17;
+  const pads = (QV.sen && QV.sen.pads) || [];
+  const xaSen = (x, z, d) => pads.every((p) => Math.hypot(p.x - x, p.z - z) > p.r + d);   // true: không đè lên lá sen nào
+  const huong = (dx, dz) => Math.atan2(-dz, dx);                                          // góc quay quanh trục đứng đưa trục x của mô hình về hướng (dx, dz)
+
+  safe('liễu', () => {
+    (DO.lieu || []).forEach((t, i) => them('lieu', { x: t.x, y: 0, z: t.z, s: CFG.lieu * (t.s || 1), yaw: U.rng((t.seed || i) + 17)() * TAU }));
+    if (DO.canh) them('lieu', { x: DO.canh.x, y: DO.canh.y - 0.04, z: DO.canh.z, s: CFG.canh, yaw: 2.2 });   // cành dương liễu trong tịnh bình: cả cây liễu thu nhỏ
+  });
+  safe('đá', () => {
+    const G0 = DO.daGiua;
+    if (G0) them('da', { x: G0.x, y: G0.y - 0.08, z: G0.z, dang: 2, s: (u) => (G0.cao + 0.15) / (u.caoGiua || 1.03), yaw: 0.6 });   // tảng giữa đảo: đỉnh vừa chạm đáy tịnh bình; chìm 8 cm cho khuất vạt đất quét dính theo chân đá
+    (DO.da || []).forEach((t, i) => { // đá mép đảo: chiều dài nằm dọc mép
+      const a = Math.atan2(t.z - hz, t.x - hx);
+      them('da', { x: t.x, y: -0.06, z: t.z, dang: [1, 3, 4, 5, 3, 1, 4, 5, 3][i % 9], s: 0.55 + 0.3 * U.clamp(((t.r || 0.4) - 0.3) / 0.2, 0, 1), yaw: -a + rr(-0.3, 0.3) + (i % 2 ? Math.PI : 0) });
+    });
+    // đá nổi trên mặt hồ (dáng 3, đỉnh ở giữa): [góc độ, bán kính, cỡ, có rùa, bỏ ở bản nhẹ]
+    for (const [g, d0, s, rua, thua] of [[58, 6.0, 0.62, 1, 0], [238, 5.8, 0.56, 1, 0], [126, 6.3, 0.5, 0, 1], [302, 6.2, 0.46, 0, 1]]) {
+      let x = 0, z = 0, ok = false;
+      for (const dg of [0, 7, -7, 14, -14, 21]) { for (const dd of [0, 0.5, -0.5]) { const a = (g + dg) * DOr; x = hx + Math.cos(a) * (d0 + dd); z = hz + Math.sin(a) * (d0 + dd); if (xaSen(x, z, 0.75 * s)) { ok = true; break; } } if (ok) break; }
+      if (!ok) { const a = g * DOr; x = hx + Math.cos(a) * d0; z = hz + Math.sin(a) * d0; }
+      them('da', { x, y: -0.05, z, dang: 3, s, yaw: rr(0, TAU), thua });
+      if (rua) them('rua', { x, y: -0.05 + CFG.da3 * s - 0.03, z, s: CFG.rua, yaw: rr(0, TAU), dang: 1, can: 'da-canh', thua });
+    }
+    // đá cạnh gốc liễu: một tảng vừa, một tảng nhỏ
+    (DO.lieu || []).forEach((t) => {
+      const a0 = Math.atan2(t.z - hz, t.x - hx);
+      for (const [da, d, s, dang, thua, vc] of [[1.9, 1.4, 0.7, 1, 0, 0.42], [-2.2, 1.15, 0.44, 4, 1, 0.28]]) {
+        const a = a0 + da + rr(-0.2, 0.2), x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
+        if (QV.surfaceAt && QV.surfaceAt(x, z) === 'stone') continue;
+        them('da', { x, y: -0.08, z, dang, s, yaw: rr(0, TAU), thua, vc });
+      }
+    });
+  });
+  safe('tịnh bình', () => { const B = DO.binh; if (B) them('binh', { x: B.x, y: B.y - 0.02, z: B.z, s: (u) => (B.cao || 0.95) / (u.cao || 0.95), yaw: 0 }); });
+  safe('ghế đá', () => { (DO.ghe || []).forEach((t) => them('ghe', { x: t.x, y: 0, z: t.z, s: 1, yaw: t.yaw || 0 })); });
+  safe('đèn', () => {
+    (DO.long || []).forEach((t) => them('longden', { x: t.x, y: t.y, z: t.z, s: CFG.longden, yaw: rr(0, TAU) }));
+    (DO.thap || []).forEach((t) => them('andon', { x: t.x, y: 0, z: t.z, s: 1, yaw: 0 }));
+  });
+  safe('cỏ nến', () => { // tám cụm ven mép nước, tránh hai lối phiến đá (tây, đông) và lá sen
+    for (const g of [34, 68, 112, 146, 214, 248, 292, 326]) {
+      const n = 5 + Math.floor(r() * 4), a0 = (g + rr(-5, 5)) * DOr;
+      for (let i = 0; i < n; i++) {
+        let x = 0, z = 0, ok = false;
+        for (let t = 0; t < 8 && !ok; t++) { const a = a0 + rr(-0.085, 0.085), d = RW - rr(0.3, 0.95); x = hx + Math.cos(a) * d; z = hz + Math.sin(a) * d; ok = xaSen(x, z, 0.12); }
+        if (ok) them('conen', { x, y: WY - 0.07, z, s: rr(0.8, 1.2), yaw: rr(0, TAU), thua: i % 2 });
+      }
+    }
+  });
+  safe('rùa', () => {
+    const YD = (DO.daGiua && +DO.daGiua.y) || 0.36;
+    for (const [g, d, thua] of [[262, 1.9, 0], [304, 2.15, 1]]) { const a = g * DOr; them('rua', { x: hx + Math.cos(a) * d, y: YD - 0.004, z: hz + Math.sin(a) * d, s: CFG.rua, yaw: huong(Math.cos(a + 0.5), Math.sin(a + 0.5)), dang: 2, thua }); }   // trên mặt đảo, nửa bắc, đầu hướng ra nước
+    { const a = 152 * DOr; them('rua', { x: hx + Math.cos(a) * (RW + 0.18), y: 0.325, z: hz + Math.sin(a) * (RW + 0.18), s: CFG.rua, yaw: huong(-Math.cos(a - 0.4), -Math.sin(a - 0.4)), dang: 1, thua: 1 }); }                                 // trên bờ kè, đầu hướng vào hồ
+  });
+
+  // ---------- bộ tải ----------
+  let Loader = null, now = 0, busy = false, demCu = -1;
+  const uT = { value: 0 }, SANG = [], AN = [];
+  const hold = new THREE.Group(); hold.name = 'doVuon'; hold.matrixAutoUpdate = false; scene.add(hold);
+  const CHO = CFG.tep.filter((T) => HANG[T.loai] && HANG[T.loai].length).map((T) => { S.tep[T.ten] = T.tt = { state: 'idle', url: null, error: null, count: 0, tries: 0 }; T.next = CFG.start; return T; });
+  if (!CHO.length) { S.state = 'skipped'; return; }
+
+  function place(gltf, T, small) {
+    const root = gltf && (gltf.scene || (gltf.scenes && gltf.scenes[0]));
+    if (!root) throw new Error('mô hình không có cảnh');
+    root.updateMatrixWorld(true);
+    const aniso = Math.min(4, G.renderer.capabilities.getMaxAnisotropy());
+    const gio = dungYen || !T.gio ? [0, 0] : T.gio, uK = { value: new THREE.Vector2(gio[0], gio[1]) }, coGio = gio[0] > 0 || gio[1] > 0;
+
+    // 1. mục lục: idx[dáng] = { u: extras, p: [phần…] }; vật liệu theo tên trong tệp
+    const idx = {}, mats = new Map();
+    root.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      const u = o.userData || {}, dang = +u.dang;
+      if (u.loai !== T.loai || !(dang > 0)) return;
+      const src = o.material, name = (src && src.name) || 'khac';
+      if (!mats.has(name)) {
+        const map = src && src.map && src.map.image ? src.map : null, la = !!(src && (src.alphaTest > 0 || src.transparent)), k = CFG.mau[name] || [1, 1, 1];
+        if (map) { map.anisotropy = aniso; map.needsUpdate = true; }
+        const m = new THREE.MeshLambertMaterial({ map, alphaTest: la ? CFG.cat : 0, side: la || (src && src.side === THREE.DoubleSide) ? THREE.DoubleSide : THREE.FrontSide });
+        if (src && src.color) m.color.copy(src.color);
+        m.color.r *= k[0]; m.color.g *= k[1]; m.color.b *= k[2]; m.name = 'do:' + name;
+        if (T.sang && src && src.emissiveMap && src.emissiveMap.image) { // đèn: ảnh tự sáng trong tệp, độ sáng theo giờ
+          m.emissiveMap = src.emissiveMap; m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = T.sang[0];
+          SANG.push([m, T.sang[0], T.sang[1]]); demCu = -1;
+        }
+        if (coGio || la) {
+          m.onBeforeCompile = (sh) => {
+            if (coGio) {
+              sh.uniforms.dvT = uT; sh.uniforms.dvK = uK;
+              // gió: đỉnh càng cao (cỏ) hoặc càng xa trục thân (cành liễu) lệch càng nhiều; mỗi cây một nhịp riêng lấy từ chỗ đứng
+              sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float dvT;\nuniform vec2 dvK;').replace('#include <begin_vertex>', [
+                '#include <begin_vertex>',
+                '#ifdef USE_INSTANCING',
+                '\tfloat dvP = instanceMatrix[3][0] * 0.61 + instanceMatrix[3][2] * 0.47;',
+                '#else',
+                '\tfloat dvP = 0.0;',
+                '#endif',
+                '\tfloat dvH = max( position.y, 0.0 );',
+                '\tfloat dvA = dvK.x * dvH * dvH + dvK.y * dot( position.xz, position.xz );',
+                '\ttransformed.x += dvA * ( sin( dvT * 1.3 + dvP ) + 0.4 * sin( dvT * 2.9 + dvP * 1.7 + position.y ) );',
+                '\ttransformed.z += dvA * ( 0.8 * cos( dvT * 1.1 + dvP * 1.3 ) + 0.35 * sin( dvT * 3.3 + dvP * 0.6 + position.y ) );',
+              ].join('\n'));
+            }
+            // lá hai mặt: không lật pháp tuyến ở mặt sau, hai mặt sáng như nhau
+            if (la) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n\tnormal = normalize( vNormal );');
+          };
+          m.customProgramCacheKey = () => 'do-' + (coGio ? 'gio' : 'yen') + (la ? '-la' : '');
+        }
+        mats.set(name, m);
+      }
+      const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
+      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      (idx[dang] || (idx[dang] = { u, p: [] })).p.push({ geo: g, mat: mats.get(name), tris: (g.index ? g.index.count : g.attributes.position.count) / 3 });
+    });
+    const ds = Object.keys(idx).map(Number).sort((a, b) => a - b);
+    if (!ds.length) throw new Error('tệp không có loài ' + T.loai);
+
+    // 2. xếp từng hàng vào dáng của nó (tất định theo seed của hàng)
+    const list = {};
+    for (const t of HANG[T.loai]) {
+      if ((t.thua && small) || !Number.isFinite(t.x) || !Number.isFinite(t.z)) continue;
+      if (t.can && !(S.tep[t.can] && S.tep[t.can].state === 'ready')) continue;
+      const rn = U.rng((t.seed | 0) * 7 + 3), chon = (a) => a[Math.floor(rn() * a.length) % a.length];
+      let dang;
+      if (Array.isArray(t.dang)) { const c = t.dang.filter((k) => ds.includes(k)); dang = chon(c.length ? c : ds); }
+      else dang = t.dang != null && ds.includes(+t.dang) ? +t.dang : chon(ds);
+      (list[dang] || (list[dang] = [])).push(t);
+    }
+
+    // 3. InstancedMesh: mỗi dáng × phần
+    const dummy = new THREE.Object3D();
+    let count = 0;
+    for (const k of Object.keys(list)) {
+      const L = list[k], D = idx[k], n = L.length;
+      for (const p of D.p) {
+        const im = new THREE.InstancedMesh(p.geo, p.mat, n);
+        L.forEach((t, i) => {
+          const s = typeof t.s === 'function' ? t.s(D.u) : +t.s || 1;
+          dummy.position.set(t.x, t.y || 0, t.z); dummy.rotation.set(0, t.yaw || 0, 0); dummy.scale.set(s, s, s); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+        });
+        im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
+        im.castShadow = !!T.bong; im.receiveShadow = true; im.matrixAutoUpdate = false; im.name = 'do:' + T.loai + ':' + k;
+        hold.add(im); S.tris += Math.round(p.tris * n);
+      }
+      for (const t of L) if (t.vc && col && col.circle) col.circle(t.x, t.z, t.vc, 'rock');   // vật cản chỉ thêm khi món ấy thật sự hiện
+      count += n;
+    }
+    if (!count) throw new Error('không có chỗ đặt nào cho ' + T.loai);
+    T.tt.count = count; S.count += count;
+    // 4. ẩn bản dựng bằng mã của món này
+    for (const ten of (T.an && DO.luoi && DO.luoi[T.an]) || []) { const m = scene.getObjectByName(ten); if (m) { AN.push(m); m.visible = !S.shown; } }
+    if (T.bong) G.renderer.shadowMap.needsUpdate = true;
+  }
+  S.show = (on) => { // true: mô hình; false: bản dựng bằng mã (để so sánh / gỡ lỗi)
+    S.shown = hold.visible = !!on;
+    for (const m of AN) m.visible = !S.shown;
+    G.renderer.shadowMap.needsUpdate = true;
+  };
+
+  async function load(T) {
+    const tt = T.tt; busy = true; tt.state = 'loading'; tt.tries++; S.state = 'loading';
+    try {
+      if (!Loader) {
+        try { Loader = (await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader; } catch (e) { tt.tries = 99; throw e; }
+        if (!Loader) { tt.tries = 99; throw new Error('addon không có GLTFLoader'); }
+      }
+      const small = tt.tries > 1 || nhe();                                               // lần thử lại: bản nhẹ
+      S.small = S.small || small; tt.url = CFG.dir + T.ten + (small ? '-nhe' : '') + '.glb';
+      const gltf = await new Loader().loadAsync(tt.url);
+      try { place(gltf, T, small); } catch (e) { tt.tries = 99; throw e; }
+      tt.state = 'ready'; tt.error = null;
+    } catch (e) {
+      tt.error = (e && e.message) || String(e);
+      if (tt.tries < 2) { tt.state = 'idle'; T.next = now + CFG.retryAfter; CHO.push(T); }
+      else { tt.state = 'failed'; S.error = tt.error; console.warn('[đồ vườn] không tải được ' + T.ten + ' (' + T.la + ') — giữ bản dựng bằng mã: ' + tt.error); }
+    }
+    busy = false;
+    if (CHO.length) { if (CHO[0].next < now + CFG.cach) CHO[0].next = now + CFG.cach; }
+    else S.state = S.count ? 'ready' : 'failed';
+    S.credit = CFG.tep.filter((t) => t.tt && t.tt.state === 'ready');
+  }
+  G.onUpdate((dt, t) => {
+    now = t || 0;
+    if (S.count && S.shown) {
+      uT.value = now;
+      const d = G.denDem && G.denDem.dem ? G.denDem.dem.value : 0;
+      if (SANG.length && Math.abs(d - demCu) > 0.004) { demCu = d; for (const q of SANG) q[0].emissiveIntensity = q[1] + (q[2] - q[1]) * d; }
+    }
+    if (busy || !CHO.length || now < CHO[0].next) return;
+    const conn = navigator.connection;
+    if (conn && conn.saveData) { for (const T of CHO) T.tt.state = 'skipped'; CHO.length = 0; if (!S.count) S.state = 'skipped'; return; } // máy bật "tiết kiệm dữ liệu"
+    load(CHO.shift());
+  }, 58);
+
+  // ghi công tác giả ở cuối bảng Cài đặt: chỉ những tệp đã tải được; kèm bướm (19-buom.js) nếu đang bay
+  if (G.events && G.events.on) G.events.on('ui:settings', (box) => {
+    const ds = (S.shown && S.credit ? S.credit : []).concat(W.buom && W.buom.credit ? [W.buom.credit] : []);
+    if (!box || !box.appendChild || !ds.length) return;
+    const lk = (label, href) => { const a = U.el('a', null, label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.cssText = 'color:inherit;display:inline-block;padding:13px 4px;margin:-13px -4px'; return a; };
+    const p = U.el('p', 'muted small', 'Liễu, đá, tịnh bình, đèn, ghế đá và các con vật nhỏ trong vườn Quan Âm là các mô hình 3D trên Sketchfab, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, bỏ khung xương và hoạt ảnh, thu nhỏ và nén ảnh bề mặt, đổi cỡ, xếp lại chỗ đặt): ');
+    ds.forEach((T, i) => {
+      if (i) p.append('; ');
+      p.append(T.la + ' — ', lk('"' + T.goc + '"', T.href), ' của ' + T.tg + ' (', lk(T.gp, T.gph), ')');
+    });
+    p.append('.');
+    box.appendChild(p);
   });
 }
 
@@ -17003,7 +17419,13 @@ function buildQuanAmVien(G) {
   // ---------- Tường, cổng ----------
   const S = U.batch(), F = U.batch(), LB = U.batch(), own = [];
   const DEN = U.batch(); // đèn đá dựng bằng mã → lưới 'qav:den-da' (G.denCu); chỗ đứng ghi vào G.denDat
-  const TR = U.batch();  // cây tán tròn dựng bằng mã → lưới 'qav:cay' (G.cayCu); chỗ đứng ghi vào G.cayDat. Liễu không có mô hình nên nằm ở lưới 'qav:than'
+  const TR = U.batch();  // cây tán tròn dựng bằng mã → lưới 'qav:cay' (G.cayCu); chỗ đứng ghi vào G.cayDat. Liễu: lưới riêng 'qav:lieu' (2026-12-03, xem LIEU bên dưới; trước nằm ở 'qav:than')
+  const SEN = U.batch(); // 2026-12-03: sen hồ Cam Lồ dựng bằng mã → lưới riêng 'qav:sen' (bản dự phòng, ẩn khi 19-sen-cam-lo.js hiện sen mô hình); chỗ đặt lá ghi vào V.sen
+  let senPads = null, senHoa = 0;
+  // 2026-12-03: những món có mô hình thay vào (19-do-vuon.js) dựng vào mẻ riêng → lưới riêng 'qav:lieu', 'qav:da-dao', 'qav:binh', 'qav:ghe', 'qav:long' (+ '-sang'),
+  // 'qav:den-thap' (+ '-sang'): bản dự phòng, ẩn khi mô hình hiện. Chỗ đặt từng món ghi vào DOV (hệ vẽ), khối 'dời chỗ' đổi sang thế giới thành V.do
+  const LIEU = U.batch(), DAO = U.batch(), BINH = U.batch(), GHE = U.batch(), LGS = U.batch(), LGL = U.batch(), DTS = U.batch(), DTL = U.batch(), CLIEU = U.batch();
+  const DOV = { lieu: [], da: [], ghe: [], long: [], thap: [], binh: null, daGiua: null, canh: null };
   const BT = U.batch();  // 2026-12-02: trúc dựng bằng mã → lưới riêng 'qav:truc' (G.trucCu); chỗ đứng từng khóm ghi vào G.trucDat để 19-truc-mo-hinh.js thay bằng trúc mô hình
   const ICO = new THREE.IcosahedronGeometry(1, 0), ICO1 = new THREE.IcosahedronGeometry(1, 1), OCT = new THREE.OctahedronGeometry(1, 0); own.push(ICO, ICO1, OCT);
   const TG = typeof tuongGach === 'function' ? tuongGach(G) : null;
@@ -17118,14 +17540,15 @@ function buildQuanAmVien(G) {
   };
   const lieu = (x, z, s, seed) => { // liễu rủ: thân hơi nghiêng, tán dẹt, những dải lá buông
     const r = U.rng(seed), rr = (a, b) => a + (b - a) * r(), nx = rr(-0.3, 0.3), nz = rr(-0.3, 0.3);
-    branch(S, [x, 0, z], [x + nx, 2.5 * s, z + nz], 0.2 * s, 0.13 * s, 0x5a4a38, 6);
-    for (let k = 0; k < 3; k++) { const a = rr(0, TAU); branch(S, [x + nx, 2.4 * s, z + nz], [x + nx + Math.cos(a) * 1.1 * s, 3.5 * s, z + nz + Math.sin(a) * 1.1 * s], 0.1 * s, 0.05 * s, 0x5a4a38, 5); }
-    S.add(ICO1, 0x86a852, { p: [x + nx, 3.7 * s, z + nz], s: [1.9 * s, 0.85 * s, 1.9 * s], j: 0.1 });
+    branch(LIEU, [x, 0, z], [x + nx, 2.5 * s, z + nz], 0.2 * s, 0.13 * s, 0x5a4a38, 6);
+    for (let k = 0; k < 3; k++) { const a = rr(0, TAU); branch(LIEU, [x + nx, 2.4 * s, z + nz], [x + nx + Math.cos(a) * 1.1 * s, 3.5 * s, z + nz + Math.sin(a) * 1.1 * s], 0.1 * s, 0.05 * s, 0x5a4a38, 5); }
+    LIEU.add(ICO1, 0x86a852, { p: [x + nx, 3.7 * s, z + nz], s: [1.9 * s, 0.85 * s, 1.9 * s], j: 0.1 });
     for (let k = 0; k < 18; k++) {
       const a = (k / 18) * TAU + rr(-0.12, 0.12), d = rr(1.0, 1.85) * s, len = rr(1.7, 2.9) * s;
-      S.add(BOX, k % 3 ? 0x8fb05a : 0x7a9c4a, { p: [x + nx + Math.cos(a) * d, 3.75 * s - len / 2, z + nz + Math.sin(a) * d], s: [0.2, len, 0.035], r: [rr(-0.05, 0.05), -a + PI / 2, 0], order: 'YXZ', j: 0.1 });
+      LIEU.add(BOX, k % 3 ? 0x8fb05a : 0x7a9c4a, { p: [x + nx + Math.cos(a) * d, 3.75 * s - len / 2, z + nz + Math.sin(a) * d], s: [0.2, len, 0.035], r: [rr(-0.05, 0.05), -a + PI / 2, 0], order: 'YXZ', j: 0.1 });
     }
     col.circle(x, z, 0.3, 'tree');
+    DOV.lieu.push([x, z, s, seed]);
   };
   const truc = (x, z, seed) => { // khóm trúc dựng bằng mã (bản dự phòng, ẩn khi trúc mô hình hiện): tám thân mảnh màu tía, lá xanh ở nửa trên
     const r = U.rng(seed), rr = (a, b) => a + (b - a) * r();
@@ -17138,8 +17561,9 @@ function buildQuanAmVien(G) {
     (G.trucDat || (G.trucDat = [])).push({ x, y: 0, z, seed });                       // hệ vẽ; 'dời chỗ' đổi sang toạ độ thế giới (19-doi-cho-vuon.js)
   };
   const ghe = (x, z) => { // ghế đá, người ngồi nhìn về đông
-    box(S, x, 0.46, z, 0.52, 0.1, 1.7, C.stoneL); for (const s of [-0.62, 0.62]) box(S, x, 0.21, z + s, 0.4, 0.42, 0.2, C.stoneD);
+    box(GHE, x, 0.46, z, 0.52, 0.1, 1.7, C.stoneL); for (const s of [-0.62, 0.62]) box(GHE, x, 0.21, z + s, 0.4, 0.42, 0.2, C.stoneD);
     col.box(x - 0.3, z - 0.9, x + 0.3, z + 0.9, 'bench');
+    DOV.ghe.push([x, z]);
   };
   // bia đá: bệ + thân + mũ; huong = hướng mặt chữ ('dong' | 'tay' | 'nam' | 'bac')
   const bia = (x, z, huong, rong, cao, lines, sw, sh) => {
@@ -17195,18 +17619,24 @@ function buildQuanAmVien(G) {
     col.circle(HX, HZ, 0.5, 'rock');
     // đảo đá
     cyl(S, HX, YD / 2 - 0.02, HZ, RD, RD + 0.14, YD + 0.04, C.stone, 20); cyl(F, HX, YD + 0.005, HZ, RD - 0.12, RD - 0.12, 0.01, 0xb7b1a3, 20);
-    for (let i = 0; i < 9; i++) { const a = PI * 0.62 + (i / 9) * PI * 0.76 + rr(-0.08, 0.08); S.add(ICO, [0x6c6a66, 0x7a776f, 0x5c5b58][i % 3], { p: [HX + Math.cos(a) * (RD - 0.05), 0.3, HZ + Math.sin(a) * (RD - 0.05)], s: [rr(0.3, 0.5), rr(0.28, 0.5), rr(0.3, 0.46)], r: [0, rr(0, TAU), 0], j: 0.14 }); } // đá lô nhô mép tây của đảo
-    S.add(ICO, 0x6c6a66, { p: [HX, YD + 0.3, HZ], s: [0.62, 0.42, 0.56], r: [0, 0.6, 0], j: 0.12 }); S.add(ICO, 0x7a776f, { p: [HX - 0.25, YD + 0.62, HZ + 0.1], s: [0.4, 0.3, 0.36], r: [0, 1.9, 0], j: 0.12 }); S.add(ICO, 0x86827a, { p: [HX + 0.1, YD + 0.8, HZ - 0.05], s: [0.34, 0.2, 0.32], j: 0.1 });
+    for (let i = 0; i < 9; i++) { // đá lô nhô mép tây của đảo (2026-12-03: mẻ riêng DAO, chỗ đặt ghi vào DOV.da — 19-do-vuon.js thay bằng đá mô hình)
+      const a = PI * 0.62 + (i / 9) * PI * 0.76 + rr(-0.08, 0.08), px = HX + Math.cos(a) * (RD - 0.05), pz = HZ + Math.sin(a) * (RD - 0.05), sx = rr(0.3, 0.5), sy = rr(0.28, 0.5), sz = rr(0.3, 0.46), ry = rr(0, TAU);
+      DAO.add(ICO, [0x6c6a66, 0x7a776f, 0x5c5b58][i % 3], { p: [px, 0.3, pz], s: [sx, sy, sz], r: [0, ry, 0], j: 0.14 });
+      DOV.da.push([px, pz, Math.max(sx, sz), 0.3 + sy]);                                                       // [x, z, bán kính, độ cao đỉnh]
+    }
+    DAO.add(ICO, 0x6c6a66, { p: [HX, YD + 0.3, HZ], s: [0.62, 0.42, 0.56], r: [0, 0.6, 0], j: 0.12 }); DAO.add(ICO, 0x7a776f, { p: [HX - 0.25, YD + 0.62, HZ + 0.1], s: [0.4, 0.3, 0.36], r: [0, 1.9, 0], j: 0.12 }); DAO.add(ICO, 0x86827a, { p: [HX + 0.1, YD + 0.8, HZ - 0.05], s: [0.34, 0.2, 0.32], j: 0.1 });
     // tịnh bình sứ trắng trên tảng đá, cắm cành dương liễu
     const BY = YD + 0.96;
+    DOV.daGiua = [HX, YD, HZ, BY - YD]; DOV.binh = [HX, BY, HZ];                                               // tảng đá giữa đảo: [x, y chân, z, chiều cao tới đáy bình]; bình: [x, y đáy, z]
     const binh = lathe([[0.1, 0], [0.19, 0.04], [0.29, 0.22], [0.32, 0.42], [0.25, 0.6], [0.12, 0.72], [0.095, 0.86], [0.15, 0.95], [0, 0.95]], 12); own.push(binh);
-    S.add(binh, 0xf4f1ea, { p: [HX, BY, HZ], j: 0.02 });
-    cyl(S, HX, BY + 0.44, HZ, 0.325, 0.325, 0.03, 0x4a78a8, 12, { j: 0.02 });                                  // vành men lam quanh thân bình
+    BINH.add(binh, 0xf4f1ea, { p: [HX, BY, HZ], j: 0.02 });
+    cyl(BINH, HX, BY + 0.44, HZ, 0.325, 0.325, 0.03, 0x4a78a8, 12, { j: 0.02 });                               // vành men lam quanh thân bình
     for (let k = 0; k < 5; k++) { // cành liễu: vươn lên rồi rủ xuống
       const a = (k / 5) * TAU + 0.4, c = Math.cos(a), s = Math.sin(a), p0 = [HX, BY + 0.93, HZ], p1 = [HX + c * 0.22, BY + 1.32, HZ + s * 0.22], p2 = [HX + c * 0.52, BY + 1.28, HZ + s * 0.52], p3 = [HX + c * 0.7, BY + 0.86, HZ + s * 0.7];
-      branch(S, p0, p1, 0.014, 0.011, 0x5d8c3d, 4); branch(S, p1, p2, 0.011, 0.009, 0x6f9a45, 4); branch(S, p2, p3, 0.009, 0.006, 0x7fae50, 4);
-      for (const [p, q] of [[p1, p2], [p2, p3]]) for (const f of [0.3, 0.75]) S.add(OCT, 0x86b256, { p: [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f - 0.05, p[2] + (q[2] - p[2]) * f], s: [0.035, 0.09, 0.035], j: 0.08 });
+      branch(CLIEU, p0, p1, 0.014, 0.011, 0x5d8c3d, 4); branch(CLIEU, p1, p2, 0.011, 0.009, 0x6f9a45, 4); branch(CLIEU, p2, p3, 0.009, 0.006, 0x7fae50, 4);
+      for (const [p, q] of [[p1, p2], [p2, p3]]) for (const f of [0.3, 0.75]) CLIEU.add(OCT, 0x86b256, { p: [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f - 0.05, p[2] + (q[2] - p[2]) * f], s: [0.035, 0.09, 0.035], j: 0.08 });
     }
+    DOV.canh = [HX, BY + 0.93, HZ];                                                                            // 2026-12-03: cành dương liễu vào mẻ riêng CLIEU (lưới 'qav:canh-lieu'): liễu mô hình thu nhỏ thay vào
     glow(HX, BY + 0.5, HZ, 2.4, [0.82, 0.93, 1.0], true); glow(HX, BY + 0.5, HZ, 0.9, [0.95, 0.98, 1.0], false);
     // phiến đá bước qua nước: sáu phiến phía bắc khắc sáu chữ (đọc theo chiều đi từ cổng vào), sáu phiến phía nam để trơn; bậc đệm ở hai đầu
     const CHU = ['Án', 'Ma', 'Ni', 'Bát', 'Mê', 'Hồng'];
@@ -17227,13 +17657,14 @@ function buildQuanAmVien(G) {
       for (let t = 0; t < 40 && !ok; t++) { const a = rr(0, TAU), d = Math.sqrt(rr(0.2, 1)) * (RW - 0.55); x = Math.cos(a) * d; z = Math.sin(a) * d; ok = d > RD + 0.6 && !(Math.abs(x) < 1.25) && pads.every((q) => Math.hypot(q[0] - x, q[1] - z) > 0.9); }
       if (!ok) continue;
       const r = rr(0.26, 0.5); pads.push([x, z, r]);
-      F.add(PAD, i % 2 ? 0x4f8a3c : 0x3f7a33, { p: [HX + x, 0.19, HZ + z], s: [r, 1, r], r: [0, rr(0, TAU), 0] });
+      SEN.add(PAD, i % 2 ? 0x4f8a3c : 0x3f7a33, { p: [HX + x, 0.19, HZ + z], s: [r, 1, r], r: [0, rr(0, TAU), 0] });
     }
-    pads.slice(0, Math.round(13 * KH * KH)).forEach(([x, z], i) => {
+    senPads = pads; senHoa = Math.min(pads.length, Math.round(13 * KH * KH));
+    pads.slice(0, senHoa).forEach(([x, z], i) => {
       const mau = i % 3 ? 0xfdf7f3 : 0xf6b6c8, y = i % 2 ? 0.2 : 0.42;                                         // sen trắng là chính, điểm vài bông hồng; bông cao bông thấp
-      if (i % 2 === 0) box(S, HX + x, 0.3, HZ + z, 0.02, 0.24, 0.02, 0x4f8a3c);
-      for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU; S.add(CANH, mau, { p: [HX + x + Math.cos(a) * 0.07, y + 0.08, HZ + z + Math.sin(a) * 0.07], r: [0, -a, -0.55], order: 'YXZ', s: [0.55, 1, 1.2], j: 0.04 }); }
-      S.add(OCT, 0xf5d03a, { p: [HX + x, y + 0.07, HZ + z], s: 0.04 });
+      if (i % 2 === 0) box(SEN, HX + x, 0.3, HZ + z, 0.02, 0.24, 0.02, 0x4f8a3c);
+      for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU; SEN.add(CANH, mau, { p: [HX + x + Math.cos(a) * 0.07, y + 0.08, HZ + z + Math.sin(a) * 0.07], r: [0, -a, -0.55], order: 'YXZ', s: [0.55, 1, 1.2], j: 0.04 }); }
+      SEN.add(OCT, 0xf5d03a, { p: [HX + x, y + 0.07, HZ + z], s: 0.04 });
       if (i < 8) glow(HX + x, y + 0.14, HZ + z, 0.55, [1, 0.92, 0.94], true);
     });
     W.fireflyAreas.push({ x: HX, z: HZ, r: RL + 1 });
@@ -17304,10 +17735,12 @@ function buildQuanAmVien(G) {
     const diem = [];
     for (const goc of [-112.5, -67.5, -22.5, 22.5, 67.5, 112.5, 157.5, 202.5]) { // 2026-12-02: thêm hai cột ở bờ bắc (chỗ sân trước bậc điện cũ)
       const a = goc * PI / 180, x = HX + Math.cos(a) * (RL + 0.35), z = HZ + Math.sin(a) * (RL + 0.35);
-      diem.push(DD.cot(S, LB, x, z, HX - x, HZ - z));
+      const p = DD.cot(S, LB, x, z, HX - x, HZ - z, 0.5, LGS, LGL);                                               // 2026-12-03: cột giữ ở mẻ chung, dây + đèn lồng vào mẻ riêng (LGS / LGL)
+      diem.push(p); DOV.long.push([p[0], p[1] + 0.275, p[2]]);                                                    // chỗ móc đèn dưới đầu cần (tâm đèn + dây 0,14 + nửa thân 0,135)
     }
-    for (const x of [GX - 2.25, GX + 2.25]) diem.push(DD.tru(S, LB, x, 37.3));                                    // đôi đèn thấp ở cửa rừng trúc
-    for (let i = 0; i < 8; i++) diem.push(DD.tru(S, LB, GX + (i % 2 ? 2.02 : -2.02), 40.5 + i * 5));              // 2026-12-02: tám đèn thấp so le dọc lối rừng trúc, sát chân hàng rào
+    const thap = (x, z) => { diem.push(DD.tru(DTS, DTL, x, z)); DOV.thap.push([x, z]); };                         // 2026-12-03: đèn thấp vào mẻ riêng (DTS / DTL)
+    for (const x of [GX - 2.25, GX + 2.25]) thap(x, 37.3);                                                        // đôi đèn thấp ở cửa rừng trúc
+    for (let i = 0; i < 8; i++) thap(GX + (i % 2 ? 2.02 : -2.02), 40.5 + i * 5);                                  // 2026-12-02: tám đèn thấp so le dọc lối rừng trúc, sát chân hàng rào
     for (const d of DQ) if (!DV.has(d)) diem.push([d.x, 1.52, d.z]); // đèn đá của vườn (đầu đèn cao 1,52); 2026-12-02: chỉ đèn của vườn này (trước lọc G.denDat theo khung hệ vẽ, nay khung trùm cả đèn lối vào chùa)
     if (latMat) DD.gan(latMat, DD.nguon('qav', diem.map(([x, y, z]) => [x, y, z, x, y, z]), { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
     // vòng lối Ứng Thân: nguồn riêng cho lưới lát riêng (ba mươi ba ngọn đèn đá; một nguồn chung sẽ quá nhiều điểm cho mỗi điểm ảnh)
@@ -17349,14 +17782,38 @@ function buildQuanAmVien(G) {
     if (BT.list.length) { const m = BT.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:truc'; scene.add(m); (G.trucCu || (G.trucCu = [])).push(m); }
     if (DEN.list.length) { const m = DEN.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:den-da'; scene.add(m); (G.denCu || (G.denCu = [])).push(m); }
     if (F.list.length) { const m = F.mesh(G.mats.vc, { cast: false, receive: true }); m.name = 'qav:phang'; scene.add(m); }
+    if (SEN.list.length) { const m = SEN.mesh(G.mats.vc, { cast: false, receive: true }); m.name = 'qav:sen'; scene.add(m); }
     if (LB.list.length) { const m = LB.mesh(G.mats.lantern, { cast: false, receive: false }); m.name = 'qav:den'; scene.add(m); }
+    // 2026-12-03: lưới riêng của những món có mô hình thay vào (19-do-vuon.js ẩn từng lưới khi mô hình của món ấy hiện)
+    for (const [B, ten, sang, bong] of [[LIEU, 'qav:lieu', 0, 1], [CLIEU, 'qav:canh-lieu', 0, 1], [DAO, 'qav:da-dao', 0, 1], [BINH, 'qav:binh', 0, 1], [GHE, 'qav:ghe', 0, 1], [LGS, 'qav:long', 0, 1], [LGL, 'qav:long-sang', 1, 0], [DTS, 'qav:den-thap', 0, 1], [DTL, 'qav:den-thap-sang', 1, 0]]) {
+      if (!B.list.length) continue;
+      const m = B.mesh(sang ? G.mats.lantern : G.mats.vc, { cast: !!bong, receive: !sang }); m.name = ten; scene.add(m);
+    }
     for (const g of own) g.dispose();
   });
 
   // ---------- Dời cả vườn sang bên phải chính điện (2026-12-02, 19-doi-cho-vuon.js), rồi mới dựng cổng ----------
   safe('dời chỗ', () => {
-    if (!MOC) return;
+    // chỗ đặt lá sen hồ Cam Lồ (toạ độ thế giới) cho 19-sen-cam-lo.js: y mặt nước, hoa = số lá đầu danh sách có hoa
+    const ghiSen = (P) => { if (senPads) V.sen = { y: 0.17, hoa: senHoa, luoi: 'qav:sen', pads: senPads.map(([x, z, r]) => { const p = P(HX + x, HZ + z); return { x: p[0], z: p[1], r }; }) }; };
+    // 2026-12-03: chỗ đặt những món có mô hình thay vào (toạ độ thế giới) cho 19-do-vuon.js; luoi = tên lưới dựng bằng mã của từng món (ẩn khi mô hình hiện)
+    const ghiDo = (P) => {
+      const p2 = (x, z) => { const p = P(x, z); return { x: p[0], z: p[1] }; };
+      V.do = {
+        luoi: { lieu: ['qav:lieu', 'qav:canh-lieu'], da: ['qav:da-dao'], binh: ['qav:binh'], ghe: ['qav:ghe'], long: ['qav:long', 'qav:long-sang'], thap: ['qav:den-thap', 'qav:den-thap-sang'] },
+        lieu: DOV.lieu.map(([x, z, s, seed]) => Object.assign(p2(x, z), { s, seed })),                           // gốc liễu, hệ số cỡ
+        da: DOV.da.map(([x, z, r, cao]) => Object.assign(p2(x, z), { r, cao })),                                 // đá mép đảo: bán kính, độ cao đỉnh
+        daGiua: DOV.daGiua ? Object.assign(p2(DOV.daGiua[0], DOV.daGiua[2]), { y: DOV.daGiua[1], cao: DOV.daGiua[3] }) : null, // tảng đá giữa đảo: y chân, chiều cao tới đáy bình
+        binh: DOV.binh ? Object.assign(p2(DOV.binh[0], DOV.binh[2]), { y: DOV.binh[1], cao: 0.95 }) : null,      // tịnh bình: y đáy, chiều cao
+        canh: DOV.canh ? Object.assign(p2(DOV.canh[0], DOV.canh[2]), { y: DOV.canh[1] }) : null,                 // cành dương liễu: chỗ cắm ở miệng bình
+        ghe: DOV.ghe.map(([x, z]) => { const a = P(x, z), b = P(x, z + 1); return { x: a[0], z: a[1], yaw: Math.atan2(-(b[1] - a[1]), b[0] - a[0]) }; }), // ghế đá: yaw = góc quay quanh trục đứng đưa trục x của mô hình (chiều dài ghế) về chiều dài ghế ở thế giới
+        long: DOV.long.map(([x, y, z]) => Object.assign(p2(x, z), { y })),                                       // đèn lồng treo: chỗ móc dưới đầu cần
+        thap: DOV.thap.map(([x, z]) => p2(x, z)),                                                                // đèn thấp ven lối
+      };
+    };
+    if (!MOC) { ghiSen((x, z) => [x, z]); ghiDo((x, z) => [x, z]); return; }
     const K = QA_SITE.court, D = vuonDoi(G, MOC, Object.assign({ bbox: { x0: K.x0 - 0.5, x1: K.x1 + 0.5, z0: K.z0 - 0.5, z1: K.z1 + 0.5 } }, QA_SITE.doi));
+    ghiSen(D.P); ghiDo(D.P);
     const sf = V.surfaceAt;
     V.inside = (x, z) => { const l = D.L(x, z); return inside(l[0], l[1]); };   // 05-world.js (hộp bóng), 10-audio.js gọi bằng toạ độ thế giới
     V.surfaceAt = (x, z) => { const l = D.L(x, z); return sf(l[0], l[1]); };
@@ -17569,6 +18026,184 @@ function buildRungTruc(G) {
     });
     box2.appendChild(p);
   });
+}
+
+// ----- 19-sen-cam-lo.js -----
+// =====================================================================
+//  SEN HỒ CAM LỒ (VƯỜN QUAN ÂM) — LÁ, HOA, NỤ, GƯƠNG SEN THEO MÔ HÌNH 3D (2026-12-03)
+//  Chủ chùa: "Còn rất nhiều hiệu ứng ở đây vẫn là các khối ... sao cho vườn quan âm chân thật nhìn 3D sống động hơn".
+//  Sen hồ Cam Lồ trước là đĩa chín cạnh và hoa bảy chóp nhọn. Nay dùng lại ĐÚNG mô hình sen của hồ vườn sau (19-sen-ho.js):
+//  "Lotus" của 寅虎 (yinhu) trên Sketchfab, CC BY 4.0, tệp assets/mo-hinh/sen-ho.glb (máy tính) / sen-ho-nhe.glb (máy cảm ứng, đồ hoạ thấp) —
+//  không thêm tệp nào. Bốn lưới trong tệp: la (lá tròn, đường kính 1), hoa (bông nở, đường kính 1), nu (nụ, cao 1), dai (gương sen, đường kính 1).
+//  CHỖ ĐẶT đọc ở G.world.quanAmVien.sen (19-quan-am-vien.js ghi, toạ độ thế giới): { y: mặt nước, hoa: số lá đầu danh sách có hoa, pads: [{ x, z, r }], luoi }.
+//    - Lá nổi: mỗi chỗ một lá ép dẹp nằm trên mặt nước, rộng hơn đĩa cũ một chút.
+//    - Hoa: SEN.hoa lá đầu, mỗi lá một bông trên cuống cao 0,4–0,75 m; hai phần ba ngả trắng (hồ Cam Lồ là hồ sen trắng), còn lại hồng.
+//    - Nụ, gương sen: các lá kế tiếp. Lá vươn cao: CFG.cao lá lấy từ cuối danh sách, trên cuống 0,35–0,85 m.
+//  Mỗi loại một InstancedMesh (lá, hoa, nụ, gương, cuống), một chất liệu tô màu theo đỉnh. Máy quay cách hồ quá CFG.xa mét thì ẩn cả nhóm.
+//  Sen dựng bằng mã (lưới 'qav:sen') là bản dự phòng: ẩn khi mô hình hiện. Vật cản, phiến đá bước, quầng sáng trên hoa không đổi.
+//  Tải khi người chơi vào trong CFG.near mét quanh hồ (qua W.ext.taiGLB nếu có: chung một lần tải với nơi khác dùng cùng tệp); máy bật "tiết kiệm dữ liệu"
+//  thì không tải. Lỗi: giữ sen dựng bằng mã, một dòng console.warn; lỗi tải thử lại một lần sau 45 giây bằng bản nhẹ.
+//  Trạng thái: G.world.senCamLo = { state: 'idle' | 'loading' | 'ready' | 'failed' | 'skipped', url, error, tris, counts, credit, show(bool), grp }.
+//  Ghi công: nếu đoạn ghi công sen của hồ vườn sau (G.senHo.credit) chưa hiện thì thêm một đoạn riêng ở cuối bảng Cài đặt.
+// =====================================================================
+function installSenCamLo(G) {
+  const { THREE, util: U, world: W, scene } = G;
+  const V = W && W.quanAmVien, SEN = V && V.sen;
+  if (!SEN || !SEN.pads || !SEN.pads.length || !V.ho || !G.onUpdate || W.senCamLo) return;
+  const WY = +SEN.y || 0, CX = V.ho.x, CZ = V.ho.z, code = scene.getObjectByName(SEN.luoi || 'qav:sen') || null;
+  const lowSaved = () => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; };
+  const nhe = () => !!G.isTouch || lowSaved() || !!(G.quality && G.quality.low);
+  const CFG = {
+    url: 'assets/mo-hinh/sen-ho-nhe.glb', urlHi: 'assets/mo-hinh/sen-ho.glb',
+    near: 95,            // m quanh hồ: vào trong chừng này thì tải
+    xa: 150,             // m: máy quay xa hồ hơn chừng này thì ẩn sen
+    padY: 0.022,         // lá nổi: đáy lá trên mặt nước
+    padRelief: 0.03,     // lá nổi: độ gợn tối đa sau khi ép dẹp (m)
+    padWide: 1.15,       // lá nổi rộng hơn đĩa cũ (đĩa cũ bán kính r)
+    cao: 14, nu: 12, dai: 8, // số lá vươn cao, nụ, gương sen (bản nhẹ: một nửa)
+    stem: [0.38, 0.52, 0.2], // màu cuống (sRGB)
+    retryAfter: 45,      // giây
+  };
+  const CREDIT = {
+    text: 'Lá sen, hoa sen, nụ và gương sen trong hồ Cam Lồ là mô hình 3D "Lotus" của 寅虎 (yinhu) trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (tách từng phần, giảm số mặt, dựng lại nhị và cuống).',
+    href: 'https://sketchfab.com/3d-models/lotus-a96bda0564d34674acc0431d32aad81a',
+    licence: 'https://creativecommons.org/licenses/by/4.0/',
+  };
+  const S = (W.senCamLo = { state: 'idle', url: null, error: null, tris: 0, tries: 0, next: 0, counts: null, credit: null, show: null, grp: null, shown: false });
+  let Loader = null, now = 0;
+
+  function place(gltf, small) {
+    const root = gltf && (gltf.scene || (gltf.scenes && gltf.scenes[0]));
+    if (!root) throw new Error('mô hình không có cảnh');
+    root.updateMatrixWorld(true);
+    const part = (name) => {
+      const o = root.getObjectByName(name);
+      if (!o || !o.isMesh || !o.geometry || !o.geometry.attributes.position) throw new Error('mô hình thiếu lưới "' + name + '"');
+      const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld);          // bản sao riêng: tệp có thể đang dùng chung với nơi khác
+      if (!g.attributes.color) throw new Error('lưới "' + name + '" không có màu đỉnh');
+      if (!g.attributes.normal) g.computeVertexNormals();
+      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'color') g.deleteAttribute(k);
+      g.computeBoundingBox(); g.computeBoundingSphere();
+      return g;
+    };
+    const gLa = part('la'), gHoa = part('hoa'), gNu = part('nu'), gDai = part('dai');
+    const gThan = new THREE.CylinderGeometry(0.8, 1, 1, 5, 1, true); gThan.translate(0, 0.5, 0);   // cuống: ống năm cạnh, đáy y 0, đỉnh y 1
+    { const c = new THREE.Color().setRGB(CFG.stem[0], CFG.stem[1], CFG.stem[2], THREE.SRGBColorSpace), n = gThan.attributes.position.count, a = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { const k = 0.8 + 0.25 * gThan.attributes.position.getY(i); a[i * 3] = c.r * k; a[i * 3 + 1] = c.g * k; a[i * 3 + 2] = c.b * k; }
+      gThan.setAttribute('color', new THREE.BufferAttribute(a, 3)); gThan.deleteAttribute('uv'); }
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+
+    // ---------- chỗ đặt (số ngẫu nhiên cố định: ai chơi cũng thấy cùng một hồ sen) ----------
+    const r = U.rng ? U.rng(5127) : Math.random, TAU = Math.PI * 2, rr = (a, b) => a + (b - a) * r();
+    const pads = SEN.pads, nH = Math.min(SEN.hoa | 0, pads.length), nua = small ? 0.5 : 1;
+    const nNu = Math.min(Math.round(CFG.nu * nua), Math.max(0, pads.length - nH)), nDai = Math.min(Math.round(CFG.dai * nua), Math.max(0, pads.length - nH - nNu));
+    const L = [], H = [], N = [], D = [], T = [];   // lá, hoa, nụ, gương, cuống: { x, y, z, sx, sy, sz, rx, ry, rz, c: [r, g, b] }
+    const laLo = gLa.boundingBox.min.y, laRelief = Math.max(1e-4, gLa.boundingBox.max.y - laLo);
+    for (const p of pads) { // lá nổi
+      const d = 2 * p.r * CFG.padWide, sy = Math.min(d, CFG.padRelief / laRelief), k = rr(0.86, 1.12);
+      L.push({ x: p.x, y: WY + CFG.padY - laLo * sy, z: p.z, sx: d, sy, sz: d, rx: 0, ry: r() * TAU, rz: 0, c: [k, k * rr(0.97, 1.05), k * 0.92] });
+    }
+    const stem = (x, z, h, rad) => T.push({ x, y: WY - 0.04, z, sx: rad, sy: h + 0.04, sz: rad, rx: 0, ry: r() * TAU, rz: 0, c: [1, 1, 1] });
+    const beside = (p, d0, d1) => { const a = r() * TAU, d = rr(d0, d1); return [p.x + Math.cos(a) * d, p.z + Math.sin(a) * d]; };
+    pads.slice(0, nH).forEach((p, i) => { // hoa: hai phần ba ngả trắng
+      const [x, z] = beside(p, 0.1, 0.24), h = rr(0.4, 0.75), d = rr(0.44, 0.6), w = i % 3 ? rr(0.75, 1.0) : rr(0, 0.25);
+      H.push({ x, y: WY + h, z, sx: d, sy: d, sz: d, rx: rr(-0.14, 0.14), ry: r() * TAU, rz: rr(-0.14, 0.14), c: [1 + w * 0.1, 1 + w * 0.5, 1 + w * 0.42] });
+      stem(x, z, h, 0.016);
+    });
+    pads.slice(nH, nH + nNu).forEach((p) => { // nụ
+      const [x, z] = beside(p, 0.1, 0.2), h = rr(0.4, 0.85), s = rr(0.26, 0.34);
+      N.push({ x, y: WY + h, z, sx: s, sy: s, sz: s, rx: rr(-0.16, 0.16), ry: r() * TAU, rz: rr(-0.16, 0.16), c: [1.04, 1.25, 1.2] });
+      stem(x, z, h, 0.013);
+    });
+    pads.slice(nH + nNu, nH + nNu + nDai).forEach((p) => { // gương sen, hơi cúi
+      const [x, z] = beside(p, 0.12, 0.26), h = rr(0.5, 0.8), d = rr(0.2, 0.26), a = r() * TAU, t = rr(0.25, 0.5);
+      D.push({ x, y: WY + h, z, sx: d, sy: d, sz: d, rx: Math.cos(a) * t, ry: r() * TAU, rz: Math.sin(a) * t, c: [1, 1, 1] });
+      stem(x, z, h, 0.016);
+    });
+    for (let i = 0, n = Math.round(CFG.cao * nua); i < n; i++) { // lá vươn cao: cạnh các lá cuối danh sách
+      const p = pads[pads.length - 1 - i * 2]; if (!p) break;
+      const [x, z] = beside(p, 0.2, 0.4), h = rr(0.35, 0.85), d = rr(0.75, 1.1), k = rr(0.9, 1.1);
+      L.push({ x, y: WY + h, z, sx: d, sy: d, sz: d, rx: rr(-0.22, 0.22), ry: r() * TAU, rz: rr(-0.22, 0.22), c: [k, k, k * 0.95] });
+      stem(x, z, h, 0.018);
+    }
+
+    const grp = new THREE.Group(); grp.name = 'senCamLo'; grp.matrixAutoUpdate = false;
+    const dummy = new THREE.Object3D(), col = new THREE.Color();
+    const batch = (name, geo, list, shadow) => {
+      if (!list.length) return 0;
+      const im = new THREE.InstancedMesh(geo, mat, list.length);
+      list.forEach((q, i) => {
+        dummy.position.set(q.x, q.y, q.z); dummy.rotation.set(q.rx, q.ry, q.rz, 'YXZ'); dummy.scale.set(q.sx, q.sy, q.sz); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix);
+        im.setColorAt(i, col.setRGB(q.c[0], q.c[1], q.c[2]));
+      });
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      im.computeBoundingSphere();
+      im.castShadow = false; im.receiveShadow = !!shadow; im.matrixAutoUpdate = false; im.name = 'senCamLo:' + name;
+      grp.add(im);
+      return list.length * ((geo.index ? geo.index.count : geo.attributes.position.count) / 3);
+    };
+    S.tris = Math.round(batch('la', gLa, L, true) + batch('hoa', gHoa, H) + batch('nu', gNu, N) + batch('dai', gDai, D) + batch('than', gThan, T));
+    S.counts = { la: L.length, hoa: H.length, nu: N.length, dai: D.length, than: T.length };
+    scene.add(grp); S.grp = grp;
+    S.show = (on) => { // true: sen mô hình; false: sen dựng bằng mã (để so sánh / gỡ lỗi)
+      S.shown = !!on; grp.visible = S.shown; if (code) code.visible = !S.shown;
+      S.credit = S.shown ? CREDIT : null;
+    };
+    S.show(true);
+  }
+
+  async function load() {
+    S.state = 'loading'; S.tries++;
+    const small = S.tries > 1 || nhe();                                                  // lần thử lại: bản nhẹ
+    S.url = small ? CFG.url : CFG.urlHi;
+    try {
+      let gltf;
+      if (W.ext && typeof W.ext.taiGLB === 'function') {
+        try { gltf = await W.ext.taiGLB(S.url); } catch (e) { if (e && e.khongThuLai) S.tries = 99; throw e; }
+      } else {
+        if (!Loader) {
+          try { Loader = (await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader; } catch (e) { S.tries = 99; throw e; }
+          if (!Loader) { S.tries = 99; throw new Error('addon không có GLTFLoader'); }
+        }
+        gltf = await new Loader().loadAsync(S.url);
+      }
+      try { place(gltf, small); } catch (e) { S.tries = 99; throw e; }
+      S.state = 'ready'; S.error = null;
+    } catch (e) {
+      S.error = (e && e.message) || String(e);
+      if (S.tries < 2) { S.state = 'idle'; S.next = now + CFG.retryAfter; }
+      else { S.state = 'failed'; console.warn('[sen hồ Cam Lồ] không tải được mô hình sen — giữ sen dựng bằng mã: ' + S.error); }
+    }
+  }
+
+  const near2 = CFG.near * CFG.near, xa2 = CFG.xa * CFG.xa, cp = G.camera.position;
+  G.onUpdate((dt, t) => {
+    now = t || 0;
+    if (S.grp && S.shown) { const dx = cp.x - CX, dz = cp.z - CZ; S.grp.visible = dx * dx + dz * dz < xa2; }   // xa hồ: khỏi vẽ
+    if (S.state !== 'idle' || now < S.next) return;
+    const P = G.player; if (!P || !P.pos) return;
+    const dx = P.pos.x - CX, dz = P.pos.z - CZ;
+    if (dx * dx + dz * dz > near2) return;
+    const conn = navigator.connection;
+    if (conn && conn.saveData) { S.state = 'skipped'; return; }                           // máy bật "tiết kiệm dữ liệu": giữ sen dựng bằng mã
+    load();
+  }, 59);
+  // ảnh chụp từ trên cao cho bản đồ 2D: hiện sen dù máy quay chính đang ở xa
+  if (G.events && G.events.on) {
+    G.events.on('snapshot:before', () => { if (S.grp && S.shown) S.grp.visible = true; });
+    // ghi công tác giả (CC BY 4.0) ở cuối bảng Cài đặt; hồ vườn sau đã ghi cùng mô hình thì thôi
+    G.events.on('ui:settings', (box) => {
+      if (!box || !box.appendChild || !S.credit || (G.senHo && G.senHo.credit)) return;
+      const p = U.el('p', 'muted small', S.credit.text + ' ');
+      [['Xem mô hình gốc', S.credit.href], ['Giấy phép CC BY 4.0', S.credit.licence]].forEach(([label, href], i) => {
+        const a = U.el('a', null, label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.style.cssText = 'color:inherit;display:inline-block;padding:13px 4px;margin:-13px -4px';
+        if (i) p.append(' · ');
+        p.append(a);
+      });
+      box.appendChild(p);
+    });
+  }
 }
 
 // ----- 19-sen-ho.js -----
@@ -29228,7 +29863,10 @@ function installActivitiesC(G) {
     ['cây mô hình 3D (sồi, thông)', typeof installCayMoHinh === 'function' ? installCayMoHinh : null], // 13-cay-mo-hinh.js: sau mọi nơi dựng cây (05, 09, 12, 13, 19): các nơi ấy đã ghi chỗ đứng từng cây vào G.cayDat; tải hai file mô hình sau khi game chạy, lỗi thì giữ cây dựng bằng mã
     ['đèn đá (mô hình 3D)', typeof installDenDa === 'function' ? installDenDa : null], // 19-den-da.js: sau mọi nơi dựng đèn đá (05, 09, 12, 19-vuon-sau, 19-tang-kinh-cac): các nơi ấy đã ghi chỗ đứng từng đèn vào G.denDat; tải file mô hình sau khi game chạy, lỗi thì giữ đèn dựng bằng mã
     ['trúc mô hình 3D (rừng trúc vườn Quan Âm)', typeof installTrucMoHinh === 'function' ? installTrucMoHinh : null], // 19-truc-mo-hinh.js: sau vườn Quan Âm và rừng trúc lối vào (đọc G.trucDat / G.trucCu, toạ độ thế giới)
+    ['sen hồ Cam Lồ (mô hình 3D)', typeof installSenCamLo === 'function' ? installSenCamLo : null], // 19-sen-cam-lo.js: sau vườn Quan Âm (đọc W.quanAmVien.sen, lưới 'qav:sen'); dùng lại tệp sen của hồ vườn sau, lỗi thì giữ sen dựng bằng mã
+    ['đồ vườn Quan Âm (mô hình 3D)', typeof installDoVuon === 'function' ? installDoVuon : null], // 19-do-vuon.js: sau vườn Quan Âm (đọc W.quanAmVien.do và .sen): liễu, đá, tịnh bình, ghế, đèn, cỏ nến, rùa — tải sau khi game chạy, tệp nào lỗi thì giữ bản dựng bằng mã
     ['hoa cỏ vườn Quan Âm (mô hình 3D)', typeof installHoaVuon === 'function' ? installHoaVuon : null], // 19-hoa-vuon.js: sau mọi nơi dựng vật cản, cây, trúc trong vườn Quan Âm (đọc vật cản, lối lát, G.cayDat, G.trucDat, độ cao núi): ghi chỗ trồng vào G.hoaDat rồi tải năm tệp mô hình sau khi game chạy; tệp nào lỗi thì bỏ loài ấy
+    ['bướm vườn Quan Âm', typeof installBuom === 'function' ? installBuom : null], // 19-buom.js: sau hoa cỏ (đọc G.hoaDat: bướm bay quanh các đám cúc); ảnh cánh tải sau khi game chạy, lỗi thì không có bướm
     ['hiệu ứng', installFx],
     ['hậu kỳ', typeof installHauKy === 'function' ? installHauKy : null], // 07-hau-ky.js: bloom / AO / MSAA / chỉnh màu phim, chỉ chạy trong chính điện (G.post); tải addon three/addons không đồng bộ, lỗi thì vẽ thẳng như cũ
     ['nhân vật', installPlayer],

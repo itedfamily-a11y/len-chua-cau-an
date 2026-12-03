@@ -78,14 +78,14 @@ function denDem(G) {
     KB.lanternInto(SB, LB, x, y, z, s, THAN, MAU);
     return [x, y, z];
   }
-  function cot(SB, LB, x, z, hx, hz, s = 0.5) { // cột đèn gỗ: đế đá, thân 2,5 m, mũ, cần vươn 0,55 m về (hx, hz), đèn treo ở đầu cần
+  function cot(SB, LB, x, z, hx, hz, s = 0.5, DB, DL) { // cột đèn gỗ: đế đá, thân 2,5 m, mũ, cần vươn 0,55 m về (hx, hz), đèn treo ở đầu cần; DB / DL (2026-12-03, không bắt buộc): mẻ riêng cho dây + thân đèn lồng và cho phần sáng của nó, để nơi gọi thay đèn lồng bằng mô hình mà vẫn giữ cột
     const C = KB.C, l = Math.hypot(hx, hz) || 1, ux = hx / l, uz = hz / l, H = 2.74, ARM = 0.55;
     KB.box(SB, x, 0.12, z, 0.36, 0.24, 0.36, C.stoneD); KB.box(SB, x, 0.27, z, 0.24, 0.06, 0.24, C.stone);
     KB.box(SB, x, 0.3 + (H - 0.3) / 2, z, 0.12, H - 0.3, 0.12, 0x5a3420);
     KB.box(SB, x, H + 0.04, z, 0.2, 0.08, 0.2, 0x3e2416); KB.box(SB, x, H + 0.11, z, 0.1, 0.06, 0.1, C.gold);
     KB.box(SB, x + ux * ARM / 2, H - 0.14, z + uz * ARM / 2, 0.07, 0.07, ARM, 0x5a3420, { r: [0, Math.atan2(ux, uz), 0] }); // cần: hộp dọc trục z rồi xoay về (ux, uz)
     if (G.collide) G.collide.circle(x, z, 0.22, 'lamppost');
-    return treo(SB, LB, x + ux * (ARM - 0.06), H - 0.18, z + uz * (ARM - 0.06), s, 0.14);
+    return treo(DB || SB, DL || LB, x + ux * (ARM - 0.06), H - 0.18, z + uz * (ARM - 0.06), s, 0.14);
   }
   function tru(SB, LB, x, z) { // đèn thấp ven lối: trụ đá 0,46 m, đầu đèn vuông tự sáng, mũ đá
     const C = KB.C;

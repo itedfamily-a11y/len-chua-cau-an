@@ -151,7 +151,13 @@ function buildQuanAmVien(G) {
   // ---------- Tường, cổng ----------
   const S = U.batch(), F = U.batch(), LB = U.batch(), own = [];
   const DEN = U.batch(); // đèn đá dựng bằng mã → lưới 'qav:den-da' (G.denCu); chỗ đứng ghi vào G.denDat
-  const TR = U.batch();  // cây tán tròn dựng bằng mã → lưới 'qav:cay' (G.cayCu); chỗ đứng ghi vào G.cayDat. Liễu không có mô hình nên nằm ở lưới 'qav:than'
+  const TR = U.batch();  // cây tán tròn dựng bằng mã → lưới 'qav:cay' (G.cayCu); chỗ đứng ghi vào G.cayDat. Liễu: lưới riêng 'qav:lieu' (2026-12-03, xem LIEU bên dưới; trước nằm ở 'qav:than')
+  const SEN = U.batch(); // 2026-12-03: sen hồ Cam Lồ dựng bằng mã → lưới riêng 'qav:sen' (bản dự phòng, ẩn khi 19-sen-cam-lo.js hiện sen mô hình); chỗ đặt lá ghi vào V.sen
+  let senPads = null, senHoa = 0;
+  // 2026-12-03: những món có mô hình thay vào (19-do-vuon.js) dựng vào mẻ riêng → lưới riêng 'qav:lieu', 'qav:da-dao', 'qav:binh', 'qav:ghe', 'qav:long' (+ '-sang'),
+  // 'qav:den-thap' (+ '-sang'): bản dự phòng, ẩn khi mô hình hiện. Chỗ đặt từng món ghi vào DOV (hệ vẽ), khối 'dời chỗ' đổi sang thế giới thành V.do
+  const LIEU = U.batch(), DAO = U.batch(), BINH = U.batch(), GHE = U.batch(), LGS = U.batch(), LGL = U.batch(), DTS = U.batch(), DTL = U.batch(), CLIEU = U.batch();
+  const DOV = { lieu: [], da: [], ghe: [], long: [], thap: [], binh: null, daGiua: null, canh: null };
   const BT = U.batch();  // 2026-12-02: trúc dựng bằng mã → lưới riêng 'qav:truc' (G.trucCu); chỗ đứng từng khóm ghi vào G.trucDat để 19-truc-mo-hinh.js thay bằng trúc mô hình
   const ICO = new THREE.IcosahedronGeometry(1, 0), ICO1 = new THREE.IcosahedronGeometry(1, 1), OCT = new THREE.OctahedronGeometry(1, 0); own.push(ICO, ICO1, OCT);
   const TG = typeof tuongGach === 'function' ? tuongGach(G) : null;
@@ -266,14 +272,15 @@ function buildQuanAmVien(G) {
   };
   const lieu = (x, z, s, seed) => { // liễu rủ: thân hơi nghiêng, tán dẹt, những dải lá buông
     const r = U.rng(seed), rr = (a, b) => a + (b - a) * r(), nx = rr(-0.3, 0.3), nz = rr(-0.3, 0.3);
-    branch(S, [x, 0, z], [x + nx, 2.5 * s, z + nz], 0.2 * s, 0.13 * s, 0x5a4a38, 6);
-    for (let k = 0; k < 3; k++) { const a = rr(0, TAU); branch(S, [x + nx, 2.4 * s, z + nz], [x + nx + Math.cos(a) * 1.1 * s, 3.5 * s, z + nz + Math.sin(a) * 1.1 * s], 0.1 * s, 0.05 * s, 0x5a4a38, 5); }
-    S.add(ICO1, 0x86a852, { p: [x + nx, 3.7 * s, z + nz], s: [1.9 * s, 0.85 * s, 1.9 * s], j: 0.1 });
+    branch(LIEU, [x, 0, z], [x + nx, 2.5 * s, z + nz], 0.2 * s, 0.13 * s, 0x5a4a38, 6);
+    for (let k = 0; k < 3; k++) { const a = rr(0, TAU); branch(LIEU, [x + nx, 2.4 * s, z + nz], [x + nx + Math.cos(a) * 1.1 * s, 3.5 * s, z + nz + Math.sin(a) * 1.1 * s], 0.1 * s, 0.05 * s, 0x5a4a38, 5); }
+    LIEU.add(ICO1, 0x86a852, { p: [x + nx, 3.7 * s, z + nz], s: [1.9 * s, 0.85 * s, 1.9 * s], j: 0.1 });
     for (let k = 0; k < 18; k++) {
       const a = (k / 18) * TAU + rr(-0.12, 0.12), d = rr(1.0, 1.85) * s, len = rr(1.7, 2.9) * s;
-      S.add(BOX, k % 3 ? 0x8fb05a : 0x7a9c4a, { p: [x + nx + Math.cos(a) * d, 3.75 * s - len / 2, z + nz + Math.sin(a) * d], s: [0.2, len, 0.035], r: [rr(-0.05, 0.05), -a + PI / 2, 0], order: 'YXZ', j: 0.1 });
+      LIEU.add(BOX, k % 3 ? 0x8fb05a : 0x7a9c4a, { p: [x + nx + Math.cos(a) * d, 3.75 * s - len / 2, z + nz + Math.sin(a) * d], s: [0.2, len, 0.035], r: [rr(-0.05, 0.05), -a + PI / 2, 0], order: 'YXZ', j: 0.1 });
     }
     col.circle(x, z, 0.3, 'tree');
+    DOV.lieu.push([x, z, s, seed]);
   };
   const truc = (x, z, seed) => { // khóm trúc dựng bằng mã (bản dự phòng, ẩn khi trúc mô hình hiện): tám thân mảnh màu tía, lá xanh ở nửa trên
     const r = U.rng(seed), rr = (a, b) => a + (b - a) * r();
@@ -286,8 +293,9 @@ function buildQuanAmVien(G) {
     (G.trucDat || (G.trucDat = [])).push({ x, y: 0, z, seed });                       // hệ vẽ; 'dời chỗ' đổi sang toạ độ thế giới (19-doi-cho-vuon.js)
   };
   const ghe = (x, z) => { // ghế đá, người ngồi nhìn về đông
-    box(S, x, 0.46, z, 0.52, 0.1, 1.7, C.stoneL); for (const s of [-0.62, 0.62]) box(S, x, 0.21, z + s, 0.4, 0.42, 0.2, C.stoneD);
+    box(GHE, x, 0.46, z, 0.52, 0.1, 1.7, C.stoneL); for (const s of [-0.62, 0.62]) box(GHE, x, 0.21, z + s, 0.4, 0.42, 0.2, C.stoneD);
     col.box(x - 0.3, z - 0.9, x + 0.3, z + 0.9, 'bench');
+    DOV.ghe.push([x, z]);
   };
   // bia đá: bệ + thân + mũ; huong = hướng mặt chữ ('dong' | 'tay' | 'nam' | 'bac')
   const bia = (x, z, huong, rong, cao, lines, sw, sh) => {
@@ -343,18 +351,24 @@ function buildQuanAmVien(G) {
     col.circle(HX, HZ, 0.5, 'rock');
     // đảo đá
     cyl(S, HX, YD / 2 - 0.02, HZ, RD, RD + 0.14, YD + 0.04, C.stone, 20); cyl(F, HX, YD + 0.005, HZ, RD - 0.12, RD - 0.12, 0.01, 0xb7b1a3, 20);
-    for (let i = 0; i < 9; i++) { const a = PI * 0.62 + (i / 9) * PI * 0.76 + rr(-0.08, 0.08); S.add(ICO, [0x6c6a66, 0x7a776f, 0x5c5b58][i % 3], { p: [HX + Math.cos(a) * (RD - 0.05), 0.3, HZ + Math.sin(a) * (RD - 0.05)], s: [rr(0.3, 0.5), rr(0.28, 0.5), rr(0.3, 0.46)], r: [0, rr(0, TAU), 0], j: 0.14 }); } // đá lô nhô mép tây của đảo
-    S.add(ICO, 0x6c6a66, { p: [HX, YD + 0.3, HZ], s: [0.62, 0.42, 0.56], r: [0, 0.6, 0], j: 0.12 }); S.add(ICO, 0x7a776f, { p: [HX - 0.25, YD + 0.62, HZ + 0.1], s: [0.4, 0.3, 0.36], r: [0, 1.9, 0], j: 0.12 }); S.add(ICO, 0x86827a, { p: [HX + 0.1, YD + 0.8, HZ - 0.05], s: [0.34, 0.2, 0.32], j: 0.1 });
+    for (let i = 0; i < 9; i++) { // đá lô nhô mép tây của đảo (2026-12-03: mẻ riêng DAO, chỗ đặt ghi vào DOV.da — 19-do-vuon.js thay bằng đá mô hình)
+      const a = PI * 0.62 + (i / 9) * PI * 0.76 + rr(-0.08, 0.08), px = HX + Math.cos(a) * (RD - 0.05), pz = HZ + Math.sin(a) * (RD - 0.05), sx = rr(0.3, 0.5), sy = rr(0.28, 0.5), sz = rr(0.3, 0.46), ry = rr(0, TAU);
+      DAO.add(ICO, [0x6c6a66, 0x7a776f, 0x5c5b58][i % 3], { p: [px, 0.3, pz], s: [sx, sy, sz], r: [0, ry, 0], j: 0.14 });
+      DOV.da.push([px, pz, Math.max(sx, sz), 0.3 + sy]);                                                       // [x, z, bán kính, độ cao đỉnh]
+    }
+    DAO.add(ICO, 0x6c6a66, { p: [HX, YD + 0.3, HZ], s: [0.62, 0.42, 0.56], r: [0, 0.6, 0], j: 0.12 }); DAO.add(ICO, 0x7a776f, { p: [HX - 0.25, YD + 0.62, HZ + 0.1], s: [0.4, 0.3, 0.36], r: [0, 1.9, 0], j: 0.12 }); DAO.add(ICO, 0x86827a, { p: [HX + 0.1, YD + 0.8, HZ - 0.05], s: [0.34, 0.2, 0.32], j: 0.1 });
     // tịnh bình sứ trắng trên tảng đá, cắm cành dương liễu
     const BY = YD + 0.96;
+    DOV.daGiua = [HX, YD, HZ, BY - YD]; DOV.binh = [HX, BY, HZ];                                               // tảng đá giữa đảo: [x, y chân, z, chiều cao tới đáy bình]; bình: [x, y đáy, z]
     const binh = lathe([[0.1, 0], [0.19, 0.04], [0.29, 0.22], [0.32, 0.42], [0.25, 0.6], [0.12, 0.72], [0.095, 0.86], [0.15, 0.95], [0, 0.95]], 12); own.push(binh);
-    S.add(binh, 0xf4f1ea, { p: [HX, BY, HZ], j: 0.02 });
-    cyl(S, HX, BY + 0.44, HZ, 0.325, 0.325, 0.03, 0x4a78a8, 12, { j: 0.02 });                                  // vành men lam quanh thân bình
+    BINH.add(binh, 0xf4f1ea, { p: [HX, BY, HZ], j: 0.02 });
+    cyl(BINH, HX, BY + 0.44, HZ, 0.325, 0.325, 0.03, 0x4a78a8, 12, { j: 0.02 });                               // vành men lam quanh thân bình
     for (let k = 0; k < 5; k++) { // cành liễu: vươn lên rồi rủ xuống
       const a = (k / 5) * TAU + 0.4, c = Math.cos(a), s = Math.sin(a), p0 = [HX, BY + 0.93, HZ], p1 = [HX + c * 0.22, BY + 1.32, HZ + s * 0.22], p2 = [HX + c * 0.52, BY + 1.28, HZ + s * 0.52], p3 = [HX + c * 0.7, BY + 0.86, HZ + s * 0.7];
-      branch(S, p0, p1, 0.014, 0.011, 0x5d8c3d, 4); branch(S, p1, p2, 0.011, 0.009, 0x6f9a45, 4); branch(S, p2, p3, 0.009, 0.006, 0x7fae50, 4);
-      for (const [p, q] of [[p1, p2], [p2, p3]]) for (const f of [0.3, 0.75]) S.add(OCT, 0x86b256, { p: [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f - 0.05, p[2] + (q[2] - p[2]) * f], s: [0.035, 0.09, 0.035], j: 0.08 });
+      branch(CLIEU, p0, p1, 0.014, 0.011, 0x5d8c3d, 4); branch(CLIEU, p1, p2, 0.011, 0.009, 0x6f9a45, 4); branch(CLIEU, p2, p3, 0.009, 0.006, 0x7fae50, 4);
+      for (const [p, q] of [[p1, p2], [p2, p3]]) for (const f of [0.3, 0.75]) CLIEU.add(OCT, 0x86b256, { p: [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f - 0.05, p[2] + (q[2] - p[2]) * f], s: [0.035, 0.09, 0.035], j: 0.08 });
     }
+    DOV.canh = [HX, BY + 0.93, HZ];                                                                            // 2026-12-03: cành dương liễu vào mẻ riêng CLIEU (lưới 'qav:canh-lieu'): liễu mô hình thu nhỏ thay vào
     glow(HX, BY + 0.5, HZ, 2.4, [0.82, 0.93, 1.0], true); glow(HX, BY + 0.5, HZ, 0.9, [0.95, 0.98, 1.0], false);
     // phiến đá bước qua nước: sáu phiến phía bắc khắc sáu chữ (đọc theo chiều đi từ cổng vào), sáu phiến phía nam để trơn; bậc đệm ở hai đầu
     const CHU = ['Án', 'Ma', 'Ni', 'Bát', 'Mê', 'Hồng'];
@@ -375,13 +389,14 @@ function buildQuanAmVien(G) {
       for (let t = 0; t < 40 && !ok; t++) { const a = rr(0, TAU), d = Math.sqrt(rr(0.2, 1)) * (RW - 0.55); x = Math.cos(a) * d; z = Math.sin(a) * d; ok = d > RD + 0.6 && !(Math.abs(x) < 1.25) && pads.every((q) => Math.hypot(q[0] - x, q[1] - z) > 0.9); }
       if (!ok) continue;
       const r = rr(0.26, 0.5); pads.push([x, z, r]);
-      F.add(PAD, i % 2 ? 0x4f8a3c : 0x3f7a33, { p: [HX + x, 0.19, HZ + z], s: [r, 1, r], r: [0, rr(0, TAU), 0] });
+      SEN.add(PAD, i % 2 ? 0x4f8a3c : 0x3f7a33, { p: [HX + x, 0.19, HZ + z], s: [r, 1, r], r: [0, rr(0, TAU), 0] });
     }
-    pads.slice(0, Math.round(13 * KH * KH)).forEach(([x, z], i) => {
+    senPads = pads; senHoa = Math.min(pads.length, Math.round(13 * KH * KH));
+    pads.slice(0, senHoa).forEach(([x, z], i) => {
       const mau = i % 3 ? 0xfdf7f3 : 0xf6b6c8, y = i % 2 ? 0.2 : 0.42;                                         // sen trắng là chính, điểm vài bông hồng; bông cao bông thấp
-      if (i % 2 === 0) box(S, HX + x, 0.3, HZ + z, 0.02, 0.24, 0.02, 0x4f8a3c);
-      for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU; S.add(CANH, mau, { p: [HX + x + Math.cos(a) * 0.07, y + 0.08, HZ + z + Math.sin(a) * 0.07], r: [0, -a, -0.55], order: 'YXZ', s: [0.55, 1, 1.2], j: 0.04 }); }
-      S.add(OCT, 0xf5d03a, { p: [HX + x, y + 0.07, HZ + z], s: 0.04 });
+      if (i % 2 === 0) box(SEN, HX + x, 0.3, HZ + z, 0.02, 0.24, 0.02, 0x4f8a3c);
+      for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU; SEN.add(CANH, mau, { p: [HX + x + Math.cos(a) * 0.07, y + 0.08, HZ + z + Math.sin(a) * 0.07], r: [0, -a, -0.55], order: 'YXZ', s: [0.55, 1, 1.2], j: 0.04 }); }
+      SEN.add(OCT, 0xf5d03a, { p: [HX + x, y + 0.07, HZ + z], s: 0.04 });
       if (i < 8) glow(HX + x, y + 0.14, HZ + z, 0.55, [1, 0.92, 0.94], true);
     });
     W.fireflyAreas.push({ x: HX, z: HZ, r: RL + 1 });
@@ -452,10 +467,12 @@ function buildQuanAmVien(G) {
     const diem = [];
     for (const goc of [-112.5, -67.5, -22.5, 22.5, 67.5, 112.5, 157.5, 202.5]) { // 2026-12-02: thêm hai cột ở bờ bắc (chỗ sân trước bậc điện cũ)
       const a = goc * PI / 180, x = HX + Math.cos(a) * (RL + 0.35), z = HZ + Math.sin(a) * (RL + 0.35);
-      diem.push(DD.cot(S, LB, x, z, HX - x, HZ - z));
+      const p = DD.cot(S, LB, x, z, HX - x, HZ - z, 0.5, LGS, LGL);                                               // 2026-12-03: cột giữ ở mẻ chung, dây + đèn lồng vào mẻ riêng (LGS / LGL)
+      diem.push(p); DOV.long.push([p[0], p[1] + 0.275, p[2]]);                                                    // chỗ móc đèn dưới đầu cần (tâm đèn + dây 0,14 + nửa thân 0,135)
     }
-    for (const x of [GX - 2.25, GX + 2.25]) diem.push(DD.tru(S, LB, x, 37.3));                                    // đôi đèn thấp ở cửa rừng trúc
-    for (let i = 0; i < 8; i++) diem.push(DD.tru(S, LB, GX + (i % 2 ? 2.02 : -2.02), 40.5 + i * 5));              // 2026-12-02: tám đèn thấp so le dọc lối rừng trúc, sát chân hàng rào
+    const thap = (x, z) => { diem.push(DD.tru(DTS, DTL, x, z)); DOV.thap.push([x, z]); };                         // 2026-12-03: đèn thấp vào mẻ riêng (DTS / DTL)
+    for (const x of [GX - 2.25, GX + 2.25]) thap(x, 37.3);                                                        // đôi đèn thấp ở cửa rừng trúc
+    for (let i = 0; i < 8; i++) thap(GX + (i % 2 ? 2.02 : -2.02), 40.5 + i * 5);                                  // 2026-12-02: tám đèn thấp so le dọc lối rừng trúc, sát chân hàng rào
     for (const d of DQ) if (!DV.has(d)) diem.push([d.x, 1.52, d.z]); // đèn đá của vườn (đầu đèn cao 1,52); 2026-12-02: chỉ đèn của vườn này (trước lọc G.denDat theo khung hệ vẽ, nay khung trùm cả đèn lối vào chùa)
     if (latMat) DD.gan(latMat, DD.nguon('qav', diem.map(([x, y, z]) => [x, y, z, x, y, z]), { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
     // vòng lối Ứng Thân: nguồn riêng cho lưới lát riêng (ba mươi ba ngọn đèn đá; một nguồn chung sẽ quá nhiều điểm cho mỗi điểm ảnh)
@@ -497,14 +514,38 @@ function buildQuanAmVien(G) {
     if (BT.list.length) { const m = BT.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:truc'; scene.add(m); (G.trucCu || (G.trucCu = [])).push(m); }
     if (DEN.list.length) { const m = DEN.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:den-da'; scene.add(m); (G.denCu || (G.denCu = [])).push(m); }
     if (F.list.length) { const m = F.mesh(G.mats.vc, { cast: false, receive: true }); m.name = 'qav:phang'; scene.add(m); }
+    if (SEN.list.length) { const m = SEN.mesh(G.mats.vc, { cast: false, receive: true }); m.name = 'qav:sen'; scene.add(m); }
     if (LB.list.length) { const m = LB.mesh(G.mats.lantern, { cast: false, receive: false }); m.name = 'qav:den'; scene.add(m); }
+    // 2026-12-03: lưới riêng của những món có mô hình thay vào (19-do-vuon.js ẩn từng lưới khi mô hình của món ấy hiện)
+    for (const [B, ten, sang, bong] of [[LIEU, 'qav:lieu', 0, 1], [CLIEU, 'qav:canh-lieu', 0, 1], [DAO, 'qav:da-dao', 0, 1], [BINH, 'qav:binh', 0, 1], [GHE, 'qav:ghe', 0, 1], [LGS, 'qav:long', 0, 1], [LGL, 'qav:long-sang', 1, 0], [DTS, 'qav:den-thap', 0, 1], [DTL, 'qav:den-thap-sang', 1, 0]]) {
+      if (!B.list.length) continue;
+      const m = B.mesh(sang ? G.mats.lantern : G.mats.vc, { cast: !!bong, receive: !sang }); m.name = ten; scene.add(m);
+    }
     for (const g of own) g.dispose();
   });
 
   // ---------- Dời cả vườn sang bên phải chính điện (2026-12-02, 19-doi-cho-vuon.js), rồi mới dựng cổng ----------
   safe('dời chỗ', () => {
-    if (!MOC) return;
+    // chỗ đặt lá sen hồ Cam Lồ (toạ độ thế giới) cho 19-sen-cam-lo.js: y mặt nước, hoa = số lá đầu danh sách có hoa
+    const ghiSen = (P) => { if (senPads) V.sen = { y: 0.17, hoa: senHoa, luoi: 'qav:sen', pads: senPads.map(([x, z, r]) => { const p = P(HX + x, HZ + z); return { x: p[0], z: p[1], r }; }) }; };
+    // 2026-12-03: chỗ đặt những món có mô hình thay vào (toạ độ thế giới) cho 19-do-vuon.js; luoi = tên lưới dựng bằng mã của từng món (ẩn khi mô hình hiện)
+    const ghiDo = (P) => {
+      const p2 = (x, z) => { const p = P(x, z); return { x: p[0], z: p[1] }; };
+      V.do = {
+        luoi: { lieu: ['qav:lieu', 'qav:canh-lieu'], da: ['qav:da-dao'], binh: ['qav:binh'], ghe: ['qav:ghe'], long: ['qav:long', 'qav:long-sang'], thap: ['qav:den-thap', 'qav:den-thap-sang'] },
+        lieu: DOV.lieu.map(([x, z, s, seed]) => Object.assign(p2(x, z), { s, seed })),                           // gốc liễu, hệ số cỡ
+        da: DOV.da.map(([x, z, r, cao]) => Object.assign(p2(x, z), { r, cao })),                                 // đá mép đảo: bán kính, độ cao đỉnh
+        daGiua: DOV.daGiua ? Object.assign(p2(DOV.daGiua[0], DOV.daGiua[2]), { y: DOV.daGiua[1], cao: DOV.daGiua[3] }) : null, // tảng đá giữa đảo: y chân, chiều cao tới đáy bình
+        binh: DOV.binh ? Object.assign(p2(DOV.binh[0], DOV.binh[2]), { y: DOV.binh[1], cao: 0.95 }) : null,      // tịnh bình: y đáy, chiều cao
+        canh: DOV.canh ? Object.assign(p2(DOV.canh[0], DOV.canh[2]), { y: DOV.canh[1] }) : null,                 // cành dương liễu: chỗ cắm ở miệng bình
+        ghe: DOV.ghe.map(([x, z]) => { const a = P(x, z), b = P(x, z + 1); return { x: a[0], z: a[1], yaw: Math.atan2(-(b[1] - a[1]), b[0] - a[0]) }; }), // ghế đá: yaw = góc quay quanh trục đứng đưa trục x của mô hình (chiều dài ghế) về chiều dài ghế ở thế giới
+        long: DOV.long.map(([x, y, z]) => Object.assign(p2(x, z), { y })),                                       // đèn lồng treo: chỗ móc dưới đầu cần
+        thap: DOV.thap.map(([x, z]) => p2(x, z)),                                                                // đèn thấp ven lối
+      };
+    };
+    if (!MOC) { ghiSen((x, z) => [x, z]); ghiDo((x, z) => [x, z]); return; }
     const K = QA_SITE.court, D = vuonDoi(G, MOC, Object.assign({ bbox: { x0: K.x0 - 0.5, x1: K.x1 + 0.5, z0: K.z0 - 0.5, z1: K.z1 + 0.5 } }, QA_SITE.doi));
+    ghiSen(D.P); ghiDo(D.P);
     const sf = V.surfaceAt;
     V.inside = (x, z) => { const l = D.L(x, z); return inside(l[0], l[1]); };   // 05-world.js (hộp bóng), 10-audio.js gọi bằng toạ độ thế giới
     V.surfaceAt = (x, z) => { const l = D.L(x, z); return sf(l[0], l[1]); };

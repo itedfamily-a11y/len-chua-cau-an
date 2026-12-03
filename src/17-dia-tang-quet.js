@@ -57,8 +57,9 @@ function installDiaTangQuet(G) {
   const glowBack = (q) => glowTo(q, q && q.x, q && q.y, q && q.z, q && q.size, q && q.r, q && q.g, q && q.b);
 
   function place(gltf) {
-    const root = gltf && (gltf.scene || (gltf.scenes && gltf.scenes[0]));
-    if (!root) throw new Error('mô hình không có cảnh');
+    const src = gltf && (gltf.scene || (gltf.scenes && gltf.scenes[0]));
+    if (!src) throw new Error('mô hình không có cảnh');
+    const root = src.clone(true); // 2026-12-03: cùng file với pho Địa Tạng ở bàn thờ chính điện (18-ban-tho-quet.js, W.ext.taiGLB) → nhân bản cảnh, vật liệu clone riêng ở std()
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     if (!(size.y > 1e-6) || !isFinite(size.x + size.y + size.z)) throw new Error('mô hình rỗng');
@@ -66,9 +67,9 @@ function installDiaTangQuet(G) {
     const M = env ? CFG.withEnv : CFG.noEnv;
     const aniso = Math.min(8, G.renderer.capabilities.getMaxAnisotropy());
     const mats = new Set(), swap = new Map(); let tris = 0;
-    const std = (m) => { // vật liệu "không bóng" (MeshBasicMaterial) → MeshStandardMaterial cùng ảnh, để đèn và phản chiếu của điện có tác dụng
-      if (!m || m.isMeshStandardMaterial) return m;
-      if (!swap.has(m)) swap.set(m, new THREE.MeshStandardMaterial({ map: m.map || null, color: m.color ? m.color.clone() : 0xffffff, side: m.side, transparent: !!m.transparent, alphaTest: m.alphaTest || 0 }));
+    const std = (m) => { // vật liệu "không bóng" (MeshBasicMaterial) → MeshStandardMaterial cùng ảnh, để đèn và phản chiếu của điện có tác dụng; vật liệu PBR của file: bản sao riêng (file dùng chung)
+      if (!m) return m;
+      if (!swap.has(m)) swap.set(m, m.isMeshStandardMaterial ? m.clone() : new THREE.MeshStandardMaterial({ map: m.map || null, color: m.color ? m.color.clone() : 0xffffff, side: m.side, transparent: !!m.transparent, alphaTest: m.alphaTest || 0 }));
       return swap.get(m);
     };
     root.traverse((o) => {
@@ -86,7 +87,7 @@ function installDiaTangQuet(G) {
       m.roughness = M.rough; m.metalness = M.metal; m.roughnessMap = null; m.metalnessMap = null; m.normalMap = null; m.aoMap = null;
       m.color.setRGB(M.col[0], M.col[1], M.col[2]);
       if (m.map) {
-        m.map.anisotropy = aniso; m.map.needsUpdate = true;
+        if (m.map.anisotropy !== aniso) { m.map.anisotropy = aniso; m.map.needsUpdate = true; } // ảnh dùng chung với bàn thờ chính điện: đã đặt thì khỏi đẩy lại
         m.emissive.setHex(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = M.glow;
         try { G.renderer.initTexture(m.map); } catch (e) { /* đẩy ảnh lên máy ngay lúc tải; lỗi thì để lần vẽ đầu tự làm */ }
       }
@@ -127,7 +128,7 @@ function installDiaTangQuet(G) {
       }
       S.url = (S.tries > 1 && S.url === CFG.urlHi) ? CFG.url : pickUrl(); // lần thử lại sau khi bản nét hỏng: lùi về bản nhẹ
       const loader = new Loader(); loader.setMeshoptDecoder(Decoder);
-      const gltf = await loader.loadAsync(S.url);
+      const gltf = await (W.ext && W.ext.taiGLB ? W.ext.taiGLB(S.url) : loader.loadAsync(S.url)); // 2026-12-03: tải chung (18-ban-tho-quet.js): một lần đọc cho cả hai nơi đặt tượng Địa Tạng
       try { place(gltf); } catch (e) { S.tries = 99; throw e; }
       S.state = 'ready'; S.error = null;
     } catch (e) {

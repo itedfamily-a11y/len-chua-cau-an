@@ -342,3 +342,13 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Fallbacks: without the hill file the hill is drawn from its height grid in plain colours; without the bamboo file every third culm is drawn as code bamboo; without the fence image a drawn texture is used.
 - Files: `assets/mo-hinh/nui-quan-am.glb` (591 KB) and `nui-quan-am-nhe.glb` (174 KB, phones), `assets/tuong/rao-truc.webp` (40 KB); modules `src/19-rung-truc.js`, `src/19-nui-quan-am.js`; converter `tests-local/nui-tools/` (`LENH.md`).
 - Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-02 "Vườn Quan Âm: bamboo-forest entry lane, then a hill with Quan Âm Các on top".
+
+## Hai pho bên bàn thờ Chính điện theo mô hình 3D (2026-12-03)
+
+- Owner, with the downloaded files `wood-carving.glb` and `dizangpusa_v2022-hipory-4k-materialtest.glb`: "Thay tượng địa tạng và tượng quan âm trong đại hùng bảo điện bằng 2 file GLB sau".
+- Left of the main altar (as you face it): Bồ Tát Quán Thế Âm is now the scanned wood carving "Wood-carving" (Thunk3D scanner / Diana123456, Sketchfab, CC BY 4.0, credited at the end of the Settings panel): seated on a draped rock, right hand raised, left hand holding a vase, a pierced lotus-bud aureole, on a carved box stand. The file had no colours, so the figure is ivory-white like the old porcelain statue (with darkened folds) and the stand dark lacquered wood.
+- Right of the altar: Bồ Tát Địa Tạng is the same model as in the Tháp Địa Tạng shrine (chiwei, CC BY 4.0), a little more golden to match the Buddha; both places share one download.
+- Both stand where the old figures stood, turned slightly toward the Buddha, heads at the old height (about 3.35 m above the altar slab; the Buddha's head is at 5.1 m). The glow behind each head and the pearl glow follow the new statues.
+- They load when the player comes within 45 m of the altar. The old code-built figures are the fallback (file missing, Save-Data on, load error).
+- Files: `assets/mo-hinh/quan-am-go.glb` (863 KB) and `quan-am-go-nhe.glb` (338 KB, phones); Địa Tạng re-uses `dia-tang-4k.glb` / `dia-tang.glb`; module `src/18-ban-tho-quet.js`; converter `tests-local/quan-am-tools/qa-go.mjs`.
+- Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Main-hall attendants Quán Âm and Địa Tạng replaced by downloaded models".

@@ -11,6 +11,8 @@
 //  mềm như sa-tanh thay vì vệt kim); mặt tượng vàng một vật liệu riêng (matFace); son / men / sáp phủ bóng; sứ trắng phủ bóng; tóc vàng sẫm nhám.
 //  Hậu kỳ (07-hau-ky.js: vai mũ + bloom + AO) lo phần không cháy sáng; đèn rọi đổ bóng (bản đồ bóng dựng MỘT lần, tĩnh) + bóng giả dưới toà sen cho máy không có AO.
 //  Toạ độ KHUNG v2 như 18-chinh-dien. Mesh thêm vào hallGrp → push meshIn (cắt cảnh); tượng → statueMeshes (18 tự đưa vào meshIn).
+//  2026-12-03: hai pho bên (Quán Âm, Địa Tạng) dựng thành mesh riêng trong nhóm con (solo + khối 'gộp') → W.banTho.ben; 18-ban-tho-quet.js thay chúng bằng
+//  mô hình 3D tải về (Quan Âm gỗ chạm, Địa Tạng của Điện Địa Tạng) và ẩn nhóm; lỗi tải thì pho dựng ở đây vẫn hiện.
 // =====================================================================
 function buildBanTho(G, ctx) {
   const { THREE, util: U, world: W } = G;
@@ -132,9 +134,9 @@ function buildBanTho(G, ctx) {
     out.computeBoundingSphere(); return out;
   };
   const casters = []; // mesh đổ bóng cho đèn rọi (bóng dựng một lần, tĩnh)
-  const addMesh = (geo, mat, name, isStatue, cast) => {
+  const addMesh = (geo, mat, name, isStatue, cast, parent) => { // parent: nhóm con của hallGrp (hai pho bên, 2026-12-03); bỏ trống = hallGrp
     const m = new THREE.Mesh(geo, mat); m.castShadow = !!cast; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); m.name = 'chinhDien:' + name;
-    hallGrp.add(m); (isStatue ? statueMeshes : meshIn).push(m); if (cast) casters.push(m); return m;
+    (parent || hallGrp).add(m); (isStatue ? statueMeshes : meshIn).push(m); if (cast) casters.push(m); return m;
   };
 
   // =====================================================================
@@ -172,7 +174,10 @@ function buildBanTho(G, ctx) {
   const matGloss = new THREE.MeshPhysicalMaterial(Object.assign({ vertexColors: true, metalness: 0, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.9 }, env)); // sơn son, men lam, nến
   const matMatte = new THREE.MeshStandardMaterial(Object.assign({ vertexColors: true, metalness: 0.05, roughness: 0.55, envMapIntensity: 0.4 }, env)); // phiến đá kem, quả, lá
   const whiteMat = new THREE.MeshPhysicalMaterial(Object.assign({ vertexColors: true, metalness: 0, roughness: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.25, envMapIntensity: 0.52, side: THREE.DoubleSide }, env)); // sứ trắng: không tự phát sáng
-  const LG = [], LH = [], LF = [], LX = [], LM = [], LW = [], LO = []; // mảnh: vàng-đồng / tóc / mặt vàng / bóng phủ / mờ / sứ trắng / hoa văn (có UV)
+  let LG = [], LH = [], LF = [], LX = [], LM = [], LW = [], LO = []; // mảnh: vàng-đồng / tóc / mặt vàng / bóng phủ / mờ / sứ trắng / hoa văn (có UV) — let: solo() đổi tạm
+  // 2026-12-03: solo(fn) dựng một pho vào bộ danh sách RIÊNG (route / part / figure đọc tên biến lúc gọi nên tự rẽ vào bộ mới), trả bộ ấy rồi trả lại bộ chung.
+  // Hai pho bên gộp thành mesh riêng trong nhóm con → 18-ban-tho-quet.js ẩn được pho dựng bằng mã khi mô hình 3D thay thế đã tải.
+  const solo = (fn) => { const keep = [LG, LH, LF, LX, LM, LW, LO]; LG = []; LH = []; LF = []; LX = []; LM = []; LW = []; LO = []; try { fn(); return { LG, LH, LF, LX, LM, LW, LO }; } finally { [LG, LH, LF, LX, LM, LW, LO] = keep; } };
 
   // ---------- ATLAS 2048²: vẽ ở 18-ban-tho-tranh.js (banThoAtlas → { AT, UV, draw }); ở đây chỉ dùng AT / UV ----------
   const LACS = '#7d0910';
@@ -350,14 +355,18 @@ function buildBanTho(G, ctx) {
   const CWHITE = { skin: WH, hair: 0xe0d0b8, lip: 0xc99a88, gold: WH, goldL: WHL, goldD: WHD }; // Quán Âm toàn sứ trắng ngà
   safe('tượng giữa', () => figure(LG, mat4(0, SLABY, ZBUD, 0, FS), CGOLD, { bowl: true }));
   const TL = mat4(-SX, SLABY, SZ, 0.2, 0.6), TR = mat4(SX, SLABY, SZ, -0.2, 0.62); // mỗi pho bên một khối safe: pho này lỗi không kéo theo pho kia
+  // 2026-12-03: hai pho bên dựng bằng solo() (mesh riêng, gộp ở khối 'gộp') và giữ bản ghi quầng sáng của mình → W.banTho.ben (18-ban-tho-quet.js thay bằng mô hình 3D)
+  const BEN = { quanAm: null, diaTang: null };
+  const benGlow = (x, y, z, size, rgb) => W.glows[glow(x, y, z, size, rgb, false) - 1]; // bản ghi quầng (khung v2; bước "mesh" của 18-chinh-dien cộng DY, DZ vào chính bản ghi này)
   safe('tượng Quán Âm', () => {
-    figure(LW, TL, CWHITE, { hood: true, vase: true, up: [[0.32, 3.25, 1.05], [0.32, 3.25, 1.05]] });
-    const h1 = new V3(0, 5.4, -0.9).applyMatrix4(TL); glow(h1.x, h1.y, h1.z, 2.0, [0.8, 0.76, 0.68], false);
+    const lists = solo(() => figure(LW, TL, CWHITE, { hood: true, vase: true, up: [[0.32, 3.25, 1.05], [0.32, 3.25, 1.05]] }));
+    const h1 = new V3(0, 5.4, -0.9).applyMatrix4(TL);
+    BEN.quanAm = { lists, glows: [benGlow(h1.x, h1.y, h1.z, 2.0, [0.8, 0.76, 0.68])], sx: -1, yaw: 0.2 };
   });
   safe('tượng Địa Tạng', () => {
-    figure(LG, TR, CGOLD, { crown: true, staff: true, pearl: true, aureole: true, up: [[1.15, 3.35, 0.9], null] });
-    const q = new V3(0.55, 2.35, 1.0).applyMatrix4(TR); glow(q.x, q.y, q.z, 0.8, [1.0, 0.92, 0.65], false); // minh châu
-    const h2 = new V3(0, 5.4, -0.9).applyMatrix4(TR); glow(h2.x, h2.y, h2.z, 2.0, [0.8, 0.62, 0.36], false);
+    const lists = solo(() => figure(LG, TR, CGOLD, { crown: true, staff: true, pearl: true, aureole: true, up: [[1.15, 3.35, 0.9], null] }));
+    const q = new V3(0.55, 2.35, 1.0).applyMatrix4(TR), h2 = new V3(0, 5.4, -0.9).applyMatrix4(TR);
+    BEN.diaTang = { lists, glows: [benGlow(q.x, q.y, q.z, 0.8, [1.0, 0.92, 0.65]), benGlow(h2.x, h2.y, h2.z, 2.0, [0.8, 0.62, 0.36])], sx: 1, yaw: -0.2 }; // [minh châu, sau đầu]
   });
   safe('hào quang', () => {
     // đĩa ĐẶC sau đầu pho giữa (0,6 m sau đầu): đĩa son sẫm + tia vàng + vòng hạt (UV.haloDisc, alphaTest 0,5) — hoặc đĩa dự phòng bằng hình học; đầu hiện rõ trên nền sẫm
@@ -553,6 +562,15 @@ function buildBanTho(G, ctx) {
     for (const [name, list, mat, isStatue] of [['tuong-vang', LG, matGold, true], ['toc-tuong', LH, matHair, true], ['mat-tuong', LF, matFace, true], ['tuong-su', LW, whiteMat, true], ['son-men-bong', LX, matGloss, false], ['mo', LM, matMatte, false]])
       if (list.length) safe('gộp ' + name, () => addMesh(U.merge(list), mat, name, isStatue, true));
     if (LO.length && ornMat) safe('gộp hoa-van', () => addMesh(mergeUV(LO), ornMat, 'hoa-van', false, false));
+    // hai pho bên (2026-12-03): mesh riêng trong một nhóm con của hallGrp — ẩn nhóm là ẩn pho (setVis của 18-chinh-dien chỉ bật / tắt từng mesh, không đụng nhóm);
+    // mesh vẫn vào statueMeshes → meshIn (cắt cảnh như cũ), đổ bóng đèn rọi như cũ. Thêm SAU các mesh chung: statueMeshes[0] vẫn là tượng vàng (khối 'ngày đêm' đọc nó)
+    for (const [key, B] of Object.entries(BEN)) if (B && B.lists) safe('gộp pho ' + key, () => {
+      const grp = new THREE.Group(); grp.name = 'chinhDien:pho-' + key; grp.matrixAutoUpdate = false; hallGrp.add(grp); B.grp = grp;
+      for (const [name, k, mat] of [['vang', 'LG', matGold], ['toc', 'LH', matHair], ['mat', 'LF', matFace], ['su', 'LW', whiteMat], ['bong', 'LX', matGloss], ['mo', 'LM', matMatte]]) {
+        const L = B.lists[k]; if (L.length) safe('gộp pho ' + key + '-' + name, () => addMesh(U.merge(L), mat, 'pho-' + key + '-' + name, true, true, grp));
+      }
+      B.lists = null;
+    });
   });
   let blobMat = null;
   safe('bóng giả', () => {
@@ -569,6 +587,11 @@ function buildBanTho(G, ctx) {
     // số đo cho máy quay chính điện (THẾ GIỚI): phiến đá, mặt bàn, đầu, ngực, đỉnh vòm, nửa rộng
     W.banTho = { slabTop: SLABY + DY, tableFront: ZT1 + DZ, headY: YHEAD + DY, chestY: SLABY + 3.58 * FS + DY, archTop: ARCHY + 0.38 + DY, halfWidth: SLW, archHalfWidth: ARCHHW, panelTop: PANTOP + DY, plaqueY: 12.395 + DY, centerZ: ZBUD + DZ, headZ: ZHEAD + DZ };
   W.banTho.envTex = () => envTex; W.banTho.envMats = envExtra; // 2026-11-27: cho tượng Quan Âm (17) dùng chung bản đồ phản chiếu
+    // 2026-12-03: hai pho bên cho 18-ban-tho-quet.js — chỗ đặt (THẾ GIỚI: tâm mặt phiến đá dưới pho, hướng quay), nhóm mesh pho dựng bằng mã, bản ghi quầng sáng
+    // (thế giới sau bước "mesh" của 18-chinh-dien), vật liệu sứ trắng của bàn thờ (ngày / đêm, phản chiếu, khôi phục ngữ cảnh do file này lo)
+    const benW = (B) => (B && B.grp ? { grp: B.grp, glows: B.glows, seat: { x: B.sx * SX, y: SLABY + DY, z: SZ + DZ, yaw: B.yaw } } : null);
+    W.banTho.ben = { quanAm: benW(BEN.quanAm), diaTang: benW(BEN.diaTang) };
+    W.banTho.whiteMat = whiteMat;
   });
   const SPOT_I = 38; // cường độ đèn rọi ban ngày (một hằng cho cả lúc tạo lẫn bộ cập nhật ngày đêm)
   let spot = null, motes = null, moteMat = null, moteVel = null, lowFx = false; // lowFx: máy yếu đã tắt hạt bụi — giữ tắt dù setVis của điện bật lại khi vào/ra vùng 52 m
@@ -601,6 +624,7 @@ function buildBanTho(G, ctx) {
     const eDay = new THREE.Color(envTex ? 0x000000 : 0x3a2608), eNight = new THREE.Color(envTex ? 0x2c1c08 : 0x4a3012);
     const wDay = new THREE.Color(0x000000), wNight = new THREE.Color(0x0c0906), xDay = new THREE.Color(0x000000), xNight = new THREE.Color(0x1a0c06);
     const shownLast = { v: false }, redo = { n: 3 }; // dựng lại bóng đèn rọi mỗi khi điện hiện ra (meshIn bị ẩn khi máy quay ở xa: bản đồ bóng lần đầu rỗng)
+    if (W.banTho) W.banTho.veLaiBong = () => { redo.n = 3; }; // 2026-12-03: 18-ban-tho-quet.js gọi khi đổi pho bên (bản đồ bóng tĩnh phải dựng lại)
     G.onUpdate((dt, t) => {
       const n = G.tod.night;
       matGold.emissive.copy(eDay).lerp(eNight, n); matHair.emissive.copy(eDay).lerp(eNight, n); matFace.emissive.copy(eDay).lerp(eNight, n);

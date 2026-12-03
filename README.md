@@ -40,6 +40,12 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giảm số mặt, thu nhỏ ảnh bề mặt và chỉnh vật liệu,
   lưu thành `assets/mo-hinh/dia-tang-4k.glb` (4,1 MB, máy tính) và `assets/mo-hinh/dia-tang.glb` (1,1 MB, điện thoại);
   cũng chỉ tải một bản khi người chơi tới gần, lỗi thì giữ tượng dựng bằng mã.
+  Cùng mô hình ấy làm pho Địa Tạng bên phải bàn thờ Chính điện (hai nơi dùng chung một lần tải).
+  Pho Quán Thế Âm bên trái bàn thờ Chính điện là bản quét
+  [Wood-carving](https://sketchfab.com/3d-models/wood-carving-3f19842305bc479ca65d92fb5d40d60a) (Thunk3D scanner, tác giả Diana123456),
+  giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã gộp đỉnh, giảm số mặt, tô màu ngà cho tượng và màu gỗ sơn son cho đế, nướng bóng khe nếp (file gốc không có ảnh bề mặt),
+  lưu thành `assets/mo-hinh/quan-am-go.glb` (0,9 MB, máy tính) và `assets/mo-hinh/quan-am-go-nhe.glb` (0,3 MB, điện thoại);
+  chỉ tải khi người chơi tới gần chính điện, lỗi thì giữ pho dựng bằng mã.
   Điện Dược Sư (lầu bát giác ba tầng mái trong vườn Dược Sư ngoài cánh tây tường trước, cửa quay về đông; trước ngày 30/11/2026 buổi tối là điện Địa Tạng) dựng từ mô hình
   [Chinese Temple – Sacred Peak Shrine](https://sketchfab.com/3d-models/chinese-temple-sacred-peak-shrine-fe474ef5e0ee4e8d808f6a65516da008) của ARTEL_3D,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giảm số mặt, bỏ tấm trần tầng trệt, mở lan can đầu bốn bậc chính

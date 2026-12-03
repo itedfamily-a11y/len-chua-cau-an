@@ -31,7 +31,7 @@ function installBanDo(G) {
   const SERIF = '"Noto Serif", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif';
 
   // ---------- khung bản đồ: mọi chỗ đi được (x −80…117, z −217…76) và một ít lề ----------
-  const RECT = { x0: -80, x1: 188, z0: -222, z1: 80 }; // 2026-12-02: x1 88 → 120 (vườn Quan Âm gấp 4, tường đông x 116,3) → 188 (vườn thêm núi, tường đông x 182,3)
+  const RECT = { x0: -80, x1: 268, z0: -222, z1: 80 }; // 2026-12-02: x1 88 → 120 (vườn Quan Âm gấp 4, tường đông x 116,3) → 188 (vườn thêm núi, tường đông x 182,3); 2026-12-03: → 268 (thêm núi tháp, tường đông x 262,3)
   const RW = RECT.x1 - RECT.x0, RH = RECT.z1 - RECT.z0;
   const trongKhung = (x, z) => Number.isFinite(x) && Number.isFinite(z) && x >= RECT.x0 && x <= RECT.x1 && z >= RECT.z0 && z <= RECT.z1;
 
@@ -70,6 +70,9 @@ function installBanDo(G) {
     const pf = W.quanAmCac && W.quanAmCac.site && W.quanAmCac.site.platform;
     if (Array.isArray(pf) && pf.length >= 4) kR('Quan Âm Các', pf[0] - 1.5, pf[1] + 1.5, pf[2] - 1.5, pf[3] + 1.5);
     if (S_QA.rung) kR('Rừng trúc', S_QA.rung.x0, S_QA.rung.x1, S_QA.rung.bac, S_QA.rung.nam);   // 2026-12-02: rừng trúc lối vào, núi cuối vườn
+    if (S_QA.nui2) { kRc('Sân Bảo tháp Phổ Đà', S_QA.nui2.san); kR('Bậc đá lên Bảo tháp Phổ Đà', S_QA.nui2.chan, S_QA.nui2.san.x0, S_QA.nui2.z - 2.4, S_QA.nui2.z + 2.4); }   // 2026-12-03: núi tháp, lối bậc phía đông của núi Quan Âm, thung lũng (đặt trước vòng tròn "Núi Quan Âm")
+    if (S_QA.nui && S_QA.nui.dong) { kR('Bậc đá xuống thung lũng', S_QA.nui.san.x1, S_QA.nui.dong.chan, S_QA.nui.z - 2.4, S_QA.nui.z + 2.4); if (S_QA.nui2) kR('Thung lũng dưới chân núi tháp', S_QA.nui.dong.chan, S_QA.nui2.chan, S_QA.nui.z - 14, S_QA.nui.z + 14); }
+    if (S_QA.nui2) kC('Núi tháp', S_QA.nui2.x + 2, S_QA.nui2.z, 34);
     if (S_QA.nui) { kRc('Sân đỉnh núi Quan Âm', S_QA.nui.san); kR('Bậc đá lên Quan Âm Các', S_QA.nui.chan, S_QA.nui.san.x0, S_QA.nui.z - 2.4, S_QA.nui.z + 2.4); kC('Núi Quan Âm', S_QA.nui.x + 2, S_QA.nui.z, 33); }
     kC('Hồ Cam Lộ', HO_QA.x, HO_QA.z, HO_QA.rl || 7.3);
     kRc('Lối Ba Mươi Ba Ứng Thân', S_QA.vong); // 2026-12-02: phần đất mới của vườn gấp 4
@@ -218,6 +221,7 @@ function installBanDo(G) {
     try {
       // 1) ẩn / hiện (ghi giá trị cũ, trả lại đúng như cũ). Nhóm trang trí vườn sau bị ẩn khi máy quay đứng trước chính điện: bật trước khi ẩn những thứ khác
       const near = VS && VS.groups && VS.groups.near; if (near && !near.visible) dat(near, 'visible', true);
+      if (W.meshes && W.meshes.FAR && W.meshes.FAR.visible) dat(W.meshes.FAR, 'visible', false);   // 2026-12-03: khung bản đồ tới x 268 chạm chân dãy núi xa → ẩn núi xa khi chụp
       const legs = G.chibi && G.chibi.geos && G.chibi.geos.sitLegs;
       sc.traverse((o) => {
         if (!o.visible) return;
@@ -271,7 +275,7 @@ function installBanDo(G) {
   // ---- khi nào chụp: các mô hình lớn đã tải xong (hoặc hỏng, hoặc bị bỏ qua) và đứng yên 1 giây; quá 50 s thì chụp luôn ----
   const DONG = /^(ready|failed|skipped)$/;
   const tietKiem = !!(navigator.connection && navigator.connection.saveData); // chế độ tiết kiệm dữ liệu: vài mô hình chỉ tải khi đi tới gần
-  const dsTai = () => [W.chinhDienVo, W.tichThienAm, W.cayMoHinh, W.trucMoHinh, W.nuiQuanAm, W.tangKinhCac, W.quanAmCac, W.dienDiaTang, W.thapDuocSu, W.congTKC, W.congDiaTang, W.congQuanAm, W.congDuocSu, G.denDa, G.tuongGach, G.beMat].filter(Boolean);
+  const dsTai = () => [W.chinhDienVo, W.tichThienAm, W.cayMoHinh, W.trucMoHinh, W.nuiQuanAm, W.nuiThap, W.thapPhoDa, W.tangKinhCac, W.quanAmCac, W.dienDiaTang, W.thapDuocSu, W.congTKC, W.congDiaTang, W.congQuanAm, W.congDuocSu, G.denDa, G.tuongGach, G.beMat].filter(Boolean);
   const chuKy = () => dsTai().map((o) => o.state).join(',');
   function daXong() {
     for (const o of dsTai()) { if (DONG.test(o.state || '')) continue; if (tietKiem && o.state === 'idle') continue; return false; }

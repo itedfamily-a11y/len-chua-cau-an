@@ -394,6 +394,8 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 
 ## Bảo tháp Phổ Đà sau Quan Âm Các (2026-12-03, đêm)
 
+- **Superseded later the same night**: the tower now stands on a second hill, see "Núi tháp" at the end of this file. The brick podium, the two flights behind the hall and the board on the wall between them no longer exist; the model, the boards, the lanterns and the statue niche described below are unchanged.
+
 - The owner sent a pagoda model ("Chinese Buddhist Pagoda", Aaron Huo, CC BY 4.0) and asked whether it fits better than the current hall. Answer chosen by the owner: "Dựng thêm tháp" — the hall stays, the pagoda is added behind it, higher up.
 - Where: the rock knoll east of the summit court is now a brick podium (top at 13.5 m, 4.5 m above the court, 16 × 16 m) with the eight-sided wooden pagoda in the middle; the finial reaches about 38 m, so the upper storeys show above the hall roof from the pond and the bamboo lane.
 - Way up: from the court walk round either side of the hall to its back corners; two mirrored flights (27 steps each) climb along the back wall towards the middle and meet on a landing on the temple axis; one more step onto the podium. A board "BẢO THÁP PHỔ ĐÀ" hangs on the wall between the flights.
@@ -403,3 +405,14 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Phones get a lighter file and half the lanterns. If the file fails to load, a plain code-built tower stands in.
 - The hill gave way: three cypresses moved, no trees or flowers on the podium and the flights, the court's east balustrade keeps only its two corner pieces.
 - Module `src/19-thap-pho-da.js`, numbers in `QA_SITE.thap`. Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Bảo tháp Phổ Đà".
+
+## Núi tháp: Bảo tháp Phổ Đà sang ngọn núi thứ hai (2026-12-03, đêm muộn)
+
+- Owner, the same evening the tower was built: "Tháp phổ đà quá gần quan âm các, mở rộng về phía sau để lùi xa quan âm các hơn, thiết kế bậc thang đi lên được ko, như thể nó ở 1 ngon núi khác".
+- Garden: Vườn Quan Âm is 80 m longer towards the east (court x 36.6…262.0, east wall at x 262.3). The hamlet east of the garden moved from x 212 to x 300; the grass plane now reaches x 565.
+- Route: Quan Âm Các court → a gate in the middle of the court's east balustrade → 51 steps down (three flights of 17, two landings) through a notch cut into the rock knoll → a small valley with a paved path (x 180…188) → a stone stele "BẢO THÁP PHỔ ĐÀ" → 108 steps up (six flights of 18, five landings, 3.6 m wide) through a cleft between two rock shoulders → a paved terrace 20 × 20 m at 18 m (x 225…245) → the pagoda at (236, −79): 87 m east of the hall and 9 m higher. The valley is also reached without climbing the first hill, along the lawn by the garden's south wall.
+- The second hill ("núi tháp"): centre (220, −79), about 80 × 74 m, twice as high as núi Quan Âm, cut from another tor of the same Haytor scan (Chris Bibb, CC BY 4.0). Slopes are closed to walking; 24 trees, daisies and ferns on the gentle slopes, rock faces left bare. Stone lamps on every landing and round the terrace light up at night; the tower keeps its lanterns.
+- Stopping points: "Bảo tháp Phổ Đà" (in front of the tower door, texts updated) and the new "Một trăm lẻ tám bậc đá" at the foot of the stairs (texts by Claude, in `src/19-nui-thap.js`). New place name "Thung lũng dưới chân núi tháp".
+- Known trade-off: seen from the pond ON the garden axis the tower is hidden behind Quan Âm Các; it shows from either side of the axis, from the hall's east gate, from the valley and from outside the garden.
+- 2D map: frame widened to x 268; new area names (Sân Bảo tháp Phổ Đà, Bậc đá lên Bảo tháp Phổ Đà, Bậc đá xuống thung lũng, Thung lũng dưới chân núi tháp, Núi tháp).
+- Files: `assets/mo-hinh/nui-thap.glb` (521 KB) and `nui-thap-nhe.glb` (152 KB, phones); `nui-quan-am.glb` / `nui-quan-am-nhe.glb` regenerated with the east notch. Modules: new `src/19-nui-thap.js`; changed `19-nui-quan-am.js`, `19-thap-pho-da.js`, `19-hoa-vuon.js`, `19-quan-am-vien.js` (`QA_SITE.nui.dong`, `.nui2`, `.thap`), `05-world.js`, `13-scenery.js`, `26-ban-do.js`, `99-boot.js`. Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Núi tháp".

@@ -317,7 +317,7 @@ function buildWorld(G) {
   //  MẶT ĐẤT: cỏ, sân gạch, lối đi
   // =====================================================================
   {
-    const g = new THREE.PlaneGeometry(570, 570, 57, 57); g.rotateX(-PI / 2); // v5: 570 = 470 + 2 × 50, cùng lưới ô 10 m (13-scenery.js lặp lại GRID = 570: sửa cả hai nơi cùng lúc)
+    const g = new THREE.PlaneGeometry(850, 570, 85, 57); g.rotateX(-PI / 2); g.translate(140, 0, 0); // v5: 570 = 470 + 2 × 50, cùng lưới ô 10 m (13-scenery.js lặp lại GRID = 570: mép tây −285 và ô 10 m phải giữ nguyên ở cả hai nơi). 2026-12-03: nền dài thêm 280 m về phía đông (x −285…565) vì vườn Quan Âm tới x 262 và xóm đông lùi ra x 300 — lưới ô vẫn trùng lưới của 13-scenery.js
     const p = g.attributes.position, cArr = new Float32Array(p.count * 3), c = new THREE.Color(), a = new THREE.Color(0x5f8a3a), b = new THREE.Color(0x7d9a45), dk = new THREE.Color(0x4a7034);
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z - 18);
@@ -879,7 +879,9 @@ function buildWorld(G) {
       for (const [x, z] of [[-38.3, -60], [38.3, -60], [-38.3, 0], [38.3, 0], [-38.3, 33], [38.3, 33]]) KEEP.push([x, z, 6]); // 2026-11-26: tường bên ±36,3 → điểm cách tường 2 m (trước ±26, tường ±24); (±38,3; 33) ứng với góc trước (±36,3; 31), góc sau (±36,3; −118) đã nằm trong viền vườn ngay dưới
       if (typeof TKC_SITE !== 'undefined') for (const z of [TKC_SITE.wallZN, (TKC_SITE.wallZN + TKC_SITE.wallZS) / 2, TKC_SITE.wallZS]) KEEP.push([TKC_SITE.wallX, z, 8]); // 2026-11-27: tường đông của sân Tàng Kinh Các
       if (typeof DT_SITE !== 'undefined') for (const z of [DT_SITE.wallZN, (DT_SITE.wallZN + DT_SITE.wallZS) / 2, DT_SITE.wallZS]) KEEP.push([DT_SITE.wallX, z, 8]); // 2026-11-30: tường tây của vườn Địa Tạng
-      if (typeof QA_SITE !== 'undefined') { const c = QA_SITE.court; KEEP.push([c.x1, c.z0, 8], [c.x1, (c.z0 + c.z1) / 2, 8], [c.x1, c.z1, 8]); } // tường đông của vườn Quan Âm (2026-12-02: vườn sang bên phải chính điện; 2026-11-30: ba góc ngoài tường trước)
+      if (typeof QA_SITE !== 'undefined') { const c = QA_SITE.court; KEEP.push([c.x1, c.z0, 8], [c.x1, (c.z0 + c.z1) / 2, 8], [c.x1, c.z1, 8]);
+        if (c.x1 > 190) { KEEP.push([182, (c.z0 + c.z1) / 2, 8]); for (let x = 182; x < c.x1 - 4; x += 16) KEEP.push([x, c.z0, 8], [x, c.z1, 8]); KEEP.push([c.x1 + 38, -84, 30]); } // 2026-12-03: vườn dài thêm về đông (núi tháp): giữ ba điểm của tường đông cũ (x 182), thêm viền bắc và nam của đoạn mới mỗi 16 m, và xóm đông ở chỗ mới (13-scenery.js: tâm x = court.x1 + 38, bán kính 20 + rào trúc)
+      } // tường đông của vườn Quan Âm (2026-12-02: vườn sang bên phải chính điện; 2026-11-30: ba góc ngoài tường trước)
       if (typeof DS_SITE !== 'undefined') { const c = DS_SITE.court; KEEP.push([c.x0, c.z0, 8], [c.x0, (c.z0 + c.z1) / 2, 8], [c.x0, c.z1, 8]); } // tường tây của vườn Dược Sư (2026-12-02: vườn sang bên trái chính điện)
       { const VR = typeof VUON_NGANG === 'object' && VUON_NGANG ? VUON_NGANG.rong : 36; // 2026-12-02: vườn sau nới ngang (00-core.js), viền tính theo VR (trước x ±36)
         for (let t = 0; t <= 2 * VR + 0.01; t += 12) KEEP.push([-VR + t, -118, 6], [-VR + t, -188 - VUON_DAI, 6]); // viền vườn: cạnh trước (z −118) và cạnh sau (z −188 − VUON_DAI), mỗi 12 m

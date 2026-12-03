@@ -105,7 +105,7 @@ function buildScenery(G) {
   }
 
   // ---------- Địa hình: chiều cao đúng bằng lưới cỏ (57×57 ô 10 m; v4: 47×47) ----------
-  const GRID = 570, CELL = 10;   // = PlaneGeometry(570, …) của 05-world.js: sửa cả hai nơi cùng lúc
+  const GRID = 570, CELL = 10;   // = mép tây −285, mép bắc −285 và ô 10 m của nền cỏ ở 05-world.js: sửa cả hai nơi cùng lúc (2026-12-03: nền dài thêm về phía đông tới x 565, cùng lưới ô; gy() không chặn chỉ số nên vẫn khớp)
   const th = (i, j) => G.terrainY(-GRID / 2 + i * CELL, -GRID / 2 + j * CELL);
   const gy = (x, z) => {
     const fx = (x + GRID / 2) / CELL, fz = (z + GRID / 2) / CELL, ix = Math.floor(fx), iz = Math.floor(fz), ux = fx - ix, uz = fz - iz;
@@ -450,7 +450,7 @@ function buildScenery(G) {
   const VILL = [
     { x: 86, z: 56, r: 25, n: 11, dinh: { x: 63, z: 44, s: 1.0 } },
     { x: -118, z: 24, r: 24, n: 9, gate: { x: -104, z: 24.4, yaw: PI / 2 } }, // 2026-11-30: xóm tây lùi 10 m theo sông (trước: tâm x −108, cổng làng x −94)
-    { x: 212, z: -84, r: 20, n: 7, dinh: { x: 196, z: -76, s: 0.85 } }, // 2026-12-02 (lần ba): vườn Quan Âm thêm núi, tường đông ra x 182,3 → xóm lùi tiếp 70 m (trước: tâm (142; −84), đình (126; −76)) // 2026-12-02 (lần hai): vườn Quan Âm gấp 4, tường đông ra x 116,3 → xóm lùi tiếp 34 m (trước: tâm (108; −88), đình (92; −80)); 2026-12-02: xóm đông lùi ra 38 m (trước: tâm (70; −86), đình (52; −78)) nhường đất cho vườn Quan Âm bên phải chính điện (tường đông x 79,6)
+    { x: (typeof QA_SITE !== 'undefined' ? QA_SITE.court.x1 : 262) + 38, z: -84, r: 20, n: 7, dinh: { x: (typeof QA_SITE !== 'undefined' ? QA_SITE.court.x1 : 262) + 22, z: -76, s: 0.85 } }, // 2026-12-03: vườn Quan Âm thêm núi tháp, tường đông ra x 262,3 → xóm lùi tiếp 88 m, từ nay tính theo tường vườn (tâm x = lòng vườn + 38 = 300, đình + 22 = 284; trước: tâm (212; −84), đình (196; −76)); 05-world.js chừa núi xa quanh chỗ mới và kéo nền cỏ tới x 565 // 2026-12-02 (lần ba): vườn Quan Âm thêm núi, tường đông ra x 182,3 → xóm lùi tiếp 70 m (trước: tâm (142; −84), đình (126; −76)) // 2026-12-02 (lần hai): vườn Quan Âm gấp 4, tường đông ra x 116,3 → xóm lùi tiếp 34 m (trước: tâm (108; −88), đình (92; −80)); 2026-12-02: xóm đông lùi ra 38 m (trước: tâm (70; −86), đình (52; −78)) nhường đất cho vườn Quan Âm bên phải chính điện (tường đông x 79,6)
   ];
   safe('xóm làng', () => {
     for (const v of VILL) {

@@ -45,26 +45,31 @@
 //   tán khép trên đầu, khoảng trống "Lắng nghe" ở phía bắc lối) → HỒ CAM LỒ tâm x 93,3 (phiến đá sáu chữ dẫn qua đảo) → BIA ĐẠI BI x 105,9 (lối tách đôi vòng quanh bia)
 //   → BẬC ĐÁ ba đợt từ x 110,4 lên SÂN ĐỈNH NÚI cao 9 m (19-nui-quan-am.js: núi dựng từ mô hình địa hình) → QUAN ÂM CÁC tâm (148,5; −79), mặt quay về tây.
 // Tường đông của vườn lùi ra x 182,3 (lòng vườn tới x 182; trước 116), xóm đông lùi ra x 212 (13-scenery.js), khung bản đồ tới x 188 (26-ban-do.js).
+// 2026-12-03 (đêm): chủ chùa bảo "Tháp phổ đà quá gần quan âm các, mở rộng về phía sau để lùi xa quan âm các hơn, thiết kế bậc thang đi lên được ko, như thể nó ở 1 ngọn núi khác".
+//   Vườn dài thêm 80 m về phía đông (tường đông x 262,3; lòng vườn tới x 262): sau sân đỉnh núi Quan Âm có LỐI BẬC XUỐNG PHÍA ĐÔNG qua khe đá (x 162,5 → 179,9, ba đợt),
+//   THUNG LŨNG nhỏ (x 180…188), rồi SÁU ĐỢT BẬC ĐÁ từ x 188,4 lên SÂN ĐỈNH NÚI THÁP cao 18 m (19-nui-thap.js, ngọn núi thứ hai cắt từ cùng mô hình địa hình),
+//   BẢO THÁP PHỔ ĐÀ đứng trên sân ấy, tâm (236; −79). Đài gạch và hai nhánh bậc sau Quan Âm Các bỏ. Xóm đông lùi ra x 300, nền cỏ dài tới x 565, khung bản đồ tới x 268.
 // Bỏ: cầu đá và sân nhỏ sang điện cũ (điện không còn ở bờ bắc hồ), lối rẽ từ lối cổng sang vòng lối Ứng Thân (nay vào vòng lối từ bờ nam hồ; bia giải nghĩa dời tới đó),
 // rừng trúc cũ sau bia (32 khóm), hai đôi luống huệ dài và đèn thấp dọc lối cổng cũ. Số trong hệ vẽ: x_vẽ = −57 − Z, z_vẽ = X − 5,3.
 const QA_SITE = {
   // ---- thế giới ----
   ox: 148.5, oz: -79.0, yaw: -Math.PI / 2, y: 9.0,       // Quan Âm Các trên sân đỉnh núi: tâm toà điện, hướng (mặt chính quay về tây, xuống bậc đá và hồ), cao độ sân (17-quan-am-cac.js đọc); trước (69,3; −101), yaw 0, y 0
-  court: { x0: 36.6, x1: 182.0, z0: -117.0, z1: -36.0 }, // lòng vườn (2026-12-02 gấp 4: x 36,6…116; cùng ngày thêm núi: tới x 182)
+  court: { x0: 36.6, x1: 262.0, z0: -117.0, z1: -36.0 }, // lòng vườn (2026-12-02 gấp 4: x 36,6…116; cùng ngày thêm núi: tới x 182; 2026-12-03 thêm núi tháp: tới x 262)
   gate: { z0: -82.02, z1: -75.98 },                      // khoảng trống trên tường đông sân chùa (x 36,3) = bề ngang nền đá cổng ba gian, tâm z −79 (05-world.js chừa)
-  keep: { x0: 36.0, x1: 184.6, z0: -119.6, z1: -33.4 },  // vùng cảnh vật ngoài tường phải chừa (2,3 m quanh ba bức tường vườn)
+  keep: { x0: 36.0, x1: 264.6, z0: -119.6, z1: -33.4 },  // vùng cảnh vật ngoài tường phải chừa (2,3 m quanh ba bức tường vườn)
   ho: { x: 93.3, z: -79.0, rw: 8.1, rl: 10.0 },          // tâm hồ Cam Lồ, bán kính mặt nước, bán kính ngoài vòng lối lát (26-ban-do.js); file này vẽ hồ ở z_vẽ = ho.x − 5,3
   rung: { x0: 43.0, x1: 83.0, z: -79.0, rao: 2.3, bac: -96.0, nam: -66.0, nghe: [63.0, -88.6] }, // rừng trúc lối vào (19-rung-truc.js): hai đầu lối, trục lối, hàng rào cách trục, mép bắc và mép nam của rừng, tâm khoảng trống "Lắng nghe"
-  nui: { x: 142.0, z: -79.0, cao: 9.0, san: { x0: 131.5, x1: 161.5, z0: -93.0, z1: -65.0 }, chan: 110.4, rong: 3.6 }, // núi cuối vườn (19-nui-quan-am.js): tâm mô hình, cao độ sân đỉnh, sân đỉnh, x chân bậc đá, bề ngang bậc
-  thap: { x: 171.8, z: -79.0, y: 13.5, s: 0.32, dai: { x0: 163.7, x1: 179.9, z0: -87.0, z1: -71.0 }, bac: { x0: 161.5, x1: 163.7, chan: 10.2, dau: 2.0, nghi: 2.6 } }, // Bảo tháp Phổ Đà sau Quan Âm Các (19-thap-pho-da.js, 2026-12-03): tâm tháp, cao độ mặt đài, tỉ lệ so với mô hình gốc; đài gạch (trùm mỏm đá sau sân đỉnh); hai nhánh bậc đối xứng sát mép đông sân đỉnh: dải x của bậc, chân bậc và đầu bậc cách trục z bao xa, bề dài chiếu nghỉ ở chân
+  nui: { x: 142.0, z: -79.0, cao: 9.0, san: { x0: 131.5, x1: 161.5, z0: -93.0, z1: -65.0 }, chan: 110.4, rong: 3.6, dong: { dau: 162.5, chan: 179.9, dot: 4.6, nghi: 1.8 } }, // núi Quan Âm (19-nui-quan-am.js): tâm mô hình, cao độ sân đỉnh, sân đỉnh, x chân bậc đá, bề ngang bậc; dong (2026-12-03) = lối bậc xuống phía đông qua khe đá sau sân đỉnh: x đầu bậc, x chân bậc (thung lũng), bề dài một đợt (3 m cao), bề dài chiếu nghỉ
+  nui2: { x: 220.0, z: -79.0, cao: 18.0, san: { x0: 225.0, x1: 245.0, z0: -89.0, z1: -69.0 }, chan: 188.4, rong: 3.6, dot: 4.6, nghi: 1.8 }, // núi tháp (19-nui-thap.js, 2026-12-03): ngọn núi thứ hai sau thung lũng — tâm mô hình, cao độ sân đỉnh, sân đỉnh, x chân bậc đá (sáu đợt 4,6 m, năm chiếu nghỉ 1,8 m), bề ngang bậc
+  thap: { x: 236.0, z: -79.0, y: 18.0, s: 0.32 },         // Bảo tháp Phổ Đà trên sân đỉnh núi tháp (19-thap-pho-da.js; 2026-12-03 dời từ đài gạch sau Quan Âm Các (171,8; −79; 13,5 m) ra đây): tâm tháp, cao độ sân, tỉ lệ so với mô hình gốc
   vong: { x0: 39.3, x1: 111.3, z0: -63.5, z1: -39.5 },   // lối Ba Mươi Ba Ứng Thân (26-ban-do.js: "đang ở đâu")
   nhan: [75.3, -51.5],                                   // chỗ in tên vườn trên bảng lớn (26-ban-do.js): giữa thảm cỏ trong vòng lối Ứng Thân
   doi: { px: 22, pz: 31, gx: 36.3, gz: -79, q: 1 },      // hệ vẽ → thế giới: tâm cổng (22; 31) tới (36,3; −79), xoay +90°
   // ---- hệ vẽ (chỗ cũ, 2026-11-30): chỉ file này dùng ----
   ve: {
     ox: 44.0, oz: 64.0, yaw: -Math.PI / 2,               // chỗ Quan Âm Các cũ trong hệ vẽ (không còn dùng: toà điện đã lên núi, toạ độ thế giới ở trên)
-    court: { x0: -21.0, x1: 60.0, z0: 31.3, z1: 176.7 }, // lòng vườn; trước z tới 110,7
-    wallXW: -21.3, wallXE: 60.3, wallZS: 177.0,          // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 (ở thế giới: tường đông sân chùa)
+    court: { x0: -21.0, x1: 60.0, z0: 31.3, z1: 256.7 }, // lòng vườn; trước z tới 110,7, rồi 176,7
+    wallXW: -21.3, wallXE: 60.3, wallZS: 257.0,          // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 (ở thế giới: tường đông sân chùa)
     gate: { x0: 18.98, x1: 25.02 },                      // khoảng trống trên tường trước = bề ngang nền đá của cổng ba gian (tâm x 22)
   },
 };
@@ -425,7 +430,7 @@ function buildQuanAmVien(G) {
     for (const [x, z, s] of [[12.0, 104.5, 1.0], [29.0, 104.5, 1.04], [36.5, 107.0, 0.98], [-16.0, 107.5, 1.0], [5.0, 107.5, 0.97]]) cayTron(x, z, s); // hàng cây dọc tường đông cũ, nay là hàng cây chân núi phía tây (bỏ cây đứng giữa chân bậc đá)
     // 2026-12-02 (núi cuối vườn): cây dọc chân núi phía bắc, phía nam và sát tường đông mới (thế giới x 122…180)
     for (const [x, z, s] of [[56.5, 116.7, 1.0], [57.0, 129.7, 1.05], [57.5, 144.7, 0.97], [57.0, 159.7, 1.03], [56.0, 172.7, 1.0], [-16.5, 118.7, 1.02], [-17.0, 132.7, 0.98], [-17.5, 146.7, 1.04], [-16.5, 160.7, 1.0], [-17.0, 172.7, 0.96],
-      [3.0, 174.2, 1.0], [22.0, 174.6, 1.06], [41.0, 174.2, 0.98]]) cayTron(x, z, s);
+      [3.0, 174.2, 1.0], [41.0, 174.2, 0.98]]) cayTron(x, z, s);
   });
 
   // ---------- Vườn cây phía nam Quan Âm Các (2026-12-02, phần đất mới): cây tán tròn, ghế đá dưới bóng cây ----------

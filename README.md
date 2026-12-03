@@ -135,10 +135,10 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   lưu thành `assets/mo-hinh/truc-sagano.glb` (170 KB, máy tính) và `assets/mo-hinh/truc-sagano-nhe.glb` (44 KB, điện thoại);
   game tải một bản sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải), lỗi thì game giữ trúc dựng bằng mã. Tre ngoài tường, quanh làng và hai góc trúc ở vườn sau vẫn dựng bằng mã.
   Ảnh hàng rào cành tre hai bên lối rừng trúc (`assets/tuong/rao-truc.webp`, 40 KB) cũng cắt từ mô hình Sagano Bamboo Forest nói trên (CC BY 4.0, đã nâng sáng và thu nhỏ).
-  Núi trong vườn Quan Âm (nơi Quan Âm Các đứng trên đỉnh) lấy từ mô hình quét địa hình
+  Hai ngọn núi trong vườn Quan Âm (núi Quan Âm, nơi Quan Âm Các đứng trên đỉnh, và núi tháp bên kia thung lũng, nơi Bảo tháp Phổ Đà đứng) lấy từ mô hình quét địa hình
   [Mountain terrain - Haytor Dartmoor National Park](https://sketchfab.com/3d-models/mountain-terrain-haytor-dartmoor-national-park-6d15587128a5451d9e29d6b50061045e) của Chris Bibb,
-  giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (cắt một mảnh, thu nhỏ, nắn thành đồi cao 9 m có sân phẳng trên đỉnh và máng bậc đá, giảm từ 1 triệu mặt xuống 30 nghìn, vẽ lại ảnh bề mặt 2048 px),
-  lưu thành `assets/mo-hinh/nui-quan-am.glb` (591 KB, máy tính) và `assets/mo-hinh/nui-quan-am-nhe.glb` (174 KB, điện thoại);
+  giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (cắt hai mỏm đá, thu nhỏ, nắn thành núi cao 9 m và núi cao 18 m có sân phẳng trên đỉnh và máng bậc đá, mỗi núi giảm từ 1 triệu mặt xuống 30 nghìn, vẽ lại ảnh bề mặt 2048 px),
+  lưu thành `assets/mo-hinh/nui-quan-am.glb` (591 KB, máy tính), `assets/mo-hinh/nui-quan-am-nhe.glb` (174 KB, điện thoại), `assets/mo-hinh/nui-thap.glb` (521 KB, máy tính) và `assets/mo-hinh/nui-thap-nhe.glb` (152 KB, điện thoại);
   game tải một bản sau khi chạy vài giây, chưa có file hoặc tải lỗi thì game vẽ núi bằng lưới độ cao có sẵn trong mã. Bậc đá, sân đỉnh, lan can và đèn đá trên núi dựng bằng mã.
   Hoa cỏ trong vườn Quan Âm (cúc trắng trên thảm cỏ và hai bên sườn núi, cúc dại ven lối, dương xỉ dưới rừng trúc và gốc cây, ba loài cỏ thuốc quanh hồ Cam Lồ, chín cây bách quanh sân đỉnh núi) lấy từ năm mô hình:
   [Daisy models pack (realistic, optimized)](https://sketchfab.com/3d-models/daisy-models-pack-realistic-optimized-0748471f99f2416a8b66b522c293720f) của LOLIPOP,
@@ -165,12 +165,12 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   lưu thành `assets/mo-hinh/lieu.glb`, `da-canh.glb`, `tinh-binh.glb`, `ghe-da.glb`, `long-den.glb`, `den-andon.glb`, `co-nen.glb`, `rua.glb` (máy tính, tổng 2,7 MB),
   tám tệp cùng tên thêm đuôi `-nhe` (điện thoại, tổng 1,0 MB) và `assets/mo-hinh/buom-canh.webp` (30 KB);
   game tải lần lượt sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải), tệp nào lỗi thì món ấy giữ bản dựng bằng mã (đá nổi, cỏ nến, rùa, bướm là phần thêm: lỗi thì không có).
-  Bảo tháp Phổ Đà trên đài gạch sau Quan Âm Các là mô hình
+  Bảo tháp Phổ Đà trên đỉnh núi tháp (ngọn núi thứ hai của vườn Quan Âm, bên kia thung lũng sau Quan Âm Các, lên bằng 108 bậc đá) là mô hình
   [Chinese Buddhist Pagoda](https://sketchfab.com/3d-models/chinese-buddhist-pagoda-c95a8214aa6147629d1442c02261d351) của Aaron Huo,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); đã chỉnh sửa (bỏ nền đất và nền gạch của mô hình, gỡ bảy biển chữ Hán và đặt biển chữ Việt dựng trong game vào đúng chỗ ấy,
   bỏ các mặt khuất, giảm số mặt từ 501 369 xuống 80 855, gộp mười ảnh bề mặt thành ba ảnh nhỏ hơn, dựng bằng 0,32 cỡ mô hình gốc: thân tháp cao 24,7 m),
   lưu thành `assets/mo-hinh/thap-pho-da.glb` (máy tính, 5,0 MB) và `thap-pho-da-nhe.glb` (điện thoại, 33 878 mặt, 1,8 MB);
-  game tải sau khi chạy vài giây, tệp lỗi thì giữ tháp tạm dựng bằng mã. Đài gạch, hai nhánh bậc, lan can, đèn đá, toà sen dưới pho tượng và đèn lồng dưới các tầng mái dựng bằng mã.
+  game tải sau khi chạy vài giây, tệp lỗi thì giữ tháp tạm dựng bằng mã. Nền bát giác dưới tháp, toà sen dưới pho tượng và đèn lồng dưới các tầng mái dựng bằng mã; bậc đá, sân tháp, lan can và đèn đá thuộc phần núi tháp, cũng dựng bằng mã.
 - Nhân vật người chơi chọn được ở màn chào và trong *Cài đặt* (10 nhân vật): hai mô hình
   [AI Generated - Ancient Chinese Scholar](https://sketchfab.com/3d-models/ai-generated-ancient-chinese-scholar-a75bd588c991496f96f05ef92a23d910) của OGL (GaryLim) và
   [Chinese dress with irregular hemline](https://sketchfab.com/3d-models/chinese-dress-with-irregular-hemline-9b53c1ae37a84c90ac6d112511fecaa6) của Style3D Meta,

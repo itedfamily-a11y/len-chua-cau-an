@@ -19,8 +19,10 @@
 //      sân bia Đại Bi  cúc dại viền hai mép sân, chút chít và nữ lang ở hai góc phía hồ
 //      núi Quan Âm     SƯỜN NÚI ĐẦY CÚC TRẮNG hai bên bậc đá (dày nhất ở sườn tây nhìn từ bậc lên), chỗ dốc và dưới gốc cây là dương xỉ, điểm chút chít;
 //                      chín cây bách quanh sân đỉnh (sau lưng và hai bên Quan Âm Các)
+//      núi tháp        (2026-12-03, đêm) sườn thoải có cúc trắng, cúc dại, dương xỉ như núi Quan Âm nhưng thưa hơn (nửa tây dày hơn nửa đông); vách đá,
+//                      hai vai đá bên khe bậc để trơ. Khối trồng này đứng CUỐI CÙNG nên các khóm cũ không đổi chỗ. Hàng có nui = 2 (núi Quan Âm: nui = 1).
 //  Hoa cỏ KHÔNG phải vật cản, không có nút dẫn đường: người chơi và khách đi qua được. Hàng có thua = 1 (một nửa) bị bỏ ở bản nhẹ.
-//  ĐỘ CAO: thảm cỏ y 0; bờ đất rừng trúc theo W.rungTruc.dat; sườn núi theo lưới độ cao 1 m của 19-nui-quan-am.js và NGHIÊNG theo mặt dốc; khi mô hình núi
+//  ĐỘ CAO: thảm cỏ y 0; bờ đất rừng trúc theo W.rungTruc.dat; sườn núi theo lưới độ cao 1 m của 19-nui-quan-am.js / 19-nui-thap.js và NGHIÊNG theo mặt dốc; khi mô hình núi
 //  tải xong, gốc từng khóm trên núi được đặt lại theo mặt núi thật cho khỏi chìm, khỏi lơ lửng (các tam giác của núi xếp một lần vào ô lưới 2 m, mỗi khóm
 //  chỉ thử vài tam giác trong ô của nó; KHÔNG dùng tia chiếu của three: một tia thử đủ 30 nghìn tam giác mất ≈ 8 ms, nghìn khóm làm máy chậm hẳn lúc mới vào).
 //  BỘ TẢI (installHoaVuon): năm tệp tải lần lượt, 4 giây sau khi game chạy; tệp nào lỗi thử lại một lần sau 45 giây bằng bản nhẹ, vẫn lỗi thì bỏ loài ấy
@@ -54,7 +56,8 @@ function buildHoaQuanAm(G) {
   const lat = (x, z, le) => sf(x, z) || sf(x + le, z) || sf(x - le, z) || sf(x, z + le) || sf(x, z - le); // true: trên lối lát (hoặc cách mép lối dưới le mét)
   const NX = RU.nghe[0], NZ = RU.nghe[1], ZRB = RU.z - RU.rao;
   const cachTrong = (x, z) => Math.min(Math.hypot(Math.max(0, Math.abs(x - NX) - 0.8), Math.max(0, NZ - z, z - ZRB)), Math.max(0, Math.hypot(x - NX, z - NZ) - 2.3)); // như 19-rung-truc.js: cách mép khoảng trống "Lắng nghe" và lối đá vào
-  const cao = (x, z) => (RT && x >= RU.x0 && x <= RU.x1 && z >= RU.bac && z <= RU.nam ? RT.dat(x, z) : NV && NV.y ? NV.y(x, z) : 0);
+  const NT = W.nuiThap || null;   // núi tháp (19-nui-thap.js, 2026-12-03): ngoài phạm vi của nó y() trả 0, nên lấy số lớn hơn trong hai núi
+  const cao = (x, z) => (RT && x >= RU.x0 && x <= RU.x1 && z >= RU.bac && z <= RU.nam ? RT.dat(x, z) : Math.max(NV && NV.y ? NV.y(x, z) : 0, NT && NT.y ? NT.y(x, z) : 0));
   const O = new Map(), okey = (x, z) => Math.floor(x / 2) * 4096 + Math.floor(z / 2);   // sổ các khóm đã trồng, ô 2 m
   const gan = (x, z, b) => { // true: sát một khóm đã trồng (hai vòng chân chạm nhau)
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
@@ -69,7 +72,7 @@ function buildHoaQuanAm(G) {
     const n = (SO[loai] = (SO[loai] || 0) + 1), chim = o.chim != null ? o.chim : 0.02, b = o.b || 0.3;
     const row = { loai, x, y: (o.y != null ? o.y : cao(x, z)) - chim, z, s: o.s || 1, yaw: rr(0, TAU), seed: 100 + DAT.length };
     if (o.dang != null) row.dang = o.dang;
-    if (o.nui) { row.nui = 1; row.c = chim; }
+    if (o.nui) { row.nui = o.nui === 2 ? 2 : 1; row.c = chim; }   // 1: núi Quan Âm, 2: núi tháp (đặt lại độ cao theo mô hình của đúng ngọn núi ấy)
     if (o.nga) row.nga = o.nga;
     if (n % 2 === 0 && !o.giu) row.thua = 1;
     DAT.push(row);
@@ -211,8 +214,8 @@ function buildHoaQuanAm(G) {
     const CAY = (G.cayDat || []).filter((c) => Math.abs(c.x - cx) < 41 && Math.abs(c.z - cz) < 39);
     const ganCay = (x, z) => { let m = 1e9; for (const c of CAY) m = Math.min(m, Math.hypot(c.x - x, c.z - z)); return m; };
     const dom = (x, z) => 0.5 + 0.27 * Math.sin(x * 0.29 + z * 0.16 + 1.3) + 0.23 * Math.sin(x * 0.12 - z * 0.31 + 4.1);   // 0…1: chỗ cao là đám cúc trắng, chỗ thấp là cỏ lẫn dương xỉ
-    const TPH = QS.thap || null;   // 2026-12-03: đài Bảo tháp Phổ Đà sau sân đỉnh (19-thap-pho-da.js): ba cây bách sau sân dời ra ba góc đài, hoa cỏ chừa chỗ đài và hai nhánh bậc
-    (TPH ? [[23.6, -9.8], [27.6, 10.4], [23.6, 9.9]] : [[22.6, -7.5], [23.4, 0.5], [22.6, 8.0]]).concat([[1.0, -17.6], [11.0, -18.2], [-3.0, 17.4], [8.0, 18.4], [21.8, -16.2], [21.6, 16.4]]).forEach(([lx, lz], i) => {
+    const DGH = NU.dong || null;   // 2026-12-03 (đêm): lối bậc xuống phía đông qua khe đá sau sân đỉnh (19-nui-quan-am.js; đài Bảo tháp Phổ Đà ở chỗ này đã bỏ): cây bách giữa dời lên vai đá phía nam, hoa cỏ chừa dải bậc
+    (DGH ? [[22.6, -7.5], [27.0, 9.0], [22.6, 8.0]] : [[22.6, -7.5], [23.4, 0.5], [22.6, 8.0]]).concat([[1.0, -17.6], [11.0, -18.2], [-3.0, 17.4], [8.0, 18.4], [21.8, -16.2], [21.6, 16.4]]).forEach(([lx, lz], i) => {
       them('bach', cx + lx, cz + lz, { s: rr(0.92, 1.12), dang: (i % 3) + 1, nui: 1, chim: 0.35, b: 0.9, giu: 1 });
     });
     for (let gx = -39; gx <= 39; gx += 0.95) for (let gz = -37; gz <= 37; gz += 0.95) {
@@ -222,8 +225,8 @@ function buildHoaQuanAm(G) {
       if (x > S.x0 - 1.3 && x < S.x1 + 1.3 && z > S.z0 - 1.3 && z < S.z1 + 1.3) continue;               // sân đỉnh, lan can
       if (x > NU.chan - 1.6 && x < S.x0 + 0.5 && Math.abs(lz) < 3.6) continue;                          // bậc đá, tường bậc, đèn ở chiếu nghỉ
       if (x > K.x1 - 0.8 || z < K.z0 + 0.8 || z > K.z1 - 0.8) continue;
-      if (TPH && ((x > TPH.dai.x0 - 0.7 && x < TPH.dai.x1 + 0.7 && z > TPH.dai.z0 - 0.7 && z < TPH.dai.z1 + 0.7) || (x > TPH.bac.x0 - 0.3 && x < TPH.bac.x1 + 0.9 && Math.abs(z - TPH.z) < TPH.bac.chan + TPH.bac.nghi + 0.9))) continue;   // đài tháp, hai nhánh bậc
-      if (u > (x < S.x0 ? 0.95 : x > S.x1 ? 0.22 : 0.36)) continue;                                      // dày nhất ở sườn tây (nhìn từ bậc đá và từ hồ lên), thưa ở sườn đông sau điện
+      if (DGH && x > S.x1 - 0.5 && x < DGH.chan + 1.6 && Math.abs(lz) < 3.6) continue;                   // lối bậc phía đông, tường bậc, đèn ở chiếu nghỉ
+      if (u > (x < S.x0 ? 0.95 : x > S.x1 ? (DGH ? 0.5 : 0.22) : 0.36)) continue;                        // dày nhất ở sườn tây (nhìn từ bậc đá và từ hồ lên); sườn đông từ khi có lối bậc xuống thung lũng dày vừa (trước rất thưa)
       const dgx = Y(x + 0.5, z) - Y(x - 0.5, z), dgz = Y(x, z + 0.5) - Y(x, z - 0.5), d = Math.hypot(dgx, dgz);
       if (d > 1.6) continue;                                                                            // vách đá
       const dc = ganCay(x, z), n = dom(x, z);
@@ -240,6 +243,43 @@ function buildHoaQuanAm(G) {
       } else if (v < 0.38) { loai = 'duongxi'; o = { b: 0.4, s: 0.6 + 0.4 * w }; } else if (v < 0.52) { loai = 'cucdai'; o = { b: 0.3, s: 0.85 + 0.35 * w }; }
       if (!loai || gan(x, z, o.b)) continue;
       o.nui = 1; o.nga = [dgx, dgz]; o.chim = 0.03 + 0.1 * d;
+      them(loai, x, z, o);
+    }
+  });
+
+  // ---------- núi tháp (2026-12-03, đêm): ngọn núi thứ hai bên kia thung lũng. Sườn thoải có cúc trắng, cúc dại, dương xỉ như núi Quan Âm nhưng thưa hơn; vách đá để trơ.
+  //  Khối này đặt SAU mọi chỗ trồng cũ: số ngẫu nhiên rút thêm ở cuối dãy nên các khóm đã có không đổi chỗ, không đổi dáng. ----------
+  safe('sườn núi tháp', () => {
+    const N2 = QS.nui2;
+    if (!N2 || !NT || !NT.y) return;
+    const cx = N2.x, cz = N2.z, S = N2.san, Y = NT.y, BO = { nui: 1 };
+    const CAY = (G.cayDat || []).filter((c) => Math.abs(c.x - cx) < 43 && Math.abs(c.z - cz) < 39);
+    const ganCay = (x, z) => { let m = 1e9; for (const c of CAY) m = Math.min(m, Math.hypot(c.x - x, c.z - z)); return m; };
+    const dom = (x, z) => 0.5 + 0.27 * Math.sin(x * 0.27 + z * 0.18 + 2.6) + 0.23 * Math.sin(x * 0.13 - z * 0.29 + 0.7);
+    for (let gx = -40; gx <= 41; gx += 0.95) for (let gz = -37; gz <= 37; gz += 0.95) {
+      const lx = gx + rr(-0.4, 0.4), lz = gz + rr(-0.4, 0.4), x = cx + lx, z = cz + lz, u = r(), v = r(), w = r();   // luôn rút đủ số ngẫu nhiên
+      const h = Y(x, z);
+      if (h < 0.08) continue;                                                                           // ngoài chân núi
+      if (x > S.x0 - 1.3 && x < S.x1 + 1.3 && z > S.z0 - 1.3 && z < S.z1 + 1.3) continue;               // sân tháp, lan can
+      if (x < S.x0 + 0.5 && Math.abs(lz) < 3.6) continue;                                               // 108 bậc đá, tường bậc, đèn ở chiếu nghỉ, lối lát thung lũng
+      if (x > K.x1 - 0.8 || z < K.z0 + 0.8 || z > K.z1 - 0.8) continue;
+      if (u > (x < S.x0 ? 0.45 : 0.24)) continue;                                                       // dày hơn ở nửa tây (nhìn từ bậc đá, từ thung lũng và từ sân Quan Âm Các sang)
+      const dgx = Y(x + 0.5, z) - Y(x - 0.5, z), dgz = Y(x, z + 0.5) - Y(x, z - 0.5), d = Math.hypot(dgx, dgz);
+      if (d > 1.6) continue;                                                                            // vách đá
+      const dc = ganCay(x, z), n = dom(x, z);
+      if (dc < 0.9 || vuong(x, z, 0.25, BO)) continue;                                                  // gốc cây; bia đá, trụ, đèn (ô vật cản 'nui' của sườn núi thì bỏ qua)
+      let loai = null, o = null;
+      if (dc < 2.4 || d > 0.75) { // dưới gốc cây, chỗ dốc: dương xỉ, điểm chút chít
+        if (v < (dc < 2.4 ? 0.8 : 0.6)) { loai = 'duongxi'; o = { b: 0.4, s: 0.65 + 0.4 * w }; }
+        else if (v > 0.86 && d > 0.75) { loai = 'chutchit'; o = { b: 0.4, s: 0.8 + 0.25 * w }; }
+      } else if (n > 0.42) {      // đám cúc trắng
+        loai = 'cuc';
+        o = n > 0.62 && d < 0.45 ? { dang: [7, 8, 9], b: 0.4, s: 1.1 + 0.3 * w } : n > 0.5 || v < 0.6 ? { dang: [4, 5, 6], b: 0.3, s: 1.1 + 0.35 * w } : { dang: [1, 2, 3], b: 0.15, s: 1.15 + 0.4 * w };
+      } else if (n > 0.3) {      // mép đám: cúc dại, điểm nữ lang
+        if (v < 0.72) { loai = 'cucdai'; o = { b: 0.3, s: 0.85 + 0.35 * w }; } else if (v > 0.93) { loai = 'nulang'; o = { b: 0.3, s: 0.85 + 0.27 * w }; }
+      } else if (v < 0.38) { loai = 'duongxi'; o = { b: 0.4, s: 0.6 + 0.4 * w }; } else if (v < 0.52) { loai = 'cucdai'; o = { b: 0.3, s: 0.85 + 0.35 * w }; }
+      if (!loai || gan(x, z, o.b)) continue;
+      o.nui = 2; o.nga = [dgx, dgz]; o.chim = 0.03 + 0.1 * d;
       them(loai, x, z, o);
     }
   });
@@ -280,7 +320,7 @@ function installHoaVuon(G) {
   const dungYen = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const uT = { value: 0 };
   const hold = new THREE.Group(); hold.name = 'hoaVuon'; hold.matrixAutoUpdate = false; scene.add(hold);
-  const NHOM = [], CHO = [], HANG = CFG.tep.map((T) => { S.tep[T.ten] = T.tt = { state: 'idle', url: null, error: null, count: 0, tries: 0 }; T.next = CFG.start; return T; });
+  const NHOM = [], CHO = [], CHO2 = [], HANG =CFG.tep.map((T) => { S.tep[T.ten] = T.tt = { state: 'idle', url: null, error: null, count: 0, tries: 0 }; T.next = CFG.start; return T; });
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (const t of DAT) { if (t.x < x0) x0 = t.x; if (t.x > x1) x1 = t.x; if (t.z < z0) z0 = t.z; if (t.z > z1) z1 = t.z; }
 
@@ -362,7 +402,7 @@ function installHoaVuon(G) {
         const s = +t.s || 1;
         dummy.position.set(t.x, t.y || 0, t.z); dummy.quaternion.copy(qY); dummy.scale.set(s, s * (0.92 + 0.16 * lech), s); dummy.updateMatrix(); dummy.matrix.toArray(M, i * 16);
         P[2 * i] = t.x; P[2 * i + 1] = t.z;
-        if (t.nui) CHO.push([N, i, +t.c || 0]);
+        if (t.nui) (t.nui === 2 ? CHO2 : CHO).push([N, i, +t.c || 0]);
       });
       const hai = D.g !== D.x;
       for (const muc of hai ? ['g', 'x'] : ['x']) for (const p of D[muc]) {
@@ -455,17 +495,19 @@ function installHoaVuon(G) {
     }
     return y;
   }
-  function bamNui() {
-    const NV = W.nuiQuanAm;
-    if (!CHO.length || !NV || NV.state !== 'ready' || !NV.mesh) return;
-    if (!luoiNui) { try { luoiNui = xepNui(NV.mesh); } catch (e) { luoiNui = null; } }
-    if (!luoiNui) { CHO.length = 0; return; }   // không đọc được lưới núi: giữ độ cao theo lưới 1 m
-    for (const q of CHO) {
-      const N = q[0], i = q[1], y = caoNui(luoiNui, N.P[2 * i], N.P[2 * i + 1]);
+  function bamNui() { bamMot(CHO, W.nuiQuanAm, 0); bamMot(CHO2, W.nuiThap, 1); }   // mỗi ngọn núi một sổ khóm chờ, một lưới tam giác riêng
+  function bamMot(DS, NV, k) {
+    if (!DS.length || !NV || NV.state !== 'ready' || !NV.mesh) return;
+    if (!luoiNui) luoiNui = [null, null];
+    if (!luoiNui[k]) { try { luoiNui[k] = xepNui(NV.mesh); } catch (e) { luoiNui[k] = null; } }
+    const L = luoiNui[k];
+    if (!L) { DS.length = 0; return; }   // không đọc được lưới núi: giữ độ cao theo lưới 1 m
+    for (const q of DS) {
+      const N = q[0], i = q[1], y = caoNui(L, N.P[2 * i], N.P[2 * i + 1]);
       if (y !== null && Math.abs(y - q[2] - N.M[16 * i + 13]) < 2.5) N.M[16 * i + 13] = y - q[2];   // lệch quá 2,5 m so với lưới đi bộ: coi như đo nhầm, giữ nguyên
     }
-    S.bam = (S.bam || 0) + CHO.length; CHO.length = 0;
-    if (!HANG.length && !busy) luoiNui = null;   // mọi tệp đã đặt xong: trả bộ nhớ (cần lại thì xếp lại)
+    S.bam = (S.bam || 0) + DS.length; DS.length = 0;
+    if (!HANG.length && !busy) luoiNui[k] = null;   // mọi tệp đã đặt xong: trả bộ nhớ (cần lại thì xếp lại)
     lx = 1e9;   // xét lại ở khung này: chép ma trận mới sang lưới
   }
 

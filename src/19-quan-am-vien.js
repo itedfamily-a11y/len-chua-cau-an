@@ -133,7 +133,8 @@ function buildQuanAmVien(G) {
     for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; N(HX + Math.cos(a) * RN, HZ + Math.sin(a) * RN, 'Ho' + k); }
     N(HX, HZ - 1.7, 'DaoBac'); N(HX + 1.7, HZ, 'DaoDong'); N(HX, HZ + 1.7, 'DaoNam');
     N(GX, BZ - 1.9, 'Bia'); N(26.0, 99.0, 'BiaDong'); N(18.0, 99.0, 'BiaTay'); N(GX, 103.0, 'SauBia');   // vòng hai bên bia rồi chụm lại sau bia, trước chân bậc đá
-    N(31.5, 33.2, 'BacGiua'); N(27.5, 32.2, 'BacCong'); N(17.0, 32.3, 'NamCong'); N(11.5, 34.2, 'NamCong2');   // sân cổng: lách giữa tường và bia tên vườn / đèn đá sang hai dải cỏ bắc, nam N(43.0, 36.5, 'DongBac'); N(50.5, 42.0, 'DongBac2'); N(57.0, 50.0, 'DongBac3'); N(57.0, 64.0, 'SauDien');
+    N(31.5, 33.2, 'BacGiua'); N(27.5, 32.2, 'BacCong'); N(17.0, 32.3, 'NamCong'); N(11.5, 34.2, 'NamCong2');   // sân cổng: lách giữa tường và bia tên vườn / đèn đá sang hai dải cỏ bắc, nam
+    N(43.0, 36.5, 'DongBac'); N(50.5, 42.0, 'DongBac2'); N(57.0, 50.0, 'DongBac3'); N(57.0, 64.0, 'SauDien');   // thảm cỏ phía bắc rừng trúc (2026-12-03: bốn nút này từng bị nuốt vào lời chú thích ở dòng trên từ 9f85c8f)
     N(41.5, 71.0, 'DienNam'); N(35.5, 79.0, 'NamGiua'); N(44.0, 79.5, 'DongNam'); N(53.5, 77.8, 'DongNam2');
     N(43.0, 87.5, 'Vuon1'); N(53.0, 88.0, 'Vuon2'); N(38.5, 97.5, 'Vuon3'); N(48.5, 98.0, 'Vuon4'); N(57.5, 97.0, 'Vuon5'); N(43.0, 107.5, 'Vuon6'); N(53.0, 107.8, 'Vuon7');
     N(16.5, 102.6, 'Nam1'); N(25.6, 102.6, 'Nam2'); N(33.0, 101.0, 'Nam3');

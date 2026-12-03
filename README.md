@@ -140,6 +140,16 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (cắt một mảnh, thu nhỏ, nắn thành đồi cao 9 m có sân phẳng trên đỉnh và máng bậc đá, giảm từ 1 triệu mặt xuống 30 nghìn, vẽ lại ảnh bề mặt 2048 px),
   lưu thành `assets/mo-hinh/nui-quan-am.glb` (591 KB, máy tính) và `assets/mo-hinh/nui-quan-am-nhe.glb` (174 KB, điện thoại);
   game tải một bản sau khi chạy vài giây, chưa có file hoặc tải lỗi thì game vẽ núi bằng lưới độ cao có sẵn trong mã. Bậc đá, sân đỉnh, lan can và đèn đá trên núi dựng bằng mã.
+  Hoa cỏ trong vườn Quan Âm (cúc trắng trên thảm cỏ và hai bên sườn núi, cúc dại ven lối, dương xỉ dưới rừng trúc và gốc cây, ba loài cỏ thuốc quanh hồ Cam Lồ, chín cây bách quanh sân đỉnh núi) lấy từ năm mô hình:
+  [Daisy models pack (realistic, optimized)](https://sketchfab.com/3d-models/daisy-models-pack-realistic-optimized-0748471f99f2416a8b66b522c293720f) của LOLIPOP,
+  [Daisies](https://sketchfab.com/3d-models/daisies-c914e2eb8bab46e0b60b891aa4b125fe) của evolveduk,
+  [fern grass 01](https://sketchfab.com/3d-models/fern-grass-01-b0a96490483a48d2877d2ed8abc9e436) của POLYSCAN và
+  [Low Poly Trees Free](https://sketchfab.com/3d-models/low-poly-trees-free-6a2952e0ebdd41fa93cefda6ae0a4102) của Nicholas-3D, đều theo giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+  [Dock, brookmint, valerian three medicinal plants](https://sketchfab.com/3d-models/dock-brookmint-valerian-three-medicinal-plants-4644464eb84d4c55a588a01a37413800) của LadyIReyna (chút chít, bạc hà nước, nữ lang)
+  dùng giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (**phi thương mại**: phải gỡ hai tệp `co-thuoc.glb`, `co-thuoc-nhe.glb` nếu trò chơi có quảng cáo, thu tiền hoặc nhận quyên góp);
+  cả năm đã chỉnh sửa (tách từng khóm, từng cây khỏi cảnh gốc, giảm số mặt, thêm mức nhìn xa, chỉnh màu và ghép ảnh bề mặt, chỉnh pháp tuyến, đổi cỡ ra mét),
+  lưu thành `assets/mo-hinh/hoa-cuc.glb`, `hoa-cuc-dai.glb`, `duong-xi.glb`, `co-thuoc.glb`, `cay-bach.glb` (máy tính, tổng 1,2 MB) và năm tệp cùng tên thêm đuôi `-nhe` (điện thoại, tổng 0,7 MB);
+  game tải lần lượt sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải), tệp nào lỗi thì vườn chỉ thiếu loài ấy. Huệ trắng trong các luống, sen và liễu quanh hồ vẫn dựng bằng mã.
 - Nhân vật người chơi chọn được ở màn chào và trong *Cài đặt* (10 nhân vật): hai mô hình
   [AI Generated - Ancient Chinese Scholar](https://sketchfab.com/3d-models/ai-generated-ancient-chinese-scholar-a75bd588c991496f96f05ef92a23d910) của OGL (GaryLim) và
   [Chinese dress with irregular hemline](https://sketchfab.com/3d-models/chinese-dress-with-irregular-hemline-9b53c1ae37a84c90ac6d112511fecaa6) của Style3D Meta,

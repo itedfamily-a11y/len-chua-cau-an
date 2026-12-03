@@ -352,3 +352,17 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - They load when the player comes within 45 m of the altar. The old code-built figures are the fallback (file missing, Save-Data on, load error).
 - Files: `assets/mo-hinh/quan-am-go.glb` (863 KB) and `quan-am-go-nhe.glb` (338 KB, phones); Địa Tạng re-uses `dia-tang-4k.glb` / `dia-tang.glb`; module `src/18-ban-tho-quet.js`; converter `tests-local/quan-am-tools/qa-go.mjs`.
 - Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Main-hall attendants Quán Âm and Địa Tạng replaced by downloaded models".
+
+## Hoa cỏ vườn Quan Âm theo mô hình 3D (2026-12-03)
+
+- Owner, with five downloaded files (two daisy models, a fern, three medicinal plants, a pack of low-poly conifers): "sửa và thêm các loài hoa ( nếu phù hợp ) vào trong vườn quan âm". All five suit a temple garden; each got its own job.
+- White daisies ("Daisy models pack", LOLIPOP, CC BY 4.0): drifts on the lawns (entry court, round the Ứng Thân loop, north lawn, tree garden) and, above all, the hillside on both sides of the stone stairs — the climb to Quan Âm Các now goes through a daisy slope.
+- Low wild daisies ("Daisies", evolveduk, CC BY 4.0): hems along paths, a ring round the lily bed in the middle of the loop, the edges of the Đại Bi plaza, the island.
+- Ferns ("fern grass 01", POLYSCAN, CC BY 4.0): at the feet of the two brushwood fences in the bamboo lane, on the bank behind them, round the "Lắng nghe" clearing, under every tree and willow, among rocks, on steep parts of the hill.
+- Dock, brook-mint, valerian ("Dock, brookmint, valerian three medicinal plants", LadyIReyna, **CC BY-NC 4.0 — non-commercial**): clusters round Hồ Cam Lồ outside the ring path, behind the benches, accents in the daisy drifts. Must go (or be replaced) if the game ever earns money.
+- Conifers ("Low Poly Trees Free", Nicholas-3D, CC BY 4.0): nine trees 5.5–7.5 m tall round the summit terrace, behind and beside Quan Âm Các, tinted a little darker to sit with the oaks and pines.
+- About 1 890 clumps on desktops, half of that on phones. They are scenery only: nobody collides with them, visitors walk through. They sway slightly in the wind, darken at night with the rest of the garden, and are not drawn beyond 120–135 m.
+- No code-built fallback: a file that fails to load simply leaves its species out. Credits for the files that did load are at the end of the Settings panel.
+- Files: ten GLBs in `assets/mo-hinh/` (`hoa-cuc`, `hoa-cuc-dai`, `duong-xi`, `co-thuoc`, `cay-bach`, each with a `-nhe` phone version; 1.2 MB desktop set, 0.7 MB phone set); module `src/19-hoa-vuon.js`; converters `tests-local/hoa-tools/` (`LENH.md`).
+- Also fixed: four walking nodes on the north lawn of the garden had been lost in the previous change (they were inside a comment); visitors can route across that lawn again.
+- Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Vườn Quan Âm: flowers, ferns, medicinal herbs and conifers from five downloaded models".

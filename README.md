@@ -165,6 +165,12 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   lưu thành `assets/mo-hinh/lieu.glb`, `da-canh.glb`, `tinh-binh.glb`, `ghe-da.glb`, `long-den.glb`, `den-andon.glb`, `co-nen.glb`, `rua.glb` (máy tính, tổng 2,7 MB),
   tám tệp cùng tên thêm đuôi `-nhe` (điện thoại, tổng 1,0 MB) và `assets/mo-hinh/buom-canh.webp` (30 KB);
   game tải lần lượt sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải), tệp nào lỗi thì món ấy giữ bản dựng bằng mã (đá nổi, cỏ nến, rùa, bướm là phần thêm: lỗi thì không có).
+  Bảo tháp Phổ Đà trên đài gạch sau Quan Âm Các là mô hình
+  [Chinese Buddhist Pagoda](https://sketchfab.com/3d-models/chinese-buddhist-pagoda-c95a8214aa6147629d1442c02261d351) của Aaron Huo,
+  giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); đã chỉnh sửa (bỏ nền đất và nền gạch của mô hình, gỡ bảy biển chữ Hán và đặt biển chữ Việt dựng trong game vào đúng chỗ ấy,
+  bỏ các mặt khuất, giảm số mặt từ 501 369 xuống 80 855, gộp mười ảnh bề mặt thành ba ảnh nhỏ hơn, dựng bằng 0,32 cỡ mô hình gốc: thân tháp cao 24,7 m),
+  lưu thành `assets/mo-hinh/thap-pho-da.glb` (máy tính, 5,0 MB) và `thap-pho-da-nhe.glb` (điện thoại, 33 878 mặt, 1,8 MB);
+  game tải sau khi chạy vài giây, tệp lỗi thì giữ tháp tạm dựng bằng mã. Đài gạch, hai nhánh bậc, lan can, đèn đá, toà sen dưới pho tượng và đèn lồng dưới các tầng mái dựng bằng mã.
 - Nhân vật người chơi chọn được ở màn chào và trong *Cài đặt* (10 nhân vật): hai mô hình
   [AI Generated - Ancient Chinese Scholar](https://sketchfab.com/3d-models/ai-generated-ancient-chinese-scholar-a75bd588c991496f96f05ef92a23d910) của OGL (GaryLim) và
   [Chinese dress with irregular hemline](https://sketchfab.com/3d-models/chinese-dress-with-irregular-hemline-9b53c1ae37a84c90ac6d112511fecaa6) của Style3D Meta,

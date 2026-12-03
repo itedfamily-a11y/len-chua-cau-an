@@ -211,7 +211,8 @@ function buildHoaQuanAm(G) {
     const CAY = (G.cayDat || []).filter((c) => Math.abs(c.x - cx) < 41 && Math.abs(c.z - cz) < 39);
     const ganCay = (x, z) => { let m = 1e9; for (const c of CAY) m = Math.min(m, Math.hypot(c.x - x, c.z - z)); return m; };
     const dom = (x, z) => 0.5 + 0.27 * Math.sin(x * 0.29 + z * 0.16 + 1.3) + 0.23 * Math.sin(x * 0.12 - z * 0.31 + 4.1);   // 0…1: chỗ cao là đám cúc trắng, chỗ thấp là cỏ lẫn dương xỉ
-    [[22.6, -7.5], [23.4, 0.5], [22.6, 8.0], [1.0, -17.6], [11.0, -18.2], [-3.0, 17.4], [8.0, 18.4], [21.8, -16.2], [21.6, 16.4]].forEach(([lx, lz], i) => {
+    const TPH = QS.thap || null;   // 2026-12-03: đài Bảo tháp Phổ Đà sau sân đỉnh (19-thap-pho-da.js): ba cây bách sau sân dời ra ba góc đài, hoa cỏ chừa chỗ đài và hai nhánh bậc
+    (TPH ? [[23.6, -9.8], [27.6, 10.4], [23.6, 9.9]] : [[22.6, -7.5], [23.4, 0.5], [22.6, 8.0]]).concat([[1.0, -17.6], [11.0, -18.2], [-3.0, 17.4], [8.0, 18.4], [21.8, -16.2], [21.6, 16.4]]).forEach(([lx, lz], i) => {
       them('bach', cx + lx, cz + lz, { s: rr(0.92, 1.12), dang: (i % 3) + 1, nui: 1, chim: 0.35, b: 0.9, giu: 1 });
     });
     for (let gx = -39; gx <= 39; gx += 0.95) for (let gz = -37; gz <= 37; gz += 0.95) {
@@ -221,7 +222,8 @@ function buildHoaQuanAm(G) {
       if (x > S.x0 - 1.3 && x < S.x1 + 1.3 && z > S.z0 - 1.3 && z < S.z1 + 1.3) continue;               // sân đỉnh, lan can
       if (x > NU.chan - 1.6 && x < S.x0 + 0.5 && Math.abs(lz) < 3.6) continue;                          // bậc đá, tường bậc, đèn ở chiếu nghỉ
       if (x > K.x1 - 0.8 || z < K.z0 + 0.8 || z > K.z1 - 0.8) continue;
-      if (u > (x < S.x0 ? 0.95 : x > S.x1 ? 0.22 : 0.36)) continue;                                       // dày nhất ở sườn tây (nhìn từ bậc đá và từ hồ lên), thưa ở sườn đông sau điện
+      if (TPH && ((x > TPH.dai.x0 - 0.7 && x < TPH.dai.x1 + 0.7 && z > TPH.dai.z0 - 0.7 && z < TPH.dai.z1 + 0.7) || (x > TPH.bac.x0 - 0.3 && x < TPH.bac.x1 + 0.9 && Math.abs(z - TPH.z) < TPH.bac.chan + TPH.bac.nghi + 0.9))) continue;   // đài tháp, hai nhánh bậc
+      if (u > (x < S.x0 ? 0.95 : x > S.x1 ? 0.22 : 0.36)) continue;                                      // dày nhất ở sườn tây (nhìn từ bậc đá và từ hồ lên), thưa ở sườn đông sau điện
       const dgx = Y(x + 0.5, z) - Y(x - 0.5, z), dgz = Y(x, z + 0.5) - Y(x, z - 0.5), d = Math.hypot(dgx, dgz);
       if (d > 1.6) continue;                                                                            // vách đá
       const dc = ganCay(x, z), n = dom(x, z);

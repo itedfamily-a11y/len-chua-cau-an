@@ -56,6 +56,7 @@ const QA_SITE = {
   ho: { x: 93.3, z: -79.0, rw: 8.1, rl: 10.0 },          // tâm hồ Cam Lồ, bán kính mặt nước, bán kính ngoài vòng lối lát (26-ban-do.js); file này vẽ hồ ở z_vẽ = ho.x − 5,3
   rung: { x0: 43.0, x1: 83.0, z: -79.0, rao: 2.3, bac: -96.0, nam: -66.0, nghe: [63.0, -88.6] }, // rừng trúc lối vào (19-rung-truc.js): hai đầu lối, trục lối, hàng rào cách trục, mép bắc và mép nam của rừng, tâm khoảng trống "Lắng nghe"
   nui: { x: 142.0, z: -79.0, cao: 9.0, san: { x0: 131.5, x1: 161.5, z0: -93.0, z1: -65.0 }, chan: 110.4, rong: 3.6 }, // núi cuối vườn (19-nui-quan-am.js): tâm mô hình, cao độ sân đỉnh, sân đỉnh, x chân bậc đá, bề ngang bậc
+  thap: { x: 171.8, z: -79.0, y: 13.5, s: 0.32, dai: { x0: 163.7, x1: 179.9, z0: -87.0, z1: -71.0 }, bac: { x0: 161.5, x1: 163.7, chan: 10.2, dau: 2.0, nghi: 2.6 } }, // Bảo tháp Phổ Đà sau Quan Âm Các (19-thap-pho-da.js, 2026-12-03): tâm tháp, cao độ mặt đài, tỉ lệ so với mô hình gốc; đài gạch (trùm mỏm đá sau sân đỉnh); hai nhánh bậc đối xứng sát mép đông sân đỉnh: dải x của bậc, chân bậc và đầu bậc cách trục z bao xa, bề dài chiếu nghỉ ở chân
   vong: { x0: 39.3, x1: 111.3, z0: -63.5, z1: -39.5 },   // lối Ba Mươi Ba Ứng Thân (26-ban-do.js: "đang ở đâu")
   nhan: [75.3, -51.5],                                   // chỗ in tên vườn trên bảng lớn (26-ban-do.js): giữa thảm cỏ trong vòng lối Ứng Thân
   doi: { px: 22, pz: 31, gx: 36.3, gz: -79, q: 1 },      // hệ vẽ → thế giới: tâm cổng (22; 31) tới (36,3; −79), xoay +90°

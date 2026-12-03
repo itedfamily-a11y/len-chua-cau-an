@@ -391,3 +391,15 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Everything loads a few seconds after the game starts; a file that fails leaves the old code-built prop in place. Credits: end of the Settings panel and README.
 - Still code-built here: lamp posts, steles, tuberose beds, pond kerb, stepping stones, flat water. Seven more models were shortlisted (dragonfly, dove, egret, tree frog, Bixi stele, scholar's rock, bonsai) but not downloaded.
 - Modules `src/19-do-vuon.js`, `src/19-buom.js`; places published by `19-quan-am-vien.js` as `W.quanAmVien.do`. Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Vườn Quan Âm: willows, rocks, vase, lamps, benches, cattails, turtles, butterflies".
+
+## Bảo tháp Phổ Đà sau Quan Âm Các (2026-12-03, đêm)
+
+- The owner sent a pagoda model ("Chinese Buddhist Pagoda", Aaron Huo, CC BY 4.0) and asked whether it fits better than the current hall. Answer chosen by the owner: "Dựng thêm tháp" — the hall stays, the pagoda is added behind it, higher up.
+- Where: the rock knoll east of the summit court is now a brick podium (top at 13.5 m, 4.5 m above the court, 16 × 16 m) with the eight-sided wooden pagoda in the middle; the finial reaches about 38 m, so the upper storeys show above the hall roof from the pond and the bamboo lane.
+- Way up: from the court walk round either side of the hall to its back corners; two mirrored flights (27 steps each) climb along the back wall towards the middle and meet on a landing on the temple axis; one more step onto the podium. A board "BẢO THÁP PHỔ ĐÀ" hangs on the wall between the flights.
+- On the podium: a walk all round the pagoda under its first eave, stone parapets, four stone lamps at the corners. The ground-floor niche (door facing west) holds a seated Buddha on a lotus seat; the player stands at the door, the niche itself is not enterable. A stopping point "Bảo tháp Phổ Đà" explains the tower and suggests walking round it clockwise.
+- The model's Chinese plaques were removed; seven Vietnamese boards hang in their places (from the lowest up: ĐẠI TỪ ĐẠI BI, CHÁNH NIỆM, PHẬT QUANG PHỔ CHIẾU, the upright name board, TỪ BI HỶ XẢ, PHÁP LUÂN THƯỜNG CHUYỂN, QUỐC THÁI DÂN AN). Name and texts were chosen by Claude and are easy to change (`CHU` in `src/19-thap-pho-da.js`).
+- Night: yellow lanterns under every eave corner, warm light on the timber, stone lamps on the podium and the landings.
+- Phones get a lighter file and half the lanterns. If the file fails to load, a plain code-built tower stands in.
+- The hill gave way: three cypresses moved, no trees or flowers on the podium and the flights, the court's east balustrade keeps only its two corner pieces.
+- Module `src/19-thap-pho-da.js`, numbers in `QA_SITE.thap`. Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Bảo tháp Phổ Đà".

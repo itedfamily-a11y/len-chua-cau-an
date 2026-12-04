@@ -408,6 +408,8 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 
 ## Núi tháp: Bảo tháp Phổ Đà sang ngọn núi thứ hai (2026-12-03, đêm muộn)
 
+- **Route superseded on 2026-12-04**: the valley, the 51 steps down, the stele and the 108 steps up no longer exist; see "Lối bậc sống núi" at the end of this file. Garden length, terrace and tower below are unchanged.
+
 - Owner, the same evening the tower was built: "Tháp phổ đà quá gần quan âm các, mở rộng về phía sau để lùi xa quan âm các hơn, thiết kế bậc thang đi lên được ko, như thể nó ở 1 ngon núi khác".
 - Garden: Vườn Quan Âm is 80 m longer towards the east (court x 36.6…262.0, east wall at x 262.3). The hamlet east of the garden moved from x 212 to x 300; the grass plane now reaches x 565.
 - Route: Quan Âm Các court → a gate in the middle of the court's east balustrade → 51 steps down (three flights of 17, two landings) through a notch cut into the rock knoll → a small valley with a paved path (x 180…188) → a stone stele "BẢO THÁP PHỔ ĐÀ" → 108 steps up (six flights of 18, five landings, 3.6 m wide) through a cleft between two rock shoulders → a paved terrace 20 × 20 m at 18 m (x 225…245) → the pagoda at (236, −79): 87 m east of the hall and 9 m higher. The valley is also reached without climbing the first hill, along the lawn by the garden's south wall.
@@ -427,3 +429,12 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Connection details line (Cài đặt → Đi chùa cùng mọi người) starts with "trạm chuyển tin n/3 · đang thấy X người nối thẳng, Y người qua trạm".
 - Files: new `src/21-tram-chuyen-tin.js`; changed `src/22-di-chua-chung.js`, `23-loi-moi.js`, `24-giong-noi.js`, `25-giong-noi-giao-dien.js`, `README.md`, `HUONG-DAN-CONG-KHAI.md`. Contract, limits, and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Shared world over relay stations".
 - Not tried on real phones yet: the owner's test on iPhone Safari / Chrome and on 4G is the real proof.
+
+## Lối bậc sống núi: từ Quan Âm Các đi thẳng lên Bảo tháp (2026-12-04)
+
+- Owner: "Từ núi quan âm các sau đó nối bậc thang đi lên tháp luôn, bỏ phần đi xuống rồi mới đi lên đi".
+- Route now: Quan Âm Các court → a stone gate in the middle of the court's east balustrade (board "BẢO THÁP PHỔ ĐÀ" facing the court, "NAM MÔ QUÁN THẾ ÂM BỒ TÁT" facing the stairs, a small lamp on each pier) → nine flights of six low steps (16.7 × 50 cm, 3.6 m wide) with eight 4.4 m landings, two stone lamps on each landing, straight along a ridge → the tower terrace at 18 m (x 225…245). No going down anywhere: the climb is 9 m over 62.5 m.
+- The ridge joins the two hills into one massif: the tower hill was rebuilt 100 × 74 m (centre (212, −79)) with a raised spine from the hall court to the rock tor; rocks on the spine were trimmed into low banks beside the steps, and the last two flights pass between two rock shoulders. The knoll behind the hall keeps a notch for the stairs. Slopes stay closed to walking; 30 trees, daisies and ferns on the gentle slopes.
+- Removed: the valley and its paved path, the stele at the valley, the south-lawn route to the valley, the place "Thung lũng dưới chân núi tháp", the map areas "Bậc đá xuống thung lũng" and "Thung lũng dưới chân núi tháp".
+- Stopping point "Bậc đá lên tháp" on the first landing (texts by Claude, in `src/19-nui-thap.js`); place name "Lối bậc sống núi"; tower texts no longer mention a valley.
+- Files: `assets/mo-hinh/nui-thap.glb` (576 KB) / `nui-thap-nhe.glb` (159 KB) and `nui-quan-am.glb` / `nui-quan-am-nhe.glb` regenerated. Modules: `19-nui-thap.js`, `19-nui-quan-am.js`, `19-quan-am-vien.js` (`QA_SITE.nui.dong`, `.nui2`), `19-hoa-vuon.js`, `26-ban-do.js`, `19-thap-pho-da.js`, `99-boot.js`. Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-04 "Lối bậc sống núi".

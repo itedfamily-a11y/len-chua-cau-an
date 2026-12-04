@@ -70,9 +70,11 @@ function installBanDo(G) {
     const pf = W.quanAmCac && W.quanAmCac.site && W.quanAmCac.site.platform;
     if (Array.isArray(pf) && pf.length >= 4) kR('Quan Âm Các', pf[0] - 1.5, pf[1] + 1.5, pf[2] - 1.5, pf[3] + 1.5);
     if (S_QA.rung) kR('Rừng trúc', S_QA.rung.x0, S_QA.rung.x1, S_QA.rung.bac, S_QA.rung.nam);   // 2026-12-02: rừng trúc lối vào, núi cuối vườn
-    if (S_QA.nui2) { kRc('Sân Bảo tháp Phổ Đà', S_QA.nui2.san); kR('Bậc đá lên Bảo tháp Phổ Đà', S_QA.nui2.chan, S_QA.nui2.san.x0, S_QA.nui2.z - 2.4, S_QA.nui2.z + 2.4); }   // 2026-12-03: núi tháp, lối bậc phía đông của núi Quan Âm, thung lũng (đặt trước vòng tròn "Núi Quan Âm")
-    if (S_QA.nui && S_QA.nui.dong) { kR('Bậc đá xuống thung lũng', S_QA.nui.san.x1, S_QA.nui.dong.chan, S_QA.nui.z - 2.4, S_QA.nui.z + 2.4); if (S_QA.nui2) kR('Thung lũng dưới chân núi tháp', S_QA.nui.dong.chan, S_QA.nui2.chan, S_QA.nui.z - 14, S_QA.nui.z + 14); }
-    if (S_QA.nui2) kC('Núi tháp', S_QA.nui2.x + 2, S_QA.nui2.z, 34);
+    if (S_QA.nui2) { // 2026-12-03: núi tháp; 2026-12-04: lối bậc sống núi đi thẳng từ cổng đông của sân Quan Âm Các lên sân tháp (thung lũng đã bỏ). Đặt trước vòng tròn "Núi Quan Âm"
+      const n2 = S_QA.nui2;
+      kRc('Sân Bảo tháp Phổ Đà', n2.san); kR('Bậc đá lên Bảo tháp Phổ Đà', (S_QA.nui && S_QA.nui.san ? S_QA.nui.san.x1 : n2.chan) - 0.5, n2.san.x0, n2.z - 2.4, n2.z + 2.4);
+      kR('Núi tháp', n2.chan + 6, n2.san.x1 + 6, n2.z - 22, n2.z + 22); kC('Núi tháp', n2.san.x0 + 10, n2.z, 34);
+    }
     if (S_QA.nui) { kRc('Sân đỉnh núi Quan Âm', S_QA.nui.san); kR('Bậc đá lên Quan Âm Các', S_QA.nui.chan, S_QA.nui.san.x0, S_QA.nui.z - 2.4, S_QA.nui.z + 2.4); kC('Núi Quan Âm', S_QA.nui.x + 2, S_QA.nui.z, 33); }
     kC('Hồ Cam Lộ', HO_QA.x, HO_QA.z, HO_QA.rl || 7.3);
     kRc('Lối Ba Mươi Ba Ứng Thân', S_QA.vong); // 2026-12-02: phần đất mới của vườn gấp 4

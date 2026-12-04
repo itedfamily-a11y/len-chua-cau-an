@@ -222,11 +222,12 @@ function buildHoaQuanAm(G) {
       const lx = gx + rr(-0.4, 0.4), lz = gz + rr(-0.4, 0.4), x = cx + lx, z = cz + lz, u = r(), v = r(), w = r();   // luôn rút đủ số ngẫu nhiên: sửa điều kiện bên dưới không làm đổi chỗ các khóm khác
       const h = Y(x, z);
       if (h < 0.08) continue;                                                                           // ngoài chân núi
+      if (NT && NT.y && NT.y(x, z) > h + 0.02) continue;                                                // 2026-12-04: chỗ sống núi của núi tháp phủ lên (khóm ở đó do khối 'sườn núi tháp' trồng)
       if (x > S.x0 - 1.3 && x < S.x1 + 1.3 && z > S.z0 - 1.3 && z < S.z1 + 1.3) continue;               // sân đỉnh, lan can
       if (x > NU.chan - 1.6 && x < S.x0 + 0.5 && Math.abs(lz) < 3.6) continue;                          // bậc đá, tường bậc, đèn ở chiếu nghỉ
       if (x > K.x1 - 0.8 || z < K.z0 + 0.8 || z > K.z1 - 0.8) continue;
-      if (DGH && x > S.x1 - 0.5 && x < DGH.chan + 1.6 && Math.abs(lz) < 3.6) continue;                   // lối bậc phía đông, tường bậc, đèn ở chiếu nghỉ
-      if (u > (x < S.x0 ? 0.95 : x > S.x1 ? (DGH ? 0.5 : 0.22) : 0.36)) continue;                        // dày nhất ở sườn tây (nhìn từ bậc đá và từ hồ lên); sườn đông từ khi có lối bậc xuống thung lũng dày vừa (trước rất thưa)
+      if (DGH && x > S.x1 - 0.5 && Math.abs(lz) < 3.6) continue;                                        // cổng đá và lối bậc sống núi lên tháp, tường bậc, đèn ở chiếu nghỉ
+      if (u > (x < S.x0 ? 0.95 : x > S.x1 ? (DGH ? 0.5 : 0.22) : 0.36)) continue;                        // dày nhất ở sườn tây (nhìn từ bậc đá và từ hồ lên); sườn đông (hai bên lối bậc lên tháp) dày vừa
       const dgx = Y(x + 0.5, z) - Y(x - 0.5, z), dgz = Y(x, z + 0.5) - Y(x, z - 0.5), d = Math.hypot(dgx, dgz);
       if (d > 1.6) continue;                                                                            // vách đá
       const dc = ganCay(x, z), n = dom(x, z);
@@ -247,23 +248,24 @@ function buildHoaQuanAm(G) {
     }
   });
 
-  // ---------- núi tháp (2026-12-03, đêm): ngọn núi thứ hai bên kia thung lũng. Sườn thoải có cúc trắng, cúc dại, dương xỉ như núi Quan Âm nhưng thưa hơn; vách đá để trơ.
-  //  Khối này đặt SAU mọi chỗ trồng cũ: số ngẫu nhiên rút thêm ở cuối dãy nên các khóm đã có không đổi chỗ, không đổi dáng. ----------
+  // ---------- núi tháp (2026-12-03, đêm; 2026-12-04 thành sống núi nối thẳng từ núi Quan Âm): sườn thoải có cúc trắng, cúc dại, dương xỉ như núi Quan Âm nhưng thưa hơn;
+  //  vách đá để trơ. Khối này đặt SAU mọi chỗ trồng cũ: số ngẫu nhiên rút thêm ở cuối dãy nên các khóm đã có không đổi chỗ, không đổi dáng. ----------
   safe('sườn núi tháp', () => {
     const N2 = QS.nui2;
     if (!N2 || !NT || !NT.y) return;
     const cx = N2.x, cz = N2.z, S = N2.san, Y = NT.y, BO = { nui: 1 };
-    const CAY = (G.cayDat || []).filter((c) => Math.abs(c.x - cx) < 43 && Math.abs(c.z - cz) < 39);
+    const CAY = (G.cayDat || []).filter((c) => Math.abs(c.x - cx) < 53 && Math.abs(c.z - cz) < 39);
     const ganCay = (x, z) => { let m = 1e9; for (const c of CAY) m = Math.min(m, Math.hypot(c.x - x, c.z - z)); return m; };
     const dom = (x, z) => 0.5 + 0.27 * Math.sin(x * 0.27 + z * 0.18 + 2.6) + 0.23 * Math.sin(x * 0.13 - z * 0.29 + 0.7);
-    for (let gx = -40; gx <= 41; gx += 0.95) for (let gz = -37; gz <= 37; gz += 0.95) {
+    for (let gx = -50; gx <= 51; gx += 0.95) for (let gz = -37; gz <= 37; gz += 0.95) {
       const lx = gx + rr(-0.4, 0.4), lz = gz + rr(-0.4, 0.4), x = cx + lx, z = cz + lz, u = r(), v = r(), w = r();   // luôn rút đủ số ngẫu nhiên
       const h = Y(x, z);
       if (h < 0.08) continue;                                                                           // ngoài chân núi
+      if (NV && NV.y && NV.y(x, z) > h + 0.02) continue;                                                // chỗ núi Quan Âm cao hơn (mỏm đá sau sân Quan Âm Các): khối 'sườn núi' đã trồng
       if (x > S.x0 - 1.3 && x < S.x1 + 1.3 && z > S.z0 - 1.3 && z < S.z1 + 1.3) continue;               // sân tháp, lan can
-      if (x < S.x0 + 0.5 && Math.abs(lz) < 3.6) continue;                                               // 108 bậc đá, tường bậc, đèn ở chiếu nghỉ, lối lát thung lũng
+      if (x < S.x0 + 0.5 && Math.abs(lz) < 3.6) continue;                                               // cổng đá, chín đợt bậc, tường bậc, đèn ở chiếu nghỉ
       if (x > K.x1 - 0.8 || z < K.z0 + 0.8 || z > K.z1 - 0.8) continue;
-      if (u > (x < S.x0 ? 0.45 : 0.24)) continue;                                                       // dày hơn ở nửa tây (nhìn từ bậc đá, từ thung lũng và từ sân Quan Âm Các sang)
+      if (u > (x < S.x0 ? 0.45 : 0.24)) continue;                                                       // dày hơn dọc sống núi (nhìn từ bậc đá và từ sân Quan Âm Các sang)
       const dgx = Y(x + 0.5, z) - Y(x - 0.5, z), dgz = Y(x, z + 0.5) - Y(x, z - 0.5), d = Math.hypot(dgx, dgz);
       if (d > 1.6) continue;                                                                            // vách đá
       const dc = ganCay(x, z), n = dom(x, z);

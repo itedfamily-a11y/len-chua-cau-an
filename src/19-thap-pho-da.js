@@ -4,17 +4,18 @@
 //  chủ chùa chọn "Dựng thêm tháp": GIỮ Quan Âm Các, dựng thêm tháp, đổi các biển chữ Hán sang biển chữ Việt. Lần đầu tháp đứng ngay sau Quan Âm Các trên
 //  một đài gạch cao 13,5 m (hai nhánh bậc ở hai góc sau của sân đỉnh). Tối cùng ngày chủ chùa bảo: "Tháp phổ đà quá gần quan âm các, mở rộng về phía sau để
 //  lùi xa quan âm các hơn, thiết kế bậc thang đi lên được ko, như thể nó ở 1 ngọn núi khác" → tháp dời ra sân đỉnh của NÚI THÁP (19-nui-thap.js), cách
-//  Quan Âm Các 87 m về phía đông, cao hơn 9 m; đài gạch và hai nhánh bậc bỏ hẳn.
+//  Quan Âm Các 87 m về phía đông, cao hơn 9 m; đài gạch và hai nhánh bậc bỏ hẳn. 2026-12-04: thung lũng giữa hai núi bỏ, lối lên là chín đợt bậc đi thẳng
+//  dọc một sống núi từ cổng đá sau sân Quan Âm Các.
 //  File gốc 84 MB, 501 369 mặt, mười ảnh 2048 px. File trong game (tests-local/thap-pho-da-tools, xem LENH.md ở đó):
 //      assets/mo-hinh/thap-pho-da.glb      máy tính: 80 855 mặt (77 920 mặt được vẽ), ba ảnh WebP 2048 / 1024 / 1024 px, 5,0 MB
 //      assets/mo-hinh/thap-pho-da-nhe.glb  máy cảm ứng / đồ hoạ thấp / tiết kiệm dữ liệu: 33 878 mặt, ảnh 1024 / 512 / 512 px, 1,8 MB
 //  Toạ độ trong file = 0,35 × toạ độ gốc, không xoay, không dời: trục tháp ở x = z = 0, +Y lên trên, mặt chính (cửa, tượng, biển) quay về −X = hướng TÂY trong
-//  game, tức nhìn xuống bậc đá, qua thung lũng về phía Quan Âm Các và hồ. Trong game tháp dựng ở tỉ lệ QA_SITE.thap.s (0,32) của mô hình gốc → nhân thêm K = s / 0,35.
+//  game, tức nhìn xuống lối bậc sống núi về phía Quan Âm Các và hồ. Trong game tháp dựng ở tỉ lệ QA_SITE.thap.s (0,32) của mô hình gốc → nhân thêm K = s / 0,35.
 //  Nút của file: 'than' (thân gỗ, mái), 'chop' (chóp), 'tuong' (tượng đức Thích Ca ở khám tầng một), 'nen' (nền gạch của mô hình: ẩn, sân đỉnh và nền bát giác của game thay).
 //  Biển chữ Hán của mô hình gốc đã bỏ khi chuyển file; biển chữ Việt vẽ bằng canvas đặt đúng chỗ các biển cũ (BIEN bên dưới).
 //
 //  NƠI DỰNG (số đo ở QA_SITE.thap, 19-quan-am-vien.js): tâm tháp (236; −79) trên sân đỉnh núi tháp (sân lát 20 × 20 m ở cao độ 18 m, x 225…245), lùi 1 m về
-//  phía đông so với tâm sân để trước cửa tháp rộng hơn. Núi, 108 bậc đá, mặt lát, lan can, đèn đá của sân, nút dẫn đường đều do 19-nui-thap.js dựng.
+//  phía đông so với tâm sân để trước cửa tháp rộng hơn. Núi, lối bậc đá, mặt lát, lan can, đèn đá của sân, nút dẫn đường đều do 19-nui-thap.js dựng.
 //  ĐỘ CAO ĐI BỘ: file này chỉ thêm một lớp cho NỀN BÁT GIÁC dưới tháp (cao hơn mặt sân 14 cm); G.cam.dia và tiếng bước chân cũng thế.
 //  ĐI LẠI: thân tháp là một vòng tròn, cột hiên là các vòng nhỏ; không vào trong tháp (khám thờ hẹp, đứng ngoài cửa chiêm bái); đi nhiễu quanh tháp trên sân.
 //  Dựng bằng mã: nền bát giác hai lớp đá dưới tháp, toà sen dưới tượng, tháp tạm tám mặt (hiện tới khi mô hình tải xong hoặc khi tải lỗi).
@@ -189,14 +190,14 @@ function buildThapPhoDa(G) {
   // ---------- dẫn đường, tên nơi chốn, điểm dừng ----------
   safe('dẫn đường', () => { // nút dẫn đường của sân tháp do 19-nui-thap.js đặt ('ntSan' ngay trước cửa tháp)
     const xc = TX - NEN - 2.0;   // trước cửa tháp
-    if (W.places) W.places.push({ label: 'Bảo tháp Phổ Đà', desc: 'Tháp gỗ tám mặt trên đỉnh núi tháp, bên kia thung lũng sau Quan Âm Các; lên bằng 108 bậc đá', icon: 'lotus', x: xc, z: TZ });
+    if (W.places) W.places.push({ label: 'Bảo tháp Phổ Đà', desc: 'Tháp gỗ tám mặt trên đỉnh núi tháp, sau Quan Âm Các; từ cổng đá sau sân Quan Âm Các theo chín đợt bậc đá dọc sống núi đi lên', icon: 'lotus', x: xc, z: TZ });
     if (!G.poi || !G.ui || !G.ui.panel) return;
     G.poi.add({ id: 'qav-thap', label: 'Bảo tháp Phổ Đà', icon: 'lotus', x: xc, z: TZ, r: 2.2, desc: 'Tháp gỗ tám mặt, tầng dưới thờ đức Bổn Sư',
       onAction: () => {
         const body = U.el('div');
-        for (const t of ['Bảo tháp Phổ Đà đứng trên đỉnh núi tháp, ngọn núi cao nhất của vườn Quan Âm, cách Quan Âm Các một thung lũng nhỏ. Tháp gỗ tám mặt, nhìn ngoài năm tầng với sáu lớp mái, dựng theo dáng những ngôi tháp gỗ cổ của Á Đông.',
+        for (const t of ['Bảo tháp Phổ Đà đứng trên đỉnh núi tháp, ngọn núi cao nhất của vườn Quan Âm, nối với núi Quan Âm bằng một sống núi có lối bậc đá. Tháp gỗ tám mặt, nhìn ngoài năm tầng với sáu lớp mái, dựng theo dáng những ngôi tháp gỗ cổ của Á Đông.',
           'Khám thờ ở tầng dưới cùng tôn trí tượng đức Bổn Sư Thích Ca Mâu Ni. Đứng trước cửa tháp chắp tay xá ba xá, rồi đi nhiễu quanh tháp theo chiều kim đồng hồ, mỗi bước một câu niệm Phật.',
-          'Từ sân tháp nhìn về phía tây: bên kia thung lũng là mái Quan Âm Các, xa hơn là hồ Cam Lồ và lối rừng trúc dẫn ra cổng vườn.']) body.append(U.el('p', 'small', t));
+          'Từ sân tháp nhìn về phía tây: lối bậc đá chạy dọc sống núi xuống mái Quan Âm Các, xa hơn là hồ Cam Lồ và lối rừng trúc dẫn ra cổng vườn.']) body.append(U.el('p', 'small', t));
         G.ui.panel({ title: 'Bảo tháp Phổ Đà', body, actions: [{ label: 'Đóng', primary: true, onClick: (close) => close() }] });
       } });
   });

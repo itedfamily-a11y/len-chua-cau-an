@@ -48,7 +48,7 @@ function installGiongNoiUI(G) {
     hintMic: 'Trong nhóm đã có bạn rồi. Bấm "Bật micro để nói" ở dưới màn hình để nói chuyện với nhau.', // nhắc một lần mỗi lần tải trang, khi có người cùng nhóm mà micro của mình chưa mở
     // bảng "Nói chuyện bằng giọng nói": hiện khi bấm nút micro lúc chưa nói được (phòng chung, mã nhóm ngắn, đang tắt nghe)
     needTitle: 'Nói chuyện bằng giọng nói',
-    needGroup: 'Giọng nói chỉ dùng trong nhóm riêng với người bạn mời, không dùng ở phòng chung có người lạ.',
+    needGroup: 'Mọi người trong chùa đều thấy nhau; còn giọng nói chỉ dùng trong nhóm riêng với người bạn mời, không dùng với người lạ.',
     needLong: 'Mã nhóm bạn đang dùng ngắn nên người lạ dễ đoán, vì vậy nhóm này chưa dùng được giọng nói. Những người đang ở nhóm cũ cần mở link mời mới để sang nhóm mới.',
     needSteps: 'Bấm nút dưới đây để tạo nhóm riêng và gửi link mời cho bạn bè. Khi mọi người đã vào nhóm, mỗi người bấm "Bật micro để nói" ở dưới màn hình là nói chuyện được với nhau.',
     needManual: 'Mở Cài đặt, mục "Đi chùa cùng mọi người", đặt mã nhóm dài ít nhất 10 chữ hoặc số rồi báo mã đó cho bạn bè. Khi mọi người đã vào nhóm, mỗi người bấm "Bật micro để nói" là nói chuyện được với nhau.',
@@ -272,7 +272,7 @@ function installGiongNoiUI(G) {
   }
   G.events.on('ui:chung-person', (o) => {
     const p = o && o.peer, row = o && o.row;
-    if (!p || !row || !C.code || !C.voiceEligible) return; // chỉ trong nhóm riêng đủ dài
+    if (!p || !row || !C.code || !C.voiceEligible || !p.truc) return; // chỉ trong nhóm riêng đủ dài, và chỉ ở hàng của người CÙNG NHÓM (p.truc; danh sách từ 2026-12-03 là mọi người trong chùa)
     const nameEl = row.firstElementChild, hideBtn = row.querySelector('button.chip');
     if (!nameEl || !hideBtn) return;
     row.classList.add('vg');
@@ -360,7 +360,7 @@ function installGiongNoiUI(G) {
     if (V.state !== 'off') { hintDone = true; return; } // đã tự tìm thấy nút
     if (!G.started || !V.available || V.blockReason || G.activity.current || G.ui.panelOpen || tutOpen()) return;
     const l = C.list;
-    for (let i = 0; i < l.length; i++) if (C.isLive(l[i]) && !C.isHidden(l[i].id)) { hintDone = true; G.ui.toast(UI.hintMic, 7000); return; }
+    for (let i = 0; i < l.length; i++) if (l[i].truc && C.isLive(l[i]) && !C.isHidden(l[i].id)) { hintDone = true; G.ui.toast(UI.hintMic, 7000); return; } // l[i].truc: người cùng nhóm
   }
   G.onUpdate((dt) => { updateSprites(); updateRing(dt); updateHint(dt); }, 23); // sau lúc module 22 (thứ tự 22) ghi vị trí người
 

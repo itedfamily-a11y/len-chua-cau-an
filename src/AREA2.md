@@ -416,3 +416,14 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Known trade-off: seen from the pond ON the garden axis the tower is hidden behind Quan Âm Các; it shows from either side of the axis, from the hall's east gate, from the valley and from outside the garden.
 - 2D map: frame widened to x 268; new area names (Sân Bảo tháp Phổ Đà, Bậc đá lên Bảo tháp Phổ Đà, Bậc đá xuống thung lũng, Thung lũng dưới chân núi tháp, Núi tháp).
 - Files: `assets/mo-hinh/nui-thap.glb` (521 KB) and `nui-thap-nhe.glb` (152 KB, phones); `nui-quan-am.glb` / `nui-quan-am-nhe.glb` regenerated with the east notch. Modules: new `src/19-nui-thap.js`; changed `19-nui-quan-am.js`, `19-thap-pho-da.js`, `19-hoa-vuon.js`, `19-quan-am-vien.js` (`QA_SITE.nui.dong`, `.nui2`, `.thap`), `05-world.js`, `13-scenery.js`, `26-ban-do.js`, `99-boot.js`. Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Núi tháp".
+
+## Thế giới chung: ai vào chùa cũng thấy nhau, không cần nhóm (2026-12-03, khuya)
+
+- Owner: "tính năng thêm nhóm trên chorme, sarafi bên IOS ko kết nối ko nhìn thấy nhân vật của nhau. Sửa thành ai vào chùa cũng có thể nhìn thấy toàn bộ mọi người khác, ko cần vào nhóm vẫn nhìn thấy nhau, trên mọi trình duyệt".
+- What the player gets: with "Đi chùa cùng mọi người" on, every visitor sees every other visitor, whatever browser or network, with or without a group code. Positions, gestures and chat travel through three public relay stations (MQTT over secure WebSocket); the old direct WebRTC links still run beside them and take over between people who can connect directly.
+- A group ("nhóm") is now only for talking by voice: people with the same code get the direct link that voice needs, and are marked "cùng nhóm" in the people list. Leaving or changing a group no longer makes anyone disappear. Voice across strict mobile networks still needs a TURN server (none configured).
+- Invite links now also work when pasted into a tab where the game is already running.
+- Local copies (localhost, 127.0.0.1, opened from a file) live in their own test world: they never appear to players of the live site and cannot see them. Two local copies on the same PC see each other.
+- Connection details line (Cài đặt → Đi chùa cùng mọi người) starts with "trạm chuyển tin n/3 · đang thấy X người nối thẳng, Y người qua trạm".
+- Files: new `src/21-tram-chuyen-tin.js`; changed `src/22-di-chua-chung.js`, `23-loi-moi.js`, `24-giong-noi.js`, `25-giong-noi-giao-dien.js`, `README.md`, `HUONG-DAN-CONG-KHAI.md`. Contract, limits, and what was and was not checked: `src/API.md`, bullet dated 2026-12-03 "Shared world over relay stations".
+- Not tried on real phones yet: the owner's test on iPhone Safari / Chrome and on 4G is the real proof.

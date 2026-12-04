@@ -37,13 +37,13 @@ function installLoiMoi(G) {
     done: 'Xong',
     created: 'Đã tạo mã nhóm mới. Bấm "Gửi link mời" để mời bạn bè.',
     confirmTitle: 'Tạo nhóm mới?',
-    confirmBody: 'Bạn sẽ rời nhóm hiện tại và sang một nhóm mới chỉ có mình bạn. Những người đang cùng nhóm vẫn ở lại nhóm cũ.',
+    confirmBody: 'Bạn sẽ rời nhóm nói chuyện hiện tại và sang một nhóm mới chỉ có mình bạn. Những người đang cùng nhóm vẫn ở lại nhóm cũ; mọi người vẫn thấy nhau trong chùa.',
     confirmYes: 'Tạo nhóm mới',
     confirmNo: 'Thôi',
     bad: 'Link mời này không dùng được. Bạn nhờ người gửi tạo link mới nhé.',
     same: 'Bạn đang ở nhóm này rồi.',
     panelTitle: 'Lời mời vào nhóm',
-    line2: 'Khi vào nhóm, trò chơi bật "Đi chùa cùng mọi người": tên, vị trí, việc bạn đang làm và lời bạn gõ được gửi tới những người trong nhóm. Giọng nói chỉ gửi đi khi bạn tự bấm mở micro.',
+    line2: 'Nhóm là để nói chuyện bằng giọng nói với bạn bè; mọi người trong chùa vẫn thấy nhau dù có nhóm hay không. Khi vào nhóm, trò chơi bật "Đi chùa cùng mọi người": tên, vị trí, việc bạn đang làm và lời bạn gõ hiện cho mọi người đang ở trong chùa. Giọng nói chỉ gửi tới người cùng nhóm, và chỉ khi bạn tự bấm mở micro.',
     leaveGroup: 'Bạn sẽ rời nhóm hiện tại.',
     leavePublic: 'Bạn sẽ rời phòng chung.',
     join: 'Vào nhóm',
@@ -143,7 +143,7 @@ function installLoiMoi(G) {
       if (typeof after === 'function') { try { after(code); } catch (e) { /* bỏ qua */ } }
       else G.ui.toast(TEXT.created, 6000);
     };
-    if (C.list.some((p) => C.isLive(p))) {
+    if (C.code && C.list.some((p) => C.isLive(p) && C.inGroup(p))) { // chỉ hỏi lại khi đang có người CÙNG NHÓM (từ 2026-12-03 danh sách là mọi người trong chùa, không riêng nhóm)
       G.ui.panel({
         title: TEXT.confirmTitle, body: U.el('div', null, TEXT.confirmBody),
         actions: [{ label: TEXT.confirmYes, primary: true, onClick: (close) => { close(); go(); } }, { label: TEXT.confirmNo }],
@@ -198,10 +198,7 @@ function installLoiMoi(G) {
     const body = U.el('div', 'col');
     body.appendChild(U.el('div', null, line1(code)));
     body.appendChild(U.el('div', 'small muted', TEXT.line2));
-    if (C.on) { // dòng "rời": chỉ khi có gì để rời (nhóm đã lưu, hay phòng chung đang ở); đang giữ phòng mặc định mà chưa vào phòng nào thì không có dòng này
-      if (C.code) body.appendChild(U.el('div', 'small', TEXT.leaveGroup));
-      else if (C.room) body.appendChild(U.el('div', 'small', TEXT.leavePublic));
-    }
+    if (C.on && C.code) body.appendChild(U.el('div', 'small', TEXT.leaveGroup)); // dòng "rời": chỉ khi đang có nhóm đã lưu; vào nhóm không còn là rời chỗ mọi người (thế giới chung, 2026-12-03) nên dòng "rời phòng chung" đã bỏ
     if (C.inApp) body.appendChild(U.el('div', 'small', C.IN_APP_TIP));
     G.ui.panel({
       title: TEXT.panelTitle, body,
@@ -221,14 +218,26 @@ function installLoiMoi(G) {
   }
   const tutHidden = () => { const t = document.getElementById('tut'); return !t || t.classList.contains('hidden'); };
   const canShow = () => G.started && !G.ui.panelOpen && tutHidden() && !!G.save.data.tutorialDone && !G.activity.current;
-  G.events.on('enter', () => {
-    if (!pendingCode && !badLink) return;
+  let cho = 0; // đồng hồ đang chờ lúc hiện bảng được (0 = không chờ)
+  function choHien(earliest) { // hỏi mỗi 500 ms tới khi hiện được bảng (không bảng khác, không hoạt động, đã xong hướng dẫn), rồi hiện đúng một lần
+    if (cho) return;
     const t0 = performance.now();
-    const timer = setInterval(() => {
-      if (performance.now() - t0 < EARLIEST_MS || !canShow()) return;
-      clearInterval(timer); // chỉ một lần mỗi lần tải trang
+    cho = setInterval(() => {
+      if (performance.now() - t0 < earliest || !canShow()) return;
+      clearInterval(cho); cho = 0;
       present();
     }, POLL_MS);
+  }
+  G.events.on('enter', () => { if (pendingCode || badLink) choHien(EARLIEST_MS); });
+  // Link mời mở trong thẻ ĐANG chạy trò chơi (dán link vào thanh địa chỉ, hay bấm link trong Zalo khi trình duyệt còn mở sẵn trang): trình duyệt chỉ đổi phần #
+  // chứ không tải lại trang, nên trước 2026-12-03 lời mời bị bỏ qua hoàn toàn. Nay đọc lại phần # mỗi lần nó đổi và hiện bảng lời mời như lúc mới vào.
+  window.addEventListener('hashchange', () => {
+    let info = null;
+    try { info = parseHash(location.hash); } catch (e) { info = null; }
+    if (!info) return;
+    hashInfo = info;
+    if (info.code) { pendingCode = info.code; badLink = false; } else { pendingCode = null; badLink = true; }
+    if (G.started) choHien(0); // chưa vào chùa thì 'enter' sẽ lo
   });
 
   // =====================================================================

@@ -23407,6 +23407,197 @@ function installKinhVan(G) {
   };
 }
 
+// ----- 21-tram-chuyen-tin.js -----
+// =====================================================================
+//  TRẠM CHUYỂN TIN (tệp 21, phần phụ của "Đi chùa cùng mọi người": module 22 gọi taoTramChuyenTin; không có bước cài đặt riêng trong 99-boot.js).
+//  Một khách MQTT 3.1.1 tối giản viết tay (không thư viện ngoài) chạy trên WebSocket bảo mật (wss), nối CÙNG LÚC tới vài trạm MQTT công cộng.
+//  Vì sao có (2026-12-03): kết nối ngang hàng WebRTC của Trystero không có máy chủ chuyển tiếp TURN, nên hai máy sau NAT khắt khe (4G/5G, nhiều
+//  iPhone, Wi-Fi chặn mDNS) không nối thẳng được và không thấy nhau. WebSocket đi ra bằng TCP như mọi trang web: trình duyệt nào, mạng nào cũng dùng được.
+//  Mỗi người gửi gói của mình lên chủ đề <gốc>/<id> và nghe <gốc>/+; trạm chỉ chuyển nguyên gói (QoS 0, không "retain" nên trạm không giữ lại gì).
+//  Tệp này không biết nội dung gói: module 22 mã hoá trước khi gửi và giải mã sau khi nhận. "Lời từ biệt" là gói đúng một byte 0 trên chủ đề của
+//  chính mình; nó cũng là di chúc (Will) khai lúc CONNECT để trạm tự phát khi socket rớt. Không bao giờ gửi DISCONNECT (gửi thì trạm bỏ di chúc).
+//  Tự nối lại (lùi dần 1,5 → 30 giây), PINGREQ mỗi 20 giây, im quá 70 giây thì bỏ socket để nối lại; trang hiện lại / máy có mạng lại thì thử ngay.
+//  o = { tram: [{ url, user?, pass? }], goc: 'chủ đề gốc', id: 'id của mình', nhan(k, id, goi), doi() }
+//    nhan(k, id, goi): gói (Uint8Array, bản sao riêng) của người <id> tới từ trạm thứ k (kể cả gói của chính mình: trạm phát lại cho người gửi)
+//    doi(): một trạm vừa mở xong (đã CONNECT + SUBSCRIBE) hoặc vừa rớt
+//  Trả về { id, tong, soMo, rot, dau, tinh, mo(k), gui(goi, dich?), tuBiet(), thuLai(), dong() }.
+// =====================================================================
+function taoTramChuyenTin(o) {
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const B = (...a) => new Uint8Array(a);
+  const chuoi = (s) => { const b = enc.encode(String(s)); const out = new Uint8Array(b.length + 2); out[0] = b.length >> 8; out[1] = b.length & 255; out.set(b, 2); return out; };
+  function goi(dau, phan) { // một gói MQTT: byte đầu + độ dài phần còn lại (mỗi byte 7 bit, bit cao = còn nữa) + các phần nối nhau
+    let n = 0; for (let i = 0; i < phan.length; i++) n += phan[i].length;
+    const len = []; let x = n;
+    do { let d = x % 128; x = (x - d) / 128; if (x > 0) d |= 128; len.push(d); } while (x > 0);
+    const out = new Uint8Array(1 + len.length + n); out[0] = dau; out.set(len, 1);
+    let at = 1 + len.length;
+    for (let i = 0; i < phan.length; i++) { out.set(phan[i], at); at += phan[i].length; }
+    return out;
+  }
+  const dauGoc = o.goc + '/';
+  const chuDeToi = chuoi(dauGoc + o.id), locNghe = chuoi(dauGoc + '+');
+  const TU_BIET = B(0), PING = B(0xC0, 0);
+  const GOI_MAX = 16384, DEM_MAX = 65536; // gói dài hơn 16 KiB không phải của trò chơi: bỏ qua không xử lý; phần dở dang giữ tối đa 64 KiB
+  const idKhach = () => { const a = 'abcdefghijklmnopqrstuvwxyz0123456789'; let s = 'lc'; for (let i = 0; i < 18; i++) s += a[(Math.random() * 36) | 0]; return s; }; // id của socket với trạm (≤ 23 ký tự), mỗi lần nối một cái mới; không liên quan tới id người chơi
+  let song = true, rot = 0; // rot: số lần một trạm ĐANG MỞ bị rớt (để chẩn đoán)
+  const ds = o.tram.map((cfg, k) => ({ k, cfg, ws: null, san: false, lui: 1500, hen: 0, han: 0, dem: null, bo: 0, nhanLuc: 0 }));
+  const bao = () => { try { if (o.doi) o.doi(); } catch (e) { /* bỏ qua */ } };
+
+  function henLai(b) { // hẹn nối lại, mỗi lần hỏng chờ lâu hơn (1,5 giây → 30 giây); mở được thì về 1,5 giây
+    if (!song) return;
+    clearTimeout(b.hen);
+    b.hen = setTimeout(() => { b.hen = 0; noi(b); }, b.lui);
+    b.lui = Math.min(30000, b.lui * 1.8);
+  }
+  function bo(b) { // bỏ hẳn socket hiện tại (không chờ onclose: socket chết có thể treo rất lâu ở trạng thái đang đóng) rồi hẹn nối lại
+    const ws = b.ws; if (!ws) return;
+    const was = b.san;
+    b.ws = null; b.san = false; b.dem = null; b.bo = 0;
+    clearTimeout(b.han); b.han = 0;
+    ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+    try { ws.close(); } catch (e) { /* bỏ qua */ }
+    if (was) { rot++; bao(); }
+    henLai(b);
+  }
+  function noi(b) {
+    if (!song || b.ws) return;
+    clearTimeout(b.hen); b.hen = 0;
+    let ws;
+    try { ws = new WebSocket(b.cfg.url, 'mqtt'); } catch (e) { henLai(b); return; }
+    ws.binaryType = 'arraybuffer';
+    b.ws = ws; b.san = false; b.dem = null; b.bo = 0;
+    clearTimeout(b.han);
+    b.han = setTimeout(() => { b.han = 0; if (b.ws === ws && !b.san) bo(b); }, Math.min(20000, 4000 + b.lui * 2)); // chưa xong CONNECT + SUBSCRIBE trong 7 giây (lần đầu; các lần sau dài dần 9 → 14 → 20 giây cho mạng chậm): bỏ, thử lại. Lần nối đầu có khi treo hẳn, lần sau lại xong trong 2 giây
+    ws.onopen = () => {
+      if (b.ws !== ws) return;
+      const cfg = b.cfg, coTen = !!cfg.user;
+      // CONNECT: tên giao thức "MQTT", mức 4 (3.1.1), cờ (phiên sạch 0x02 + có di chúc 0x04, thêm tên 0x80 + mật khẩu 0x40 khi trạm cần), giữ kết nối 60 giây;
+      // tiếp theo là id khách, chủ đề di chúc, di chúc (một byte 0 = lời từ biệt), rồi tên và mật khẩu nếu có
+      const phan = [chuoi('MQTT'), B(4, 0x06 | (coTen ? 0xC0 : 0), 0, 60), chuoi(idKhach()), chuDeToi, B(0, 1, 0)];
+      if (coTen) phan.push(chuoi(cfg.user), chuoi(cfg.pass || ''));
+      try { ws.send(goi(0x10, phan)); } catch (e) { bo(b); }
+    };
+    ws.onmessage = (ev) => {
+      if (b.ws !== ws || !(ev.data instanceof ArrayBuffer)) return;
+      b.nhanLuc = Date.now();
+      vao(b, new Uint8Array(ev.data));
+    };
+    ws.onerror = () => { /* onclose sẽ tới ngay sau */ };
+    ws.onclose = () => { if (b.ws === ws) bo(b); };
+  }
+  // Dữ liệu tới là một DÒNG byte: một khung WebSocket có thể chứa nhiều gói MQTT, hoặc một gói bị cắt qua nhiều khung
+  function vao(b, chunk) {
+    if (b.bo) { // đang bỏ qua phần còn lại của một gói quá cỡ
+      if (chunk.length <= b.bo) { b.bo -= chunk.length; return; }
+      chunk = chunk.subarray(b.bo); b.bo = 0;
+    }
+    let buf = chunk;
+    if (b.dem) { buf = new Uint8Array(b.dem.length + chunk.length); buf.set(b.dem); buf.set(chunk, b.dem.length); b.dem = null; }
+    let at = 0;
+    while (buf.length - at >= 2) {
+      let len = 0, mul = 1, i = at + 1, xong = false;
+      while (i < buf.length && i < at + 5) { const d = buf[i++]; len += (d & 127) * mul; mul *= 128; if (!(d & 128)) { xong = true; break; } }
+      if (!xong) { if (i >= at + 5) { bo(b); return; } break; } // độ dài chưa đủ byte: chờ khung sau; dài quá 4 byte: dòng đã hỏng
+      if (len > GOI_MAX) { // gói quá cỡ: bỏ qua đúng ngần ấy byte
+        const co = buf.length - i;
+        if (co >= len) { at = i + len; continue; }
+        b.bo = len - co; return;
+      }
+      if (buf.length - i < len) break; // gói chưa tới đủ
+      if (!xuLy(b, buf[at], buf.subarray(i, i + len))) return;
+      at = i + len;
+    }
+    if (at < buf.length) { if (buf.length - at > DEM_MAX) { bo(b); return; } b.dem = buf.slice(at); }
+  }
+  function xuLy(b, h, than) { // false = đã bỏ socket, ngừng đọc
+    const loai = h >> 4;
+    if (loai === 3) { // PUBLISH: [độ dài chủ đề 2 byte][chủ đề][nội dung]
+      if (!b.san || than.length < 2) return true;
+      const tl = (than[0] << 8) | than[1];
+      let at = 2 + tl;
+      if ((h >> 1) & 3) at += 2; // QoS 1 / 2 có thêm mã gói (không xảy ra: chỉ đăng ký QoS 0)
+      if (at > than.length) return true;
+      const cd = dec.decode(than.subarray(2, 2 + tl));
+      if (cd.length <= dauGoc.length || cd.slice(0, dauGoc.length) !== dauGoc) return true;
+      try { o.nhan(b.k, cd.slice(dauGoc.length), than.slice(at)); } catch (e) { /* lỗi của bên nhận không được làm rớt trạm */ }
+      return true;
+    }
+    if (loai === 2) { // CONNACK: byte thứ hai là mã trả lời, 0 = nhận
+      if (than.length < 2 || than[1] !== 0) { bo(b); return false; }
+      try { b.ws.send(goi(0x82, [B(0, 1), locNghe, B(0)])); } catch (e) { bo(b); return false; } // SUBSCRIBE mã gói 1, QoS 0
+      return true;
+    }
+    if (loai === 9) { // SUBACK: 0x80 = trạm không cho nghe chủ đề này
+      if (than.length < 3 || than[2] === 0x80) { bo(b); return false; }
+      b.san = true; b.lui = 1500;
+      clearTimeout(b.han); b.han = 0;
+      bao();
+      return true;
+    }
+    return true; // PINGRESP và các loại khác: không cần làm gì
+  }
+  function day(b, u8) { // gửi một gói đã đóng sẵn; mạng nghẽn (đang chờ gửi > 64 KiB) thì bỏ gói này thay vì dồn thêm
+    const ws = b.ws;
+    if (!b.san || !ws || ws.readyState !== 1 || ws.bufferedAmount > 65536) return false;
+    try { ws.send(u8); return true; } catch (e) { return false; }
+  }
+  function gui(noiDung, dich) { // dich: mảng chỉ số trạm; bỏ trống = mọi trạm đang mở. Trả về số trạm đã nhận gói
+    const g = goi(0x30, [chuDeToi, noiDung]);
+    let n = 0;
+    for (let k = 0; k < ds.length; k++) if ((!dich || dich.indexOf(k) >= 0) && day(ds[k], g)) n++;
+    return n;
+  }
+  function tuBiet() { const g = goi(0x30, [chuDeToi, TU_BIET]); for (let k = 0; k < ds.length; k++) day(ds[k], g); }
+  const nhip = setInterval(() => {
+    const t = Date.now();
+    for (let k = 0; k < ds.length; k++) {
+      const b = ds[k];
+      if (!b.san) continue;
+      if (t - b.nhanLuc > 70000) bo(b); else day(b, PING);
+    }
+  }, 20000);
+  function thuLai() { // trang vừa hiện lại / máy vừa có mạng: trạm đang chờ thì nối ngay; trạm đang mở thì hỏi thăm, 5 giây không trả lời là socket đã chết (điện thoại hay giết socket khi trang chạy nền)
+    if (!song) return;
+    for (let k = 0; k < ds.length; k++) {
+      const b = ds[k];
+      if (!b.ws) { b.lui = 1500; noi(b); continue; }
+      if (!b.san) continue;
+      const ws = b.ws, t0 = Date.now();
+      day(b, PING);
+      setTimeout(() => { if (song && b.ws === ws && b.nhanLuc < t0) bo(b); }, 5000);
+    }
+  }
+  const khiHien = () => { if (document.visibilityState === 'visible') thuLai(); };
+  document.addEventListener('visibilitychange', khiHien);
+  window.addEventListener('online', thuLai);
+  window.addEventListener('pageshow', thuLai);
+  function dong() { // rời hẳn: từ biệt rồi đóng mọi socket (không DISCONNECT, nên trạm còn phát thêm di chúc: thừa nhưng vô hại)
+    if (!song) return;
+    tuBiet();
+    song = false;
+    clearInterval(nhip);
+    document.removeEventListener('visibilitychange', khiHien);
+    window.removeEventListener('online', thuLai);
+    window.removeEventListener('pageshow', thuLai);
+    for (let k = 0; k < ds.length; k++) {
+      const b = ds[k], ws = b.ws;
+      clearTimeout(b.hen); clearTimeout(b.han); b.hen = b.han = 0;
+      b.ws = null; b.san = false; b.dem = null; b.bo = 0;
+      if (ws) { ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; try { ws.close(); } catch (e) { /* bỏ qua */ } }
+    }
+  }
+  for (let k = 0; k < ds.length; k++) noi(ds[k]);
+  return {
+    id: o.id, tong: ds.length, gui, tuBiet, thuLai, dong,
+    mo: (k) => !!(ds[k] && ds[k].san),
+    get soMo() { let n = 0; for (let k = 0; k < ds.length; k++) if (ds[k].san) n++; return n; },
+    get rot() { return rot; },
+    get dau() { for (let k = 0; k < ds.length; k++) if (ds[k].san) return k; return -1; }, // trạm đầu tiên (theo thứ tự khai) đang mở, −1 khi chưa có
+    get tinh() { return ds.map((b) => (b.san ? 2 : b.ws ? 1 : 0)); },                     // từng trạm: 2 đang mở, 1 đang nối, 0 đang chờ nối lại
+  };
+}
+
 // ----- 22-di-chua-chung.js -----
 // =====================================================================
 //  ĐI CHÙA CHUNG (module 22): nhiều người cùng dạo chùa, cùng ngồi thiền qua kết nối NGANG HÀNG (WebRTC).
@@ -23426,6 +23617,17 @@ function installKinhVan(G) {
 //  Phía nhận là hàng rào thật: gói sai kiểu / quá dài bị bỏ trước mọi xử lý, hạn mức theo từng người (trạng thái 25/giây, cử chỉ 2/giây,
 //  lời 1 / 2 giây, đổi tên 1 / 30 giây), tối đa 48 người theo dõi, Trystero nhận tối đa 16 KiB một gói (maxReceiveBytes).
 //  Không lưu lịch sử chat; chỉ giữ bộ đếm và một nhật ký ngắn (≤ 80 dòng) trong bộ nhớ để gỡ lỗi — không ghi xuống máy, mất khi tải lại.
+//  THẾ GIỚI CHUNG (2026-12-03, chủ trò chơi: "ai vào chùa cũng có thể nhìn thấy toàn bộ mọi người khác, không cần vào nhóm vẫn nhìn thấy nhau, trên mọi
+//  trình duyệt"): kết nối ngang hàng không có TURN nên nhiều cặp máy (4G/5G, iPhone, Wi-Fi chặn mDNS) không nối thẳng được, và trước đây mỗi mã nhóm là một
+//  phòng riêng nên hai máy khác mã không bao giờ thấy nhau. Nay MỌI người đang bật đều ở trong một thế giới chung đi qua "trạm chuyển tin" công cộng
+//  (MQTT trên WebSocket bảo mật, tệp 21-tram-chuyen-tin.js, danh sách TRAM): gói trạng thái / cử chỉ / lời nói được mã hoá AES-GCM bằng khoá suy từ tên
+//  ứng dụng + tên thế giới (khoá chung, ai đọc mã nguồn cũng suy ra được: chỉ để người nghe lén chủ đề trên trạm không đọc được ngay) rồi gửi lên chủ đề
+//  riêng của mỗi người; ai cũng nghe mọi chủ đề của thế giới. Phòng ngang hàng Trystero vẫn chạy song song: không có mã thì là phòng chung như trước, có
+//  mã thì là phòng của NHÓM và nhóm chỉ còn dùng cho GIỌNG NÓI (giọng nói cần WebRTC). Người nào đang nối thẳng được và còn gửi tin (trong 3 giây) thì gói
+//  qua trạm của họ bị bỏ qua (đường thẳng nhanh hơn và id đã được Trystero xác nhận); còn lại thì vẽ theo gói qua trạm. Id qua trạm chính là selfId của
+//  Trystero để hai đường chỉ ra MỘT người; thư viện không tải được (hoặc máy không có WebRTC) thì dùng id ngẫu nhiên và chỉ đi qua trạm.
+//  Bản chạy ngay trên máy (LOCAL) dùng một thế giới thử riêng qua trạm ("may-nha", hoặc window.__chungTheGioi do bài kiểm thử đặt) để bản thử, bản xem trước
+//  và các bộ kiểm không bao giờ hiện ra trước người chơi thật.
 //  Giọng nói trong nhóm riêng (modules 23–25) bám vào đây qua cờ vo trong gói st, các sự kiện chung:* / ui:chung-* và API G.chung (cuối tệp); module này không tự mở micro.
 //  Lưu: G.save.data.chung = { on, code, muteChat, voice, voiceQuiet } (chỉ tạo khi người chơi đổi công tắc / mã / tắt chữ, hoặc khi câu báo mặc định hiện lần đầu: noticeOnce; voice / voiceQuiet đọc bằng !== false nên bản lưu cũ mặc định là bật). API: G.chung (cuối tệp). Bảng cài đặt: 'ui:settings'.
 // =====================================================================
@@ -23454,6 +23656,13 @@ function installDiChuaChung(G) {
   // ghi lỗi vào "Chi tiết kết nối"; trò chơi vẫn chạy bằng STUN. Chữ về riêng tư trong Cài đặt tự nhắc tới máy chủ chuyển tiếp khi danh sách dùng được.
   const TURN_SERVERS = [];
   const RELAYS = 8;                           // số relay Nostr dùng cùng lúc (mặc định 5 trong danh sách 29): thêm điểm hẹn chung để hai bên tìm thấy nhau sớm hơn
+  // Trạm chuyển tin công cộng của THẾ GIỚI CHUNG (MQTT 3.1.1 trên wss, xem đầu tệp và 21-tram-chuyen-tin.js). Thứ tự có nghĩa: gói trạng thái chỉ gửi lên trạm
+  // ĐẦU TIÊN đang mở (cộng trạm nào mà có người chỉ nghe thấy được ở đó, xem tramDich); cử chỉ và lời nói gửi lên mọi trạm đang mở. Trạm thứ ba chạy cổng 443
+  // cho mạng chặn cổng lạ (tên / mật khẩu "public" là của chung, do shiftr.io công bố). Đổi danh sách = người bản cũ và bản mới chỉ còn gặp nhau ở trạm trùng nhau.
+  const TRAM = [{ url: 'wss://broker.emqx.io:8084/mqtt' }, { url: 'wss://broker.hivemq.com:8884/mqtt' }, { url: 'wss://public.cloud.shiftr.io', user: 'public', pass: 'public' }];
+  const TRAM_HZ = 5, TRAM_MOI = 3;            // qua trạm: ≤ 5 gói trạng thái / giây; tin của một người (qua đường nào cũng vậy) coi là "còn mới" trong 3 giây
+  const TRAM_MAX = 900, TRAM_RATE = 600;      // gói qua trạm dài nhất được xử lý (byte); tổng số gói xử lý mỗi giây (vượt thì bỏ trước khi giải mã)
+  const LIB_CHO = 6000;                       // chờ thư viện nối thẳng (Trystero) tối đa ngần này ms, rồi cứ vào thế giới chung qua trạm trước
   const SEND_HZ = 10, HEARTBEAT = 1.0;        // gửi khi có thay đổi (≤ 10 lần/giây), ít nhất 1 lần/giây để báo còn đó
   const ST_RATE = 25, GE_GAP = 0.5;           // phía nhận: trạng thái > 25 gói/giây → bỏ; cử chỉ cách nhau < 0,5 giây → bỏ
   const NAME_GAP = 30;                        // đổi tên hiển thị tối đa 1 lần / 30 giây mỗi người
@@ -23669,6 +23878,11 @@ function installDiChuaChung(G) {
       last: now(), gone: false, vis: 0, visT: 1, wedged: false, said: false, heard: false, lastChat: -9, stN: 0, stWin: 0, bv: new V3(), getBV: null, bub: null, // last = lúc vào phòng: không bị coi là im lặng 30 giây rồi gỡ ngay khi vừa nối
       a: { lx: 0.05, lz: 0.34, rx: 0.05, rz: -0.34, hip: 0, head: 0, sit: 0 },
       nv: '', nvCao: 0, // nv: mã nhân vật mô hình 3D người kia chọn ('' = dáng hoạt hình); nvCao: đỉnh đầu cao hơn dáng hoạt hình bao nhiêu mét (06-nhan-vat.js ghi mỗi khung)
+      // Hai đường tin (2026-12-03): truc = đang cùng phòng ngang hàng Trystero với mình (nối thẳng; có mã nhóm thì đó là người CÙNG NHÓM, người duy nhất có giọng nói);
+      // dAt = lúc nhận gói trạng thái nối thẳng gần nhất; rAt = lúc có gói qua trạm gần nhất (kể cả gói bị bỏ qua vì đường thẳng đang chạy); rk[k] = như rAt, riêng từng trạm;
+      // rq / rqe = số thứ tự gói trạng thái / gói sự kiện (cử chỉ, lời) qua trạm đã nhận, để bỏ gói lặp từ trạm khác và gói tới lộn thứ tự;
+      // bye = lúc nhận lời từ biệt qua trạm đang chờ xét (1,5 giây sau không có tin mới thì coi là đã rời); byeAt = lúc nhận lời từ biệt gần nhất
+      truc: false, dAt: 0, rAt: 0, rk: new Array(TRAM.length).fill(0), rq: 0, rqe: 0, bye: 0, byeAt: 0,
     };
     p.getBV = () => p.bv;
     return p;
@@ -23745,7 +23959,7 @@ function installDiChuaChung(G) {
   }
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
   const badStr = (v, max) => v !== undefined && (typeof v !== 'string' || v.length > max); // trường chữ: thiếu thì được, sai kiểu / quá dài thì bỏ gói
-  function onState(data, peerId) {
+  function onState(data, peerId, via) { // via: bỏ trống / 0 = gói nối thẳng (cùng phòng Trystero); 1 = gói qua trạm chuyển tin (đã giải mã, đã bỏ gói lặp)
     const t0 = performance.now();
     stStats.recv++;
     // 1) loại ngay gói sai kiểu / quá dài, TRƯỚC mọi xử lý chuỗi
@@ -23773,9 +23987,12 @@ function installDiChuaChung(G) {
     if (s !== p.seat) { unmarkSeat(p); p.seat = s; p.markTry = 0; }
     if (s >= 0) { const st = seats[s]; p.tx = st.x; p.tz = st.z; p.tyaw = st.yaw != null ? st.yaw : PI; }
     if (typeof data.n === 'string') setName(p, data.n);
-    if (!p.heard) { p.heard = true; dbg('peer:first-state', peerId); }
-    p.last = t; p.gone = false;
-    const vo = (data.vo | 0) & 3; // cờ giọng nói do người kia tự khai; giá trị lạ hay thiếu → một số 0–3
+    if (!p.heard) { p.heard = true; dbg('peer:first-state', peerId); if (via) tramCho = true; } // người mới thấy qua trạm: gửi sớm trạng thái của mình để họ cũng thấy mình ngay
+    p.last = t; p.gone = false; p.bye = 0;
+    if (!via) p.dAt = t;
+    // cờ giọng nói do người kia tự khai; giá trị lạ hay thiếu → một số 0–3. Chỉ tin cờ trong gói NỐI THẲNG: giọng nói chỉ có giữa những người cùng phòng ngang hàng,
+    // gói qua trạm của người không nối thẳng luôn là 0 (người nhóm khác đang mở micro không hiện dấu 🎙 ở máy mình); người nối thẳng mà tin đang đi qua trạm thì giữ cờ cũ
+    const vo = via ? (p.truc ? p.vo : 0) : (data.vo | 0) & 3;
     if (vo !== p.vo) { p.vo = vo; G.events.emit('chung:vo', peerId, vo); }
     lastHandlerMs = performance.now() - t0;
   }
@@ -23811,7 +24028,7 @@ function installDiChuaChung(G) {
     p.bub = G.ui.bubble(p.getBV, f, bubbleMs(f), 2.35 - HDROP + (p.nvCao || 0)); // hệ bong bóng của khách AI (00-core): textContent, ẩn khi xa máy quay
   }
   function chat(text) {
-    if (!room || !sendCh) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong ' + caiDat() + ' trước nhé.', 3000); return false; }
+    if (!online()) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong ' + caiDat() + ' trước nhé.', 3000); return false; }
     const t = now();
     if (t - lastChatSent < CHAT_GAP) { G.ui.toast('Chờ một chút rồi nói tiếp nhé.', 1800); return false; }
     const txt = cleanChat(text);
@@ -23819,7 +24036,8 @@ function installDiChuaChung(G) {
     const f = filterChat(txt);
     if (f === null) { G.ui.toast('Không gửi được: lời nhắn có địa chỉ web hoặc dãy số dài.', 3200); return false; }
     lastChatSent = t; chatStats.sent++;
-    try { sendCh({ t: f }); } catch (e) { /* mất kết nối thì bỏ qua */ }
+    try { if (sendCh) sendCh({ t: f }); } catch (e) { /* mất kết nối thì bỏ qua */ }
+    tramGui('c', { t: f }, true); // và qua trạm chuyển tin, cho người không nối thẳng được (người nối thẳng bỏ qua bản qua trạm)
     if (!isMuted()) G.ui.bubble(P.root, f, bubbleMs(f), 2.35 - HDROP + (G.nhanVat ? G.nhanVat.caoThem : 0)); // chính mình cũng thấy câu đã lọc
     return true;
   }
@@ -24012,12 +24230,15 @@ function installDiChuaChung(G) {
   function relayStats() { let open = 0, total = 0; try { const o = lib && lib.getRelaySockets ? lib.getRelaySockets() : {}; for (const k in o) { total++; if (o[k] && o[k].readyState === 1) open++; } } catch (e) { /* bỏ qua */ } return { open, total }; }
   function diagText() {
     if (!isOn() || status === 'off') return '';
-    const r = relayStats();
-    const parts = ['Chi tiết kết nối: điểm hẹn ' + r.open + '/' + (r.total || RELAYS) + (diag.rej.size ? ' (' + diag.rej.size + ' từ chối)' : ''), 'bắt tay ' + diag.hs + ' (nối ' + diag.ok + (diag.relay ? ', qua máy chủ chuyển tiếp ' + diag.relay : '') + ', hỏng ' + diag.fail + ', bỏ dở ' + diag.drop + ')'];
+    const r = relayStats(), tn = now();
+    let nT = 0, nR = 0; // đang thấy bao nhiêu người bằng đường nào
+    for (let i = 0; i < plist.length; i++) { const p = plist[i]; if (p.gone || !p.got || tn - p.last >= STALE_S) continue; if (p.truc && tn - p.dAt < TRAM_MOI) nT++; else nR++; }
+    const parts = ['Chi tiết kết nối: trạm chuyển tin ' + (tram ? tram.soMo : 0) + '/' + TRAM.length + (coTram() ? (tram && tram.rot ? ' (đã rớt ' + tram.rot + ' lần)' : '') : ' (trình duyệt này không dùng được)'), 'đang thấy ' + nT + ' người nối thẳng, ' + nR + ' người qua trạm', 'điểm hẹn ' + r.open + '/' + (r.total || RELAYS) + (diag.rej.size ? ' (' + diag.rej.size + ' từ chối)' : ''), 'bắt tay ' + diag.hs + ' (nối ' + diag.ok + (diag.relay ? ', qua máy chủ chuyển tiếp ' + diag.relay : '') + ', hỏng ' + diag.fail + ', bỏ dở ' + diag.drop + ')'];
     if (!turnList().length) parts.push('chưa có máy chủ chuyển tiếp');
     if (ENV.ios) parts.push('iOS ' + ENV.ios);
     if (ENV.inApp) parts.push('trình duyệt trong ứng dụng');
-    if (!ENV.rtc) parts.push('không có WebRTC');
+    if (!ENV.rtc) parts.push('không có WebRTC (chỉ đi qua trạm, không có giọng nói)');
+    if (LOCAL) parts.push('bản chạy trên máy: qua trạm chỉ thấy các bản chạy trên máy khác');
     let t = parts.join(' · ');
     if (diag.err.length) t += '\nLỗi gần nhất: ' + diag.err[diag.err.length - 1];
     if (turnBad && diag.err[diag.err.length - 1] !== turnBad) t += '\n' + turnBad; // khai sai máy chủ chuyển tiếp: lý do không bị lỗi khác che (diag.err chỉ giữ 3 dòng)
@@ -24032,6 +24253,128 @@ function installDiChuaChung(G) {
     action.onMessage = (data, meta) => fn(data, meta && meta.peerId);
     return (data, target) => quiet(action.send(data, target ? { target } : undefined));
   }
+  // =====================================================================
+  //  THẾ GIỚI CHUNG qua trạm chuyển tin (xem đầu tệp): mọi người đang bật thấy nhau ở đây, không phụ thuộc mã nhóm hay việc nối thẳng được
+  // =====================================================================
+  // Gói = 12 byte IV ngẫu nhiên + AES-GCM( JSON [loại, số thứ tự, dữ liệu] ); loại 's' trạng thái (như gói st, cờ vo luôn 0), 'g' cử chỉ, 'c' lời nói.
+  // Số thứ tự tăng dần theo từng người gửi: phía nhận bỏ gói lặp (cùng gói tới từ hai trạm) và gói tới lộn thứ tự. Gói đúng một byte 0 = lời từ biệt.
+  const THE_GIOI = ROOM + (LOCAL ? '|' + (typeof window.__chungTheGioi === 'string' && window.__chungTheGioi ? window.__chungTheGioi.slice(0, 40) : 'may-nha') : '');
+  const TE = new TextEncoder(), TD = new TextDecoder();
+  let tram = null, tramId = '', tramKhoa = null, tramKhoaP = null, tramGen = 0, tramSeq = 0, tramCho = false, tramGuiLuc = 0, tramWin = 0, tramN = 0, tramHen = 0;
+  const tramStats = { gui: 0, nhan: 0, lap: 0, boTruc: 0, hong: 0, limited: 0 }; // đếm để kiểm tra: gói đã gửi, đã nhận và xử lý, lặp / lộn thứ tự, bỏ vì đường thẳng đang chạy, giải mã hỏng, vượt hạn mức
+  const coTram = () => typeof taoTramChuyenTin === 'function' && typeof WebSocket === 'function' && !!(window.crypto && crypto.subtle && crypto.getRandomValues); // crypto.subtle chỉ có ở trang https / localhost
+  const online = () => !!room || !!(tram && tram.soMo > 0); // đang ở trong chùa cùng mọi người bằng ít nhất một đường
+  const ID_RE = /^[0-9A-Za-z_-]{8,64}$/;
+  function idNgau() { const a = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', b = crypto.getRandomValues(new Uint8Array(20)); let s = ''; for (let i = 0; i < 20; i++) s += a[b[i] % 62]; return s; }
+  function tramKhoaLay() { // chủ đề gốc và khoá AES-GCM của thế giới: hai lần SHA-256 trên "ứng dụng|thế giới|mục đích" (tính một lần)
+    return tramKhoaP || (tramKhoaP = (async () => {
+      const h = async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', TE.encode(s)));
+      const a = await h(APP_ID + '|' + THE_GIOI + '|chu-de'), b = await h(APP_ID + '|' + THE_GIOI + '|khoa');
+      let hex = ''; for (let i = 0; i < 8; i++) hex += (a[i] + 256).toString(16).slice(1);
+      return { goc: 'lcca/' + hex, khoa: await crypto.subtle.importKey('raw', b, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']) };
+    })());
+  }
+  function tramBat() { // vào thế giới chung (gọi lại nhiều lần cũng chỉ mở một lần)
+    if (tram || !coTram()) return;
+    const g = ++tramGen;
+    tramKhoaLay().then((kh) => {
+      if (g !== tramGen || tram || !isOn()) return;
+      tramId = (lib && lib.selfId) || tramId || idNgau(); // cùng id với kết nối ngang hàng khi thư viện đã tải: hai đường tin chỉ ra một người
+      tramKhoa = kh.khoa;
+      tram = taoTramChuyenTin({ tram: TRAM, goc: kh.goc, id: tramId, nhan: tramNhan, doi: tramDoi });
+      dbg('tram:bat', tramId);
+      tramDoi();
+    }, (e) => diagErr('trạm chuyển tin: ' + ((e && e.message) || e)));
+  }
+  function tramTat() { // rời thế giới chung: từ biệt rồi đóng mọi socket tới trạm
+    tramGen++; clearTimeout(tramHen); tramHen = 0;
+    if (!tram) return;
+    const tr = tram; tram = null;
+    try { tr.dong(); } catch (e) { /* bỏ qua */ }
+    dbg('tram:tat');
+  }
+  function tramChoMo() { // chỉ có đường qua trạm (không có phòng ngang hàng) mà 12 giây chưa trạm nào mở: báo, và vẫn thử tiếp
+    clearTimeout(tramHen);
+    tramHen = setTimeout(() => {
+      tramHen = 0;
+      if (!room && isOn() && status === 'connecting' && !(tram && tram.soMo > 0)) setStatus('error', 'Chưa nối được tới trạm chuyển tin nào. Trò chơi vẫn đang thử lại; bạn xem lại mạng nhé.');
+    }, 12000);
+  }
+  function tramDoi() { // một trạm vừa mở xong hoặc vừa rớt
+    const mo = !!(tram && tram.soMo > 0);
+    if (mo) { tramCho = true; clearTimeout(tramHen); tramHen = 0; }
+    if (!room && tram && isOn()) { // không có phòng ngang hàng: trạng thái hiển thị đi theo trạm
+      if (mo) { if (status !== 'on') setStatus('on'); }
+      else if (status === 'on') { setStatus('connecting'); tramChoMo(); }
+    }
+    G.events.emit('chung:change'); paintBar();
+  }
+  // Gói trạng thái lên trạm nào: trạm đầu tiên đang mở, cộng những trạm mà có người (còn mới) chỉ nghe thấy được ở đó — người ấy không tới được trạm đầu
+  // của mình, nên mình phải nói ở trạm của họ thì họ mới thấy mình. Bình thường mọi người chung trạm đầu và mỗi gói chỉ đi một lần.
+  function tramDich() {
+    const d = [], k0 = tram.dau;
+    if (k0 < 0) return d;
+    d.push(k0);
+    const t = now();
+    for (let i = 0; i < plist.length; i++) {
+      const p = plist[i];
+      if (p.gone || t - p.rAt > TRAM_MOI || t - p.rk[k0] <= TRAM_MOI) continue;
+      for (let k = 0; k < p.rk.length; k++) if (k !== k0 && t - p.rk[k] <= TRAM_MOI && d.indexOf(k) < 0 && tram.mo(k)) d.push(k);
+    }
+    return d;
+  }
+  function tramGui(kind, data, moi) { // moi = true: mọi trạm đang mở (cử chỉ, lời nói: ít và quan trọng); không thì theo tramDich()
+    const tr = tram, khoa = tramKhoa;
+    if (!tr || !khoa || tr.soMo < 1) return;
+    const dich = moi ? null : tramDich();
+    let plain;
+    try { plain = TE.encode(JSON.stringify([kind, ++tramSeq, data])); } catch (e) { return; }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    crypto.subtle.encrypt({ name: 'AES-GCM', iv }, khoa, plain).then((ct) => {
+      if (tr !== tram) return; // đã rời trong lúc mã hoá
+      const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12);
+      if (tr.gui(out, dich)) tramStats.gui++;
+    }, () => { /* bỏ qua */ });
+  }
+  function tramNhan(k, id, u8) { // một gói của người <id> vừa tới từ trạm thứ k
+    if (id === tramId || !ID_RE.test(id)) return; // gói của chính mình (trạm phát lại cho người gửi) hoặc chủ đề lạ
+    const t = now(), p0 = peers.get(id);
+    if (u8.length === 1) { // lời từ biệt (người đó tự rời, hoặc trạm phát di chúc khi socket của họ rớt): chưa gỡ ngay, 1,5 giây sau không có tin mới mới coi là đã rời
+      if (u8[0] === 0 && p0) { p0.byeAt = t; if (!(p0.truc && t - p0.dAt < TRAM_MOI)) p0.bye = t; }
+      return;
+    }
+    if (u8.length < 30 || u8.length > TRAM_MAX) return;
+    if (t - tramWin >= 1) { tramWin = t; tramN = 0; }
+    if (++tramN > TRAM_RATE) { tramStats.limited++; return; } // quá nhiều gói trong một giây (có kẻ dội chủ đề): bỏ trước khi tốn công giải mã
+    if (p0) {
+      p0.rAt = t; p0.rk[k] = t;
+      if (p0.truc && t - p0.dAt < TRAM_MOI) { tramStats.boTruc++; return; } // người này đang nối thẳng và còn gửi tin: bỏ bản qua trạm, khỏi giải mã
+    } else if (peers.size >= MAX_PEERS) return;
+    const tr = tram;
+    crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8.subarray(0, 12) }, tramKhoa, u8.subarray(12)).then((buf) => {
+      if (tr !== tram) return;
+      let m;
+      try { m = JSON.parse(TD.decode(buf)); } catch (e) { tramStats.hong++; return; }
+      if (!Array.isArray(m) || m.length !== 3 || !Number.isInteger(m[1]) || m[1] < 1) { tramStats.hong++; return; }
+      const kind = m[0], q = m[1], d = m[2];
+      let p = peers.get(id);
+      if (p && p.truc && now() - p.dAt < TRAM_MOI) { tramStats.boTruc++; return; }
+      if (kind === 's') {
+        if (p && q <= p.rq) { tramStats.lap++; return; }
+        onState(d, id, 1);
+        p = peers.get(id);
+        if (p) {
+          p.rq = q; const t2 = now(); p.rAt = t2; p.rk[k] = t2; tramStats.nhan++;
+          if (p.byeAt >= t) p.bye = p.byeAt; // lời từ biệt tới SAU gói này nhưng được xử lý trước (giải mã mất một nhịp): gói cũ không được xoá lời từ biệt mới hơn
+        }
+      } else if (kind === 'g' || kind === 'c') {
+        if (!p || q <= p.rqe) { tramStats.lap++; return; }
+        p.rqe = q; tramStats.nhan++;
+        (kind === 'g' ? onGesture : onChat)(d, id);
+      }
+    }, () => { tramStats.hong++; }); // không giải mã được: không phải gói của thế giới này
+  }
+
   function myState() {
     const act = G.activity.current || '';
     let seat = -1;
@@ -24040,19 +24383,38 @@ function installDiChuaChung(G) {
     return { v: 1, n: myName(), x: r2(P.pos.x), z: r2(P.pos.z), h: r2(P.pos.y), y: r2(P.yaw), p: P.pose, a: act, s: seat, vo: voFlags(), c: G.nhanVat ? G.nhanVat.id : '' }; // c: nhân vật đã chọn (06-nhan-vat.js); máy bản cũ bỏ qua trường lạ
   }
   function maybeSend(force, target) {
-    if (!room || !sendSt || !G.started) return;
+    if (!G.started || (!room && !tram)) return;
     const st = myState(), t = now();
     const changed = force || !lastSent || st.x !== lastSent.x || st.z !== lastSent.z || st.h !== lastSent.h || st.y !== lastSent.y || st.p !== lastSent.p || st.a !== lastSent.a || st.s !== lastSent.s || st.n !== lastSent.n || st.vo !== lastSent.vo || st.c !== lastSent.c || t - lastSentAt > HEARTBEAT;
-    if (!changed) return;
-    if (!target) { lastSent = st; lastSentAt = t; }
-    try { sendSt(st, target); } catch (e) { /* mất kết nối thì bỏ qua, lần sau gửi lại */ }
+    if (changed) {
+      if (!target) { lastSent = st; lastSentAt = t; tramCho = true; }
+      if (room && sendSt) { try { sendSt(st, target); } catch (e) { /* mất kết nối thì bỏ qua, lần sau gửi lại */ } }
+    }
+    // qua trạm chuyển tin: thưa hơn (≤ TRAM_HZ lần/giây). Thay đổi rơi vào lúc chưa tới lượt thì tramCho giữ lại, nhịp 10 lần/giây kế tiếp gửi trạng thái mới nhất;
+    // cờ giọng nói không đi qua trạm (chỉ người cùng phòng ngang hàng mới cần biết)
+    if (!target && tramCho && tram && (force || t - tramGuiLuc >= 1 / TRAM_HZ)) {
+      tramCho = false; tramGuiLuc = t;
+      tramGui('s', st.vo ? Object.assign({}, st, { vo: 0 }) : st);
+    }
   }
-  const onUnload = () => { if (room) { try { room.leave(); } catch (e) { /* bỏ qua */ } } };
+  const onUnload = () => { // đóng trang / chuyển trang: rời phòng ngang hàng và từ biệt trên trạm (socket rớt thì trạm còn phát di chúc giúp)
+    if (room) { try { room.leave(); } catch (e) { /* bỏ qua */ } }
+    if (tram) { try { tram.tuBiet(); } catch (e) { /* bỏ qua */ } }
+  };
   function closeRelays() { // tắt công tắc: đóng luôn các socket tới relay Nostr (không để mở tới khi tải lại trang); bật lại sẽ nối lại
     if (!lib) return;
     try { if (lib.pauseRelayReconnection) lib.pauseRelayReconnection(); } catch (e) { /* bỏ qua */ }
     try { const o = lib.getRelaySockets ? lib.getRelaySockets() : {}; for (const k in o) { try { if (o[k] && o[k].readyState < 2) o[k].close(); } catch (e) { /* bỏ qua */ } } } catch (e) { /* bỏ qua */ }
   }
+  // Thư viện nối thẳng (Trystero) tải một lần cho cả đời trang; trình duyệt ghi nhớ import() hỏng suốt đời trang, nên hỏng thì phải tải lại trang mới thử lại được
+  let libP = null;
+  const taiLib = () => libP || (libP = import('trystero').then((m) => { lib = m; dbg('lib:loaded'); return m; }));
+  function libHong(e) { // không tải được: vẫn thấy mọi người qua trạm chuyển tin; chỉ giọng nói nhóm (cần nối thẳng) là chưa dùng được
+    console.warn('[đi chùa chung] không tải được thư viện nối thẳng', e);
+    diagErr('không tải được thư viện nối thẳng (giọng nói nhóm chưa dùng được; tải lại trang để thử lại): ' + ((e && e.message) || e));
+  }
+  // Vào chùa cùng mọi người. Hai đường chạy song song và độc lập: THẾ GIỚI CHUNG qua trạm chuyển tin (ai cũng thấy ai, mạng nào cũng được) và phòng ngang hàng
+  // Trystero (nối thẳng khi được; có mã nhóm thì là phòng của nhóm, nơi có giọng nói). Một đường hỏng thì đường kia vẫn chạy.
   async function connect() {
     held = enterHeld = noticeDue = false; // kết nối nào cũng kết thúc việc giữ phòng mặc định (holdDefault)
     const g = ++gen;
@@ -24060,61 +24422,80 @@ function installDiChuaChung(G) {
     diag.hs = diag.ok = diag.fail = diag.drop = diag.relay = 0; diag.err.length = 0; diag.rej.clear();
     turnList(); if (turnBad) diagErr(turnBad); // lỗi danh sách máy chủ chuyển tiếp (nếu có) hiện lại sau khi xoá bộ đếm
     hookDiag();
-    if (!ENV.rtc) { setStatus('error', 'Trình duyệt này không hỗ trợ kết nối ngang hàng (WebRTC). Bạn mở trang bằng Safari hoặc Chrome nhé.'); return; }
-    if (!lib) {
+    if (ENV.rtc && !lib) { // chờ thư viện trước để id qua trạm trùng với id nối thẳng; quá LIB_CHO thì đi tiếp bằng trạm, thư viện tới sau sẽ vào phòng sau
       setStatus('loading');
-      try { lib = await import('trystero'); dbg('lib:loaded'); }
-      catch (e) {
-        console.warn('[đi chùa chung] không tải được thư viện kết nối', e); diagErr('không tải được thư viện: ' + ((e && e.message) || e));
-        // trình duyệt ghi nhớ import() hỏng suốt đời trang: thử lại không đủ, phải tải lại trang; báo mỗi lần thử nối
-        if (g === gen) { const msg = 'Không tải được phần đi chùa cùng mọi người. Bạn tải lại trang để thử lại nhé.'; setStatus('error', msg); G.ui.toast(msg, 3600); }
-        return;
-      }
+      const r = await Promise.race([taiLib().then(() => 'ok', (e) => ({ e })), new Promise((res) => setTimeout(() => res('cham'), LIB_CHO))]);
+      if (g !== gen) return; // đã tắt hoặc đổi mã trong lúc tải
+      if (r === 'cham') { dbg('lib:cham'); taiLib().then(() => { if (g === gen && !room) vaoPhong(g); }, (e) => { if (g === gen) libHong(e); }); }
+      else if (r !== 'ok') libHong(r.e);
     }
-    if (g !== gen) return; // đã tắt hoặc đổi mã trong lúc tải
     ensureMeshes();
-    setStatus('connecting');
+    window.addEventListener('beforeunload', onUnload); window.addEventListener('pagehide', onUnload); // điện thoại hay bỏ qua beforeunload
+    clearInterval(sendTimer);
+    sendTimer = setInterval(() => maybeSend(false), 1000 / SEND_HZ); // đồng hồ riêng (không theo khung hình): ≤ 10 lần/giây khi đổi, ≥ 1 lần/giây để báo "còn đó" kể cả khi thẻ bị ẩn
+    tramBat();
+    if (lib && ENV.rtc) vaoPhong(g);
+    if (!room) { // không có phòng ngang hàng (máy không có WebRTC, thư viện chưa tới / không tải được, hay joinRoom hỏng): chỉ còn đường qua trạm
+      if (coTram()) { const mo = !!(tram && tram.soMo > 0); setStatus(mo ? 'on' : 'connecting'); if (!mo) tramChoMo(); }
+      else setStatus('error', !ENV.rtc ? 'Trình duyệt này không kết nối được với mọi người. Bạn mở trang bằng Safari hoặc Chrome bản mới nhé.' : !lib ? 'Không tải được phần đi chùa cùng mọi người. Bạn tải lại trang để thử lại nhé.' : 'Chưa kết nối được. Bạn thử lại sau nhé.');
+      maybeSend(true);
+      paintBar();
+    }
+  }
+  function vaoPhong(g) { // vào phòng ngang hàng của Trystero: phòng chung khi không có mã, phòng của nhóm khi có mã. Hỏng thì thôi: thế giới chung qua trạm vẫn chạy
+    if (tram && tram.id !== lib.selfId) { tramTat(); tramBat(); } // trạm đã mở bằng id tạm trước khi thư viện tới: mở lại bằng id của kết nối ngang hàng, để mỗi người chỉ là MỘT người ở máy khác
     try { if (lib.resumeRelayReconnection) lib.resumeRelayReconnection(); } catch (e) { /* bỏ qua */ }
     const code = codeOf(); roomCode = code;
     try {
       const rc = makeRtcClass();
       room = lib.joinRoom({ appId: APP_ID, maxReceiveBytes: MAX_RECV, relayConfig: { redundancy: RELAYS, warnOnRelayFailure: true }, ...(turnList().length ? { turnConfig: turnList() } : {}), ...(rc ? { rtcPolyfill: rc } : {}) }, ROOM + (code ? '-' + code : ''), {
-        onJoinError: (d) => { console.warn('[đi chùa chung] một người chưa kết nối được', d && d.error); diagErr(d && d.error); dbg('join:error', d && d.peerId); if (g === gen) setStatus('on', 'Có người chưa kết nối được tới bạn (mạng của một trong hai bên chặn kết nối trực tiếp).'); },
+        // không nối thẳng được với một người: họ vẫn hiện qua trạm chuyển tin, nên chỉ ghi vào "Chi tiết kết nối"; lời báo chỉ hiện khi không trạm nào đang mở
+        onJoinError: (d) => { console.warn('[đi chùa chung] một người chưa nối thẳng được', d && d.error); diagErr(d && d.error); dbg('join:error', d && d.peerId); if (g === gen && !(tram && tram.soMo > 0)) setStatus('on', 'Có người chưa kết nối được tới bạn (mạng của một trong hai bên chặn kết nối trực tiếp).'); },
       });
       sendSt = hook(room.makeAction('st'), onState);
       sendGe = hook(room.makeAction('ge'), onGesture);
       sendCh = hook(room.makeAction('ch'), onChat);
-      room.onPeerJoin = (id) => { if (g !== gen) return; dbg('peer:join', id); if (addPeer(id)) maybeSend(true, id); G.events.emit('chung:peer-join', id); G.events.emit('chung:change'); };
+      room.onPeerJoin = (id) => { if (g !== gen) return; dbg('peer:join', id); const p = addPeer(id); if (p) { p.truc = true; maybeSend(true, id); } G.events.emit('chung:peer-join', id); G.events.emit('chung:change'); };
       room.onPeerLeave = (id) => {
         if (g !== gen) return;
         dbg('peer:leave', id);
-        const p = peers.get(id);
-        if (p) { p.gone = true; if (p.vo) { p.vo = 0; G.events.emit('chung:vo', id, 0); } } // rời nhóm thì không còn nghe hay nói nữa
+        const p = peers.get(id), t = now();
+        if (p) {
+          p.truc = false; p.dAt = 0;
+          if (t - p.rAt > TRAM_MOI || t - p.byeAt < 6) p.gone = true; // không còn tin qua trạm (hoặc vừa từ biệt): đã rời chùa → mờ dần rồi gỡ; còn tin qua trạm thì họ chỉ rời phòng ngang hàng (đổi nhóm, rớt đường thẳng), vẫn hiện
+          if (p.vo) { p.vo = 0; G.events.emit('chung:vo', id, 0); } // rời phòng thì không còn nghe hay nói nữa
+        }
         G.events.emit('chung:peer-leave', id);
         G.events.emit('chung:change');
       };
     } catch (e) {
-      console.warn('[đi chùa chung] chưa vào được phòng', e); diagErr('chưa vào được phòng: ' + ((e && e.message) || e)); room = null; sendSt = sendGe = sendCh = null;
-      setStatus('error', 'Chưa kết nối được. Bạn thử lại sau nhé.'); return;
+      console.warn('[đi chùa chung] chưa vào được phòng ngang hàng', e); diagErr('chưa vào được phòng ngang hàng: ' + ((e && e.message) || e)); room = null; sendSt = sendGe = sendCh = null;
+      return false;
     }
-    window.addEventListener('beforeunload', onUnload); window.addEventListener('pagehide', onUnload); // điện thoại hay bỏ qua beforeunload
     setStatus('on');
-    clearInterval(sendTimer);
-    sendTimer = setInterval(() => maybeSend(false), 1000 / SEND_HZ); // đồng hồ riêng (không theo khung hình): ≤ 10 lần/giây khi đổi, ≥ 1 lần/giây để báo "còn đó" kể cả khi thẻ bị ẩn
     G.events.emit('chung:room', { room, code }); // module giọng nói gắn onPeerStream vào phòng mới trước khi gói trạng thái đầu tiên (mang cờ vo) được gửi
     maybeSend(true);
     paintBar();
+    return true;
   }
-  function disconnect() {
+  function disconnect(giuTram) { // giuTram = true: chỉ rời phòng ngang hàng (đổi mã nhóm), vẫn ở trong thế giới chung qua trạm; không thì rời hẳn
     gen++;
     dbg('disconnect');
-    clearInterval(sendTimer); sendTimer = 0;
-    window.removeEventListener('beforeunload', onUnload); window.removeEventListener('pagehide', onUnload);
+    if (!giuTram) {
+      clearInterval(sendTimer); sendTimer = 0;
+      window.removeEventListener('beforeunload', onUnload); window.removeEventListener('pagehide', onUnload);
+    }
     const had = !!room; // tắt công tắc gọi disconnect() hai lần (lần đầu qua sự kiện 'save'): chỉ báo khi thật sự có phòng để rời
     if (room) { try { room.leave(); } catch (e) { /* bỏ qua */ } }
     room = null; sendSt = sendGe = sendCh = null; lastSent = null;
     closeRelays();
-    for (let i = 0; i < plist.length; i++) plist[i].gone = true; // mờ dần rồi gỡ
+    if (!giuTram) tramTat();
+    const t = now();
+    for (let i = 0; i < plist.length; i++) { // người nào còn tin qua trạm thì ở lại (khi giữ trạm); còn lại mờ dần rồi gỡ. Cờ giọng nói thuộc về phòng vừa rời
+      const p = plist[i];
+      p.truc = false; p.dAt = 0; p.vo = 0;
+      if (!giuTram || t - p.rAt > TRAM_MOI) p.gone = true;
+    }
     if (had) G.events.emit('chung:room', { room: null, code: codeOf() }); // module giọng nói đóng micro và dọn kết nối trước khi bảng trạng thái vẽ lại
     setStatus('off');
     closeChat();
@@ -24131,7 +24512,7 @@ function installDiChuaChung(G) {
     const nc = cleanCode(code);
     if (nc === codeOf()) return; // không đổi thì không tạo khoá trong save
     const c = cfgWrite(); c.code = nc; persist();
-    if (c.on && room && roomCode !== nc) { disconnect(); connect(); } // sự kiện "save" có thể đã vào lại đúng phòng
+    if (c.on && room && roomCode !== nc) { disconnect(true); connect(); } // sự kiện "save" có thể đã vào lại đúng phòng; đổi mã chỉ đổi phòng ngang hàng (nhóm giọng nói), thế giới chung qua trạm giữ nguyên
     G.events.emit('chung:change');
   }
   // Câu báo MỘT lần trên mỗi máy cho người chưa từng tự chọn công tắc (kể cả trong trình duyệt nhúng); báo xong ghi on vào save để lần sau không báo nữa.
@@ -24149,7 +24530,7 @@ function installDiChuaChung(G) {
     if (!held) return;
     const had = enterHeld, due = noticeDue; // connect() xoá hai cờ, nên đọc trước
     held = enterHeld = noticeDue = false;
-    if (had && isOn() && !room) {
+    if (had && isOn() && !room && !tram) {
       connect();
       if (due && status !== 'error') { G.ui.toast(NOTICE, 5200); cfgWrite(); persist(); } // không gọi noticeOnce(): nó hỏi chose(), mà cài đặt có thể đã được ghi trong lúc giữ
     }
@@ -24165,19 +24546,22 @@ function installDiChuaChung(G) {
   let saveObj = G.save.data; // "Xoá dữ liệu trên máy" thay CẢ đối tượng save (G.save.reset), nên so sánh đối tượng để nhận ra nó
   G.events.on('save', () => { // tắt thì ngắt; đổi phòng thì vào lại; reset về mặc định (bật) mà chưa nối thì nối và báo (người đã tắt rồi xoá dữ liệu cũng được báo)
     const wasReset = G.save.data !== saveObj; saveObj = G.save.data;
-    if (!isOn()) { if (room) disconnect(); }
-    else if (room && roomCode !== codeOf()) { disconnect(); connect(); }
-    else if (wasReset && isOn() && !room && G.started) { connect(); noticeOnce(); }
+    if (!isOn()) { if (room || tram) disconnect(); }
+    else if (room && roomCode !== codeOf()) { disconnect(true); connect(); }
+    else if (wasReset && isOn() && !room && !tram && G.started) { connect(); noticeOnce(); }
   });
+  // Trang được trình duyệt lấy lại từ bộ nhớ "quay lại / tiến tới" (bfcache, hay gặp trên iPhone): lúc rời trang đã rời phòng và từ biệt, nên vào lại từ đầu
+  window.addEventListener('pageshow', (e) => { if (e && e.persisted && isOn() && G.started && !held && (room || tram)) { disconnect(); connect(); } });
   G.events.on('activity:start', () => { maybeSend(true); closeChat(); });
   G.events.on('activity:end', () => maybeSend(true));
 
   // ---------- Cử chỉ: gửi cho mọi người + tự làm trên nhân vật mình ----------
   let gestLock = 0, gestTimer = 0;
   function gesture(g) {
-    if (!isGest(g) || !room) return;
+    if (!isGest(g) || !online()) return;
     const t = now(); if (t - gestLock < 0.8) return; gestLock = t;
     try { if (sendGe) sendGe({ g }); } catch (e) { /* bỏ qua */ }
+    tramGui('g', { g }, true); // và qua trạm chuyển tin, cho người không nối thẳng được
     G.audio?.play?.('ui');
     if (!G.activity.current && !P.locked) {
       P.setPose(g);
@@ -24262,6 +24646,7 @@ function installDiChuaChung(G) {
   .chung-person b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .chung-person .chip{min-height:44px;flex:none}
   .chung-person.off b{opacity:.5;text-decoration:line-through}
+  .chung-person b i{font-style:normal;font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
   `);
   const SVG = {
     people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3.2 2.5-5.3 5.5-5.3s5.5 2.1 5.5 5.3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M15.5 13.6c2.9.2 5 2.2 5 5.4"/></svg>',
@@ -24321,7 +24706,7 @@ function installDiChuaChung(G) {
   chatBox.append(chatRow, chatHint);
   if (hud) hud.appendChild(chatBox);
   function openChat() {
-    if (!room) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong ' + caiDat() + ' trước nhé.', 3000); return false; }
+    if (!online()) { G.ui.toast('Bạn hãy bật "Đi chùa cùng mọi người" trong ' + caiDat() + ' trước nhé.', 3000); return false; }
     if (G.activity.current || G.ui.panelOpen || !G.started || tutOpen()) return false;
     chatBox.classList.remove('hidden'); chatIn.value = ''; chatCnt.textContent = '0/' + CHAT_MAX; chatIn.focus();
     if (!chatNoteShown) { chatNoteShown = true; G.ui.toast('Lời bạn gõ hiện cho mọi người trong chùa, xin giữ lời thanh tịnh 🙏', 4200); }
@@ -24338,7 +24723,7 @@ function installDiChuaChung(G) {
   });
   // Enter (không ở trong ô nhập, không bảng, không hoạt động, không hướng dẫn) mở ô nói — bắt ở pha capture để lõi không coi Enter là "làm hoạt động"
   window.addEventListener('keydown', (e) => {
-    if (e.code !== 'Enter' || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || !room || !G.started || G.activity.current || G.ui.panelOpen || tutOpen()) return;
+    if (e.code !== 'Enter' || e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || !online() || !G.started || G.activity.current || G.ui.panelOpen || tutOpen()) return;
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'SELECT') return;
     e.preventDefault(); e.stopImmediatePropagation();
@@ -24356,7 +24741,7 @@ function installDiChuaChung(G) {
     if (n !== shownN) { shownN = n; nTxt.textContent = String(n); nEl.classList.toggle('zero', n === 0); } // điện thoại: chưa có ai thì ẩn ô số người (CSS)
   }
   window.addEventListener('keydown', (e) => { // phím 1 / 2 / 3: cử chỉ (máy tính); bỏ qua tổ hợp Ctrl / Alt / ⌘ và khi đang mở hướng dẫn
-    if (!room || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || G.activity.current || G.ui.panelOpen || !G.started || tutOpen()) return;
+    if (!online() || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || G.activity.current || G.ui.panelOpen || !G.started || tutOpen()) return;
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     for (const g in GEST) if (GEST[g].key === e.code) { gesture(g); return; }
@@ -24367,30 +24752,31 @@ function installDiChuaChung(G) {
     if (!isOn()) return 'Đang tắt: không gửi gì đi, không nhận gì về.';
     if (status === 'off') return 'Chưa kết nối.';
     if (status === 'loading') return 'Đang tải phần kết nối…';
-    if (status === 'connecting') return 'Đang nối tới điểm hẹn…';
+    if (status === 'connecting') return 'Đang nối tới mọi người…';
     if (status === 'error') return statusMsg || 'Chưa kết nối được.';
     const n = liveCount();
     const base = n === 0 ? 'Đã kết nối. Chưa thấy ai khác đang bật.' : 'Đang có ' + U.fmt(n) + ' người cùng đi chùa với bạn.';
     return statusMsg ? base + ' ' + statusMsg : base;
   }
   // Dòng gợi ý của danh sách đổi theo việc có mã nhóm ("phòng" → "nhóm") và mã có đủ dài để có giọng nói (paint() chọn); lời lưu ý về IP (IP_PUBLIC / IP_GROUP) dựng trong 'ui:settings' vì có chữ máy chủ chuyển tiếp
-  const HINT_PUBLIC = 'Người đang cùng phòng — "Ẩn người này" giấu nhân vật và lời của họ cho tới khi bạn tải lại trang.';
-  const HINT_GROUP = 'Người đang cùng nhóm — "Ẩn người này" giấu nhân vật và lời của họ cho tới khi bạn tải lại trang.';
-  const HINT_VOICE = 'Người đang cùng nhóm: "Ẩn người này" giấu nhân vật, lời và giọng nói của họ; "Tắt giọng" chỉ tắt giọng nói. Cả hai giữ tới khi bạn tải lại trang.';
+  // Từ 2026-12-03 danh sách là MỌI người đang ở trong chùa (thế giới chung); khi có mã nhóm, người cùng nhóm (nối thẳng cùng phòng) có chữ "cùng nhóm" cạnh tên
+  const HINT_PUBLIC = 'Người đang ở trong chùa — "Ẩn người này" giấu nhân vật và lời của họ cho tới khi bạn tải lại trang.';
+  const HINT_GROUP = 'Người đang ở trong chùa (ai cùng nhóm với bạn có chữ "cùng nhóm") — "Ẩn người này" giấu nhân vật và lời của họ cho tới khi bạn tải lại trang.';
+  const HINT_VOICE = 'Người đang ở trong chùa (ai cùng nhóm với bạn có chữ "cùng nhóm"): "Ẩn người này" giấu nhân vật, lời và giọng nói của họ; "Tắt giọng", chỉ có ở người cùng nhóm, chỉ tắt giọng nói. Cả hai giữ tới khi bạn tải lại trang.';
   G.events.on('ui:settings', (box) => {
     if (!box || !box.appendChild) return;
     const relay = turnList().length > 0; // chữ về riêng tư đổi theo việc đã khai (và kiểm được) máy chủ chuyển tiếp hay chưa
-    const SEEN_BY = 'vài điểm hẹn công cộng (relay Nostr, máy chủ STUN của Google và Cloudflare' + (relay ? ', máy chủ chuyển tiếp ExpressTURN' : '') + ') cũng thấy IP của bạn'
+    const SEEN_BY = 'ba trạm chuyển tin công cộng (EMQX, HiveMQ, shiftr.io) và vài điểm hẹn công cộng (relay Nostr, máy chủ STUN của Google và Cloudflare' + (relay ? ', máy chủ chuyển tiếp ExpressTURN' : '') + ') cũng thấy IP của bạn'
       + (relay ? '; máy chủ chuyển tiếp chỉ chuyển dữ liệu, đã mã hoá, khi hai máy không nối thẳng được' : '');
     // Lời lưu ý về IP (luôn hiện): phòng chung / nhóm riêng (paint() chọn); dựng ở đây, không lúc cài đặt module, vì chữ đổi theo việc đã khai máy chủ chuyển tiếp hay chưa
-    const IP_PUBLIC = 'Lưu ý: người cùng phòng là người lạ trên mạng và thấy địa chỉ mạng (IP) của nhau như mọi kết nối ngang hàng; ' + SEEN_BY + '. Lời họ gõ hiện cho bạn, trò chơi chỉ lọc từ thô và cho bạn ẩn từng người.';
-    const IP_GROUP = 'Lưu ý: người cùng nhóm thấy địa chỉ mạng (IP) của nhau như mọi kết nối ngang hàng, và ai biết mã nhóm đều vào được; ' + SEEN_BY + '. Lời họ gõ hiện cho bạn, trò chơi chỉ lọc từ thô và cho bạn ẩn từng người; giọng nói thì không lọc được.';
+    const IP_PUBLIC = 'Lưu ý: mọi người trong chùa là người lạ trên mạng; những máy nối thẳng được với nhau thấy địa chỉ mạng (IP) của nhau như mọi kết nối ngang hàng; ' + SEEN_BY + '. Lời họ gõ hiện cho bạn, trò chơi chỉ lọc từ thô và cho bạn ẩn từng người.';
+    const IP_GROUP = 'Lưu ý: ở trong nhóm thì mọi người trong chùa vẫn thấy bạn và lời bạn gõ; người cùng nhóm thấy địa chỉ mạng (IP) của nhau như mọi kết nối ngang hàng, và ai biết mã nhóm đều vào nhóm được; ' + SEEN_BY + '. Lời người khác gõ hiện cho bạn, trò chơi chỉ lọc từ thô và cho bạn ẩn từng người; giọng nói (chỉ trong nhóm) thì không lọc được.';
     const row = U.el('div', 'snd-row');
     const head = U.el('div', 'snd-h'), txt = U.el('div', 'snd-t');
     txt.append(U.el('div', 'snd-l', 'Đi chùa cùng mọi người'),
       U.el('div', 'small muted', relay
-        ? 'Khi bật, tên bạn đặt, vị trí nhân vật, việc bạn đang làm và lời bạn gõ được gửi tới những người cũng đang bật qua kết nối ngang hàng giữa các trình duyệt (khi hai máy không nối thẳng được thì qua máy chủ chuyển tiếp, vẫn được mã hoá), không qua máy chủ của trò chơi. Trong nhóm riêng, giọng nói chỉ đi khi bạn tự bấm micro, cũng theo cách đó và được mã hoá. Tắt là ngừng ngay.'
-        : 'Khi bật, tên bạn đặt, vị trí nhân vật, việc bạn đang làm và lời bạn gõ được gửi thẳng tới những người cũng đang bật — kết nối ngang hàng giữa các trình duyệt, không qua máy chủ của trò chơi. Trong nhóm riêng, giọng nói chỉ đi khi bạn tự bấm micro, cũng theo cách đó và được mã hoá. Tắt là ngừng ngay.'));
+        ? 'Ai bật cũng thấy nhau trong chùa, không cần vào nhóm. Khi bật, tên bạn đặt, vị trí nhân vật, việc bạn đang làm và lời bạn gõ được gửi tới mọi người cũng đang bật: qua trạm chuyển tin công cộng (đã mã hoá) để máy nào, mạng nào cũng thấy nhau, và thẳng giữa các trình duyệt khi nối được (không nối thẳng được thì qua máy chủ chuyển tiếp, vẫn được mã hoá). Không có máy chủ của trò chơi. Nhóm riêng chỉ để nói chuyện bằng giọng nói: giọng nói chỉ đi khi bạn tự bấm micro, giữa các máy trong nhóm và được mã hoá. Tắt là ngừng ngay.'
+        : 'Ai bật cũng thấy nhau trong chùa, không cần vào nhóm. Khi bật, tên bạn đặt, vị trí nhân vật, việc bạn đang làm và lời bạn gõ được gửi tới mọi người cũng đang bật: qua trạm chuyển tin công cộng (đã mã hoá) để máy nào, mạng nào cũng thấy nhau, và thẳng giữa các trình duyệt khi nối được. Không có máy chủ của trò chơi. Nhóm riêng chỉ để nói chuyện bằng giọng nói: giọng nói chỉ đi khi bạn tự bấm micro, thẳng giữa các máy trong nhóm và được mã hoá. Tắt là ngừng ngay.'));
     const sw = U.el('button', 'snd-sw'); sw.type = 'button'; sw.id = 'chungSw'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-label', 'Đi chùa cùng mọi người');
     head.append(txt, sw);
     // luôn hiện (kể cả khi đang tắt): điều cần biết trước khi bật
@@ -24407,9 +24793,9 @@ function installDiChuaChung(G) {
     let peopleSig = '';
     const codeRow = U.el('div', 'chung-code');
     const inp = document.createElement('input'); inp.className = 'field'; inp.id = 'chungCode'; inp.maxLength = 24; inp.autocomplete = 'off'; inp.spellcheck = false;
-    inp.placeholder = 'Mã nhóm riêng (tuỳ chọn)'; inp.setAttribute('aria-label', 'Mã nhóm riêng'); inp.value = codeOf();
+    inp.placeholder = 'Mã nhóm nói chuyện (tuỳ chọn)'; inp.setAttribute('aria-label', 'Mã nhóm nói chuyện bằng giọng nói'); inp.value = codeOf();
     codeRow.appendChild(inp);
-    const note = U.el('div', 'note', 'Chia sẻ: tên, vị trí, việc đang làm (thắp hương, ngồi thiền…), ba cử chỉ đặt sẵn, lời bạn gõ (tối đa 60 ký tự, một câu mỗi 2 giây; câu có địa chỉ web hoặc dãy số dài bị chặn) và, chỉ trong nhóm riêng khi bạn tự bấm micro, giọng nói của bạn (đi giữa các máy, được mã hoá, không ghi âm, không lưu). Không lưu lịch sử. Để tìm nhau, trình duyệt gọi tới vài điểm hẹn công cộng (relay Nostr, máy chủ STUN của Google và Cloudflare' + (relay ? ', máy chủ chuyển tiếp ExpressTURN' : '') + '): chúng thấy địa chỉ mạng của bạn, không thấy tên hay vị trí trong chùa. Mã nhóm không phải mật khẩu: ai biết mã đều vào được; để trống là vào phòng chung.');
+    const note = U.el('div', 'note', 'Chia sẻ: tên, vị trí, việc đang làm (thắp hương, ngồi thiền…), ba cử chỉ đặt sẵn, lời bạn gõ (tối đa 60 ký tự, một câu mỗi 2 giây; câu có địa chỉ web hoặc dãy số dài bị chặn) và, chỉ trong nhóm riêng khi bạn tự bấm micro, giọng nói của bạn (đi giữa các máy, được mã hoá, không ghi âm, không lưu). Không lưu lịch sử. Tên, vị trí, việc đang làm và lời bạn gõ đi qua ba trạm chuyển tin công cộng (EMQX, HiveMQ, shiftr.io) ở dạng đã mã hoá bằng khoá chung của trò chơi (không phải bí mật riêng của bạn): trạm thấy địa chỉ mạng của bạn và chỉ chuyển tiếp, không giữ lại. Để nối thẳng, trình duyệt còn gọi tới vài điểm hẹn công cộng (relay Nostr, máy chủ STUN của Google và Cloudflare' + (relay ? ', máy chủ chuyển tiếp ExpressTURN' : '') + '): chúng thấy địa chỉ mạng của bạn, không thấy tên hay vị trí trong chùa. Mã nhóm chỉ để nói chuyện bằng giọng nói với bạn bè và không phải mật khẩu: ai biết mã đều vào nhóm và nghe được; để trống là không ở nhóm nào, vẫn thấy mọi người.');
     note.style.marginTop = '8px';
     more.append(st, dg, muteRow, people, codeRow, note);
     row.append(head, adv, ip, more); box.appendChild(row);
@@ -24422,7 +24808,7 @@ function installDiChuaChung(G) {
       // danh sách người cùng phòng (textContent) + "Ẩn người này" / "Hiện lại"; chỉ dựng lại khi có thay đổi để không mất nút đang bấm
       const ipT = codeOf() ? IP_GROUP : IP_PUBLIC; if (ip.textContent !== ipT) ip.textContent = ipT;
       let sig = '';
-      for (let i = 0; i < plist.length; i++) if (!plist[i].gone) sig += plist[i].id + (hidden.has(plist[i].id) ? '!' : '') + (plist[i].vo & 2 ? '+' : '') + plist[i].name + '|'; // '+': đang mở micro (module 25 vẽ dấu 🎙 theo bit này)
+      for (let i = 0; i < plist.length; i++) if (!plist[i].gone) sig += plist[i].id + (hidden.has(plist[i].id) ? '!' : '') + (plist[i].vo & 2 ? '+' : '') + (plist[i].truc ? '=' : '') + plist[i].name + '|'; // '+': đang mở micro (module 25 vẽ dấu 🎙 theo bit này); '=': đang nối thẳng cùng phòng (có mã thì là người cùng nhóm)
       const voiceGroup = !!codeOf() && voiceEligible();
       const full = (!codeOf() ? 'P' : voiceGroup ? 'V' : 'N') + relistN + ':' + sig; // kiểu danh sách + số lần relist() đứng trước, để đổi mã hay relist() cũng dựng lại
       if (full !== peopleSig) {
@@ -24434,7 +24820,9 @@ function installDiChuaChung(G) {
           const rowP = U.el('div', 'chung-person' + (isOff ? ' off' : ''));
           const b = U.el('button', 'chip', isOff ? 'Hiện lại' : 'Ẩn người này'); b.type = 'button';
           b.onclick = () => { G.audio?.play?.('ui'); hide(q.id); paint(); };
-          rowP.append(U.el('b', null, q.name), b); people.appendChild(rowP);
+          const ten = U.el('b', null, q.name);
+          if (codeOf() && q.truc) ten.appendChild(U.el('i', null, 'cùng nhóm')); // người cùng nhóm giọng nói với mình (nối thẳng cùng phòng nhóm)
+          rowP.append(ten, b); people.appendChild(rowP);
           G.events.emit('ui:chung-person', { peer: q, row: rowP }); // module 25 thêm nút "Tắt giọng" và dấu 🎙 vào hàng này
         }
       }
@@ -24461,6 +24849,7 @@ function installDiChuaChung(G) {
     let hi = -1, waiting = false;
     for (let i = plist.length - 1; i >= 0; i--) {
       const p = plist[i];
+      if (p.bye && t - p.bye > 1.5) { p.bye = 0; p.gone = true; } // đã từ biệt qua trạm và 1,5 giây sau không có tin nào (tin mới xoá p.bye): đã rời chùa
       const fresh = !p.gone && t - p.last < STALE_S, isHidden = hidden.has(p.id);
       const inW = !!(inWedgeFn && p.got && inWedgeFn(p.x, p.z));
       p.visT = fresh && p.got && !isHidden && !inW ? 1 : 0;
@@ -24525,7 +24914,10 @@ function installDiChuaChung(G) {
     get count() { return liveCount(); },
     get list() { return plist; },        // mỗi phần tử: { id, name, x, z, y, yaw, pose, act, seat, seatMarked, vis, gest, slot, got, … }
     get room() { return room; },
-    get selfId() { return lib ? lib.selfId : null; },
+    get selfId() { return lib ? lib.selfId : tramId || null; },
+    get online() { return online(); },   // đang ở trong chùa cùng mọi người bằng ít nhất một đường (phòng ngang hàng hoặc một trạm chuyển tin đang mở)
+    get tram() { return { mo: tram ? tram.soMo : 0, tong: TRAM.length, tinh: tram ? tram.tinh : [], rot: tram ? tram.rot : 0, id: tramId, theGioi: THE_GIOI, dung: coTram(), stats: tramStats }; }, // thế giới chung qua trạm chuyển tin: số trạm đang mở / tổng, tình trạng từng trạm, id của mình, bộ đếm
+    inGroup: (p) => !!(p && p.truc),     // người này đang nối thẳng cùng phòng ngang hàng với mình (có mã nhóm thì là người cùng nhóm: chỉ họ mới có giọng nói)
     get events() { return evlog; },
     get relays() { // trạng thái các relay Nostr đang dùng: { url: readyState }
       try { const o = lib && lib.getRelaySockets ? lib.getRelaySockets() : {}; const r = {}; for (const k in o) r[k] = o[k] ? o[k].readyState : -1; return r; } catch (e) { return {}; }
@@ -24591,13 +24983,13 @@ function installLoiMoi(G) {
     done: 'Xong',
     created: 'Đã tạo mã nhóm mới. Bấm "Gửi link mời" để mời bạn bè.',
     confirmTitle: 'Tạo nhóm mới?',
-    confirmBody: 'Bạn sẽ rời nhóm hiện tại và sang một nhóm mới chỉ có mình bạn. Những người đang cùng nhóm vẫn ở lại nhóm cũ.',
+    confirmBody: 'Bạn sẽ rời nhóm nói chuyện hiện tại và sang một nhóm mới chỉ có mình bạn. Những người đang cùng nhóm vẫn ở lại nhóm cũ; mọi người vẫn thấy nhau trong chùa.',
     confirmYes: 'Tạo nhóm mới',
     confirmNo: 'Thôi',
     bad: 'Link mời này không dùng được. Bạn nhờ người gửi tạo link mới nhé.',
     same: 'Bạn đang ở nhóm này rồi.',
     panelTitle: 'Lời mời vào nhóm',
-    line2: 'Khi vào nhóm, trò chơi bật "Đi chùa cùng mọi người": tên, vị trí, việc bạn đang làm và lời bạn gõ được gửi tới những người trong nhóm. Giọng nói chỉ gửi đi khi bạn tự bấm mở micro.',
+    line2: 'Nhóm là để nói chuyện bằng giọng nói với bạn bè; mọi người trong chùa vẫn thấy nhau dù có nhóm hay không. Khi vào nhóm, trò chơi bật "Đi chùa cùng mọi người": tên, vị trí, việc bạn đang làm và lời bạn gõ hiện cho mọi người đang ở trong chùa. Giọng nói chỉ gửi tới người cùng nhóm, và chỉ khi bạn tự bấm mở micro.',
     leaveGroup: 'Bạn sẽ rời nhóm hiện tại.',
     leavePublic: 'Bạn sẽ rời phòng chung.',
     join: 'Vào nhóm',
@@ -24697,7 +25089,7 @@ function installLoiMoi(G) {
       if (typeof after === 'function') { try { after(code); } catch (e) { /* bỏ qua */ } }
       else G.ui.toast(TEXT.created, 6000);
     };
-    if (C.list.some((p) => C.isLive(p))) {
+    if (C.code && C.list.some((p) => C.isLive(p) && C.inGroup(p))) { // chỉ hỏi lại khi đang có người CÙNG NHÓM (từ 2026-12-03 danh sách là mọi người trong chùa, không riêng nhóm)
       G.ui.panel({
         title: TEXT.confirmTitle, body: U.el('div', null, TEXT.confirmBody),
         actions: [{ label: TEXT.confirmYes, primary: true, onClick: (close) => { close(); go(); } }, { label: TEXT.confirmNo }],
@@ -24752,10 +25144,7 @@ function installLoiMoi(G) {
     const body = U.el('div', 'col');
     body.appendChild(U.el('div', null, line1(code)));
     body.appendChild(U.el('div', 'small muted', TEXT.line2));
-    if (C.on) { // dòng "rời": chỉ khi có gì để rời (nhóm đã lưu, hay phòng chung đang ở); đang giữ phòng mặc định mà chưa vào phòng nào thì không có dòng này
-      if (C.code) body.appendChild(U.el('div', 'small', TEXT.leaveGroup));
-      else if (C.room) body.appendChild(U.el('div', 'small', TEXT.leavePublic));
-    }
+    if (C.on && C.code) body.appendChild(U.el('div', 'small', TEXT.leaveGroup)); // dòng "rời": chỉ khi đang có nhóm đã lưu; vào nhóm không còn là rời chỗ mọi người (thế giới chung, 2026-12-03) nên dòng "rời phòng chung" đã bỏ
     if (C.inApp) body.appendChild(U.el('div', 'small', C.IN_APP_TIP));
     G.ui.panel({
       title: TEXT.panelTitle, body,
@@ -24775,14 +25164,26 @@ function installLoiMoi(G) {
   }
   const tutHidden = () => { const t = document.getElementById('tut'); return !t || t.classList.contains('hidden'); };
   const canShow = () => G.started && !G.ui.panelOpen && tutHidden() && !!G.save.data.tutorialDone && !G.activity.current;
-  G.events.on('enter', () => {
-    if (!pendingCode && !badLink) return;
+  let cho = 0; // đồng hồ đang chờ lúc hiện bảng được (0 = không chờ)
+  function choHien(earliest) { // hỏi mỗi 500 ms tới khi hiện được bảng (không bảng khác, không hoạt động, đã xong hướng dẫn), rồi hiện đúng một lần
+    if (cho) return;
     const t0 = performance.now();
-    const timer = setInterval(() => {
-      if (performance.now() - t0 < EARLIEST_MS || !canShow()) return;
-      clearInterval(timer); // chỉ một lần mỗi lần tải trang
+    cho = setInterval(() => {
+      if (performance.now() - t0 < earliest || !canShow()) return;
+      clearInterval(cho); cho = 0;
       present();
     }, POLL_MS);
+  }
+  G.events.on('enter', () => { if (pendingCode || badLink) choHien(EARLIEST_MS); });
+  // Link mời mở trong thẻ ĐANG chạy trò chơi (dán link vào thanh địa chỉ, hay bấm link trong Zalo khi trình duyệt còn mở sẵn trang): trình duyệt chỉ đổi phần #
+  // chứ không tải lại trang, nên trước 2026-12-03 lời mời bị bỏ qua hoàn toàn. Nay đọc lại phần # mỗi lần nó đổi và hiện bảng lời mời như lúc mới vào.
+  window.addEventListener('hashchange', () => {
+    let info = null;
+    try { info = parseHash(location.hash); } catch (e) { info = null; }
+    if (!info) return;
+    hashInfo = info;
+    if (info.code) { pendingCode = info.code; badLink = false; } else { pendingCode = null; badLink = true; }
+    if (G.started) choHien(0); // chưa vào chùa thì 'enter' sẽ lo
   });
 
   // =====================================================================
@@ -25178,7 +25579,7 @@ function installGiongNoi(G) {
     lastOwnSpeak = performance.now();
     setState('open'); // 6.
     reconcile();
-    if (!C.list.some((p) => !p.gone && C.isLive(p))) emit('voice:notice', 'alone'); // mở được, nhưng chưa ai trong nhóm để nghe
+    if (!C.list.some((p) => !p.gone && C.isLive(p) && p.truc)) emit('voice:notice', 'alone'); // mở được, nhưng chưa ai trong nhóm để nghe (p.truc: người cùng nhóm; danh sách từ 2026-12-03 là mọi người trong chùa)
     if (!firstOpenDone) { firstOpenDone = true; emit('voice:notice', 'first-open'); }
     return true;
   }
@@ -25344,7 +25745,7 @@ function installGiongNoiUI(G) {
     hintMic: 'Trong nhóm đã có bạn rồi. Bấm "Bật micro để nói" ở dưới màn hình để nói chuyện với nhau.', // nhắc một lần mỗi lần tải trang, khi có người cùng nhóm mà micro của mình chưa mở
     // bảng "Nói chuyện bằng giọng nói": hiện khi bấm nút micro lúc chưa nói được (phòng chung, mã nhóm ngắn, đang tắt nghe)
     needTitle: 'Nói chuyện bằng giọng nói',
-    needGroup: 'Giọng nói chỉ dùng trong nhóm riêng với người bạn mời, không dùng ở phòng chung có người lạ.',
+    needGroup: 'Mọi người trong chùa đều thấy nhau; còn giọng nói chỉ dùng trong nhóm riêng với người bạn mời, không dùng với người lạ.',
     needLong: 'Mã nhóm bạn đang dùng ngắn nên người lạ dễ đoán, vì vậy nhóm này chưa dùng được giọng nói. Những người đang ở nhóm cũ cần mở link mời mới để sang nhóm mới.',
     needSteps: 'Bấm nút dưới đây để tạo nhóm riêng và gửi link mời cho bạn bè. Khi mọi người đã vào nhóm, mỗi người bấm "Bật micro để nói" ở dưới màn hình là nói chuyện được với nhau.',
     needManual: 'Mở Cài đặt, mục "Đi chùa cùng mọi người", đặt mã nhóm dài ít nhất 10 chữ hoặc số rồi báo mã đó cho bạn bè. Khi mọi người đã vào nhóm, mỗi người bấm "Bật micro để nói" là nói chuyện được với nhau.',
@@ -25568,7 +25969,7 @@ function installGiongNoiUI(G) {
   }
   G.events.on('ui:chung-person', (o) => {
     const p = o && o.peer, row = o && o.row;
-    if (!p || !row || !C.code || !C.voiceEligible) return; // chỉ trong nhóm riêng đủ dài
+    if (!p || !row || !C.code || !C.voiceEligible || !p.truc) return; // chỉ trong nhóm riêng đủ dài, và chỉ ở hàng của người CÙNG NHÓM (p.truc; danh sách từ 2026-12-03 là mọi người trong chùa)
     const nameEl = row.firstElementChild, hideBtn = row.querySelector('button.chip');
     if (!nameEl || !hideBtn) return;
     row.classList.add('vg');
@@ -25656,7 +26057,7 @@ function installGiongNoiUI(G) {
     if (V.state !== 'off') { hintDone = true; return; } // đã tự tìm thấy nút
     if (!G.started || !V.available || V.blockReason || G.activity.current || G.ui.panelOpen || tutOpen()) return;
     const l = C.list;
-    for (let i = 0; i < l.length; i++) if (C.isLive(l[i]) && !C.isHidden(l[i].id)) { hintDone = true; G.ui.toast(UI.hintMic, 7000); return; }
+    for (let i = 0; i < l.length; i++) if (l[i].truc && C.isLive(l[i]) && !C.isHidden(l[i].id)) { hintDone = true; G.ui.toast(UI.hintMic, 7000); return; } // l[i].truc: người cùng nhóm
   }
   G.onUpdate((dt) => { updateSprites(); updateRing(dt); updateHint(dt); }, 23); // sau lúc module 22 (thứ tự 22) ghi vị trí người
 

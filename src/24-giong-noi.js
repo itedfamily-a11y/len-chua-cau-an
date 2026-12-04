@@ -378,7 +378,7 @@ function installGiongNoi(G) {
     lastOwnSpeak = performance.now();
     setState('open'); // 6.
     reconcile();
-    if (!C.list.some((p) => !p.gone && C.isLive(p))) emit('voice:notice', 'alone'); // mở được, nhưng chưa ai trong nhóm để nghe
+    if (!C.list.some((p) => !p.gone && C.isLive(p) && p.truc)) emit('voice:notice', 'alone'); // mở được, nhưng chưa ai trong nhóm để nghe (p.truc: người cùng nhóm; danh sách từ 2026-12-03 là mọi người trong chùa)
     if (!firstOpenDone) { firstOpenDone = true; emit('voice:notice', 'first-open'); }
     return true;
   }

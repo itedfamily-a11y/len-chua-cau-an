@@ -4151,6 +4151,7 @@ function buildWorld2(G) {
 //      viền vàng hai bên cửa sau, trần vòng gỗ sẫm, giếng trần giữa (vách son, nắp ô cờ viền vàng, cao 8,7 m — tháp Cửu phẩm cao 7,36 m lọt vào giếng);
 //      số đo mái để trần không lòi ra ngoài: tests-local/tich-thien-tools/do-mai.mjs;
 //    - đèn lồng: bốn đèn dưới hiên trước, hai đèn treo trong giếng trần (19-den-dem.js); ánh đèn đêm hắt lên mặt tiền của mô hình;
+//      2026-12-05 thêm đèn bốn mặt, hai tầng mái, tám đầu đao và bốn cột đèn trên sân (xem "ĐÈN ĐÊM THÊM");
 //    - biển "TÍCH THIỆN AM" trên vách tầng trên mặt trước;
 //    - BẢN DỰNG TẠM (nền đá, 16 cột hiên, hai tầng mái addRoof, thân tầng trên) — hiện khi chưa có / không tải được mô hình;
 //    - bộ nạp (tải sau khi game chạy vài giây; bản nhẹ cho máy cảm ứng / máy yếu / tiết kiệm dữ liệu), ghi công trong bảng Cài đặt.
@@ -4224,7 +4225,49 @@ function buildTichThienAm(G, A) {
   let nguon = null, yL = yHien - 0.6;
   for (const x of [-6.7, -3.34, 3.34, 6.7]) yL = DD ? DD.treo(SI, LB, OX + x, yHien, zHien, 0.6, 0.3)[1] : (hangLanternInto(SI, LB, OX + x, yHien, zHien, 0.3, 0.8), yL);
   for (const x of [-4.2, 4.2]) { if (DD) DD.treo(SI, LB, OX + x, yG, OZ, 0.65, 2.3); else hangLanternInto(SI, LB, OX + x, yG, OZ, 2.3, 0.85); }
-  if (DD) nguon = DD.nguon('tichthien', [[OX - 7.6, yL, zHien, OX + 7.6, yL, zHien]], { sang: 1.5, tat: 0.45, tran: 1.3, nen: 0.1, cat: 9 }); // dải đèn dọc hiên trước
+  // ---------- ĐÈN ĐÊM THÊM (2026-12-05) — chủ chùa: "thêm đèn chiếu sáng cho … tích thiện am" (trước đó chỉ có dải đèn hiên trước) ----------
+  //  Số đo mặt dưới mái lấy từ file mô hình (tests-local/net-tools: do-mai.mjs, vien-mai.mjs, ban-do-cao.mjs), toạ độ thế giới:
+  //  mái dưới: mặt dưới dọc mép 5,03 … 5,17 (trước / sau z −44,5 / −57,5; hai bên x ±9,7), ở x ±9,0 là 5,06 … 5,08; đầu đao (±10,4; z −43,5 / −58,5) mặt dưới 6,81;
+  //  mái trên: mặt dưới giữa cạnh 8,95 … 9,07 (mép z −45,5 / −56,5, x ±9,2), đầu đao (±9,7; z −44,7 / −57,3) mặt dưới 11,77.
+  //  Đèn treo của toà (hiện cùng mô hình, quầng sáng ẩn khi còn bản dựng tạm): đèn gian giữa hiên trước (trên cửa), năm đèn hiên sau, ba đèn mỗi đầu hồi
+  //  (ngoài hàng cột bên x ±8,38), bốn đầu đao mái dưới, hai đèn dưới diềm mái trên ở mặt trước và mặt sau (x ±5: chừa biển tên), một đèn mỗi đầu hồi tầng trên,
+  //  bốn đầu đao mái trên. Bốn cột đèn gỗ trên sân tầng nền (luôn hiện): hai bên lối trước (±5,9; −42,8), hai bên lối sau (±6,0; −58,2), cần vươn về trục giữa;
+  //  chỗ đứng đã thử với lưới dẫn đường (cách vật cản ≥ 1,3 m, không cắt lối; không đặt ở hai lối hẹp hai bên toà).
+  //  Ánh đèn của toà: một nguồn 'tichthien' gồm dải hiên trước (như cũ), dải hiên sau, dải hai đầu hồi, dải diềm mái trên trước / sau, các điểm đầu đao, đầu hồi tầng trên
+  //  và bốn đèn cột (soi mép nền đá); độ sáng giữ như cũ (mặt tiền không đổi nhiều). Sân đá quanh cột đèn: nguồn riêng 'tichthienSan' trên vật liệu sân tầng nền (W.ground2).
+  const den = new THREE.Group(); den.name = 'tichThien:den'; den.visible = false;
+  const quangMoi = [];
+  if (DD) {
+    const doan = [[OX - 7.6, yL, zHien, OX + 7.6, yL, zHien]], san = []; // dải đèn dọc hiên trước (có từ 2026-12-02)
+    const diem = (p) => doan.push([p[0], p[1], p[2], p[0], p[1], p[2]]);
+    for (const [x, z] of [[-5.9, -42.8], [5.9, -42.8], [-6.0, -58.2], [6.0, -58.2]]) {
+      const p = DD.cot(SI, LB, OX + x, z, -Math.sign(x), 0, 0.5, null, null, G.heightAt(OX + x, z));
+      diem(p); san.push([p[0], p[1], p[2], p[0], p[1], p[2]]);
+    }
+    const DS = U.batch(), DLB = U.batch(), g0 = W.glows.length, zSau = (A.z0 + A.cot.z[1]) / 2; // −55,795: giữa tường sau và hàng cột hiên sau
+    DD.treo(DS, DLB, OX, yHien, zHien, 0.6, 0.3);                                                                      // gian giữa hiên trước (mày cửa 4,08: đáy đèn ≈ 4,4)
+    let y = yL;
+    for (const x of [0, -3.34, 3.34, -6.7, 6.7]) y = DD.treo(DS, DLB, OX + x, yHien, zSau, 0.6, 0.3)[1];             // hiên sau
+    doan.push([OX - 7.6, y, zSau, OX + 7.6, y, zSau]);
+    for (const sx of [-1, 1]) {                                                                                         // hai đầu hồi
+      for (const z of [-54.3, -51, -47.7]) y = DD.treo(DS, DLB, OX + sx * 9.0, yHien + 0.05, z, 0.6, 0.3)[1];
+      doan.push([OX + sx * 9.0, y, -54.3, OX + sx * 9.0, y, -47.7]);
+    }
+    for (const sx of [-1, 1]) for (const z of [-43.5, -58.5]) diem(DD.treo(DS, DLB, OX + sx * 10.4, 6.8, z, 0.55, 0.22)); // bốn đầu đao mái dưới
+    for (const z of [-46.5, -55.5]) {                                                                                   // dưới diềm mái trên, mặt trước + mặt sau
+      for (const sx of [-1, 1]) y = DD.treo(DS, DLB, OX + sx * 5.0, 8.98, z, 0.5, 0.2)[1];
+      doan.push([OX - 5.0, y, z, OX + 5.0, y, z]);
+    }
+    for (const sx of [-1, 1]) diem(DD.treo(DS, DLB, OX + sx * 7.9, 8.95, OZ, 0.5, 0.2));                               // dưới diềm mái trên, hai đầu hồi
+    for (const sx of [-1, 1]) for (const z of [-44.7, -57.3]) diem(DD.treo(DS, DLB, OX + sx * 9.7, 11.75, z, 0.45, 0.2)); // bốn đầu đao mái trên
+    for (let i = g0; i < W.glows.length; i++) quangMoi.push(W.glows[i]);
+    for (const [Bt, mat, nm] of [[DS, G.mats.vc, 'than'], [DLB, G.mats.lantern, 'sang']]) { if (!Bt.list.length) continue; const m = Bt.mesh(mat, { cast: false, receive: false }); m.name = 'tichThien:den-' + nm; den.add(m); }
+    nguon = DD.nguon('tichthien', doan, { sang: 1.5, tat: 0.45, tran: 1.3, nen: 0.1, cat: 9 });
+    if (W.ground2 && W.ground2.material) DD.gan(W.ground2.material, DD.nguon('tichthienSan', san, { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
+  }
+  scene.add(den);
+  const datQuang = (an) => { let pts = null; for (const q of quangMoi) if (q && q.fx) { q.fx.pts.set(q.fx.i, q.x, q.y, q.z, an ? 0 : q.size, q.r, q.g, q.b, 1); pts = q.fx.pts; } if (pts) pts.commit(); return !!pts; }; // 07-fx.js gắn q.fx sau khi dựng cảnh
+  let quangAn = null;
 
   // ---------- biển "TÍCH THIỆN AM": giữa vách tầng trên mặt trước (mặt vách z −47,69; dải cửa sổ y 7,2 … 9,05) ----------
   const zV = OZ + 3.312;
@@ -4307,7 +4350,7 @@ function buildTichThienAm(G, A) {
     V.mesh = hold; V.tris = Math.round(tris);
     V.show = (model) => {
       model = !!model;
-      hold.visible = model; tam.visible = !model;
+      hold.visible = model; tam.visible = !model; den.visible = model;
       V.credit = model ? CREDIT : null;
       try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ }
     };
@@ -4336,6 +4379,8 @@ function buildTichThienAm(G, A) {
   }
   G.onUpdate((dt, t) => {
     now = t || 0;
+    const moi = V.state === 'ready' && !!hold && hold.visible;
+    if (moi !== quangAn && datQuang(!moi)) quangAn = moi; // quầng sáng của đèn treo mới chỉ hiện khi toà mô hình đang hiện
     if (V.state !== 'idle' || now < V.next) return;
     load();
   }, 57);
@@ -5054,6 +5099,8 @@ function buildWorld2Geo(G) {
   //     Lối nhiễu tháp r 4,1…5,4 (nới ra theo đế), bia, đèn đá. Nằm trong vườn sau chùa (dải cỏ phía tây, tâm (−28,6; −151,5)). Trước nữa: tháp đá xanh 5 tầng ~15 m kiểu Bút Tháp
   // =====================================================================
   const BN = L.baoNghiem;
+  const BNS = U.batch(), BNF = U.batch(), tangNho = []; // 2026-12-05: thân tháp + vành nhiễu tháp đi riêng hai lưới (W.meshes2.BN / BNF) trên vật liệu riêng có ánh đèn đêm (xem "ĐÈN ĐÊM" cuối mục này); tangNho: góc mái các tầng nhỏ để treo đèn
+  let nguonBN = null;
   {
     const BR = 0xc6917f, BRD = 0x936a5d, BRL = 0xdd9f90, BRK = 0x6e483f, CS = 0xe3b9ae, TR = 0xf1e7d8, DK = 0x3e3438, ST = 0xb9ad98, STD = 0x8f8473, FIG = 0x8f7378, FIGN = 0xa4736c, FN = 0x8a5f58; // gạch (nhạt, hồng như bản quét), gờ sẫm, gạch sáng (viền, bờ dải, lan can), khe răng cưa, mặt trên gờ, ngói sáng, lòng vòm, đá bệ, linh thú, tượng trong khám, chóp
     const fy = BN.floorY, k8 = 0.9239, s8 = Math.sin(PI / 8);
@@ -5099,7 +5146,7 @@ function buildWorld2Geo(G) {
         ellS(B, x, yt + 0.17 * k, z, 0.15 * k, 0.19 * k, 0.17 * k, FIG); ellS(B, x + sa * 0.1 * k, yt + 0.4 * k, z + ca * 0.1 * k, 0.1 * k, 0.11 * k, 0.11 * k, FIG);
       }
     };
-    placed(S, BN.x, 0, BN.z, 0, (B) => {
+    placed(BNS, BN.x, 0, BN.z, 0, (B) => {
       oct(B, 0, 0, 0, 4.3, 0.14, STD); oct(B, 0, 0.14, 0, 4.06, fy - 0.14, ST);                      // bệ đá bát giác hai cấp (trung đoạn 3,97 / 3,75): lên được từ mọi phía
       // lõi: vành tường bát giác có khe cửa ở mặt nam (+z), cao tới trong lòng mái
       const sh = [[dw, ao]], dg = PI / 180;
@@ -5150,6 +5197,7 @@ function buildWorld2Geo(G) {
         for (let f = 0; f < 8; f++) niche(B, (f * PI) / 4, ap, nw, yy + hb * 0.07, hb * 0.46, true, i < 7);
         const yc = corbel(B, yy + hb, Rb * 0.99, Rb + ov, hc);
         octO(B, 0, yc, 0, Rn + 0.02, Rb + ov, hs, CS);
+        tangNho.push({ i, y: yy + hb + 0.56 * hc, r: Rb + ov - 0.05, p }); // chỗ treo đèn ở góc: sát mép dải gờ ngoài cùng (đáy ở yy + hb + 0,6·hc)
         yy += p;
       }
       // chóp: nón gạch thu nhanh, bầu nhỏ, ngọn dài (đỉnh ~19,9 m)
@@ -5164,13 +5212,43 @@ function buildWorld2Geo(G) {
     box(S, bx, 0.2, bz, 0.5, 0.4, 0.5, C.stoneD); incenseBowl(bx, 0.4, bz, 1.5); col.circle(bx, bz, 0.34, 'stonelamp');
     W.smokeSpots && W.smokeSpots.push([bx, 1.2, bz]);
     // lối nhiễu tháp lát đá hình vành khăn (từ 4,1 đến 5,4, đi giữa lối ở bán kính 4,75; nới ra theo đế tháp mới); tháp đứng trên thảm cỏ của vườn (y 0,006) nên nền vành ở 0,03 và phiến ở 0,04
-    const ringTile = (r0, r1, a0, a1) => F.add(mk(new THREE.RingGeometry(r0, r1, 2, 1, a0, a1 - a0).rotateX(-PI / 2)), 0xcdb996, { p: [BN.x, 0.04, BN.z], j: 0.07 });
-    F.add(mk(new THREE.RingGeometry(3.9, 5.46, 48, 1).rotateX(-PI / 2)), 0x6a6050, { p: [BN.x, 0.03, BN.z], j: 0 });
+    const ringTile = (r0, r1, a0, a1) => BNF.add(mk(new THREE.RingGeometry(r0, r1, 2, 1, a0, a1 - a0).rotateX(-PI / 2)), 0xcdb996, { p: [BN.x, 0.04, BN.z], j: 0.07 });
+    BNF.add(mk(new THREE.RingGeometry(3.9, 5.46, 48, 1).rotateX(-PI / 2)), 0x6a6050, { p: [BN.x, 0.03, BN.z], j: 0 });
     [[4.1, 4.75, 40], [4.75, 5.4, 48]].forEach(([r0, r1, n], ri) => { for (let i = 0; i < n; i++) { const a0 = ((i + (ri % 2) * 0.5) / n) * PI * 2, d = (PI * 2) / n; ringTile(r0 + 0.03, r1 - 0.03, a0 + 0.012, a0 + d - 0.012); } });
     G.cam.blockers.push(new THREE.Box3(new THREE.Vector3(BN.x - 1.9, 0, BN.z - 1.9), new THREE.Vector3(BN.x + 1.9, 4.1, BN.z + 1.9)));           // lõi (hành lang vòm để trống cho máy quay)
     G.cam.blockers.push(new THREE.Box3(new THREE.Vector3(BN.x - 2.4, 4.1, BN.z - 2.4), new THREE.Vector3(BN.x + 2.4, BN.h || 20, BN.z + 2.4)));  // thân tháp phía trên
     stele(BN.x - 2.8, BN.z + 7.6, 0, ['BẢO THÁP', 'phỏng theo chùa Phật Tích'], 1.1); // 2026-11-26: theo BN (toạ độ cũ (−19,0; −32,4)); chữ đổi theo tháp mới
     stoneLantern(BN.x + 3.6, BN.z - 7.5, 0, true); stoneLantern(BN.x - 3.6, BN.z - 7.3, 0, true); // hai đèn đá ngoài vành nhiễu tháp (theo BN; cũ (−12,6; −47,5) và (−19,8; −47,3))
+    // ---------- ĐÈN ĐÊM (2026-12-05) — chủ chùa: "thêm đèn chiếu sáng cho nhiễu tháp" (tháp có lối đi nhiễu) ----------
+    //  Cùng cách làm với các toà đã có đèn (19-den-dem.js): đèn lồng vàng khối + ánh đèn tính trong vật liệu riêng của tháp (mBN ở "GỘP"; không đụng G.mats.vc).
+    //  Đèn: tám đèn dưới tám góc mái thứ nhất (r 4,35, mặt dưới gờ ở đó 2,93; trụ góc hành lang chỉ ra tới r 4,05); tám đèn nhỏ hơn treo từ tám đầu cuộn
+    //  mái thứ hai (r 2,85: ngoài dải gờ r 2,7, đáy đèn 5,6 cao hơn đầu linh thú 5,4); mười tầng nhỏ (tầng 4 … 13) mỗi tầng bốn đèn nhỏ dần ở bốn góc so le
+    //  (máy cảm ứng: cách một tầng); tầng 3 không treo vì linh thú trên bệ chân tầng ba đứng ngay dưới góc; hai đèn dưới trần hành lang vòm hai bên cửa điện Văn Thù.
+    //  Ánh đèn: vòng dưới mái thứ nhất (soi hành lang vòm, trụ góc, lối nhiễu bên dưới), vòng dưới mái thứ hai (soi thân tầng hai, mái ngói kem), tám dải dọc
+    //  ngoài tám góc từ tầng 3 lên tầng 13 (màu dịu hơn: cách mép gờ ≥ 0,17 m), hai điểm ở cửa điện. Tổng 34 đoạn.
+    const DDb = typeof denDem === 'function' ? denDem(G) : null;
+    if (DDb) {
+      const doan = [], goc = (k, r) => { const a = PI / 8 + (k * PI) / 4; return [BN.x + Math.sin(a) * r, BN.z + Math.cos(a) * r]; };
+      const vong = (r, yTop, s, day) => {
+        const P = []; for (let k = 0; k < 8; k++) { const [x, z] = goc(k, r); P.push(DDb.treo(S, LB, x, yTop, z, s, day)); }
+        for (let k = 0; k < 8; k++) { const p = P[k], q = P[(k + 1) % 8]; doan.push([p[0], p[1], p[2], q[0], q[1], q[2]]); }
+      };
+      vong(4.35, 2.92, 0.55, 0.22);   // mái thứ nhất: tâm đèn 2,55, đáy tua 2,25
+      vong(2.85, 6.12, 0.4, 0.18);    // mái thứ hai: tâm đèn 5,83
+      const cach = G.isTouch ? 2 : 1;
+      for (const t of tangNho) {
+        if (t.i < 1 || (t.i - 1) % cach) continue;
+        const s = Math.max(0.12, (0.3 * t.p) / 1.55);
+        for (let k = t.i % 2; k < 8; k += 2) { const [x, z] = goc(k, t.r); DDb.treo(S, LB, x, t.y, z, s, 0.06); }
+      }
+      const MO = DDb.MAU.map((c) => c * 0.7);
+      for (let k = 0; k < 8; k++) {
+        const P = [[2.45, 7.35], [2.2, 12.5], [1.5, 17.45]].map(([r, y]) => { const [x, z] = goc(k, r); return [x, y, z]; });
+        for (let j = 0; j < 2; j++) doan.push([...P[j], ...P[j + 1], ...MO]);
+      }
+      for (const sx of [-1, 1]) { const p = DDb.treo(S, LB, BN.x + sx * 0.95, 2.53, BN.z + 2.35, 0.4, 0.15); doan.push([p[0], p[1], p[2], p[0], p[1], p[2]]); } // trong hành lang vòm, trước cửa điện (cửa |x| < 0,65 ở z +1,76)
+      nguonBN = DDb.nguon('baoNghiem', doan, { sang: 1.25, tat: 1.0, tran: 1.1, nen: 0.1, cat: 7 });
+    }
   }
 
   // =====================================================================
@@ -5259,6 +5337,11 @@ function buildWorld2Geo(G) {
   const meshes = {};
   const add = (key, B, mat, opt) => { if (!B.list.length) return; const m = B.mesh(mat, opt); scene.add(m); meshes[key] = m; };
   add('S', S, G.mats.vc, { cast: true, receive: true }); add('F', F, G.mats.vc, { cast: false, receive: true });
+  if (BNS.list.length || BNF.list.length) { // tháp Báo Nghiêm + vành nhiễu tháp (2026-12-05): bản riêng của vật liệu màu theo đỉnh (như 19-thap-pho-da.js), ảnh bề mặt gắn trước rồi mới tới ánh đèn đêm
+    const mBN = G.mats.vc.clone(); mBN.name = 'baoNghiem:thap'; if (G.beMat && G.beMat.ganVatLieu) G.beMat.ganVatLieu(mBN);
+    if (nguonBN) denDem(G).gan(mBN, nguonBN);
+    add('BN', BNS, mBN, { cast: true, receive: true }); add('BNF', BNF, mBN, { cast: false, receive: true });
+  }
   add('M', M, G.mats.metal, { cast: true, receive: true }); add('L', LB, G.mats.lantern, { cast: false, receive: false });
   add('T', TR, G.mats.vc, { cast: true, receive: true }); if (meshes.T) { meshes.T.name = 'cay-cu:khu-mo-rong'; (G.cayCu || (G.cayCu = [])).push(meshes.T); } // cây dựng bằng mã (bản dự phòng của mô hình cây)
   add('D', DEN, G.mats.vc, { cast: true, receive: true }); add('DS', DENS, G.mats.lantern, { cast: false, receive: false });
@@ -12288,7 +12371,7 @@ function buildBanTho(G, ctx) {
 //  z × 1,31 trong tường, × 0,85 ngoài tường. Nền đá + bậc của file bị bỏ (đứng trên tầng đá trên cùng, y 4,8); hàng cột hiên hai bên + cột góc bị bỏ
 //  (tầng đá trên cùng chỉ rộng ±19 m); gian giữa mặt trước mở làm cửa chính (rộng 7,1 m, cao 6,5 m; cánh cửa vẫn của 19-cung-dinh.js).
 //  Ở đây: vật cản sáu cột hiên trước + sáu cột hiên sau (thay tám cột hiên cũ), năm đèn lồng treo dưới xà hiên trước + ánh đèn đêm hắt lên mặt tiền
-//  (19-den-dem.js), biển "ĐẠI HÙNG BẢO ĐIỆN" dời lên vách gác tầng hai của mô hình, ghi công trong bảng Cài đặt, bộ nạp (tải sau khi game chạy;
+//  (19-den-dem.js; 2026-12-05 thêm đèn hiên sau, hai bên hông, bốn đầu đao mái dưới và tầng mái trên), biển "ĐẠI HÙNG BẢO ĐIỆN" dời lên vách gác tầng hai của mô hình, ghi công trong bảng Cài đặt, bộ nạp (tải sau khi game chạy;
 //  lỗi thì giữ vỏ cũ dựng bằng mã). Gọi từ cuối buildChinhDien (sau bước "mesh": quầng sáng của thân điện đã ở toạ độ thế giới).
 //  Trạng thái: G.world.chinhDienVo = { state: 'idle' | 'loading' | 'ready' | 'failed', url, error, tris, tries, mesh, credit, show(bool) }.
 // =====================================================================
@@ -12307,18 +12390,42 @@ function buildChinhDienVo(G, A) {
   for (const c of A.hienCu.cot) col.remove(c);
   for (const sz of [1, -1]) for (const x of COT_X) for (const s of [-1, 1]) col.circle(OX + s * x, OZ + sz * ZH, COT_R, 'col');
 
-  // ---------- đèn lồng hiên trước + ánh đèn đêm (19-den-dem.js) ----------
+  // ---------- đèn lồng + ánh đèn đêm (19-den-dem.js) ----------
+  //  2026-12-02: năm đèn dưới xà hiên trước + một dải sáng dọc hiên trước.
+  //  2026-12-05 — chủ chùa hỏi "đại hùng bảo điện có nên thêm đèn ko", rồi chọn "Thêm đèn chính điện": hai bên hông, mặt sau và tầng mái trên vẫn tối
+  //  (toà lớn nhất chùa mà ít đèn nhất), nên thêm 23 đèn và 9 đoạn sáng. Số đo mặt dưới mái trên file mô hình (tests-local/net-tools/ban-do-cao.mjs --do,
+  //  toạ độ của file, cộng (0; 4,8; −99,75) ra thế giới): xà hiên sau 5,42 (như hiên trước); diềm mái dưới hai bên hông ở x ±20,3 là 7,49 … 7,52
+  //  (tường hông x ±19,3, mép sân tầng ba x ±21,0); đầu đao mái dưới (±22,0; ±16,6) mặt dưới 8,29; diềm mái trên ở z ±13,3 là 15,87 … 15,98
+  //  (vách gác z ±12,1 … 12,4; mặt mái dưới bên dưới 11,1 … 11,4; biển tên rộng ±4,05 nên đèn đứng ở x ±7,64 / ±14,9).
+  //    - hiên sau: năm đèn đối xứng hiên trước + dải sáng;
+  //    - hai bên hông: ba đèn mỗi bên dưới diềm mái dưới (z 0, ±8), dây dài 1,4 m để đèn ngang tầm đèn hiên; dải sáng dọc tường hông;
+  //    - bốn đầu đao mái dưới: mỗi đầu một đèn nhỏ hơn (điểm sáng);
+  //    - tầng mái trên: bốn đèn mặt trước, bốn đèn mặt sau, trước vách gác; dải sáng soi vách gác, biển "ĐẠI HÙNG BẢO ĐIỆN" và lưng mái dưới.
+  //  Một nguồn 'chinhdien' cho cả ba vật liệu của vỏ (10 mục), sáng hơn trước một chút. Mọi đèn hiện cùng vỏ mô hình, quầng sáng ẩn khi còn vỏ cũ.
   const DD = typeof denDem === 'function' ? denDem(G) : null;
   const den = new THREE.Group(); den.name = 'chinhDien:vo-den'; den.visible = false;
   const quangMoi = [];
   let nguon = null;
   if (DD) {
-    const SB = U.batch(), LB = U.batch(), g0 = W.glows.length, yTop = OY + Y_XA, z = OZ + ZH;
+    const SB = U.batch(), LB = U.batch(), g0 = W.glows.length, yTop = OY + Y_XA, z = OZ + ZH, X_HB = 20.3;
     let yL = yTop;
     for (const x of [0, -7.64, 7.64, -14.9, 14.9]) yL = DD.treo(SB, LB, OX + x, yTop, z, 1.0, 0.45)[1]; // giữa năm gian hiên trước, treo dưới xà
+    const doan = [[OX - 16.5, yL, z, OX + 16.5, yL, z]];                                                // một dải đèn dọc hiên trước: sáng mặt tiền, cột, trần hiên
+    let y = yL;
+    for (const x of [0, -7.64, 7.64, -14.9, 14.9]) y = DD.treo(SB, LB, OX + x, yTop, OZ - ZH, 1.0, 0.45)[1]; // hiên sau
+    doan.push([OX - 16.5, y, OZ - ZH, OX + 16.5, y, OZ - ZH]);
+    for (const sx of [-1, 1]) {                                                                        // hai bên hông
+      for (const zz of [-8, 0, 8]) y = DD.treo(SB, LB, OX + sx * X_HB, OY + 7.5, OZ + zz, 1.0, 1.4)[1];
+      doan.push([OX + sx * X_HB, y, OZ - 10, OX + sx * X_HB, y, OZ + 10]);
+    }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const p = DD.treo(SB, LB, OX + sx * 22.0, OY + 8.27, OZ + sz * 16.6, 0.8, 0.3); doan.push([p[0], p[1], p[2], p[0], p[1], p[2]]); } // bốn đầu đao mái dưới
+    for (const sz of [-1, 1]) {                                                                        // tầng mái trên, mặt trước + mặt sau
+      for (const x of [-7.64, 7.64, -14.9, 14.9]) y = DD.treo(SB, LB, OX + x, OY + 15.9, OZ + sz * 13.3, 0.8, 0.35)[1];
+      doan.push([OX - 16, y, OZ + sz * 13.3, OX + 16, y, OZ + sz * 13.3]);
+    }
     for (let i = g0; i < W.glows.length; i++) quangMoi.push(W.glows[i]);
     for (const [B, mat, nm] of [[SB, G.mats.vc, 'than'], [LB, G.mats.lantern, 'den']]) { if (!B.list.length) continue; const m = B.mesh(mat, { cast: false, receive: false }); m.name = 'chinhDien:vo-' + nm; den.add(m); }
-    nguon = DD.nguon('chinhdien', [[OX - 16.5, yL, z, OX + 16.5, yL, z]], { sang: 1.6, tat: 0.4, tran: 1.3, nen: 0.1, cat: 12 }); // một dải đèn dọc hiên trước: sáng mặt tiền, cột, trần hiên
+    nguon = DD.nguon('chinhdien', doan, { sang: 2.0, tat: 0.4, tran: 1.3, nen: 0.1, cat: 12 }); // 2026-12-05: sang 1,6 → 2,0 (gỗ son và cửa bức bàn của vỏ sẫm màu: chụp thử 1,6 / 2,2 ban đêm, 2,2 chưa chỗ nào loá)
   }
   scene.add(den);
 
@@ -14506,7 +14613,7 @@ function installDenDa(G) {
 //      ten phải khác nhau giữa các nguồn,
 //    gan(mat, nguon) → mat: gắn ánh đèn của nguồn vào vật liệu Lambert / Phong / Standard có <emissivemap_fragment> (giữ onBeforeCompile cũ nếu có),
 //    treo(SB, LB, x, yTop, z, s = 0.55, day = 0.22) → [x, y, z] tâm đèn,
-//    cot(SB, LB, x, z, hx, hz, s = 0.5) → [x, y, z] tâm đèn (cần vươn 0,55 m về hướng (hx, hz)); tru(SB, LB, x, z) → [x, y, z] đầu đèn }
+//    cot(SB, LB, x, z, hx, hz, s = 0.5, DB, DL, y0 = 0) → [x, y, z] tâm đèn (cần vươn 0,55 m về hướng (hx, hz); y0: chân cột trên mặt cao hơn 0); tru(SB, LB, x, z) → [x, y, z] đầu đèn }
 //  Chỉnh thử trong trình duyệt: __CHUA.denDem.nguonDa[ten].uni.ddK.value (x sáng, y tắt, z trần, w nền), __CHUA.denDem.dem.value (ép 1 để xem ban ngày).
 // =====================================================================
 function denDem(G) {
@@ -14566,14 +14673,14 @@ function denDem(G) {
     KB.lanternInto(SB, LB, x, y, z, s, THAN, MAU);
     return [x, y, z];
   }
-  function cot(SB, LB, x, z, hx, hz, s = 0.5, DB, DL) { // cột đèn gỗ: đế đá, thân 2,5 m, mũ, cần vươn 0,55 m về (hx, hz), đèn treo ở đầu cần; DB / DL (2026-12-03, không bắt buộc): mẻ riêng cho dây + thân đèn lồng và cho phần sáng của nó, để nơi gọi thay đèn lồng bằng mô hình mà vẫn giữ cột
+  function cot(SB, LB, x, z, hx, hz, s = 0.5, DB, DL, y0 = 0) { // cột đèn gỗ: đế đá, thân 2,5 m, mũ, cần vươn 0,55 m về (hx, hz), đèn treo ở đầu cần; DB / DL (2026-12-03, không bắt buộc): mẻ riêng cho dây + thân đèn lồng và cho phần sáng của nó, để nơi gọi thay đèn lồng bằng mô hình mà vẫn giữ cột; y0 (2026-12-05, không bắt buộc): cao độ mặt đất dưới chân cột (sân tầng nền 1,2 m quanh Tích Thiện Am)
     const C = KB.C, l = Math.hypot(hx, hz) || 1, ux = hx / l, uz = hz / l, H = 2.74, ARM = 0.55;
-    KB.box(SB, x, 0.12, z, 0.36, 0.24, 0.36, C.stoneD); KB.box(SB, x, 0.27, z, 0.24, 0.06, 0.24, C.stone);
-    KB.box(SB, x, 0.3 + (H - 0.3) / 2, z, 0.12, H - 0.3, 0.12, 0x5a3420);
-    KB.box(SB, x, H + 0.04, z, 0.2, 0.08, 0.2, 0x3e2416); KB.box(SB, x, H + 0.11, z, 0.1, 0.06, 0.1, C.gold);
-    KB.box(SB, x + ux * ARM / 2, H - 0.14, z + uz * ARM / 2, 0.07, 0.07, ARM, 0x5a3420, { r: [0, Math.atan2(ux, uz), 0] }); // cần: hộp dọc trục z rồi xoay về (ux, uz)
+    KB.box(SB, x, y0 + 0.12, z, 0.36, 0.24, 0.36, C.stoneD); KB.box(SB, x, y0 + 0.27, z, 0.24, 0.06, 0.24, C.stone);
+    KB.box(SB, x, y0 + 0.3 + (H - 0.3) / 2, z, 0.12, H - 0.3, 0.12, 0x5a3420);
+    KB.box(SB, x, y0 + H + 0.04, z, 0.2, 0.08, 0.2, 0x3e2416); KB.box(SB, x, y0 + H + 0.11, z, 0.1, 0.06, 0.1, C.gold);
+    KB.box(SB, x + ux * ARM / 2, y0 + H - 0.14, z + uz * ARM / 2, 0.07, 0.07, ARM, 0x5a3420, { r: [0, Math.atan2(ux, uz), 0] }); // cần: hộp dọc trục z rồi xoay về (ux, uz)
     if (G.collide) G.collide.circle(x, z, 0.22, 'lamppost');
-    return treo(DB || SB, DL || LB, x + ux * (ARM - 0.06), H - 0.18, z + uz * (ARM - 0.06), s, 0.14);
+    return treo(DB || SB, DL || LB, x + ux * (ARM - 0.06), y0 + H - 0.18, z + uz * (ARM - 0.06), s, 0.14);
   }
   function tru(SB, LB, x, z) { // đèn thấp ven lối: trụ đá 0,46 m, đầu đèn vuông tự sáng, mũ đá
     const C = KB.C;

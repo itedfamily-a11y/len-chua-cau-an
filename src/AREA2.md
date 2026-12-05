@@ -444,3 +444,11 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Owner: "góc máy ko kéo lên trên được, ko kéo được chuột lên trên để ngắm trời và tháp".
 - Dragging up past the old limit now tilts the view up to about 65° above the horizon: the camera sinks low behind the character, comes closer, and looks up, so the whole Bảo tháp Phổ Đà, the sky and the stars can be seen from the steps and the terrace. Same for touch. Normal views (looking level or down) are unchanged.
 - Code: `updateCamera` and the drag handler in `src/00-core.js`. Details: `src/API.md`, bullet dated 2026-12-05 "Camera can look UP".
+
+## Đèn đêm: tháp Báo Nghiêm, Tích Thiện Am và chính điện (2026-12-05)
+
+- Owner: "thêm đèn chiếu sáng cho nhiễu tháp, tích thiện am" (the tower where the "Đi nhiễu tháp" walk happens).
+- Tháp Báo Nghiêm (back garden, west strip, centre (−42.6, −151.5)): golden lanterns under the eight corners of the first and second roofs, four small lanterns on alternating corners of each small tier from tier 4 to the top (every other tier on phones), two lanterns beside the Văn Thù door inside the arcade. At dusk the brick body, the cream roofs and the paved walking ring take the lantern light; the upper tiers get a softer glow.
+- Tích Thiện Am: lanterns on all four sides of the lower eave (front, back, both gable ends), under the upper eave front and back and at its gable ends, and at all eight roof horn tips; the walls, porches and plinth all round take the light, not only the front. Four wooden lamp posts on the terrace, two beside the front approach and two beside the back door path, light the paving around them.
+- Đại Hùng Bảo Điện (after the owner chose "Thêm đèn chính điện"): besides the five front-porch lanterns it now has five on the back porch, three along each side under the lower eave, one at each of the four lower roof horns, and four in front of the upper storey wall on the front and on the back (lighting the "ĐẠI HÙNG BẢO ĐIỆN" board); the hall reads as lit from every side and from the garden behind.
+- Details and what was and was not checked: `src/API.md`, bullets dated 2026-12-05 "Night lighting, third round" and "Night lighting for the whole main hall shell".

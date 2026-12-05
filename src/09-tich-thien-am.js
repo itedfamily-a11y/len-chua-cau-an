@@ -11,6 +11,7 @@
 //      viền vàng hai bên cửa sau, trần vòng gỗ sẫm, giếng trần giữa (vách son, nắp ô cờ viền vàng, cao 8,7 m — tháp Cửu phẩm cao 7,36 m lọt vào giếng);
 //      số đo mái để trần không lòi ra ngoài: tests-local/tich-thien-tools/do-mai.mjs;
 //    - đèn lồng: bốn đèn dưới hiên trước, hai đèn treo trong giếng trần (19-den-dem.js); ánh đèn đêm hắt lên mặt tiền của mô hình;
+//      2026-12-05 thêm đèn bốn mặt, hai tầng mái, tám đầu đao và bốn cột đèn trên sân (xem "ĐÈN ĐÊM THÊM");
 //    - biển "TÍCH THIỆN AM" trên vách tầng trên mặt trước;
 //    - BẢN DỰNG TẠM (nền đá, 16 cột hiên, hai tầng mái addRoof, thân tầng trên) — hiện khi chưa có / không tải được mô hình;
 //    - bộ nạp (tải sau khi game chạy vài giây; bản nhẹ cho máy cảm ứng / máy yếu / tiết kiệm dữ liệu), ghi công trong bảng Cài đặt.
@@ -84,7 +85,49 @@ function buildTichThienAm(G, A) {
   let nguon = null, yL = yHien - 0.6;
   for (const x of [-6.7, -3.34, 3.34, 6.7]) yL = DD ? DD.treo(SI, LB, OX + x, yHien, zHien, 0.6, 0.3)[1] : (hangLanternInto(SI, LB, OX + x, yHien, zHien, 0.3, 0.8), yL);
   for (const x of [-4.2, 4.2]) { if (DD) DD.treo(SI, LB, OX + x, yG, OZ, 0.65, 2.3); else hangLanternInto(SI, LB, OX + x, yG, OZ, 2.3, 0.85); }
-  if (DD) nguon = DD.nguon('tichthien', [[OX - 7.6, yL, zHien, OX + 7.6, yL, zHien]], { sang: 1.5, tat: 0.45, tran: 1.3, nen: 0.1, cat: 9 }); // dải đèn dọc hiên trước
+  // ---------- ĐÈN ĐÊM THÊM (2026-12-05) — chủ chùa: "thêm đèn chiếu sáng cho … tích thiện am" (trước đó chỉ có dải đèn hiên trước) ----------
+  //  Số đo mặt dưới mái lấy từ file mô hình (tests-local/net-tools: do-mai.mjs, vien-mai.mjs, ban-do-cao.mjs), toạ độ thế giới:
+  //  mái dưới: mặt dưới dọc mép 5,03 … 5,17 (trước / sau z −44,5 / −57,5; hai bên x ±9,7), ở x ±9,0 là 5,06 … 5,08; đầu đao (±10,4; z −43,5 / −58,5) mặt dưới 6,81;
+  //  mái trên: mặt dưới giữa cạnh 8,95 … 9,07 (mép z −45,5 / −56,5, x ±9,2), đầu đao (±9,7; z −44,7 / −57,3) mặt dưới 11,77.
+  //  Đèn treo của toà (hiện cùng mô hình, quầng sáng ẩn khi còn bản dựng tạm): đèn gian giữa hiên trước (trên cửa), năm đèn hiên sau, ba đèn mỗi đầu hồi
+  //  (ngoài hàng cột bên x ±8,38), bốn đầu đao mái dưới, hai đèn dưới diềm mái trên ở mặt trước và mặt sau (x ±5: chừa biển tên), một đèn mỗi đầu hồi tầng trên,
+  //  bốn đầu đao mái trên. Bốn cột đèn gỗ trên sân tầng nền (luôn hiện): hai bên lối trước (±5,9; −42,8), hai bên lối sau (±6,0; −58,2), cần vươn về trục giữa;
+  //  chỗ đứng đã thử với lưới dẫn đường (cách vật cản ≥ 1,3 m, không cắt lối; không đặt ở hai lối hẹp hai bên toà).
+  //  Ánh đèn của toà: một nguồn 'tichthien' gồm dải hiên trước (như cũ), dải hiên sau, dải hai đầu hồi, dải diềm mái trên trước / sau, các điểm đầu đao, đầu hồi tầng trên
+  //  và bốn đèn cột (soi mép nền đá); độ sáng giữ như cũ (mặt tiền không đổi nhiều). Sân đá quanh cột đèn: nguồn riêng 'tichthienSan' trên vật liệu sân tầng nền (W.ground2).
+  const den = new THREE.Group(); den.name = 'tichThien:den'; den.visible = false;
+  const quangMoi = [];
+  if (DD) {
+    const doan = [[OX - 7.6, yL, zHien, OX + 7.6, yL, zHien]], san = []; // dải đèn dọc hiên trước (có từ 2026-12-02)
+    const diem = (p) => doan.push([p[0], p[1], p[2], p[0], p[1], p[2]]);
+    for (const [x, z] of [[-5.9, -42.8], [5.9, -42.8], [-6.0, -58.2], [6.0, -58.2]]) {
+      const p = DD.cot(SI, LB, OX + x, z, -Math.sign(x), 0, 0.5, null, null, G.heightAt(OX + x, z));
+      diem(p); san.push([p[0], p[1], p[2], p[0], p[1], p[2]]);
+    }
+    const DS = U.batch(), DLB = U.batch(), g0 = W.glows.length, zSau = (A.z0 + A.cot.z[1]) / 2; // −55,795: giữa tường sau và hàng cột hiên sau
+    DD.treo(DS, DLB, OX, yHien, zHien, 0.6, 0.3);                                                                      // gian giữa hiên trước (mày cửa 4,08: đáy đèn ≈ 4,4)
+    let y = yL;
+    for (const x of [0, -3.34, 3.34, -6.7, 6.7]) y = DD.treo(DS, DLB, OX + x, yHien, zSau, 0.6, 0.3)[1];             // hiên sau
+    doan.push([OX - 7.6, y, zSau, OX + 7.6, y, zSau]);
+    for (const sx of [-1, 1]) {                                                                                         // hai đầu hồi
+      for (const z of [-54.3, -51, -47.7]) y = DD.treo(DS, DLB, OX + sx * 9.0, yHien + 0.05, z, 0.6, 0.3)[1];
+      doan.push([OX + sx * 9.0, y, -54.3, OX + sx * 9.0, y, -47.7]);
+    }
+    for (const sx of [-1, 1]) for (const z of [-43.5, -58.5]) diem(DD.treo(DS, DLB, OX + sx * 10.4, 6.8, z, 0.55, 0.22)); // bốn đầu đao mái dưới
+    for (const z of [-46.5, -55.5]) {                                                                                   // dưới diềm mái trên, mặt trước + mặt sau
+      for (const sx of [-1, 1]) y = DD.treo(DS, DLB, OX + sx * 5.0, 8.98, z, 0.5, 0.2)[1];
+      doan.push([OX - 5.0, y, z, OX + 5.0, y, z]);
+    }
+    for (const sx of [-1, 1]) diem(DD.treo(DS, DLB, OX + sx * 7.9, 8.95, OZ, 0.5, 0.2));                               // dưới diềm mái trên, hai đầu hồi
+    for (const sx of [-1, 1]) for (const z of [-44.7, -57.3]) diem(DD.treo(DS, DLB, OX + sx * 9.7, 11.75, z, 0.45, 0.2)); // bốn đầu đao mái trên
+    for (let i = g0; i < W.glows.length; i++) quangMoi.push(W.glows[i]);
+    for (const [Bt, mat, nm] of [[DS, G.mats.vc, 'than'], [DLB, G.mats.lantern, 'sang']]) { if (!Bt.list.length) continue; const m = Bt.mesh(mat, { cast: false, receive: false }); m.name = 'tichThien:den-' + nm; den.add(m); }
+    nguon = DD.nguon('tichthien', doan, { sang: 1.5, tat: 0.45, tran: 1.3, nen: 0.1, cat: 9 });
+    if (W.ground2 && W.ground2.material) DD.gan(W.ground2.material, DD.nguon('tichthienSan', san, { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
+  }
+  scene.add(den);
+  const datQuang = (an) => { let pts = null; for (const q of quangMoi) if (q && q.fx) { q.fx.pts.set(q.fx.i, q.x, q.y, q.z, an ? 0 : q.size, q.r, q.g, q.b, 1); pts = q.fx.pts; } if (pts) pts.commit(); return !!pts; }; // 07-fx.js gắn q.fx sau khi dựng cảnh
+  let quangAn = null;
 
   // ---------- biển "TÍCH THIỆN AM": giữa vách tầng trên mặt trước (mặt vách z −47,69; dải cửa sổ y 7,2 … 9,05) ----------
   const zV = OZ + 3.312;
@@ -167,7 +210,7 @@ function buildTichThienAm(G, A) {
     V.mesh = hold; V.tris = Math.round(tris);
     V.show = (model) => {
       model = !!model;
-      hold.visible = model; tam.visible = !model;
+      hold.visible = model; tam.visible = !model; den.visible = model;
       V.credit = model ? CREDIT : null;
       try { G.renderer.shadowMap.needsUpdate = true; } catch (e) { /* bỏ qua */ }
     };
@@ -196,6 +239,8 @@ function buildTichThienAm(G, A) {
   }
   G.onUpdate((dt, t) => {
     now = t || 0;
+    const moi = V.state === 'ready' && !!hold && hold.visible;
+    if (moi !== quangAn && datQuang(!moi)) quangAn = moi; // quầng sáng của đèn treo mới chỉ hiện khi toà mô hình đang hiện
     if (V.state !== 'idle' || now < V.next) return;
     load();
   }, 57);

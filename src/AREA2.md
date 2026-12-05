@@ -438,3 +438,9 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Removed: the valley and its paved path, the stele at the valley, the south-lawn route to the valley, the place "Thung lũng dưới chân núi tháp", the map areas "Bậc đá xuống thung lũng" and "Thung lũng dưới chân núi tháp".
 - Stopping point "Bậc đá lên tháp" on the first landing (texts by Claude, in `src/19-nui-thap.js`); place name "Lối bậc sống núi"; tower texts no longer mention a valley.
 - Files: `assets/mo-hinh/nui-thap.glb` (576 KB) / `nui-thap-nhe.glb` (159 KB) and `nui-quan-am.glb` / `nui-quan-am-nhe.glb` regenerated. Modules: `19-nui-thap.js`, `19-nui-quan-am.js`, `19-quan-am-vien.js` (`QA_SITE.nui.dong`, `.nui2`), `19-hoa-vuon.js`, `26-ban-do.js`, `19-thap-pho-da.js`, `99-boot.js`. Details and what was and was not checked: `src/API.md`, bullet dated 2026-12-04 "Lối bậc sống núi".
+
+## Ngước nhìn trời và tháp (2026-12-05)
+
+- Owner: "góc máy ko kéo lên trên được, ko kéo được chuột lên trên để ngắm trời và tháp".
+- Dragging up past the old limit now tilts the view up to about 65° above the horizon: the camera sinks low behind the character, comes closer, and looks up, so the whole Bảo tháp Phổ Đà, the sky and the stars can be seen from the steps and the terrace. Same for touch. Normal views (looking level or down) are unchanged.
+- Code: `updateCamera` and the drag handler in `src/00-core.js`. Details: `src/API.md`, bullet dated 2026-12-05 "Camera can look UP".

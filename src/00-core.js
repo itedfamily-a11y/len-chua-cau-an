@@ -895,24 +895,23 @@ G.activity = {
 };
 
 // =====================================================================
-//  BỘ ĐẾM "Hôm nay có … người lên chùa cầu an"
+//  Ô "Đang có … người trong chùa": số NGƯỜI THẬT đang có mặt, kể cả mình
+//  (từ 2026-12-05, chủ chùa: "bỏ cái đo người ảo đi, giờ đo người thật có mặt trong chùa"; trước đó là một con số bịa theo giờ trong ngày,
+//  cộng dần mỗi 5–13 giây và mỗi khi một đoàn khách AI tới cổng). Không còn gì ở đây tự tăng: module 22 (đi chùa cùng mọi người) gọi
+//  G.stats.set(n) mỗi 0,25 giây. n ≥ 1: số người đang có mặt; 0: đang nối, chưa biết (hiện "…"); −1: công tắc tắt, đi chùa một mình.
 // =====================================================================
-const visitorsB = () => $('#visitors b');
 G.stats = {
-  visitors: 0,
-  add(n = 1) {
-    this.visitors += n;
-    const b = visitorsB(); b.textContent = U.fmt(this.visitors);
-    b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 260);
-  },
-  init() {
-    const d = new Date(), seed = U.hash(U.todayKey());
-    const minutes = Math.max(0, (d.getHours() - 5) * 60 + d.getMinutes());
-    this.visitors = 640 + (seed % 520) + Math.round(Math.min(minutes, 17 * 60) * 1.35);
-    visitorsB().textContent = U.fmt(this.visitors);
+  people: 0,
+  set(n) {
+    n = n | 0; if (n === this.people) return;
+    const el = $('#visitors'), b = el && el.querySelector('b'); if (!b) return;
+    const doi = n > 0 && this.people > 0; // chỉ "nảy" khi con số thật đổi, không nảy lúc vừa nối xong
+    this.people = n;
+    el.classList.toggle('mot', n < 0);
+    if (n >= 0) b.textContent = n > 0 ? U.fmt(n) : '…';
+    if (doi) { b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 260); }
   },
 };
-let nextVisitorTick = 6;
 
 // =====================================================================
 //  ẢNH CHỤP CẢNH (dùng cho ảnh chia sẻ)
@@ -1140,7 +1139,6 @@ function enterTemple() {
   $('#splash').classList.add('out'); setTimeout(() => $('#splash').classList.add('hidden'), 800);
   $('#hud').classList.remove('hidden');
   G.started = true;
-  G.stats.add(1);
   // máy quay lượn từ trên cao xuống sau lưng nhân vật
   cam.focusPos.set(0, 15, 60); cam.focusLook.set(0, 4, 8); cam.blend = 1; cam.blendT = 1;
   setTimeout(() => cam.release(3.2), 250);
@@ -1187,7 +1185,6 @@ function tick(dt) {
   for (let i = 0; i < updaters.length; i++) {
     try { updaters[i].fn(dt, G.time); } catch (e) { if (!errOnce.has(updaters[i].fn)) { errOnce.add(updaters[i].fn); console.error(e); G.errors.push(String(e)); } }
   }
-  if (G.started && (nextVisitorTick -= dt) < 0) { nextVisitorTick = U.rand(5, 13); G.stats.add(1); }
   G.renderFrame(camera);
 }
 G.onUpdate(updateCamera, 50);
@@ -1195,7 +1192,7 @@ G.onUpdate(() => { if (G.player) updatePoi(); updateBubbles(); }, 80);
 
 G.start = () => {
   G.nav.build();
-  G.stats.init();
+  if (!G.chung) G.stats.set(-1); // không có phần chơi chung thì không đếm được ai: ghi rõ là đang đi một mình
   resize();
   renderer.shadowMap.needsUpdate = true;
   if (G.player) { cam.target.set(G.player.pos.x, 1.55, G.player.pos.z); cam.yaw = G.player.yaw; }

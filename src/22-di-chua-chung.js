@@ -663,6 +663,8 @@ function installDiChuaChung(G) {
   const tramStats = { gui: 0, nhan: 0, lap: 0, boTruc: 0, hong: 0, limited: 0 }; // đếm để kiểm tra: gói đã gửi, đã nhận và xử lý, lặp / lộn thứ tự, bỏ vì đường thẳng đang chạy, giải mã hỏng, vượt hạn mức
   const coTram = () => typeof taoTramChuyenTin === 'function' && typeof WebSocket === 'function' && !!(window.crypto && crypto.subtle && crypto.getRandomValues); // crypto.subtle chỉ có ở trang https / localhost
   const online = () => !!room || !!(tram && tram.soMo > 0); // đang ở trong chùa cùng mọi người bằng ít nhất một đường
+  const ngoai = new Map(), NGOAI_MAX = 600; // id → lần cuối nghe thấy qua trạm: người đang có mặt nhưng sổ theo dõi đã đủ MAX_PEERS nên không dựng nhân vật; chỉ dùng để ĐẾM (coMat), tối đa 600 id
+  let tramMoLuc = 0; // lúc trạm đầu tiên mở (0 = chưa trạm nào mở): 2 giây sau mới coi là đã nghe đủ mọi người (ai cũng báo còn đó mỗi giây)
   const ID_RE = /^[0-9A-Za-z_-]{8,64}$/;
   function idNgau() { const a = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', b = crypto.getRandomValues(new Uint8Array(20)); let s = ''; for (let i = 0; i < 20; i++) s += a[b[i] % 62]; return s; }
   function tramKhoaLay() { // chủ đề gốc và khoá AES-GCM của thế giới: hai lần SHA-256 trên "ứng dụng|thế giới|mục đích" (tính một lần)
@@ -686,7 +688,7 @@ function installDiChuaChung(G) {
     }, (e) => diagErr('trạm chuyển tin: ' + ((e && e.message) || e)));
   }
   function tramTat() { // rời thế giới chung: từ biệt rồi đóng mọi socket tới trạm
-    tramGen++; clearTimeout(tramHen); tramHen = 0;
+    tramGen++; clearTimeout(tramHen); tramHen = 0; ngoai.clear(); tramMoLuc = 0;
     if (!tram) return;
     const tr = tram; tram = null;
     try { tr.dong(); } catch (e) { /* bỏ qua */ }
@@ -701,7 +703,7 @@ function installDiChuaChung(G) {
   }
   function tramDoi() { // một trạm vừa mở xong hoặc vừa rớt
     const mo = !!(tram && tram.soMo > 0);
-    if (mo) { tramCho = true; clearTimeout(tramHen); tramHen = 0; }
+    if (mo) { if (!tramMoLuc) tramMoLuc = now(); tramCho = true; clearTimeout(tramHen); tramHen = 0; } else tramMoLuc = 0;
     if (!room && tram && isOn()) { // không có phòng ngang hàng: trạng thái hiển thị đi theo trạm
       if (mo) { if (status !== 'on') setStatus('on'); }
       else if (status === 'on') { setStatus('connecting'); tramChoMo(); }
@@ -739,7 +741,7 @@ function installDiChuaChung(G) {
     if (id === tramId || !ID_RE.test(id)) return; // gói của chính mình (trạm phát lại cho người gửi) hoặc chủ đề lạ
     const t = now(), p0 = peers.get(id);
     if (u8.length === 1) { // lời từ biệt (người đó tự rời, hoặc trạm phát di chúc khi socket của họ rớt): chưa gỡ ngay, 1,5 giây sau không có tin mới mới coi là đã rời
-      if (u8[0] === 0 && p0) { p0.byeAt = t; if (!(p0.truc && t - p0.dAt < TRAM_MOI)) p0.bye = t; }
+      if (u8[0] === 0) { ngoai.delete(id); if (p0) { p0.byeAt = t; if (!(p0.truc && t - p0.dAt < TRAM_MOI)) p0.bye = t; } }
       return;
     }
     if (u8.length < 30 || u8.length > TRAM_MAX) return;
@@ -748,7 +750,7 @@ function installDiChuaChung(G) {
     if (p0) {
       p0.rAt = t; p0.rk[k] = t;
       if (p0.truc && t - p0.dAt < TRAM_MOI) { tramStats.boTruc++; return; } // người này đang nối thẳng và còn gửi tin: bỏ bản qua trạm, khỏi giải mã
-    } else if (peers.size >= MAX_PEERS) return;
+    } else if (peers.size >= MAX_PEERS) { if (ngoai.has(id) || ngoai.size < NGOAI_MAX) ngoai.set(id, t); return; } // sổ đã đủ chỗ: không dựng nhân vật, chỉ ghi nhận người này đang có mặt (để đếm)
     const tr = tram;
     crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8.subarray(0, 12) }, tramKhoa, u8.subarray(12)).then((buf) => {
       if (tr !== tram) return;
@@ -1130,7 +1132,20 @@ function installDiChuaChung(G) {
   }, true);
   let shownN = -1;
   function liveCount() { let n = 0; const t = now(); for (let i = 0; i < plist.length; i++) if (!plist[i].gone && plist[i].got && t - plist[i].last < STALE_S) n++; return n; }
+  function coMat() { // số NGƯỜI THẬT đang có mặt trong chùa, kể cả mình: người đang theo dõi còn tin mới (≤ 5 giây) + người nghe được qua trạm mà sổ đã hết chỗ
+    let n = 1 + liveCount(); const t = now();
+    ngoai.forEach((last, id) => { if (t - last >= STALE_S) ngoai.delete(id); else if (!peers.has(id)) n++; });
+    return n;
+  }
+  function coMatHien() { // số để hiện: −1 = công tắc tắt (đi một mình, không đếm); 0 = đang nối / chưa nghe đủ, chưa biết (hiện "…")
+    if (!isOn()) return -1;
+    if (!online()) return 0;
+    const n = coMat();
+    if (n > 1 || !coTram()) return n;                             // đã thấy người khác thì chắc chắn có ngần ấy người
+    return tramMoLuc && now() - tramMoLuc > 2 ? n : 0;            // "chỉ có mình bạn" chỉ nói khi một trạm đã mở được 2 giây mà không nghe thấy ai
+  }
   function paintBar() {
+    if (G.stats && G.stats.set) G.stats.set(coMatHien()); // ô tên chùa góc trên: "Đang có N người trong chùa" (00-core)
     if (statusMsg && statusMsgAt && now() - statusMsgAt > 30) setStatus(status, ''); // lời báo lỗi nối không dính mãi
     const on = isOn() && G.started && status === 'on'; // chỉ hiện khi đã vào phòng
     bar.classList.toggle('hidden', !on);
@@ -1311,6 +1326,7 @@ function installDiChuaChung(G) {
     get status() { return status; },
     get statusMsg() { return statusMsg; },
     get count() { return liveCount(); },
+    get present() { return coMatHien(); }, // số người thật đang có mặt trong chùa kể cả mình (ô tên chùa hiện số này); 0 = đang nối, −1 = công tắc tắt
     get list() { return plist; },        // mỗi phần tử: { id, name, x, z, y, yaw, pose, act, seat, seatMarked, vis, gest, slot, got, … }
     get room() { return room; },
     get selfId() { return lib ? lib.selfId : tramId || null; },

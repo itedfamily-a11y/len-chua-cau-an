@@ -744,7 +744,6 @@ function installCrowd(G) {
       if (!gd || !gd.active) { disperseGroup(g); continue; }
       if (!g.announced && gd.pos.z < 38) {
         g.announced = true;
-        G.stats.add(g.n);
         G.ui.toast('Một đoàn khách hành hương vừa đến cổng tam quan', 3600);
       }
       if (g.state === 1) { g.t += dt; if (g.t >= g.wait) disperseGroup(g); }

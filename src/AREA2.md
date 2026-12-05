@@ -452,3 +452,10 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Tích Thiện Am: lanterns on all four sides of the lower eave (front, back, both gable ends), under the upper eave front and back and at its gable ends, and at all eight roof horn tips; the walls, porches and plinth all round take the light, not only the front. Four wooden lamp posts on the terrace, two beside the front approach and two beside the back door path, light the paving around them.
 - Đại Hùng Bảo Điện (after the owner chose "Thêm đèn chính điện"): besides the five front-porch lanterns it now has five on the back porch, three along each side under the lower eave, one at each of the four lower roof horns, and four in front of the upper storey wall on the front and on the back (lighting the "ĐẠI HÙNG BẢO ĐIỆN" board); the hall reads as lit from every side and from the garden behind.
 - Details and what was and was not checked: `src/API.md`, bullets dated 2026-12-05 "Night lighting, third round" and "Night lighting for the whole main hall shell".
+
+## Ô tên chùa đếm người thật đang có mặt (2026-12-05)
+
+- Owner, with a screenshot of the box "Hôm nay có 1.472 người lên chùa cầu an": "bỏ cái đo người ảo đi, giờ đo người thật có mặt trong chùa".
+- The invented daily number is gone (it grew with the clock and with every AI pilgrim group). The box now reads "Đang có N người trong chùa": the player plus every real person currently in the shared world ("Đi chùa cùng mọi người" on), updated within a second or two when someone arrives or leaves. On phones the one-line box reads "Leyse Project  N người trong chùa".
+- While connecting it shows "…"; with the switch off it says "Bạn đang đi chùa một mình" (on phones only the temple name), because nobody can be counted then. AI visitors are never counted.
+- Files: `src/00-core.js` (`G.stats.set`), `src/20-crowd.js`, `src/22-di-chua-chung.js` (`coMat`, `G.chung.present`), `src/shell.html`. Details: `src/API.md`, bullet dated 2026-12-05 "Real head count in the temple box".

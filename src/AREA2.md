@@ -1,7 +1,7 @@
 # Khu mở rộng (sau sân chùa, trước chính điện) — thiết kế (phỏng theo chùa Bút Tháp & chùa Phật Tích, Bắc Ninh)
 
 Source of truth for coordinates/colliders/nav: `src/08-world2.js` (`G.L2`, `G.world.ext`). READ IT FIRST.
-Everything here is *inspired by* the two real temples and stylized for the game (fictional "Chùa An Lạc"); never claim it is a replica.
+Everything here is *inspired by* the two real temples and stylized for the game (a fictional temple; until 2026-12-05 it was named "Chùa An Lạc", since then the gate board, the entrance stele and the UI read "Leyse Project" at the owner's request); never claim it is a replica.
 
 ## Reference facts (use only these in any UI text; hedge with "phỏng theo")
 - Chùa Bút Tháp (Ninh Phúc tự, Thuận Thành, Bắc Ninh): bố cục "nội công ngoại quốc", quay hướng Nam. Trục: tam quan → gác chuông

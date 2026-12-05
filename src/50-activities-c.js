@@ -2,7 +2,7 @@
 //  HOẠT ĐỘNG KHU MỞ RỘNG (module 50): xoay tháp Cửu phẩm · đi nhiễu tháp Báo Nghiêm ·
 //  lần chuỗi hạt trước Quan Âm · thở chánh niệm ở vườn tháp · linh thú · dấu ấn hành hương.
 //  Mọi chữ về chùa thật đều ghi "phỏng theo" (chùa Bút Tháp, chùa Phật Tích — Bắc Ninh);
-//  chùa An Lạc trong trò chơi chỉ là chùa hư cấu. Không thắng thua, không chấm điểm.
+//  ngôi chùa trong trò chơi (biển đề "Leyse Project") chỉ là chùa hư cấu. Không thắng thua, không chấm điểm.
 // =====================================================================
 function installActivitiesC(G) {
   const { util: U } = G;

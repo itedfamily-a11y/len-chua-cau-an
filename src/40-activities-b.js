@@ -39,7 +39,7 @@ function installActivitiesB(G) {
     'Khác': ['Biết ơn một ngày bình yên. Mong mọi điều lành đến với mọi người.', 'Mong mình luôn biết sống tử tế và biết lắng nghe.', 'Cảm ơn những điều nhỏ bé đã đến trong cuộc sống của mình.'],
   };
   const NOTE_PRAYER = 'Lời cầu an là để gửi gắm tâm ý thiện lành — điều tốt đẹp đến từ chính tâm và việc làm của mỗi người.';
-  const SHARE_TEXT = 'Mình vừa dạo một vòng Chùa An Lạc trong trò chơi "Lên Chùa Cầu An" — một góc thư giãn nhẹ nhàng.';
+  const SHARE_TEXT = 'Mình vừa dạo một vòng ngôi chùa của Leyse Project trong trò chơi "Lên Chùa Cầu An" — một góc thư giãn nhẹ nhàng.';
 
   // 40 quẻ: [tên quẻ, lời nhắn] — nhẹ nhàng, khích lệ, chỉ mang tính giải trí
   const FORTUNES = [
@@ -1228,7 +1228,7 @@ textarea.field.cb-ta{min-height:108px;padding-bottom:28px}
     c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
     c.font = '500 34px ' + SERIF; c.fillStyle = '#e9d3ab';
     try { c.letterSpacing = '4px'; } catch (e) { /* trình duyệt cũ không có letterSpacing */ }
-    c.fillText('Chùa An Lạc', Wd / 2, 940);
+    c.fillText('Leyse Project', Wd / 2, 940);
     try { c.letterSpacing = '0px'; } catch (e) {}
 
     // đường kẻ có hoa sen nhỏ ở giữa

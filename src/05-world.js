@@ -459,7 +459,7 @@ function buildWorld(G) {
   G.build = { C, BOX, box, boxMM, cyl, sph, lathe, branch, beam, addRoof, addSign, glow, lanternInto, hangLanternInto, columnInto, signMaterials: signs };
 
   // =====================================================================
-  //  CỔNG TAM QUAN + biển "CHÙA AN LẠC"
+  //  CỔNG TAM QUAN + biển "LEYSE PROJECT" (2026-12-05: thay tên chùa "CHÙA AN LẠC" theo lời chủ chùa)
   // =====================================================================
   {
     const z0 = 30.3, z1 = 31.7, zc = 31;
@@ -468,7 +468,7 @@ function buildWorld(G) {
     for (const z of [z0, z1]) { box(S, 0, 4.62, z, 5.0, 0.22, 0.24, C.woodD); for (const sx of [-1, 1]) box(S, sx * 4.45, 3.52, z, 4.6, 0.2, 0.22, C.woodD); }
     for (const x of [-2.3, 2.3]) box(S, x, 4.62, zc, 0.22, 0.22, 1.6, C.woodD);
     boxMM(S, -2.3, 3.5, 30.42, 2.3, 4.55, 31.58, 0x6a1e14);
-    addSign(['CHÙA AN LẠC'], 3.6, 0.82, 0, 4.02, 31.6, 0, { ppu: 260 });
+    addSign(['LEYSE PROJECT'], 3.6, 0.82, 0, 4.02, 31.6, 0, { ppu: 260 });
     addSign(['NAM MÔ A DI ĐÀ PHẬT'], 3.6, 0.6, 0, 4.02, 30.4, PI, { ppu: 240 });
     for (const sx of [-1, 1]) boxMM(S, sx * 2.45, 2.9, 30.45, sx * 6.45, 3.42, 31.55, 0x6a1e14);
     addRoof(S, 0, 4.72, zc, 7.2, 3.9, 1.6, { curl: 0.62 });
@@ -856,7 +856,7 @@ function buildWorld(G) {
     for (const z of [38, 46, 54, 62]) for (const sx of [-1, 1]) { const x = sx * 3.4; box(S, x, 0.5, z, 0.3, 1.0, 0.3, C.stoneD); LB.add(BOX, 0xffd98a, { p: [x, 1.12, z], s: [0.32, 0.26, 0.32] }); S.add(new THREE.ConeGeometry(0.34, 0.28, 4), C.stoneD, { p: [x, 1.4, z], r: [0, PI / 4, 0] }); glow(x, 1.12, z, 1.0, [1, 0.75, 0.38], true); }
     // bia đá nhỏ ở đầu lối vào
     box(S, 4.6, 0.25, 41, 1.6, 0.5, 0.7, C.stoneD); box(S, 4.6, 1.2, 41, 1.3, 1.4, 0.3, C.stone);
-    addSign(['CHÙA AN LẠC', 'Xin mời vào lễ Phật'], 1.1, 0.8, 4.6, 1.22, 41.16, 0, { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' });
+    addSign(['LEYSE PROJECT', 'Xin mời vào lễ Phật'], 1.1, 0.8, 4.6, 1.22, 41.16, 0, { ppu: 260, bg1: '#5a4a3a', bg2: '#3e3226', fg: '#f3e3c3' });
     col.box(3.8, 40.65, 5.4, 41.35, 'stele');
   }
   // núi xa (đường viền hoàng hôn)

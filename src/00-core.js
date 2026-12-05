@@ -1131,7 +1131,7 @@ function enterTemple() {
   G.events.emit('enter', name);
   setTimeout(() => {
     if (!G.save.data.tutorialDone) { showTutorial(); return; }
-    G.ui.toast('Chào mừng ' + name + ' trở lại Chùa An Lạc 🙏');
+    G.ui.toast('Chào mừng ' + name + ' trở lại Leyse Project 🙏');
     // người chơi cũ trên điện thoại: năm nút của thanh trên đã vào nút ☰ (từ 2026-12-02), báo một lần
     if (!G.save.data.menuTip && window.matchMedia && matchMedia('(max-width:560px),(max-height:500px)').matches) {
       G.save.data.menuTip = 1; G.save.persist();

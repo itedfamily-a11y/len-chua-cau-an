@@ -13,6 +13,14 @@
 //  Chuỗi:  cảnh → rtM (đã gộp mẫu) → [mức 2: GTAO nửa độ phân giải, nhân vào ảnh → rtA] → bloom (lọc sáng riêng: chỉ phần năng lượng vượt 1.0 toả sáng;
 //          nửa độ phân giải, mức 1 = một phần tư) → chỉnh màu (giải mã sRGB → vai mũ + tương phản + giảm bão hoà vùng sáng + làm nét CAS + tối viền → mã hoá sRGB) → màn hình.
 //  Không dùng EffectComposer (nhân đôi mục tiêu MSAA cho mọi bước) và không cần OutputPass (bước chỉnh màu đã mã hoá sRGB; renderer.toneMapping vẫn NoToneMapping).
+//
+//  2026-12-08 — NGOÀI TRỜI (chủ chùa xem một video thế giới 3D dựng bằng code: "các mô hình họ dựng rất sắc nét, ko xấu như các mô hình trong chùa").
+//  Trên MÁY TÍNH ở mức 2 (không phải máy cảm ứng, không phải máy từng yếu trong 7 ngày), cả cảnh ngoài trời cũng đi qua chuỗi này với bộ số riêng params.ngoai:
+//  tối góc GTAO bán kính lớn hơn (chân tường, gầm mái, khe cột), tương phản và bão hoà nhỉnh lên, vai mũ nhẹ cho vùng sáng, làm nét CAS, tối viền nhẹ, bloom rất nhẹ
+//  (đĩa mặt trời, đèn đêm). Vào chính điện thì từng số trượt dần từ bộ ngoài trời sang bộ trong điện theo P.mix (P.mix vẫn là độ "trong điện", 0 ngoài trời).
+//  P.ngoai = khung này đang chạy đường ngoài trời. Màu sương: xem run(). Tự đo sức máy (xem onUpdate): trung vị thời gian khung quá params.ngoai.cham thì bỏ AO ngoài trời,
+//  vẫn chậm thì tắt đường ngoài trời trong lượt chơi ấy (P.ngoaiTat ghi lý do) — trước khi qualityTick của 00-core.js kịp hạ độ phân giải hay bật chế độ máy yếu.
+//  Công tắc "Hình ngoài trời rõ nét" trong Cài đặt (G.save.data.ngoaiTroi === false là tắt) tắt cả đường này lẫn ánh trời phản chiếu của 19-anh-troi.js.
 // =====================================================================
 function installHauKy(G) {
   const THREE = G.THREE, renderer = G.renderer, scene = G.scene, camera = G.camera;
@@ -25,20 +33,23 @@ function installHauKy(G) {
 
   // tham số chỉnh được lúc chạy (G.post.params.*), giá trị đã đo — xem API.md
   const params = {
-    exposure: 0.9, aces: 0.0, knee: 0.55, contrast: 1.06, ceil: 0.88, desat: 0.45, vig: 0.25, vigStart: 0.55, sharp: 0.18,
+    exposure: 0.9, aces: 0.0, knee: 0.55, contrast: 1.06, ceil: 0.88, desat: 0.45, vig: 0.25, vigStart: 0.55, sharp: 0.18, sat: 1,
     ao: 0.6, aoRadius: 0.55, aoSamples: 12, aoScale: 0.5,
+    // 2026-12-08: bộ số NGOÀI TRỜI (máy tính, mức 2); khoá nào không có ở đây thì dùng số trong điện. on 0 = tắt đường ngoài trời; cham = trung vị thời gian khung (giây) coi là chậm
+    ngoai: { on: 1, ao: 0.55, aoRadius: 0.9, knee: 0.7, ceil: 0.98, contrast: 1.1, sat: 1.1, desat: 0.2, vig: 0.16, vigStart: 0.6, sharp: 0.3, bloomDay: 0.05, bloomNight: 0.12, cham: 0.02 },
     bloomDay: 0.2, bloomNight: 0.14, bloomThr: 1.3, bloomKnee: 0.5, bloomRadius: 0.3,
     zoneX: 18.5, zoneY: 18, zoneZ0: -113.2, zoneZ1: -84, mixZ0: -85.5, mixZ1: -87.2, // v5: vùng = lòng chính điện (|x| < 18,5; −113,2 < z < −84): máy quay ở vườn sau chùa không bật AO / bloom. Dốc trộn -85.5 → -87.2 xong trước máy quay chân dung anh hùng (z ≈ -87.35) và máy quay ngồi / tụng kinh (z ≈ -87.3) nên hai máy này có mix 1; cửa (z -84.3) có mix 0 → chuỗi tắt hẳn, vẽ thẳng
   };
   const P = (G.post = {
     level: 0, maxLevel: 0, active: false, mix: 0, enabled: true, ready: false, loaded: false, reason: 'đang tải',
+    ngoai: false, ngoaiAo: true, ngoaiTat: '', // 2026-12-08: khung này chạy đường ngoài trời / còn AO ngoài trời / lý do bộ đo sức máy đã tắt đường ngoài trời ('' = chưa tắt)
     glowGain: 1, // 07-fx nhân quầng sáng với số này; hiện luôn 1 vì pha trộn cộng sáng giữ nguyên không gian sRGB như vẽ thẳng
     params, passes: null, stats: { frames: 0, ms: 0, prewarmMs: 0, samples: 0, targets: '' },
     set(level) { setLevel(level); }, rebuild() { build(); },
   });
-  let rtM = null, rtA = null, gtao = null, bloom = null, grade = null, lib = null;
+  let rtM = null, rtA = null, gtao = null, bloom = null, grade = null, lib = null, nTron = null, nPhang = null; // nTron / nPhang: vật liệu lượt pháp tuyến của GTAO (xem buildRest)
   let busy = false, lost = false, lostN = 0, lastW = 0, lastH = 0, warnedFbo = false; // lostN: số lần mất ngữ cảnh — để lùi mức thay vì dựng lại y nguyên
-  const _cc = new THREE.Color(), _black = new THREE.Color(0, 0, 0);
+  const _cc = new THREE.Color(), _black = new THREE.Color(0, 0, 0), _fogGiu = new THREE.Color();
 
   // ---------- chỉnh màu: một lượt đủ vai mũ + tương phản + giảm bão hoà + làm nét CAS + tối viền ----------
   const gradeShader = {
@@ -46,11 +57,12 @@ function installHauKy(G) {
       tDiffuse: { value: null }, tBloom: { value: null }, uBloomOn: { value: 0 }, uTexel: { value: new THREE.Vector2(1, 1) }, uMix: { value: 0 },
       uExposure: { value: params.exposure }, uAces: { value: params.aces }, uKnee: { value: params.knee }, uContrast: { value: params.contrast },
       uCeil: { value: params.ceil }, uVig: { value: params.vig }, uVigStart: { value: params.vigStart }, uSharp: { value: params.sharp }, uDesat: { value: params.desat },
+      uSat: { value: 1 },
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `
       uniform sampler2D tDiffuse, tBloom; uniform vec2 uTexel; uniform float uBloomOn;
-      uniform float uMix, uExposure, uAces, uKnee, uContrast, uCeil, uVig, uVigStart, uSharp, uDesat;
+      uniform float uMix, uExposure, uAces, uKnee, uContrast, uCeil, uVig, uVigStart, uSharp, uDesat, uSat;
       varying vec2 vUv;
       const vec3 LW = vec3(0.2126, 0.7152, 0.0722);
       // ảnh trong mục tiêu đã MÃ HOÁ sRGB (giá trị có thể > 1 nếu năng lượng tuyến tính > 1)
@@ -66,6 +78,7 @@ function installHauKy(G) {
         vec3 l = dec(e) + bl;
         vec3 k = 0.18 * pow(max(l, vec3(1e-5)) / 0.18, vec3(uContrast));
         vec3 t = mix(shoulder(k), min(aces(l), vec3(1.0)) * uCeil, uAces);
+        t = max(mix(vec3(dot(t, LW)), t, uSat), 0.0); // bão hoà (trong điện 1 = không đổi; ngoài trời nhỉnh lên)
         return mix(plain, enc(clamp(t, 0.0, 1.0)), uMix);
       }
       void main() {
@@ -188,8 +201,8 @@ function installHauKy(G) {
     // GTAOPass.dispose của r160 bỏ sót hai vật liệu này
     if (gtao) for (const k of ['gtaoMaterial', 'blendMaterial']) { try { gtao[k] && gtao[k].dispose(); } catch (e) {} }
     if (bloom && bloom.materialHighPassFilter) { try { bloom.materialHighPassFilter.dispose(); } catch (e) {} } // UnrealBloomPass.dispose không giải phóng vật liệu high-pass tự thay
-    for (const o of [rtM, rtA, gtao, bloom, grade]) { try { o && o.dispose && o.dispose(); } catch (e) {} }
-    rtM = rtA = gtao = bloom = grade = null; P.passes = null;
+    for (const o of [rtM, rtA, gtao, bloom, grade, nTron, nPhang]) { try { o && o.dispose && o.dispose(); } catch (e) {} } // GTAOPass.dispose chỉ huỷ vật liệu pháp tuyến đang gắn: huỷ cả hai bản
+    rtM = rtA = gtao = bloom = grade = nTron = nPhang = null; P.passes = null;
     P.active = false; P.mix = 0; P.stats.targets = ''; P.stats.samples = 0;
     cand.length = 0; hidden.length = 0; candN = -1; // bỏ tham chiếu tới vật của cảnh; lần sau dò lại
   }
@@ -206,6 +219,9 @@ function installHauKy(G) {
       const aw = Math.max(2, Math.round(W * params.aoScale)), ah = Math.max(2, Math.round(H * params.aoScale));
       gtao = new lib.GTAOPass(scene, camera, aw, ah);
       gtao.normalMaterial.side = THREE.DoubleSide; // mặt trong của tường / sàn / trần cũng phải chắn
+      // 2026-12-08: ngoài trời có mô hình KHÔNG có pháp tuyến (Tàng Kinh Các và các tệp game tô phẳng flatShading): lượt pháp tuyến đọc vector 0 → AO tối sầm cả toà.
+      // Bản "phẳng" tính pháp tuyến từ chính mặt tam giác (đạo hàm vị trí), đúng với mọi lưới; run() dùng nó cho đường ngoài trời, trong điện vẫn bản trơn như cũ.
+      nTron = gtao.normalMaterial; nPhang = nTron.clone(); nPhang.flatShading = true; nPhang.side = THREE.DoubleSide; nPhang.blending = THREE.NoBlending;
       gtao.overrideVisibility = aoHide; gtao.restoreVisibility = aoShow;
       gtao.updateGtaoMaterial({ radius: params.aoRadius, distanceExponent: 1, thickness: 1, scale: 1, samples: params.aoSamples, screenSpaceRadius: false });
       gtao.output = lib.GTAOPass.OUTPUT.Default; gtao.renderToScreen = false;
@@ -295,18 +311,30 @@ function installHauKy(G) {
   }
 
   // ---------- chạy chuỗi ----------
+  // số của khung này: đường ngoài trời (ng) trộn từ bộ params.ngoai sang bộ trong điện theo wi = P.mix; không phải đường ngoài trời thì đúng số trong điện như cũ
+  function lp(k, ng, wi) { const n = params.ngoai[k]; return ng && n != null ? n + (params[k] - n) * wi : params[k]; }
   function run(cam, toScreen) {
+    // MÀU SƯƠNG (2026-12-08; cùng cách sửa với bản "làm nét cả chùa" 2026-12-01 cất ở tests-local/net-tools/ca-chua-tam-dung): three r160 đưa màu sương cho shader
+    // theo hệ TUYẾN TÍNH mỗi khi đang vẽ vào một mục tiêu (getUnlitUniformColorSpace chỉ xét "có đang vẽ ra màn hình không"), trong khi mục tiêu này được vật liệu
+    // mã hoá sRGB y như màn hình và sương trộn SAU bước mã hoá → ngoài trời núi xa hoá cam gắt. Đổi tạm màu sương sang số đã mã hoá cho lượt vẽ cảnh rồi trả lại ngay.
+    const fg = scene.fog; if (fg) { _fogGiu.copy(fg.color); fg.color.convertLinearToSRGB(); }
     renderer.setRenderTarget(rtM);
-    renderer.render(scene, cam); // xoá + vẽ + gộp mẫu MSAA vào rtM.texture
-    const mix = P.mix;
+    try { renderer.render(scene, cam); } finally { if (fg) fg.color.copy(_fogGiu); } // xoá + vẽ + gộp mẫu MSAA vào rtM.texture
+    const wi = P.mix, ng = P.ngoai, gm = ng ? 1 : wi; // gm: độ "như phim" của bước chỉnh màu (ngoài trời luôn 1)
+    const aoI = ng ? (P.ngoaiAo ? params.ngoai.ao : 0) * (1 - wi) + params.ao * wi : wi * params.ao;
     let src = rtM;
-    if (gtao) { gtao.camera = cam; gtao.blendIntensity = mix * params.ao; gtao.render(renderer, rtA, rtM); gtao.camera = camera; src = rtA; }
-    const night = G.tod ? G.tod.night : 0;
-    const bs = (params.bloomDay + (params.bloomNight - params.bloomDay) * night) * mix;
+    if (gtao && aoI > 0.004) {
+      gtao.camera = cam; gtao.gtaoMaterial.uniforms.radius.value = lp('aoRadius', ng, wi); gtao.blendIntensity = aoI;
+      if (nPhang) gtao.normalMaterial = ng && wi < 0.5 ? nPhang : nTron; // ngoài trời: pháp tuyến theo mặt tam giác (mô hình không có pháp tuyến); trong điện: như cũ
+      gtao.render(renderer, rtA, rtM); gtao.camera = camera; src = rtA;
+    }
+    const night = G.tod ? G.tod.night : 0, bd = lp('bloomDay', ng, wi);
+    const bs = (bd + (lp('bloomNight', ng, wi) - bd) * night) * gm;
     const u = grade.uniforms;
     if (bs > 0.002) { runBloom(src.texture, bs); u.uBloomOn.value = 1; } else u.uBloomOn.value = 0;
-    u.uMix.value = mix; u.uExposure.value = params.exposure; u.uAces.value = params.aces; u.uKnee.value = params.knee; u.uContrast.value = params.contrast;
-    u.uCeil.value = params.ceil; u.uVig.value = params.vig; u.uVigStart.value = params.vigStart; u.uSharp.value = params.sharp; u.uDesat.value = params.desat;
+    u.uMix.value = gm; u.uExposure.value = params.exposure; u.uAces.value = params.aces; u.uKnee.value = lp('knee', ng, wi); u.uContrast.value = lp('contrast', ng, wi);
+    u.uCeil.value = lp('ceil', ng, wi); u.uVig.value = lp('vig', ng, wi); u.uVigStart.value = lp('vigStart', ng, wi); u.uSharp.value = lp('sharp', ng, wi);
+    u.uDesat.value = lp('desat', ng, wi); u.uSat.value = lp('sat', ng, wi);
     grade.renderToScreen = !!toScreen;
     grade.render(renderer, src === rtM ? rtA : rtM, src); // khi không ra màn hình (dựng trước) ghi vào mục tiêu còn lại
     renderer.setRenderTarget(null);
@@ -325,6 +353,7 @@ function installHauKy(G) {
       const wc = new THREE.PerspectiveCamera(camera.fov, camera.aspect, camera.near, camera.far);
       wc.position.set(0, 7.6, -92); wc.lookAt(0, 8.5, -108); wc.updateMatrixWorld();
       P.mix = 1; run(wc, false);
+      if (nPhang && !G.isTouch) { const g0 = P.ngoai; P.ngoai = true; P.mix = 0; try { run(wc, false); } finally { P.ngoai = g0; } } // 2026-12-08: dựng trước cả lượt pháp tuyến "phẳng" của đường ngoài trời
       ok = fboAll();
     } catch (e) { console.warn('[hậu kỳ] dựng trước lỗi:', e && e.message); resetState(); ok = false; } // lỗi lúc dựng trước → coi như không đạt → degrade() hạ mức
     P.mix = mix0; renderer.setRenderTarget(null); renderer.shadowMap.needsUpdate = sm;
@@ -333,16 +362,39 @@ function installHauKy(G) {
   }
 
   // ---------- quyết định mỗi khung (sau updateCamera 50) ----------
+  // 2026-12-08: đường ngoài trời — máy tính, mức 2 (có GTAO), công tắc trong Cài đặt đang bật, bộ đo sức máy chưa tắt
+  const ngoaiDuoc = () => !G.isTouch && P.level >= 2 && !!gtao && +params.ngoai.on > 0 && !P.ngoaiTat && !(G.save && G.save.data && G.save.data.ngoaiTroi === false);
+  // bộ đo sức máy của đường ngoài trời: gom thời gian khung ≥ 2,5 giây (≥ 90 khung), lấy trung vị (khung khựng vì tải mô hình không kéo lệch);
+  // bỏ khung > 0,25 giây, lúc trang ẩn hay không được chọn (khung của app bị bóp còn ~3 hình/giây khi không được chọn), và 2 giây đầu sau mỗi lần bật / đổi bước
+  const D = { buf: [], t0: 0, last: 0, cho: 2, buoc: 0 };
+  function doSucMay(nowMs) {
+    const raw = D.last ? (nowMs - D.last) / 1000 : 0; D.last = nowMs;
+    if (!P.ngoai) { D.buf.length = 0; D.t0 = nowMs; D.cho = 2; return; }
+    if (!(raw > 0 && raw < 0.25) || document.hidden || (document.hasFocus && !document.hasFocus())) return;
+    if (D.cho > 0) { D.cho -= raw; D.t0 = nowMs; return; }
+    D.buf.push(raw);
+    if (D.buf.length < 90 || nowMs - D.t0 < 2500) return;
+    D.buf.sort((a, b) => a - b);
+    const med = D.buf[D.buf.length >> 1]; D.buf.length = 0; D.t0 = nowMs;
+    P.stats.ngoaiMs = +(med * 1000).toFixed(1);
+    if (!(med > params.ngoai.cham)) return;
+    D.buoc++; D.cho = 2;
+    if (D.buoc === 1 && P.ngoaiAo) { P.ngoaiAo = false; console.info('[hậu kỳ] ngoài trời chậm (' + P.stats.ngoaiMs + ' ms/khung) — bỏ tối góc ngoài trời'); return; }
+    P.ngoaiTat = 'máy chạy chậm (khoảng ' + Math.round(1 / med) + ' hình/giây)';
+    console.info('[hậu kỳ] ngoài trời vẫn chậm (' + P.stats.ngoaiMs + ' ms/khung) — tắt đường ngoài trời trong lượt chơi này, vẽ thẳng như cũ');
+  }
   G.onUpdate(() => {
     const p = camera.position, z = params;
     const on = P.enabled && P.ready && P.level > 0 && !!rtM && !lost;
     const inside = on && p.x > -z.zoneX && p.x < z.zoneX && p.y < z.zoneY && p.z > z.zoneZ0 && p.z < z.zoneZ1;
     P.mix = inside ? smooth(0, 1, (z.mixZ0 - p.z) / (z.mixZ0 - z.mixZ1)) : 0;
-    P.active = inside && P.mix > 0.02; // mix ≈ 0 (đứng ở cửa): chuỗi cho đúng ảnh vẽ thẳng mà tốn gấp đôi lệnh vẽ → vẽ thẳng luôn
+    P.ngoai = on && ngoaiDuoc();
+    P.active = (inside && P.mix > 0.02) || P.ngoai; // mix ≈ 0 (đứng ở cửa) và không có đường ngoài trời: chuỗi cho đúng ảnh vẽ thẳng mà tốn gấp đôi lệnh vẽ → vẽ thẳng luôn
+    doSucMay(performance.now());
   }, 61);
 
   G.renderFrame = function (cam = camera) {
-    if (!P.active || cam !== camera || busy) return plainRender(cam);
+    if (!P.active || cam !== camera || busy || !rtM || !grade) return plainRender(cam);
     busy = true;
     const t0 = performance.now();
     try {
@@ -374,6 +426,32 @@ function installHauKy(G) {
       try { build(); if (P.level > 0 && rtM) prewarm(); }
       catch (e) { console.warn('[hậu kỳ] dựng lại sau khi mất ngữ cảnh lỗi:', e && e.message); resetState(); P.level = 0; dispose(); }
     }
+  });
+
+  // ---------- Cài đặt (2026-12-08): công tắc "Hình ngoài trời rõ nét", chỉ hiện trên máy tính ----------
+  // G.save.data.ngoaiTroi: chưa có = bật; false = tắt cả đường ngoài trời của file này lẫn ánh trời phản chiếu (19-anh-troi.js đọc cùng khoá)
+  if (G.events && G.events.on) G.events.on('ui:settings', (box) => {
+    const U = G.util;
+    if (G.isTouch || !box || !box.appendChild || !U || !U.el || !G.save || !G.save.data) return;
+    const bat = () => G.save.data.ngoaiTroi !== false;
+    const row = U.el('div', 'snd-row'), head = U.el('div', 'snd-h'), txt = U.el('div', 'snd-t');
+    const goi = U.el('div', 'small muted');
+    const viet = () => {
+      let s = 'Chỉnh màu như phim, tối góc ở chân tường, gầm mái và khe cột, ánh trời trên các mô hình 3D, làm nét nhẹ. Máy chạy chậm thì tắt.';
+      if (bat() && P.ngoaiTat) s += ' Lượt chơi này đã tự tắt vì ' + P.ngoaiTat + '.';
+      else if (bat() && P.ready && P.maxLevel < 2) s += ' Máy này đang chạy ở mức đồ hoạ nhẹ nên chưa dùng được.';
+      goi.textContent = s;
+    };
+    txt.append(U.el('div', 'snd-l', 'Hình ngoài trời rõ nét'), goi);
+    const sw = U.el('button', 'snd-sw'); sw.type = 'button'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-label', 'Hình ngoài trời rõ nét');
+    const paint = () => { const on = bat(); sw.classList.toggle('on', on); sw.setAttribute('aria-checked', String(on)); viet(); };
+    sw.onclick = () => {
+      G.audio?.play?.('ui');
+      if (bat()) G.save.data.ngoaiTroi = false; else delete G.save.data.ngoaiTroi;
+      try { G.save.persist(); } catch (e) { /* bỏ qua: vẫn đổi trong lượt chơi này */ }
+      paint();
+    };
+    paint(); head.append(txt, sw); row.appendChild(head); box.appendChild(row);
   });
 
   // ---------- tải addon (không đồng bộ) ----------

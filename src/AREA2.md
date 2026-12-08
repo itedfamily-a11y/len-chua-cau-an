@@ -481,3 +481,12 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - The great tree in the centre planter of the back garden (where visitors hang their "Viết lời cầu an" ribbons) is now the Sketchfab model "Tree GN" (TechArtBGN, CC BY 4.0): a broad old tree, about 14 m tall with a 16 m crown and hanging vines. The six low branches with the ribbons, the stand and the camera view are unchanged.
 - If the model file cannot be loaded the tree falls back to the oak used before.
 - Files: `src/13-cay-mo-hinh.js`, `assets/mo-hinh/cay-binh-an.glb` / `cay-binh-an-nhe.glb`. Details: `src/API.md`, bullet dated 2026-12-08 "The ribbon tree".
+
+## Hình ngoài trời rõ nét trên máy tính (2026-12-08)
+
+- Owner, after a video of a 3D world built with code: "các mô hình họ dựng công trình rất sắc nét, ko xấu như các mô hình trong chùa dùng code để dựng", then "Làm cho bản máy tính".
+- On a desktop the whole outdoor view now goes through the film look that was only used inside the main hall: soft darkening in corners (wall feet, under the eaves, between columns), a little more contrast and colour, gentler highlights, light sharpening and a faint vignette. Walking into the main hall the look slides into the hall's own settings as before.
+- The 3D models (PBR ones) also get light from the actual sky, which follows the time of day.
+- A switch "Hình ngoài trời rõ nét" in Cài đặt turns it off. If a computer is too slow the game first drops the corner darkening, then switches the outdoor look off for that visit by itself. Phones are unchanged.
+- Distant hills no longer turn harsh orange when drawn through the film look (fog colour fix).
+- Files: `src/07-hau-ky.js`, new `src/19-anh-troi.js`, `src/05-world.js` (keeps `W.sky` / `W.skyU`), `src/99-boot.js`. Details: `src/API.md`, bullet dated 2026-12-08 "Outdoor look on desktop".

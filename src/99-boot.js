@@ -38,6 +38,7 @@
     ['chim và linh thú đá (mô hình 3D)', typeof installChimThu === 'function' ? installChimThu : null], // 19-chim-thu.js: sau hoa cỏ và mọi nơi dựng cây / hồ (đọc G.hoaDat, G.cayDat, G.vuonSau, G.L2.pond lúc tệp tải xong): sư tử đá, cột rồng thay sư tử đồng / hoa biểu ở sân chính điện (đọc G.cungDinh.linhThu); ngỗng, chim cổ đỏ, hồng y, chim ruồi, đàn hạc, phượng hoàng; tệp lỗi thì bỏ loài ấy
     ['hiệu ứng', installFx],
     ['hậu kỳ', typeof installHauKy === 'function' ? installHauKy : null], // 07-hau-ky.js: bloom / AO / MSAA / chỉnh màu phim, chỉ chạy trong chính điện (G.post); tải addon three/addons không đồng bộ, lỗi thì vẽ thẳng như cũ
+    ['ánh trời phản chiếu', typeof installAnhTroi === 'function' ? installAnhTroi : null], // 19-anh-troi.js (2026-12-08): bản đồ môi trường dựng từ quả cầu trời (W.sky), chỉ máy tính; tắt chung công tắc "Hình ngoài trời rõ nét" của 07-hau-ky.js
     ['nhân vật', installPlayer],
     ['chọn nhân vật', typeof installNhanVat === 'function' ? installNhanVat : null], // 06-nhan-vat.js: ngay sau nhân vật (đọc G.player.than): lưới chọn ở màn chào + Cài đặt, hai mô hình 3D có xương (tải sau, lỗi thì giữ dáng hoạt hình), G.nhanVat cho 22 vẽ người chơi khác
     ['âm thanh', typeof installAudio === 'function' ? installAudio : null],

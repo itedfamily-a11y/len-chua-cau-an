@@ -210,7 +210,7 @@ function buildWorld(G) {
         gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0; // rung nhẹ: đỡ vệt bậc thang của dải màu
       }`,
   }));
-  sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
+  sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky); W.sky = sky; W.skyU = skyU; // 2026-12-08: 19-anh-troi.js dựng bản đồ phản chiếu từ chính quả cầu trời này (chung uniform)
   // sao
   {
     const n = 900, p = new Float32Array(n * 3), rnd = U.rng(7);

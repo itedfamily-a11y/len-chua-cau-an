@@ -13845,7 +13845,9 @@ function installBuom(G) {
 //      phượng hoàng     "phoenix bird" — NORBERTO-3D                           → phuong-hoang.glb  (giữ khung xương + hoạt ảnh vỗ cánh)
 //  Trong tệp dáng tĩnh: một nút, extras { loai, cao, rong, sau, y0, y1, tris, sai?, vai? }, đầu chim hướng +z, cánh dọc trục x (đơn vị mét).
 //  ĐẶT Ở ĐÂU, LÀM GÌ (số con: máy tính / bản nhẹ):
-//    - ngoài cổng tam quan, hai bên lối lát: đôi cột rồng (±3,4, 38,6) rồi đôi sư tử (±3,1, 43) nhìn ra ngoài; vật bên phải soi gương. Có vật cản, đổ bóng.
+//    - sân chính điện: đôi sư tử đá thay đôi sư tử đồng trên bệ (±9,0; −73,6), đôi cột rồng đá thay đôi hoa biểu (±9,8; −60,9) — chỗ đọc ở G.cungDinh.linhThu;
+//      tải xong thì ẩn bản code, thay vật cản; tệp lỗi thì bản code vẫn hiện. Nhìn +z, con bên x > 0 soi gương, có đổ bóng. (Bản đầu 2026-12-08 đặt ngoài cổng
+//      tam quan, chủ chùa bảo không phải để đó.)
 //    - ngỗng 5 / 3 trên hồ sen vườn sau, 2 / 1 trên ao Long Trì (mỗi con một bên cầu): bơi chậm, nghỉ, thỉnh thoảng nhổm lên vỗ cánh.
 //    - chim hồng y 8 / 4: bay từ tán cây này sang tán cây gần đó (G.cayDat); đậu thì khuất trong tán.
 //    - chim cổ đỏ 6 / 3 (4 / 2 ở sân trước, 2 / 1 trên bãi cỏ vườn sau): đứng, nhảy, ngó quanh; người chơi hay khách tới gần ~3 m thì bay đi chỗ khác.
@@ -13867,10 +13869,10 @@ function installChimThu(G) {
   const SF = 'https://sketchfab.com/3d-models/', BY = 'https://creativecommons.org/licenses/by/4.0/';
   const CFG = {
     dir: 'assets/mo-hinh/',
-    // thứ tự tải: hai linh thú đá ở cổng (người chơi vào chùa từ cổng) rồi tới chim. bay: loài chỉ bay (máy bật "giảm chuyển động" thì không tải)
+    // thứ tự tải: hai linh thú đá ở sân chính điện (thay bản code càng sớm càng đỡ thấy đổi) rồi tới chim. bay: loài chỉ bay (máy bật "giảm chuyển động" thì không tải)
     tep: [
-      { ten: 'su-tu-da', loai: 'sutu', la: 'đôi sư tử đá trước cổng tam quan', goc: 'Stone Big Lion 01', tg: 'Game industry veteran', href: SF + 'stone-big-lion-01-68e7b4db10214d12bf4ae6ec53bf1e4f' },
-      { ten: 'cot-rong-da', loai: 'cotrong', la: 'đôi cột rồng đá ngoài cổng', goc: 'Stone Dragon Pillar 02', tg: 'Game industry veteran', href: SF + 'stone-dragon-pillar-02-af12c8a1150a4e00add098e3e5f8d6ea' },
+      { ten: 'su-tu-da', loai: 'sutu', la: 'đôi sư tử đá trước chính điện', goc: 'Stone Big Lion 01', tg: 'Game industry veteran', href: SF + 'stone-big-lion-01-68e7b4db10214d12bf4ae6ec53bf1e4f' },
+      { ten: 'cot-rong-da', loai: 'cotrong', la: 'đôi cột rồng đá ở sân chính điện', goc: 'Stone Dragon Pillar 02', tg: 'Game industry veteran', href: SF + 'stone-dragon-pillar-02-af12c8a1150a4e00add098e3e5f8d6ea' },
       { ten: 'ngong-tuyet', loai: 'ngong', la: 'ngỗng trắng trên hồ', goc: 'Snow goose Bird 3d model free', tg: 'iRahulRajput', href: SF + 'snow-goose-bird-3d-model-free-d2719a2573c348379310eb27d55e9745' },
       { ten: 'chim-co-do', loai: 'codo', xuong: true, la: 'chim cổ đỏ trên sân', goc: 'Eurasian Robin ( Free download )', tg: 'Nestaeric', href: SF + 'eurasian-robin-free-download-1fe1c2ba2c854eaca7703cce3c296b57' },
       { ten: 'chim-hong-y', loai: 'hongy', bay: true, la: 'chim hồng y giữa các tán cây', goc: 'Northern cardinal Bird 3d model free', tg: 'iRahulRajput', href: SF + 'northern-cardinal-bird-3d-model-free-5c7f1e2c718641c0bf139384082b5ae0' },
@@ -13881,10 +13883,11 @@ function installChimThu(G) {
     start: 7, cach: 0.6,     // giây sau khi game chạy thì tải tệp đầu; nghỉ giữa hai tệp
     retryAfter: 45,          // giây; lần thử lại dùng bản nhẹ
     ngu: [0.6, 0.4],         // G.denDem.dem vượt số đầu thì chim đi ngủ, xuống dưới số sau thì dậy
-    // linh thú đá: [x, z, 1 = nguyên / −1 = soi gương qua trục x]; đầu nhìn +z (ra ngoài cổng). Đứng trên hai dải sỏi hai bên lối lát ngoài cổng tam quan:
-    // cột rồng gần cổng, sư tử phía ngoài (khoảng trống giữa tấm bia / xe đạp / sạp hàng; gian trái cổng có tấm biển che nên không đặt sát cổng)
-    sutu: { cho: [[-3.1, 43.0, 1], [3.1, 43.0, -1]] },
-    cotrong: { cho: [[-3.4, 38.6, 1], [3.4, 38.6, -1]] },
+    // linh thú đá (2026-12-08, chủ chùa: "Cột và sư tử đá ko phải để đây mà là thay cho con sư tử và cột đá" ở sân chính điện): thay đúng chỗ đôi sư tử
+    // đồng (cu 'sutu') và đôi hoa biểu (cu 'hoaBieu') của 19-cung-dinh.js, đọc ở G.cungDinh.linhThu; cho = [x, z, 1 = nguyên / −1 = soi gương] chỉ dùng
+    // khi không có G.cungDinh. Đầu nhìn +z (về phía cổng), con bên x > 0 soi gương. s: thu phóng (sư tử 2,3 → 2,65 m như sư tử đồng trên bệ; cột 6,2 → 7,4 m)
+    sutu: { cu: 'sutu', s: 1.15, cho: [[-9.0, -73.6, 1], [9.0, -73.6, -1]] },
+    cotrong: { cu: 'hoaBieu', s: 1.2, cho: [[-9.8, -60.9, 1], [9.8, -60.9, -1]] },
     // vai: [nửa bề ngang thân (gốc cánh), độ cao gốc cánh, trục gập theo z, bề rộng vùng chuyển] theo đơn vị mô hình (đo trên ảnh bốn phía, tests-local/chim-tools/xem.html)
     ngong: { s: 1.0, chim: 0.22, so: [5, 2], soNhe: [3, 1], vai: [0.1, 0.08, 0, 0.12], tocDo: [0.22, 0.4] },   // chim: phần thân chìm dưới mặt nước (m)
     hongy: { s: 1.2, so: 8, soNhe: 4, vai: [0.02, 0.028, 0, 0.03], tocDo: [6, 8.5], nha: 30, an: [2, 9], xa: 90 },
@@ -14001,18 +14004,26 @@ function installChimThu(G) {
   const datCon = (im, i, x, y, z, yaw, pitch, bank, s) => { _o.position.set(x, y, z); _o.rotation.set(pitch, yaw, bank); _o.scale.setScalar(s); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); };
   const datCanh = (at, i, a, b, c) => { const A = at.array; A[i * 3] = a; A[i * 3 + 1] = b; A[i * 3 + 2] = c; };
 
-  // ---------- sư tử đá, cột rồng đá ----------
+  // ---------- sư tử đá, cột rồng đá: thay đôi sư tử đồng / đôi hoa biểu ở sân chính điện (19-cung-dinh.js, G.cungDinh.linhThu) ----------
+  const THAY = [];   // mesh code đã ẩn vì có tượng đá thay (S.show(false) cho hiện lại)
   function datTuong(gltf, T) {
     const C = CFG[T.loai], o = nutLoai(canh(gltf), T.loai), u = o.userData || {};
-    const mat = lambert(o.material), M = o.matrixWorld.clone();   // ma trận nút trong tệp: chỉnh cỡ, dời gốc về chân tượng
-    const rx = (+u.rong || 1) / 2 + 0.04, rz = (+u.sau || 1) / 2 + 0.04, grp = [];
-    for (const [x, z, gu] of C.cho) {
-      const y = Math.min(hAt(x, z), hAt(x - rx, z - rz), hAt(x + rx, z - rz), hAt(x - rx, z + rz), hAt(x + rx, z + rz)) - 0.03;   // chân tượng không lơ lửng ở chỗ đất dốc
-      const g = new THREE.Group(); g.name = 'chim:' + T.loai; g.position.set(x, y, z); g.scale.set(gu, 1, 1); g.updateMatrix(); g.matrixAutoUpdate = false;
+    const LT = G.cungDinh && G.cungDinh.linhThu, CD = LT && LT[C.cu];   // đôi cũ: chỗ đặt, mesh, vật cản
+    const cho = CD && CD.cho && CD.cho.length ? CD.cho.map(([x, z]) => [x, z, x > 0 ? -1 : 1]) : C.cho;
+    const mat = lambert(o.material), M = o.matrixWorld.clone(), s = +C.s || 1;   // ma trận nút trong tệp: chỉnh cỡ, dời gốc về chân tượng
+    const rx = ((+u.rong || 1) / 2) * s + 0.04, rz = ((+u.sau || 1) / 2) * s + 0.04, grp = [];
+    for (const [x, z, gu] of cho) {
+      // trong sân chính điện: đứng trên mặt sân (CD.y) như đôi cũ; chỗ khác: chân tượng không lơ lửng ở chỗ đất dốc
+      const y = (CD && Number.isFinite(+CD.y) ? +CD.y : Math.min(hAt(x, z), hAt(x - rx, z - rz), hAt(x + rx, z - rz), hAt(x - rx, z + rz), hAt(x + rx, z + rz))) - 0.03;
+      const g = new THREE.Group(); g.name = 'chim:' + T.loai; g.position.set(x, y, z); g.scale.set(gu * s, s, s); g.updateMatrix(); g.matrixAutoUpdate = false;
       const m = new THREE.Mesh(o.geometry, mat); m.matrixAutoUpdate = false; m.matrix.copy(M); m.castShadow = true; m.receiveShadow = true;
       g.add(m); grp.push([g, x, z]);
     }
-    for (const [g, x, z] of grp) { hold.add(g); if (col && col.box) col.box(x - rx, z - rz, x + rx, z + rz, 'pillar'); }
+    if (CD) { // ẩn đôi cũ, bỏ vật cản cũ (vật cản mới theo cỡ tượng đá, cùng nhãn để bản đồ vẽ màu đá)
+      for (const m of CD.mesh || []) { m.visible = false; THAY.push(m); }
+      if (col && col.remove) for (const c of CD.col || []) col.remove(c);
+    }
+    for (const [g, x, z] of grp) { hold.add(g); if (col && col.box) col.box(x - rx, z - rz, x + rx, z + rz, CD ? CD.tag : 'pillar'); }
     G.renderer.shadowMap.needsUpdate = true;
     S.tris += grp.length * soMat(o.geometry);
     return grp.length;
@@ -14370,7 +14381,7 @@ function installChimThu(G) {
     else S.state = S.count ? 'ready' : 'failed';
     S.credit = CFG.tep.filter((t) => t.tt && t.tt.state === 'ready');
   }
-  S.show = (on) => { S.shown = hold.visible = !!on; G.renderer.shadowMap.needsUpdate = true; };   // false: ẩn hết chim và linh thú đá (vật cản của tượng vẫn giữ)
+  S.show = (on) => { S.shown = hold.visible = !!on; for (const m of THAY) m.visible = !on; G.renderer.shadowMap.needsUpdate = true; };   // false: ẩn hết chim và linh thú đá, hiện lại sư tử đồng / hoa biểu (vật cản của tượng đá vẫn giữ)
 
   const loi = new Set();
   G.onUpdate((dt, t) => {
@@ -14645,6 +14656,8 @@ function buildCongTKC(G, T, O) {
 //      nhật quỹ (−16,4), gia lượng (16,4), cùng z −84,2 [v3 −76,2]
 //    - cánh cửa chính mở ép sát mặt TRONG tường trước (z −86,7) [v3 −78,7]: đinh vàng 9×9 + khoen cửa; ô cửa của điện nay cao 6,0 m nên cánh cao 5,8 m [v3 4,35]
 //    - kìm nóc (đuôi cá-rồng cuộn) ở hai đầu sống mái ĐỈNH (x ±4,45, y 22,70, z −99,75) [v3 ±7,25, 19,97, −86,5]
+//  2026-12-08 (chủ chùa: cột và sư tử đá thay cho con sư tử và cột đá ở sân): sư tử đồng và hoa biểu ở đây chỉ còn là bản dự phòng — 19-chim-thu.js đặt
+//    đôi sư tử đá / đôi cột rồng đá (mô hình 3D) đúng chỗ (G.cungDinh.linhThu) rồi ẩn mesh, thay vật cản; tệp mô hình lỗi thì hai đôi này vẫn hiện như cũ.
 //  Mỗi vật gộp vào ít mesh (vc / đồng / vàng), có vật cản, vùng cấm cho cây cảnh (G.decorBans), vài quầng sáng ấm về đêm.
 //  Ngân sách ≤ 9 nghìn tam giác (G.cungDinh.tris, G.cungDinh.tally theo từng nhóm).
 // =====================================================================
@@ -14670,6 +14683,7 @@ function buildCungDinh(G) {
   // ---------- Bộ gom (một mesh mỗi loại vật liệu) ----------
   const V = U.batch(), M = U.batch(), GL = U.batch();      // sơn (Lambert) / đồng (Phong) / vàng
   const DV = U.batch(), DG = U.batch();                    // cánh cửa chính: sơn / vàng (nội thất: cắt cảnh cùng chính điện)
+  const LV = U.batch(), LM = U.batch(), LG = U.batch(), HV = U.batch(), HG = U.batch(); // 2026-12-08: sư tử / hoa biểu gộp riêng — 19-chim-thu.js ẩn chúng khi đôi sư tử đá và đôi cột rồng đá (mô hình 3D) tải xong
   // hình chóp chỉ gồm mặt thật (ConeGeometry của three giữ cả tam giác suy biến ở đỉnh): đáy bán kính 0,5 ở y −0,5, đỉnh y +0,5
   const pyr = (n, open) => {
     const pos = [], v = (i) => [0.5 * Math.sin((i / n) * TAU), -0.5, 0.5 * Math.cos((i / n) * TAU)];
@@ -14691,7 +14705,7 @@ function buildCungDinh(G) {
     B.add(g, color, { s: [1, 1, len], m });
   };
   const trisOf = (B) => { let n = 0; for (const g of B.list) n += g.attributes.position.count / 3; return n; };
-  const tally = {}, totalNow = () => trisOf(V) + trisOf(M) + trisOf(GL) + trisOf(DV) + trisOf(DG);
+  const tally = {}, totalNow = () => trisOf(V) + trisOf(M) + trisOf(GL) + trisOf(DV) + trisOf(DG) + trisOf(LV) + trisOf(LM) + trisOf(LG) + trisOf(HV) + trisOf(HG);
   const count = (name, fn) => { const t0 = totalNow(); safe(name, fn); tally[name] = Math.round(totalNow() - t0); };
 
   // lật chiều mặt tam giác của hình đã bị soi gương (scale x âm)
@@ -14794,7 +14808,7 @@ function buildCungDinh(G) {
     const B = trio();
     lionBody(B, kind);
     carry(B.V, L.V, 0, 1.1, 0.07, 0, LION_SC); carry(B.M, L.M, 0, 1.1, 0.07, 0, LION_SC); carry(B.G, L.G, 0, 1.1, 0.07, 0, LION_SC);
-    carry(L.V, V, x, COURT, z, 0, 1, mir); carry(L.M, M, x, COURT, z, 0, 1, mir); carry(L.G, GL, x, COURT, z, 0, 1, mir);
+    carry(L.V, LV, x, COURT, z, 0, 1, mir); carry(L.M, LM, x, COURT, z, 0, 1, mir); carry(L.G, LG, x, COURT, z, 0, 1, mir);
   };
   count('sư tử', () => {
     lionAt(LION_X, LION_Z, 1, 'ball');      // đông: quả cầu dưới chân phải
@@ -14805,6 +14819,7 @@ function buildCungDinh(G) {
   //  ĐÔI HOA BIỂU ĐÁ TRẮNG — hai bên lối giữa, ngay sau Tích Thiện Am
   // =====================================================================
   function hoaBieu(x, z, hand) {
+    const V = HV, GL = HG; // gộp riêng (xem LV … HG ở đầu hàm)
     const y0 = COURT;
     // đế bát giác hai tầng + bốn trụ nhỏ ở góc
     cyl(V, x, y0 + 0.13, z, 0.78, 0.82, 0.26, K.marbleD, 8, { r: [0, PI / 8, 0], j: 0.03 });
@@ -14983,7 +14998,7 @@ function buildCungDinh(G) {
   //  GỘP MESH, VẬT CẢN, VÙNG CẤM, QUẦNG SÁNG
   // =====================================================================
   let tris = 0;
-  const meshes = [];
+  const meshes = [], suTuMesh = [], hoaBieuMesh = [], suTuCol = [], hoaBieuCol = [];
   const addMesh = (B, mat, name, o) => {
     if (!B.list.length) return null;
     const m = B.mesh(mat, o); m.name = 'cungDinh:' + name; scene.add(m); meshes.push(m); tris += m.geometry.attributes.position.count / 3;
@@ -14993,7 +15008,9 @@ function buildCungDinh(G) {
     addMesh(V, G.mats.vc, 'son', { cast: true, receive: true });
     addMesh(M, G.mats.metal, 'dong', { cast: true, receive: true });
     addMesh(GL, G.mats.gold, 'vang', { cast: true, receive: true });
-    const dm = [addMesh(DV, G.mats.vc, 'cua-son', { cast: false, receive: true }), addMesh(DG, G.mats.gold, 'cua-vang', { cast: false, receive: true })].filter(Boolean);
+    suTuMesh.push(...[addMesh(LV, G.mats.vc, 'sutu-son', { cast: true, receive: true }), addMesh(LM, G.mats.metal, 'sutu-dong', { cast: true, receive: true }), addMesh(LG, G.mats.gold, 'sutu-vang', { cast: true, receive: true })].filter(Boolean));
+    hoaBieuMesh.push(...[addMesh(HV, G.mats.vc, 'hoabieu-son', { cast: true, receive: true }), addMesh(HG, G.mats.gold, 'hoabieu-vang', { cast: true, receive: true })].filter(Boolean));
+    const dm =[addMesh(DV, G.mats.vc, 'cua-son', { cast: false, receive: true }), addMesh(DG, G.mats.gold, 'cua-vang', { cast: false, receive: true })].filter(Boolean);
     if (W.chinhDien && W.chinhDien.meshIn) for (const m of dm) W.chinhDien.meshIn.push(m); // cánh cửa ở trong điện: chỉ vẽ khi máy quay lại gần (cắt cảnh của 18)
   });
   for (const g of own) g.dispose();
@@ -15002,10 +15019,10 @@ function buildCungDinh(G) {
     G.decorBans = G.decorBans || [];
     const ban = (x, z, rx, rz = rx) => G.decorBans.push([x - rx, x + rx, z - rz, z + rz]);
     for (const s of [-1, 1]) {
-      col.box(s * LION_X - 0.75, LION_Z - 0.95, s * LION_X + 0.75, LION_Z + 0.95, 'lion');              // bệ sư tử (1,4 × 1,8 + đệm 5 cm)
+      suTuCol.push(col.box(s * LION_X - 0.75, LION_Z - 0.95, s * LION_X + 0.75, LION_Z + 0.95, 'lion'));  // bệ sư tử (1,4 × 1,8 + đệm 5 cm)
       G.cam.blockers.push(new THREE.Box3(new V3(s * LION_X - 0.7, COURT, LION_Z - 0.9), new V3(s * LION_X + 0.7, COURT + 2.7, LION_Z + 0.9)));
       ban(s * LION_X, LION_Z, 1.3, 1.5);
-      col.circle(s * 9.8, HB_Z, 0.85, 'hoabieu'); ban(s * 9.8, HB_Z, 1.2);
+      hoaBieuCol.push(col.circle(s * 9.8, HB_Z, 0.85, 'hoabieu')); ban(s * 9.8, HB_Z, 1.2);
       col.circle(s * 12.8, AZ, 0.9, 'vac'); ban(s * 12.8, AZ, 1.4, 1.2);
       col.circle(s * 5.8, AZ, 0.8, 'hac'); ban(s * 5.8, AZ, 1.2, 1.2);
     }
@@ -15020,7 +15037,11 @@ function buildCungDinh(G) {
     }
   });
 
-  G.cungDinh = { tris: Math.round(tris), tally, meshes };
+  // linhThu: chỗ, mesh và vật cản của đôi sư tử đồng / đôi hoa biểu — 19-chim-thu.js đặt sư tử đá, cột rồng đá vào đúng chỗ ấy rồi ẩn mesh, bỏ vật cản này (tệp lỗi thì giữ nguyên)
+  G.cungDinh = { tris: Math.round(tris), tally, meshes, linhThu: {
+    sutu: { cho: [[-LION_X, LION_Z], [LION_X, LION_Z]], y: COURT, mesh: suTuMesh, col: suTuCol, tag: 'lion' },
+    hoaBieu: { cho: [[-9.8, HB_Z], [9.8, HB_Z]], y: COURT, mesh: hoaBieuMesh, col: hoaBieuCol, tag: 'hoabieu' },
+  } };
 }
 
 // ----- 19-den-da.js -----
@@ -31718,7 +31739,7 @@ function installActivitiesC(G) {
     ['đồ vườn Quan Âm (mô hình 3D)', typeof installDoVuon === 'function' ? installDoVuon : null], // 19-do-vuon.js: sau vườn Quan Âm (đọc W.quanAmVien.do và .sen): liễu, đá, tịnh bình, ghế, đèn, cỏ nến, rùa — tải sau khi game chạy, tệp nào lỗi thì giữ bản dựng bằng mã
     ['hoa cỏ vườn Quan Âm (mô hình 3D)', typeof installHoaVuon === 'function' ? installHoaVuon : null], // 19-hoa-vuon.js: sau mọi nơi dựng vật cản, cây, trúc trong vườn Quan Âm (đọc vật cản, lối lát, G.cayDat, G.trucDat, độ cao núi): ghi chỗ trồng vào G.hoaDat rồi tải năm tệp mô hình sau khi game chạy; tệp nào lỗi thì bỏ loài ấy
     ['bướm vườn Quan Âm', typeof installBuom === 'function' ? installBuom : null], // 19-buom.js: sau hoa cỏ (đọc G.hoaDat: bướm bay quanh các đám cúc); ảnh cánh tải sau khi game chạy, lỗi thì không có bướm
-    ['chim và linh thú đá (mô hình 3D)', typeof installChimThu === 'function' ? installChimThu : null], // 19-chim-thu.js: sau hoa cỏ và mọi nơi dựng cây / hồ (đọc G.hoaDat, G.cayDat, G.vuonSau, G.L2.pond lúc tệp tải xong): sư tử đá, cột rồng ở cổng; ngỗng, chim cổ đỏ, hồng y, chim ruồi, đàn hạc, phượng hoàng; tệp lỗi thì bỏ loài ấy
+    ['chim và linh thú đá (mô hình 3D)', typeof installChimThu === 'function' ? installChimThu : null], // 19-chim-thu.js: sau hoa cỏ và mọi nơi dựng cây / hồ (đọc G.hoaDat, G.cayDat, G.vuonSau, G.L2.pond lúc tệp tải xong): sư tử đá, cột rồng thay sư tử đồng / hoa biểu ở sân chính điện (đọc G.cungDinh.linhThu); ngỗng, chim cổ đỏ, hồng y, chim ruồi, đàn hạc, phượng hoàng; tệp lỗi thì bỏ loài ấy
     ['hiệu ứng', installFx],
     ['hậu kỳ', typeof installHauKy === 'function' ? installHauKy : null], // 07-hau-ky.js: bloom / AO / MSAA / chỉnh màu phim, chỉ chạy trong chính điện (G.post); tải addon three/addons không đồng bộ, lỗi thì vẽ thẳng như cũ
     ['nhân vật', installPlayer],

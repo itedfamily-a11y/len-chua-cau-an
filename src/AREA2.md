@@ -463,10 +463,10 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 ## Chim và linh thú đá (2026-12-08)
 
 - Owner, attaching nine Sketchfab GLB files: "Thêm các loài động vật , chim này vào chùa".
-- Outside the three-entrance gate, on the gravel strips either side of the paved path: a pair of carved stone dragon pillars (6.2 m) nearest the gate, then a pair of stone lions facing the road.
+- Main-hall court: a pair of carved stone lions in place of the bronze lions at the foot of the hall stairs, and a pair of carved stone dragon pillars (7.4 m) in place of the white hoa biểu beside Tích Thiện Am (owner, the same day: "Cột và sư tử đá ko phải để đây mà là thay cho con sư tử và cột đá ở ảnh 2"; the first placement outside the three-entrance gate is gone). The code-built pair still shows if a model file cannot be loaded.
 - Birds: white geese on the back-garden lotus pond and on Long Trì; robins hopping on the front court and the back-garden lawns, flying off when someone comes close; red cardinals darting between tree crowns; hummingbirds at the daisies of Vườn Quan Âm; a V of cranes circling high over the whole temple; a phoenix circling higher still, its feathers glowing at night. Small birds and the cranes sleep at night.
 - Not used: the black-necked crane file (Sketchfab Standard licence).
-- Files: `src/19-chim-thu.js`, `src/99-boot.js`, sixteen GLBs in `assets/mo-hinh/`. Details: `src/API.md`, bullet dated 2026-12-08 "Animals and birds".
+- Files: `src/19-chim-thu.js`, `src/19-cung-dinh.js` (lions and hoa biểu in their own meshes, `G.cungDinh.linhThu`), `src/99-boot.js`, sixteen GLBs in `assets/mo-hinh/`. Details: `src/API.md`, bullet dated 2026-12-08 "Animals and birds".
 
 ## Tốc độ đi "Rất nhanh" (2026-12-08)
 

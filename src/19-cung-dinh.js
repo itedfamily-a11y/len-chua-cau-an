@@ -9,6 +9,8 @@
 //      nhật quỹ (−16,4), gia lượng (16,4), cùng z −84,2 [v3 −76,2]
 //    - cánh cửa chính mở ép sát mặt TRONG tường trước (z −86,7) [v3 −78,7]: đinh vàng 9×9 + khoen cửa; ô cửa của điện nay cao 6,0 m nên cánh cao 5,8 m [v3 4,35]
 //    - kìm nóc (đuôi cá-rồng cuộn) ở hai đầu sống mái ĐỈNH (x ±4,45, y 22,70, z −99,75) [v3 ±7,25, 19,97, −86,5]
+//  2026-12-08 (chủ chùa: cột và sư tử đá thay cho con sư tử và cột đá ở sân): sư tử đồng và hoa biểu ở đây chỉ còn là bản dự phòng — 19-chim-thu.js đặt
+//    đôi sư tử đá / đôi cột rồng đá (mô hình 3D) đúng chỗ (G.cungDinh.linhThu) rồi ẩn mesh, thay vật cản; tệp mô hình lỗi thì hai đôi này vẫn hiện như cũ.
 //  Mỗi vật gộp vào ít mesh (vc / đồng / vàng), có vật cản, vùng cấm cho cây cảnh (G.decorBans), vài quầng sáng ấm về đêm.
 //  Ngân sách ≤ 9 nghìn tam giác (G.cungDinh.tris, G.cungDinh.tally theo từng nhóm).
 // =====================================================================
@@ -34,6 +36,7 @@ function buildCungDinh(G) {
   // ---------- Bộ gom (một mesh mỗi loại vật liệu) ----------
   const V = U.batch(), M = U.batch(), GL = U.batch();      // sơn (Lambert) / đồng (Phong) / vàng
   const DV = U.batch(), DG = U.batch();                    // cánh cửa chính: sơn / vàng (nội thất: cắt cảnh cùng chính điện)
+  const LV = U.batch(), LM = U.batch(), LG = U.batch(), HV = U.batch(), HG = U.batch(); // 2026-12-08: sư tử / hoa biểu gộp riêng — 19-chim-thu.js ẩn chúng khi đôi sư tử đá và đôi cột rồng đá (mô hình 3D) tải xong
   // hình chóp chỉ gồm mặt thật (ConeGeometry của three giữ cả tam giác suy biến ở đỉnh): đáy bán kính 0,5 ở y −0,5, đỉnh y +0,5
   const pyr = (n, open) => {
     const pos = [], v = (i) => [0.5 * Math.sin((i / n) * TAU), -0.5, 0.5 * Math.cos((i / n) * TAU)];
@@ -55,7 +58,7 @@ function buildCungDinh(G) {
     B.add(g, color, { s: [1, 1, len], m });
   };
   const trisOf = (B) => { let n = 0; for (const g of B.list) n += g.attributes.position.count / 3; return n; };
-  const tally = {}, totalNow = () => trisOf(V) + trisOf(M) + trisOf(GL) + trisOf(DV) + trisOf(DG);
+  const tally = {}, totalNow = () => trisOf(V) + trisOf(M) + trisOf(GL) + trisOf(DV) + trisOf(DG) + trisOf(LV) + trisOf(LM) + trisOf(LG) + trisOf(HV) + trisOf(HG);
   const count = (name, fn) => { const t0 = totalNow(); safe(name, fn); tally[name] = Math.round(totalNow() - t0); };
 
   // lật chiều mặt tam giác của hình đã bị soi gương (scale x âm)
@@ -158,7 +161,7 @@ function buildCungDinh(G) {
     const B = trio();
     lionBody(B, kind);
     carry(B.V, L.V, 0, 1.1, 0.07, 0, LION_SC); carry(B.M, L.M, 0, 1.1, 0.07, 0, LION_SC); carry(B.G, L.G, 0, 1.1, 0.07, 0, LION_SC);
-    carry(L.V, V, x, COURT, z, 0, 1, mir); carry(L.M, M, x, COURT, z, 0, 1, mir); carry(L.G, GL, x, COURT, z, 0, 1, mir);
+    carry(L.V, LV, x, COURT, z, 0, 1, mir); carry(L.M, LM, x, COURT, z, 0, 1, mir); carry(L.G, LG, x, COURT, z, 0, 1, mir);
   };
   count('sư tử', () => {
     lionAt(LION_X, LION_Z, 1, 'ball');      // đông: quả cầu dưới chân phải
@@ -169,6 +172,7 @@ function buildCungDinh(G) {
   //  ĐÔI HOA BIỂU ĐÁ TRẮNG — hai bên lối giữa, ngay sau Tích Thiện Am
   // =====================================================================
   function hoaBieu(x, z, hand) {
+    const V = HV, GL = HG; // gộp riêng (xem LV … HG ở đầu hàm)
     const y0 = COURT;
     // đế bát giác hai tầng + bốn trụ nhỏ ở góc
     cyl(V, x, y0 + 0.13, z, 0.78, 0.82, 0.26, K.marbleD, 8, { r: [0, PI / 8, 0], j: 0.03 });
@@ -347,7 +351,7 @@ function buildCungDinh(G) {
   //  GỘP MESH, VẬT CẢN, VÙNG CẤM, QUẦNG SÁNG
   // =====================================================================
   let tris = 0;
-  const meshes = [];
+  const meshes = [], suTuMesh = [], hoaBieuMesh = [], suTuCol = [], hoaBieuCol = [];
   const addMesh = (B, mat, name, o) => {
     if (!B.list.length) return null;
     const m = B.mesh(mat, o); m.name = 'cungDinh:' + name; scene.add(m); meshes.push(m); tris += m.geometry.attributes.position.count / 3;
@@ -357,7 +361,9 @@ function buildCungDinh(G) {
     addMesh(V, G.mats.vc, 'son', { cast: true, receive: true });
     addMesh(M, G.mats.metal, 'dong', { cast: true, receive: true });
     addMesh(GL, G.mats.gold, 'vang', { cast: true, receive: true });
-    const dm = [addMesh(DV, G.mats.vc, 'cua-son', { cast: false, receive: true }), addMesh(DG, G.mats.gold, 'cua-vang', { cast: false, receive: true })].filter(Boolean);
+    suTuMesh.push(...[addMesh(LV, G.mats.vc, 'sutu-son', { cast: true, receive: true }), addMesh(LM, G.mats.metal, 'sutu-dong', { cast: true, receive: true }), addMesh(LG, G.mats.gold, 'sutu-vang', { cast: true, receive: true })].filter(Boolean));
+    hoaBieuMesh.push(...[addMesh(HV, G.mats.vc, 'hoabieu-son', { cast: true, receive: true }), addMesh(HG, G.mats.gold, 'hoabieu-vang', { cast: true, receive: true })].filter(Boolean));
+    const dm =[addMesh(DV, G.mats.vc, 'cua-son', { cast: false, receive: true }), addMesh(DG, G.mats.gold, 'cua-vang', { cast: false, receive: true })].filter(Boolean);
     if (W.chinhDien && W.chinhDien.meshIn) for (const m of dm) W.chinhDien.meshIn.push(m); // cánh cửa ở trong điện: chỉ vẽ khi máy quay lại gần (cắt cảnh của 18)
   });
   for (const g of own) g.dispose();
@@ -366,10 +372,10 @@ function buildCungDinh(G) {
     G.decorBans = G.decorBans || [];
     const ban = (x, z, rx, rz = rx) => G.decorBans.push([x - rx, x + rx, z - rz, z + rz]);
     for (const s of [-1, 1]) {
-      col.box(s * LION_X - 0.75, LION_Z - 0.95, s * LION_X + 0.75, LION_Z + 0.95, 'lion');              // bệ sư tử (1,4 × 1,8 + đệm 5 cm)
+      suTuCol.push(col.box(s * LION_X - 0.75, LION_Z - 0.95, s * LION_X + 0.75, LION_Z + 0.95, 'lion'));  // bệ sư tử (1,4 × 1,8 + đệm 5 cm)
       G.cam.blockers.push(new THREE.Box3(new V3(s * LION_X - 0.7, COURT, LION_Z - 0.9), new V3(s * LION_X + 0.7, COURT + 2.7, LION_Z + 0.9)));
       ban(s * LION_X, LION_Z, 1.3, 1.5);
-      col.circle(s * 9.8, HB_Z, 0.85, 'hoabieu'); ban(s * 9.8, HB_Z, 1.2);
+      hoaBieuCol.push(col.circle(s * 9.8, HB_Z, 0.85, 'hoabieu')); ban(s * 9.8, HB_Z, 1.2);
       col.circle(s * 12.8, AZ, 0.9, 'vac'); ban(s * 12.8, AZ, 1.4, 1.2);
       col.circle(s * 5.8, AZ, 0.8, 'hac'); ban(s * 5.8, AZ, 1.2, 1.2);
     }
@@ -384,5 +390,9 @@ function buildCungDinh(G) {
     }
   });
 
-  G.cungDinh = { tris: Math.round(tris), tally, meshes };
+  // linhThu: chỗ, mesh và vật cản của đôi sư tử đồng / đôi hoa biểu — 19-chim-thu.js đặt sư tử đá, cột rồng đá vào đúng chỗ ấy rồi ẩn mesh, bỏ vật cản này (tệp lỗi thì giữ nguyên)
+  G.cungDinh = { tris: Math.round(tris), tally, meshes, linhThu: {
+    sutu: { cho: [[-LION_X, LION_Z], [LION_X, LION_Z]], y: COURT, mesh: suTuMesh, col: suTuCol, tag: 'lion' },
+    hoaBieu: { cho: [[-9.8, HB_Z], [9.8, HB_Z]], y: COURT, mesh: hoaBieuMesh, col: hoaBieuCol, tag: 'hoabieu' },
+  } };
 }

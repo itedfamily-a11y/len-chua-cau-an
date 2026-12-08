@@ -173,7 +173,7 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   game tải sau khi chạy vài giây, tệp lỗi thì giữ tháp tạm dựng bằng mã. Nền bát giác dưới tháp, toà sen dưới pho tượng và đèn lồng dưới các tầng mái dựng bằng mã; bậc đá, sân tháp, lan can và đèn đá thuộc phần núi tháp, cũng dựng bằng mã.
   Sư tử đá, cột rồng đá và các loài chim trong chùa lấy từ tám mô hình theo giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
   [Stone Big Lion 01](https://sketchfab.com/3d-models/stone-big-lion-01-68e7b4db10214d12bf4ae6ec53bf1e4f) và
-  [Stone Dragon Pillar 02](https://sketchfab.com/3d-models/stone-dragon-pillar-02-af12c8a1150a4e00add098e3e5f8d6ea) của Game industry veteran (đôi sư tử và đôi cột rồng ngoài cổng tam quan),
+  [Stone Dragon Pillar 02](https://sketchfab.com/3d-models/stone-dragon-pillar-02-af12c8a1150a4e00add098e3e5f8d6ea) của Game industry veteran (đôi sư tử và đôi cột rồng ở sân chính điện, thay đôi sư tử đồng và đôi hoa biểu),
   [Snow goose Bird 3d model free](https://sketchfab.com/3d-models/snow-goose-bird-3d-model-free-d2719a2573c348379310eb27d55e9745) và
   [Northern cardinal Bird 3d model free](https://sketchfab.com/3d-models/northern-cardinal-bird-3d-model-free-5c7f1e2c718641c0bf139384082b5ae0) của iRahulRajput (ngỗng trắng trên hồ sen vườn sau và ao Long Trì; chim hồng y bay giữa các tán cây),
   [Whooping Crane – Flying Rigged Bird](https://sketchfab.com/3d-models/whooping-crane-flying-rigged-bird-c207f839b5ad4f8eb5605c166fe6d790) của Pigcraft (đàn hạc bay trên chùa),

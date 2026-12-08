@@ -460,6 +460,14 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - While connecting it shows "…"; with the switch off it says "Bạn đang đi chùa một mình" (on phones only the temple name), because nobody can be counted then. AI visitors are never counted.
 - Files: `src/00-core.js` (`G.stats.set`), `src/20-crowd.js`, `src/22-di-chua-chung.js` (`coMat`, `G.chung.present`), `src/shell.html`. Details: `src/API.md`, bullet dated 2026-12-05 "Real head count in the temple box".
 
+## Chim và linh thú đá (2026-12-08)
+
+- Owner, attaching nine Sketchfab GLB files: "Thêm các loài động vật , chim này vào chùa".
+- Outside the three-entrance gate, on the gravel strips either side of the paved path: a pair of carved stone dragon pillars (6.2 m) nearest the gate, then a pair of stone lions facing the road.
+- Birds: white geese on the back-garden lotus pond and on Long Trì; robins hopping on the front court and the back-garden lawns, flying off when someone comes close; red cardinals darting between tree crowns; hummingbirds at the daisies of Vườn Quan Âm; a V of cranes circling high over the whole temple; a phoenix circling higher still, its feathers glowing at night. Small birds and the cranes sleep at night.
+- Not used: the black-necked crane file (Sketchfab Standard licence).
+- Files: `src/19-chim-thu.js`, `src/99-boot.js`, sixteen GLBs in `assets/mo-hinh/`. Details: `src/API.md`, bullet dated 2026-12-08 "Animals and birds".
+
 ## Tốc độ đi "Rất nhanh" (2026-12-08)
 
 - Owner, with a screenshot of the map footer: "Thêm tốc độ rất nhanh nữa".

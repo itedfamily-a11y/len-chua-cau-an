@@ -543,7 +543,7 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
     const chan = U.el('div', 'bd-chan');
     const sp = U.el('div', 'row'); sp.style.cssText = 'gap:8px;flex-wrap:wrap;align-items:center';
     const chips = U.el('div', 'chips');
-    for (const [k2, name] of [['cham', 'Chậm'], ['vua', 'Vừa'], ['nhanh', 'Nhanh']]) {
+    for (const [k2, name] of [['cham', 'Chậm'], ['vua', 'Vừa'], ['nhanh', 'Nhanh'], ['ratnhanh', 'Rất nhanh']]) {
       const c2 = U.el('button', 'chip' + ((G.save.data.walkSpeed || 'vua') === k2 ? ' on' : ''), name); c2.type = 'button';
       c2.onclick = () => { G.save.data.walkSpeed = k2; G.save.persist(); G.audio?.play?.('ui'); chips.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === c2)); };
       chips.appendChild(c2);

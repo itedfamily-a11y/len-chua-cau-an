@@ -1061,7 +1061,7 @@ function openMap() {
   // chọn tốc độ đi của nhân vật
   const sp = U.el('div', 'row'); sp.style.cssText = 'justify-content:space-between;flex-wrap:wrap';
   const spLab = U.el('div', 'small muted', 'Tốc độ đi'); const chips = U.el('div', 'chips');
-  for (const [k, name] of [['cham', 'Chậm'], ['vua', 'Vừa'], ['nhanh', 'Nhanh']]) {
+  for (const [k, name] of [['cham', 'Chậm'], ['vua', 'Vừa'], ['nhanh', 'Nhanh'], ['ratnhanh', 'Rất nhanh']]) {
     const c = U.el('button', 'chip' + ((G.save.data.walkSpeed || 'vua') === k ? ' on' : ''), name); c.type = 'button';
     c.onclick = () => {
       G.save.data.walkSpeed = k; G.save.persist(); G.audio?.play?.('ui');

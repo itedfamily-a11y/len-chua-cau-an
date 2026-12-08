@@ -1293,7 +1293,7 @@ function installDiChuaChung(G) {
       p.y = damp(p.y, yT, 14, dt);
       const moving = p.speed > 0.25 && p.a.sit < 0.5;
       p.walkAmt = damp(p.walkAmt, moving ? 1 : 0, 8, dt);
-      if (moving) p.phase += p.speed * dt * 2.6;
+      if (moving) p.phase += (G.nhipBuoc ? G.nhipBuoc(p.speed) : p.speed) * dt * 2.6; // nhịp bước như người chơi (06-player.js): trên 4 m/giây bước dài ra
       // tư thế
       p.poseT += dt; p.gestT += dt;
       poseTargets(p, time);

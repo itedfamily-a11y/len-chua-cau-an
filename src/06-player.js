@@ -93,9 +93,16 @@ function installPlayer(G) {
   root.position.set(start.x, 0, start.z); root.rotation.y = PI;
 
   // Tốc độ đi (m/giây) — người chơi chọn trong Bản đồ chùa, lưu trên máy
-  const SPEEDS = { cham: 2.0, vua: 2.8, nhanh: 4.0 };
+  // 2026-12-08 thêm "Rất nhanh" 7 m/giây (chủ chùa: thêm tốc độ rất nhanh nữa) — đi các nơi xa như Bảo tháp Phổ Đà cho đỡ lâu
+  const SPEEDS = { cham: 2.0, vua: 2.8, nhanh: 4.0, ratnhanh: 7.0 };
   G.speeds = SPEEDS;
   const maxSpeed = () => SPEEDS[G.save.data.walkSpeed] || SPEEDS.vua;
+  // nhịp bước theo tốc độ (m/giây): tới 4 m/giây y như cũ; nhanh hơn thì nhịp chỉ tăng thêm 40% phần vượt (bước dài ra) cho chân không đảo loạn.
+  // 22-di-chua-chung.js dùng chung cho người chơi khác.
+  G.nhipBuoc = (v) => (v > 4 ? 4 + (v - 4) * 0.4 : v);
+  // mỗi lần đẩy ra khỏi vật cản chỉ dời tối đa 0,12 m: lan can thủy tạ (chuỗi vòng 0,35 m, 19-vuon-sau.js) kín tới bước 0,13 m,
+  // tường mỏng cũng vậy; đi 7 m/giây ở khung hình chậm (tới 0,1 giây) mà dời một lần thì lọt qua.
+  const BUOC_VA = 0.12;
 
   const P = (G.player = {
     root, pos: root.position, yaw: PI, vel: new V3(), moving: false, speedK: 0, radius: 0.35,
@@ -179,10 +186,14 @@ function installPlayer(G) {
         }
       }
     }
-    const acc = spd > 0 ? 12 : 14;
+    // tăng / giảm tốc nhanh theo tốc độ tối đa (trên 4 m/giây): rẽ ở góc đường tự đi vẫn lệch chừng như mức Nhanh, không văng vào tường
+    const acc = (spd > 0 ? 12 : 14) * Math.max(1, maxSpeed() / 4);
     P.vel.x = U.damp(P.vel.x, tx * spd, acc, dt); P.vel.z = U.damp(P.vel.z, tz * spd, acc, dt);
     const sp = Math.hypot(P.vel.x, P.vel.z);
-    if (sp > 0.01) { P.pos.x += P.vel.x * dt; P.pos.z += P.vel.z * dt; G.collide.resolve(P.pos, P.radius); }
+    if (sp > 0.01) {
+      const n = Math.min(8, Math.max(1, Math.ceil((sp * dt) / BUOC_VA))), ddt = dt / n;
+      for (let i = 0; i < n; i++) { P.pos.x += P.vel.x * ddt; P.pos.z += P.vel.z * ddt; G.collide.resolve(P.pos, P.radius); }
+    }
     P.moving = sp > 0.25; P.speedK = U.clamp(sp / maxSpeed(), 0, 1);
     if (P.moving) P.yaw = U.angleDamp(P.yaw, Math.atan2(P.vel.x, P.vel.z), 12, dt);
     if (!P.locked || walk) P.pos.y = U.damp(P.pos.y, G.heightAt(P.pos.x, P.pos.z), 14, dt);
@@ -192,7 +203,7 @@ function installPlayer(G) {
     poseTargets(P.poseT);
     const walking = P.moving && (P.pose === 'idle' || P.locked);
     if (walking) {
-      phase += sp * dt * 2.6;
+      phase += G.nhipBuoc(sp) * dt * 2.6;
       const s = Math.sin(phase);
       if (typeof NV_TOAN !== 'undefined' && NV_TOAN.vungTay) { const vt = NV_TOAN.vungTay(phase); Tg.lx = -vt[0] * 0.6; Tg.rx = -vt[1] * 0.6; } // 2026-11-29: nhịp vung tay theo động tác đi của Quaternius (06-nhan-vat.js)
       else { Tg.lx = s * 0.6; Tg.rx = -s * 0.6; }

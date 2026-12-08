@@ -459,3 +459,10 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - The invented daily number is gone (it grew with the clock and with every AI pilgrim group). The box now reads "Đang có N người trong chùa": the player plus every real person currently in the shared world ("Đi chùa cùng mọi người" on), updated within a second or two when someone arrives or leaves. On phones the one-line box reads "Leyse Project  N người trong chùa".
 - While connecting it shows "…"; with the switch off it says "Bạn đang đi chùa một mình" (on phones only the temple name), because nobody can be counted then. AI visitors are never counted.
 - Files: `src/00-core.js` (`G.stats.set`), `src/20-crowd.js`, `src/22-di-chua-chung.js` (`coMat`, `G.chung.present`), `src/shell.html`. Details: `src/API.md`, bullet dated 2026-12-05 "Real head count in the temple box".
+
+## Tốc độ đi "Rất nhanh" (2026-12-08)
+
+- Owner, with a screenshot of the map footer: "Thêm tốc độ rất nhanh nữa".
+- A fourth chip "Rất nhanh" (7 m/s, against Nhanh 4 m/s) in "Tốc độ đi" on the map; the choice is saved like the others. Going to the map spot runs at 6.3 m/s.
+- So the player does not slip through railings and thin walls at that speed, the move each frame is pushed out of obstacles in steps of at most 0.12 m. Above 4 m/s the stride gets longer instead of the feet racing, for the player and for other real players.
+- Files: `src/06-player.js`, `src/26-ban-do.js`, `src/00-core.js`, `src/22-di-chua-chung.js`. Details: `src/API.md`, bullet dated 2026-12-08 "Walk speed 'Rất nhanh'".

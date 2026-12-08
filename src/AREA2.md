@@ -474,3 +474,10 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - A fourth chip "Rất nhanh" (7 m/s, against Nhanh 4 m/s) in "Tốc độ đi" on the map; the choice is saved like the others. Going to the map spot runs at 6.3 m/s.
 - So the player does not slip through railings and thin walls at that speed, the move each frame is pushed out of obstacles in steps of at most 0.12 m. Above 4 m/s the stride gets longer instead of the feet racing, for the player and for other real players.
 - Files: `src/06-player.js`, `src/26-ban-do.js`, `src/00-core.js`, `src/22-di-chua-chung.js`. Details: `src/API.md`, bullet dated 2026-12-08 "Walk speed 'Rất nhanh'".
+
+## Cây treo dải lụa cầu an mới (2026-12-08)
+
+- Owner, attaching `tree_gn.glb`: "thay cây viết lời bình an bằng file này".
+- The great tree in the centre planter of the back garden (where visitors hang their "Viết lời cầu an" ribbons) is now the Sketchfab model "Tree GN" (TechArtBGN, CC BY 4.0): a broad old tree, about 14 m tall with a 16 m crown and hanging vines. The six low branches with the ribbons, the stand and the camera view are unchanged.
+- If the model file cannot be loaded the tree falls back to the oak used before.
+- Files: `src/13-cay-mo-hinh.js`, `assets/mo-hinh/cay-binh-an.glb` / `cay-binh-an-nhe.glb`. Details: `src/API.md`, bullet dated 2026-12-08 "The ribbon tree".

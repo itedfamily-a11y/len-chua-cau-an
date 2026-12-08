@@ -128,6 +128,9 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   đều theo giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (chọn 9 dáng sồi, tách 5 cây thông khỏi cảnh rừng, bỏ nhánh nhỏ, giảm số mặt, thu nhỏ ảnh bề mặt),
   lưu thành `assets/mo-hinh/cay-soi.glb` (1,8 MB) và `assets/mo-hinh/cay-thong.glb` (0,8 MB) cho máy tính, `cay-soi-nhe.glb` (0,9 MB) và `cay-thong-nhe.glb` (0,3 MB) cho điện thoại;
   game tải một cặp sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải); chưa có file hoặc tải lỗi thì game giữ cây dựng bằng mã.
+  Cây treo dải lụa cầu an ở vườn sau là [Tree GN](https://sketchfab.com/3d-models/tree-gn-40da979cb23f492583ec89c4196cff4e) của TechArtBGN, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  đã chỉnh sửa (dời gốc thân, thêm một mức ít mặt, đổi lá trong mờ thành lá cắt theo alpha, chỉ giữ ảnh màu và thu nhỏ ảnh bề mặt),
+  lưu thành `assets/mo-hinh/cay-binh-an.glb` (0,9 MB, máy tính) và `cay-binh-an-nhe.glb` (0,45 MB, điện thoại); tệp này lỗi thì cây trở lại dáng sồi.
   Cau, dừa, chuối, tre, hoa đại, mai, quất, phượng và bụi hoa vẫn dựng bằng mã.
   Trúc trong rừng trúc ở lối vào vườn Quan Âm lấy từ mô hình
   [Sagano Bamboo Forest](https://sketchfab.com/3d-models/sagano-bamboo-forest-bb3928c27f73482cab8810f21e821a6c) của Asadawut.Kaewma,

@@ -893,7 +893,10 @@ function buildScenery(G) {
     scene.add(skyMesh); meshes.sky = skyMesh;
   }
   const tint = new THREE.Color();
-  let tintT = 0, hidden = false;
+  let tintT = 0, hidden = false, coAn = false;
+  // 2026-12-08: đàn cò trắng mô hình GLB (19-chim-thu.js, loài 'co') bay đúng ba vòng W.storks; tải xong thì gọi W.coCu.an(true) để ẩn cò tam giác này,
+  // tệp lỗi thì cò tam giác vẫn bay như cũ; W.chimThu.show(false) gọi an(false) cho hiện lại
+  W.coCu = { an: (on) => { coAn = !!on; }, get dangAn() { return coAn; } };
   const place = (p, ox, oy, oz, yaw, pitch, roll, amp, wag) => {  // ghi lại các đỉnh của một phần động
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch), cz = Math.cos(roll), sz = Math.sin(roll);
     for (let v = p.s, e = p.s + p.n; v < e; v++) {
@@ -910,6 +913,7 @@ function buildScenery(G) {
       const p = parts[i];
       if (p.kind === 'boat') place(p, 0, p.py + Math.sin(t * 0.8 + p.ph) * 0.03, 0, 0, Math.sin(t * 0.5 + p.ph) * 0.015, Math.sin(t * 0.65 + p.ph) * 0.03, 0, 0);
       else if (night) { if (!hidden) place(p, 0, -400, 0, 0, 0, 0, 0, 0); }
+      else if (coAn && p.kind === 'bird') place(p, 0, -400, 0, 0, 0, 0, 0, 0);   // cò mô hình GLB đang bay thay
       else if (p.kind === 'kite') place(p, Math.sin(t * 0.5 + p.ph) * 1.6, p.py + Math.sin(t * 0.37 + p.ph * 2) * 0.9, Math.cos(t * 0.43 + p.ph) * 1.2, p.yaw + Math.sin(t * 0.3 + p.ph) * 0.25, -0.28, Math.sin(t * 0.9 + p.ph) * 0.18, 0, Math.sin(t * 2.1 + p.ph) * 0.35);
       else { const a = p.ph + t * p.om, sg = Math.sign(p.om); place(p, p.R * Math.cos(a), p.h + Math.sin(t * 0.7 + p.ph) * 0.8, p.R * Math.sin(a), Math.atan2(-Math.sin(a) * sg, Math.cos(a) * sg), 0, 0.22 * sg, Math.sin(t * 9 + p.ph * 5) * 0.3, 0); }
     }

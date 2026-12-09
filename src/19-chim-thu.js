@@ -11,6 +11,7 @@
 //      chim cổ đỏ       "Eurasian Robin ( Free download )" — Nestaeric         → chim-co-do.glb    (giữ khung xương + 3 hoạt ảnh: nhảy, bay, đứng)
 //      chim ruồi        "LowPoly humming-bird animated" — alexi.smnd           → chim-ruoi.glb     (giữ khung xương + hoạt ảnh bay lượn)
 //      phượng hoàng     "phoenix bird" — NORBERTO-3D                           → phuong-hoang.glb  (giữ khung xương + hoạt ảnh vỗ cánh)
+//      cò trắng         "stork" — chernyi.r (thêm cùng ngày, chủ chùa chọn)      → co-trang.glb      (giữ khung xương hai cánh + nhịp vỗ; bỏ bọc vải ngậm ở mỏ)
 //  Trong tệp dáng tĩnh: một nút, extras { loai, cao, rong, sau, y0, y1, tris, sai?, vai? }, đầu chim hướng +z, cánh dọc trục x (đơn vị mét).
 //  ĐẶT Ở ĐÂU, LÀM GÌ (số con: máy tính / bản nhẹ):
 //    - sân chính điện: đôi sư tử đá thay đôi sư tử đồng trên bệ (±9,0; −73,6), đôi cột rồng đá thay đôi hoa biểu (±9,8; −60,9) — chỗ đọc ở G.cungDinh.linhThu;
@@ -22,8 +23,10 @@
 //    - chim ruồi 4 / 2: lượn bên các khóm cúc vườn Quan Âm (G.hoaDat), lao từ khóm này sang khóm khác.
 //    - hạc 5 / 3: một đàn bay hình chữ V vòng rộng trên cả chùa, cao ~42 m, lúc vỗ lúc liệng.
 //    - phượng hoàng 1: bay vòng rất cao (~68 m) quanh chùa, ngược chiều đàn hạc; đêm xuống lông sáng lên.
-//  ĐÊM (G.denDem.dem > 0,6, dậy khi < 0,4): chim nhỏ và hạc đi ngủ (ẩn), ngỗng nổi yên; phượng hoàng vẫn bay. Máy bật "giảm chuyển động": không tải và
-//  không có chim bay (hạc, hồng y, chim ruồi, phượng hoàng), chim cổ đỏ chỉ đứng, ngỗng nổi yên.
+//    - cò trắng 12 / 6 (ba đàn): thay đàn cò tam giác của 13-scenery.js (chủ chùa chụp từ sân đỉnh núi Quan Âm: "tìm kiếm thay các con chim này bằng các con chim
+//      GLB"), bay đúng ba vòng W.storks ở 9–17 m, lúc vỗ lúc liệng; tải xong thì W.coCu.an(true) ẩn cò tam giác, tệp lỗi thì cò tam giác vẫn bay.
+//  ĐÊM (G.denDem.dem > 0,6, dậy khi < 0,4): chim nhỏ và hạc đi ngủ (ẩn), ngỗng nổi yên; phượng hoàng vẫn bay; cò bay qua hoàng hôn, ẩn khi G.tod.night > 0,6. Máy bật "giảm chuyển động": không tải và
+//  không có chim bay (cò, hạc, hồng y, chim ruồi, phượng hoàng; cò tam giác của 13-scenery.js vẫn bay như trước), chim cổ đỏ chỉ đứng, ngỗng nổi yên.
 //  Chim không phải vật cản, không đổ bóng; chim cổ đỏ / chim ruồi chỉ vẽ và chạy hoạt ảnh khi máy quay ở gần.
 //  BỘ TẢI: tám tệp tải lần lượt, 7 giây sau khi game chạy (qua W.ext.taiGLB nếu có); tệp lỗi thử lại một lần sau 45 giây bằng bản nhẹ, vẫn lỗi thì
 //  bỏ loài ấy (một dòng console.warn). Máy bật "tiết kiệm dữ liệu" thì không tải.
@@ -41,6 +44,7 @@ function installChimThu(G) {
     tep: [
       { ten: 'su-tu-da', loai: 'sutu', la: 'đôi sư tử đá trước chính điện', goc: 'Stone Big Lion 01', tg: 'Game industry veteran', href: SF + 'stone-big-lion-01-68e7b4db10214d12bf4ae6ec53bf1e4f' },
       { ten: 'cot-rong-da', loai: 'cotrong', la: 'đôi cột rồng đá ở sân chính điện', goc: 'Stone Dragon Pillar 02', tg: 'Game industry veteran', href: SF + 'stone-dragon-pillar-02-af12c8a1150a4e00add098e3e5f8d6ea' },
+      { ten: 'co-trang', loai: 'co', xuong: true, bay: true, la: 'đàn cò trắng bay vòng trên đồng', goc: 'stork', tg: 'chernyi.r', href: SF + 'stork-224ec84e92424611a1ba9178b663be0b' },
       { ten: 'ngong-tuyet', loai: 'ngong', la: 'ngỗng trắng trên hồ', goc: 'Snow goose Bird 3d model free', tg: 'iRahulRajput', href: SF + 'snow-goose-bird-3d-model-free-d2719a2573c348379310eb27d55e9745' },
       { ten: 'chim-co-do', loai: 'codo', xuong: true, la: 'chim cổ đỏ trên sân', goc: 'Eurasian Robin ( Free download )', tg: 'Nestaeric', href: SF + 'eurasian-robin-free-download-1fe1c2ba2c854eaca7703cce3c296b57' },
       { ten: 'chim-hong-y', loai: 'hongy', bay: true, la: 'chim hồng y giữa các tán cây', goc: 'Northern cardinal Bird 3d model free', tg: 'iRahulRajput', href: SF + 'northern-cardinal-bird-3d-model-free-5c7f1e2c718641c0bf139384082b5ae0' },
@@ -63,6 +67,12 @@ function installChimThu(G) {
     codo: { s: 0.12, so: [4, 2], soNhe: [2, 1], chay: 2.8, tranh: 5, xa: 45, tocDo: 5.5 },
     ruoi: { s: 0.065, so: 4, soNhe: 2, xa: 70, nha: 10 },
     phuong: { s: 0.007, tam: [0, -80], r: 120, cao: 68, tocDo: 10, nhip: 0.7, sang: [0.2, 1.1] },
+    // cò trắng (2026-12-08): thay đàn cò tam giác của 13-scenery.js, bay đúng ba vòng W.storks ([tâm x, tâm z, bán kính, độ cao, tốc độ góc]; dan chỉ dùng khi
+    // không có W.storks). s: sải cánh tệp 4,47 đơn vị → 2 m. Clip "Take 001" (8,3 giây) là MỘT nhịp vỗ chậm: cánh nâng → ngang (giây 2,4) → hạ (4,8) → ngang (6,8)
+    // → nâng; nhip: chơi nhanh gấp mấy lần (≈ 1,3 giây một nhịp), ngang: giây clip giữ cánh khi liệng; vo / lieng: số giây vỗ / liệng mỗi lượt; xa: ngoài
+    // khoảng này (m) quanh máy quay thì không vẽ; dem: G.tod.night vượt số này thì cò ẩn (như cò tam giác; không theo CFG.ngu vì đèn đêm lên từ hoàng hôn)
+    co: { s: 0.45, so: 4, soNhe: 2, nhip: 6.5, ngang: 2.4, vo: [3, 6], lieng: [2.5, 6], nghieng: 0.22, xa: 260, dem: 0.6,
+      dan: [[40, 40, 38, 14, 0.09], [-50, 10, 46, 9, -0.075], [84.3, -72, 44, 12, 0.08]] },
   };
   const S = (W.chimThu = { state: 'idle', tep: {}, count: 0, tris: 0, con: {}, show: null, shown: true, credit: null, cfg: CFG, small: false, error: null });
   const lowSaved = () => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; };
@@ -510,8 +520,54 @@ function installChimThu(G) {
     return 1;
   }
 
+  // ---------- đàn cò trắng bay vòng trên đồng: thay đàn cò tam giác của 13-scenery.js (W.storks, ẩn bằng W.coCu.an) ----------
+  // Đường bay giữ đúng như cò tam giác (cùng pha, bán kính, độ cao, nhấp nhô theo thời gian chung) nên lúc đổi không thấy cò nhảy chỗ.
+  let coThay = false;   // đã ẩn cò tam giác
+  const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _cs = new THREE.Sphere();
+  function datCo(gltf, T, small) {
+    const C = CFG.co, DAN = Array.isArray(W.storks) && W.storks.length ? W.storks : C.dan;
+    const root0 = canh(gltf); doiVatLieu(root0);
+    const clip = (gltf.animations || [])[0];
+    if (!clip) throw new Error('tệp cò không có hoạt ảnh vỗ cánh');
+    const moi = small ? C.soNhe : C.so, L = [];
+    DAN.forEach(([cx, cz, R, h, om], i) => {
+      for (let b = 0; b < moi; b++) {
+        const N = nhanBan(root0, C.s, PI);   // đầu mô hình hướng −z → xoay về +z
+        N.g.name = 'chim:co';
+        const a = N.mx.clipAction(clip); a.play();
+        L.push({ ...N, a, cx, cz, R: R + b * 1.8 * (b % 2 ? 1 : -1), h: h + b * 0.8, om, ph: i * 1.7 + b * 0.16, sg: Math.sign(om) || 1,
+          tau: C.ngang + rn() * clip.duration, vo: rr(C.vo[0], C.vo[1]) * rn(), lieng: 0, ve: false, trong: false });
+      }
+    });
+    const D = clip.duration;
+    CAP.co = (dt, t) => {
+      const hien = !dungYen && !(G.tod && G.tod.night > C.dem);   // ngủ theo đúng ngưỡng của cò tam giác: hoàng hôn vẫn bay, tối hẳn mới ẩn
+      if (hien) { const cam = G.camera; _pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_pm); }
+      for (const c of L) {
+        const a = c.ph + t * c.om, x = c.cx + c.R * Math.cos(a), z = c.cz + c.R * Math.sin(a), y = c.h + Math.sin(t * 0.7 + c.ph) * 0.8;
+        // nhịp cánh: vỗ một lúc, rồi vỗ nốt tới lúc cánh ngang thì liệng (giữ cánh ngang), hết liệng lại vỗ
+        if (c.lieng > 0) { c.lieng -= dt; c.tau = C.ngang; if (c.lieng <= 0) c.vo = rr(C.vo[0], C.vo[1]); }
+        else {
+          const t0 = c.tau; c.tau += dt * C.nhip; if (c.tau >= D) c.tau -= D;
+          c.vo -= dt; if (c.vo <= 0) c.ve = true;
+          if (c.ve && t0 < C.ngang && c.tau >= C.ngang) { c.ve = false; c.tau = C.ngang; c.lieng = rr(C.lieng[0], C.lieng[1]); }
+        }
+        const gan = hien && (x - cp.x) * (x - cp.x) + (z - cp.z) * (z - cp.z) < C.xa * C.xa && _fr.intersectsSphere(_cs.set(_cs.center.set(x, y, z), 2.5));
+        if (gan !== c.trong) { c.trong = gan; if (gan) hold.add(c.g); else hold.remove(c.g); }
+        if (!gan) continue;
+        const v = c.R * Math.abs(c.om), dy = 0.56 * Math.cos(t * 0.7 + c.ph);
+        c.g.position.set(x, y, z);
+        c.g.rotation.set(-Math.atan2(dy, v) * 0.6, huong(-Math.sin(a) * c.sg, Math.cos(a) * c.sg), C.nghieng * c.sg + 0.04 * Math.sin(t * 0.5 + c.ph));
+        c.a.time = c.tau; c.mx.update(0);
+      }
+    };
+    if (W.coCu && W.coCu.an) { W.coCu.an(true); coThay = true; }
+    S.tris += L.length * soMatCay(root0); S.con.co = L;
+    return L.length;
+  }
+
   // ---------- bộ tải ----------
-  const DAT = { sutu: datTuong, cotrong: datTuong, ngong: datNgong, hongy: datHongY, hac: datHac, codo: datCoDo, ruoi: datRuoi, phuong: datPhuong };
+  const DAT = { sutu: datTuong, cotrong: datTuong, co: datCo, ngong: datNgong, hongy: datHongY, hac: datHac, codo: datCoDo, ruoi: datRuoi, phuong: datPhuong };
   let Loader = null, Decoder = null, now = 0, busy = false;
   const taiRieng = async (url) => { // dự phòng khi chưa có bộ tải chung W.ext.taiGLB
     if (!Loader) {
@@ -549,7 +605,10 @@ function installChimThu(G) {
     else S.state = S.count ? 'ready' : 'failed';
     S.credit = CFG.tep.filter((t) => t.tt && t.tt.state === 'ready');
   }
-  S.show = (on) => { S.shown = hold.visible = !!on; for (const m of THAY) m.visible = !on; G.renderer.shadowMap.needsUpdate = true; };   // false: ẩn hết chim và linh thú đá, hiện lại sư tử đồng / hoa biểu (vật cản của tượng đá vẫn giữ)
+  S.show = (on) => { // false: ẩn hết chim và linh thú đá, hiện lại sư tử đồng / hoa biểu (vật cản của tượng đá vẫn giữ) và đàn cò tam giác
+    S.shown = hold.visible = !!on; for (const m of THAY) m.visible = !on; G.renderer.shadowMap.needsUpdate = true;
+    if (coThay && W.coCu && W.coCu.an) W.coCu.an(!!on);
+  };
 
   const loi = new Set();
   G.onUpdate((dt, t) => {
@@ -575,7 +634,7 @@ function installChimThu(G) {
     const ds = S.shown && S.credit ? S.credit : [];
     if (!box || !box.appendChild || !ds.length) return;
     const lk = (label, href) => { const a = U.el('a', null, label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.cssText = 'color:inherit;display:inline-block;padding:13px 4px;margin:-13px -4px'; return a; };
-    const p = U.el('p', 'muted small', 'Sư tử đá, cột rồng đá và các loài chim trong chùa là các mô hình 3D trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, bỏ hoạt ảnh và ảnh bề mặt không dùng, thu nhỏ và nén ảnh bề mặt, đổi cỡ, duỗi chân hạc, xếp chỗ đặt): ');
+    const p = U.el('p', 'muted small', 'Sư tử đá, cột rồng đá và các loài chim trong chùa là các mô hình 3D trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, bỏ hoạt ảnh và ảnh bề mặt không dùng, thu nhỏ và nén ảnh bề mặt, đổi cỡ, duỗi chân hạc, bỏ bọc vải ngậm ở mỏ cò, xếp chỗ đặt): ');
     ds.forEach((T, i) => {
       if (i) p.append('; ');
       p.append(T.la + ' — ', lk('"' + T.goc + '"', T.href), ' của ' + T.tg + ' (', lk('CC BY 4.0', BY), ')');

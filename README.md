@@ -206,7 +206,7 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   bỏ các mặt khuất, giảm số mặt từ 501 369 xuống 80 855, gộp mười ảnh bề mặt thành ba ảnh nhỏ hơn, dựng bằng 0,32 cỡ mô hình gốc: thân tháp cao 24,7 m),
   lưu thành `assets/mo-hinh/thap-pho-da.glb` (máy tính, 5,0 MB) và `thap-pho-da-nhe.glb` (điện thoại, 33 878 mặt, 1,8 MB);
   game tải sau khi chạy vài giây, tệp lỗi thì giữ tháp tạm dựng bằng mã. Nền bát giác dưới tháp, toà sen dưới pho tượng và đèn lồng dưới các tầng mái dựng bằng mã; bậc đá, sân tháp, lan can và đèn đá thuộc phần núi tháp, cũng dựng bằng mã.
-  Sư tử đá, cột rồng đá và các loài chim trong chùa lấy từ tám mô hình theo giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+  Sư tử đá, cột rồng đá và các loài chim trong chùa lấy từ chín mô hình theo giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
   [Stone Big Lion 01](https://sketchfab.com/3d-models/stone-big-lion-01-68e7b4db10214d12bf4ae6ec53bf1e4f) và
   [Stone Dragon Pillar 02](https://sketchfab.com/3d-models/stone-dragon-pillar-02-af12c8a1150a4e00add098e3e5f8d6ea) của Game industry veteran (đôi sư tử và đôi cột rồng ở sân chính điện, thay đôi sư tử đồng và đôi hoa biểu),
   [Snow goose Bird 3d model free](https://sketchfab.com/3d-models/snow-goose-bird-3d-model-free-d2719a2573c348379310eb27d55e9745) và
@@ -214,11 +214,12 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   [Whooping Crane – Flying Rigged Bird](https://sketchfab.com/3d-models/whooping-crane-flying-rigged-bird-c207f839b5ad4f8eb5605c166fe6d790) của Pigcraft (đàn hạc bay trên chùa),
   [Eurasian Robin ( Free download )](https://sketchfab.com/3d-models/eurasian-robin-free-download-1fe1c2ba2c854eaca7703cce3c296b57) của Nestaeric (chim cổ đỏ trên sân trước và bãi cỏ vườn sau),
   [LowPoly humming-bird animated](https://sketchfab.com/3d-models/lowpoly-humming-bird-animated-abc35c5c30fc44c282188c3065a6daf0) của alexi.smnd (chim ruồi bên khóm cúc vườn Quan Âm) và
-  [phoenix bird](https://sketchfab.com/3d-models/phoenix-bird-844ba0cf144a413ea92c779f18912042) của NORBERTO-3D (phượng hoàng bay cao trên chùa);
+  [phoenix bird](https://sketchfab.com/3d-models/phoenix-bird-844ba0cf144a413ea92c779f18912042) của NORBERTO-3D (phượng hoàng bay cao trên chùa) và
+  [stork](https://sketchfab.com/3d-models/stork-224ec84e92424611a1ba9178b663be0b) của chernyi.r (ba đàn cò trắng bay vòng trên đồng, thay đàn cò tam giác dựng bằng mã; bỏ bọc vải cò ngậm ở mỏ);
   tất cả đã chỉnh sửa (giảm số mặt, bỏ hoạt ảnh và ảnh bề mặt không dùng, thu nhỏ và nén ảnh bề mặt, đổi cỡ ra mét; hạc, ngỗng, hồng y bỏ khung xương và vỗ cánh bằng chương trình, chân hạc duỗi về sau),
-  lưu thành `assets/mo-hinh/su-tu-da.glb`, `cot-rong-da.glb`, `ngong-tuyet.glb`, `chim-hong-y.glb`, `hac-bay.glb`, `chim-co-do.glb`, `chim-ruoi.glb`, `phuong-hoang.glb` (máy tính, tổng 7,1 MB)
-  và tám tệp cùng tên thêm đuôi `-nhe` (điện thoại, tổng 3,5 MB); game tải lần lượt sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải, máy bật giảm chuyển động thì không tải các loài chỉ bay),
-  tệp nào lỗi thì chùa chỉ thiếu loài ấy.
+  lưu thành `assets/mo-hinh/su-tu-da.glb`, `cot-rong-da.glb`, `ngong-tuyet.glb`, `chim-hong-y.glb`, `hac-bay.glb`, `chim-co-do.glb`, `chim-ruoi.glb`, `phuong-hoang.glb`, `co-trang.glb` (máy tính, tổng 7,2 MB)
+  và chín tệp cùng tên thêm đuôi `-nhe` (điện thoại, tổng 3,6 MB); game tải lần lượt sau khi chạy vài giây (máy bật tiết kiệm dữ liệu thì không tải, máy bật giảm chuyển động thì không tải các loài chỉ bay),
+  tệp nào lỗi thì chùa chỉ thiếu loài ấy (tệp cò lỗi thì đàn cò tam giác cũ vẫn bay).
 - Nhân vật người chơi chọn được ở màn chào và trong *Cài đặt* (10 nhân vật): hai mô hình
   [AI Generated - Ancient Chinese Scholar](https://sketchfab.com/3d-models/ai-generated-ancient-chinese-scholar-a75bd588c991496f96f05ef92a23d910) của OGL (GaryLim) và
   [Chinese dress with irregular hemline](https://sketchfab.com/3d-models/chinese-dress-with-irregular-hemline-9b53c1ae37a84c90ac6d112511fecaa6) của Style3D Meta,

@@ -34,7 +34,7 @@
 // Ngoài file này chỉ đọc phần thế giới của DS_SITE (05-world, 13-scenery, 17-dien-phu, 17-dia-tang-dien, 17-duoc-su-thap, 26-ban-do).
 const DS_SITE = {
   // ---- thế giới ----
-  toa: 'lau', lau: { ox: -58.3, oz: -101.6, yaw: 0 },     // tâm lầu bát giác (đĩa nền bán kính 9,63); yaw 0: mặt chính quay về nam, bậc chính nhìn ra đài đèn
+  toa: 'lau', lau: { ox: -58.3, oz: -101.6, yaw: 0, k: 1.25 }, // tâm lầu bát giác; yaw 0: mặt chính quay về nam, bậc chính nhìn ra đài đèn; k: hệ số phóng cả toà (2026-12-09: 1,25 → đĩa nền bán kính 12,04, cao 18,75 m)
   thap: { ox: -58.3, oz: -101.6 },                        // trục bảo tháp chín tầng nếu đổi lại (17-duoc-su-thap.js; tháp không xoay: lối chính vẫn quay về đông)
   hall: { x0: -64.05, x1: -52.55, z0: -103.5, z1: -94.0, face: 'S' }, // toà điện dựng bằng mã (chỉ dùng khi không có mô hình): rộng 11,5 m (x), sâu 9,5 m (z), mặt chính ở mép z1, quay về nam
   court: { x0: -79.3, x1: -36.6, z0: -117.0, z1: -71.2 }, // lòng vườn
@@ -45,8 +45,9 @@ const DS_SITE = {
   nhan: [-58, -66.5],                                     // chỗ in tên vườn trên bảng lớn (26-ban-do.js), ngay ngoài tường nam của vườn
   // 2026-12-09: hai HỒ LƯU LY hai bên lầu (mép ngoài bờ kè, hình viên thuốc: hai đầu tròn) và ĐỈNH ĐỒNG giữa hai trụ Nhật Quang / Nguyệt Quang (tâm bệ đá).
   // Cùng chỗ với ve.ho / ve.dinh bên dưới (hệ vẽ), ghi sẵn ở đây cho 26-ban-do.js đọc; sửa thì sửa cả hai.
-  ho: [{ x0: -44.8, x1: -39.0, z0: -113.5, z1: -94.5 }, { x0: -77.6, x1: -71.8, z0: -113.5, z1: -94.5 }],
-  dinh: { x: -58.3, z: -90.6 },
+  // (cùng ngày, khi lầu phóng 1,25 lần: hai hồ hẹp lại 4,4 m và lùi ra sát tường, đỉnh đồng tiến thêm 2,3 m về phía đài đèn)
+  ho: [{ x0: -43.4, x1: -39.0, z0: -113.5, z1: -94.5 }, { x0: -77.6, x1: -73.2, z0: -113.5, z1: -94.5 }],
+  dinh: { x: -58.3, z: -88.3 },
   doi: { px: -22, pz: 31, gx: -36.3, gz: -79, q: -1 },    // hệ vẽ → thế giới: tâm cổng (−22; 31) tới (−36,3; −79), xoay −90°
   // ---- hệ vẽ (chỗ cũ, 2026-11-30): chỉ file này dùng ----
   ve: {
@@ -57,8 +58,8 @@ const DS_SITE = {
     wallXW: -60.3, wallXE: -13.9, wallZS: 74.3,           // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 (ở thế giới: tường tây sân chùa)
     gate: { x0: -25.02, x1: -18.98 },                     // khoảng trống trên tường trước = bề ngang nền đá của cổng ba gian (tâm x −22)
     // hồ lưu ly (2026-12-09): dài theo x từ x0 tới x1 (kể cả hai đầu tròn), tim hồ ở z = zc, nửa bề ngang r (mép ngoài bờ kè). Ra thế giới: hồ đông / hồ tây của lầu
-    ho: [{ x0: -56.5, x1: -37.5, zc: 36.6, r: 2.9 }, { x0: -56.5, x1: -37.5, zc: 69.4, r: 2.9 }],
-    dinh: { x: -33.6, z: 53.0 },                          // đỉnh đồng: trên trục điện, giữa hai trụ Nhật Quang / Nguyệt Quang (z 53 ∓ 3,5), trước chân bậc chính của lầu (x −36,35)
+    ho: [{ x0: -56.5, x1: -37.5, zc: 35.9, r: 2.2 }, { x0: -56.5, x1: -37.5, zc: 70.1, r: 2.2 }], // trước khi lầu phóng: zc 36,6 / 69,4, r 2,9
+    dinh: { x: -31.3, z: 53.0 },                          // trước khi lầu phóng: x −33,6 (chân bậc chính lầu phóng 1,25 ở x −34,3)                          // đỉnh đồng: trên trục điện, giữa hai trụ Nhật Quang / Nguyệt Quang (z 53 ∓ 3,5), trước chân bậc chính của lầu (x −36,35)
   },
 };
 function buildDuocSuVien(G) {
@@ -72,7 +73,8 @@ function buildDuocSuVien(G) {
   const BZ = 62.9;                                           // z của bia
   // toà theo mô hình đang đứng trong vườn: 'thap' (bảo tháp chín tầng) hoặc 'lau' (lầu bát giác); TH = chỗ đặt, TR0 = bán kính sân lát quanh chân toà
   const KIEU = T.toa === 'thap' && typeof buildDuocSuThap === 'function' && T.thap ? 'thap' : T.toa === 'lau' && typeof buildDiaTangDien === 'function' && T.lau ? 'lau' : null;
-  const TH = KIEU ? T[KIEU] : null, LA_THAP = KIEU === 'thap', TR0 = LA_THAP ? 14.4 : 12.6;
+  // KL: hệ số phóng của lầu (DS_SITE.lau.k, 2026-12-09); sân lát quanh lầu phóng theo (12,6 → 14,6: vừa chạm mép trong hai hồ)
+  const TH = KIEU ? T[KIEU] : null, LA_THAP = KIEU === 'thap', KL = KIEU === 'lau' && +DS_SITE.lau.k > 0 ? +DS_SITE.lau.k : 1, TR0 = LA_THAP ? 14.4 : 12.6 + (KL - 1) * 8;
   const LAM = 0x8fc4ff, LAMG = [0.5, 0.72, 1.0];             // màu lưu ly: hộp đèn và quầng sáng
   const safe = (name, fn) => { try { fn(); } catch (e) { console.error('[vườn Dược Sư]', name, e); if (G.errors) G.errors.push('Vườn Dược Sư/' + name + ': ' + (e && e.message)); } };
   const inside = (x, z) => x > CT.x0 && x < CT.x1 && z > CT.z0 && z < CT.z1;
@@ -107,7 +109,8 @@ function buildDuocSuVien(G) {
     N(-30.5, 37.5, 'BacGiua'); N(-58.4, 36.6, 'TayBac'); N(-33.0, 68.6, 'NamGiua'); N(-58.4, 69.4, 'TayNam');
     if (TH && !LA_THAP && T.dinh) { N(T.dinh.x, T.dinh.z - 1.8, 'DinhBac'); N(T.dinh.x, T.dinh.z + 1.8, 'DinhNam'); } // hai bên đỉnh đồng (bệ bán kính 0,95): lối từ sân đài đèn lên bậc lầu vòng qua đỉnh
     if (TH) { // quanh chân tháp: bảy nút trên sân lát (bán kính 14,7; phía đông là nút SanTay của sân đài đèn), nối với chân bốn bậc của tháp
-      for (let k = 1; k < 8; k++) { const a = (k / 8) * TAU, r = TR0 + (k === 4 ? 0.1 : 0.3); N(TH.ox + Math.cos(a) * r, TH.oz + Math.sin(a) * r, 'Thap' + k); }
+      // (lầu phóng 1,25: tám nút của chính lầu đã đứng ở bán kính 11,6…13,1 quanh đĩa nền, ngay mép trong sân lát — vòng nút này trùng chỗ nên bỏ)
+      if (KL === 1) for (let k = 1; k < 8; k++) { const a = (k / 8) * TAU, r = TR0 + (k === 4 ? 0.1 : 0.3); N(TH.ox + Math.cos(a) * r, TH.oz + Math.sin(a) * r, 'Thap' + k); }
     } else { N(HL.x0 - 3.0, HZ, 'SauDien'); N(-42.0, HL.z0 - 2.2, 'HoiBac'); N(-42.0, HL.z1 + 2.2, 'HoiNam'); N(HL.x1 + 1.6, HL.z0 - 2.2, 'GocDB'); N(HL.x1 + 1.6, HL.z1 + 2.2, 'GocDN'); }
     W.places.push({ label: 'Vườn Dược Sư', desc: 'Khu vườn bên trái chính điện quanh ' + (LA_THAP ? 'Tháp' : 'điện') + ' Dược Sư, qua cổng ba gian trên tường tây của sân chùa', icon: 'gate', x: GX, z: 34.4 },
       { label: 'Đài đèn Dược Sư', desc: 'Cây đèn bảy tầng, bốn mươi chín ngọn, giữa mười hai trụ đèn lưu ly', icon: 'lantern', x: HX, z: HZ - 4.4 },
@@ -135,7 +138,9 @@ function buildDuocSuVien(G) {
   }
   safe('tường vườn', () => {
     wall(T.wallXE, GZ + 0.3, T.wallXE, T.wallZS, 'cuoi');         // tường đông: từ mặt ngoài tường trước xuống nam (sau dãy hàng hương hoa); cột cuối nhường cột góc
-    wall(T.wallXW, T.wallZS, T.wallXE, T.wallZS);                 // tường nam (cột đầu = cột góc tây nam)
+    // 2026-12-09: tường này (ở thế giới: tường TÂY của vườn, x −79,6) chừa khoảng cổng sang Vườn thuốc Lưu Ly (19-duoc-su-mo-rong.js, DS2_SITE.gate: thế giới z −93,02…−86,98 = hệ vẽ x z + 57)
+    if (MOC && typeof DS2_SITE !== 'undefined' && DS2_SITE.gate) { const a = DS2_SITE.gate.z0 + 57, b = DS2_SITE.gate.z1 + 57; wall(T.wallXW, T.wallZS, a, T.wallZS, 'cuoi'); wall(b, T.wallZS, T.wallXE, T.wallZS, 'hai'); }
+    else wall(T.wallXW, T.wallZS, T.wallXE, T.wallZS);                 // tường nam (cột đầu = cột góc tây nam)
     wall(T.wallXW, GZ, T.wallXW, T.wallZS, 'cuoi');               // tường tây (cột đầu = cột góc tây bắc)
     if (!MOC) wall(T.wallXW, GZ, -36.6, GZ, 'hai');               // đoạn nối tường bắc, tới góc tây nam của sân chùa (2026-12-02: sau khi dời, đoạn này nằm đúng trên tường tây sân chùa — 05-world.js đã có, không dựng)
     box(S, T.wallXE, 1.0, T.wallZS, 0.62, 2.0, 0.62, C.ochreD); box(S, T.wallXE, 2.08, T.wallZS, 0.78, 0.16, 0.78, C.ridge); // cột góc đông nam
@@ -336,7 +341,7 @@ function buildDuocSuVien(G) {
 
   // ---------- Trước điện: trụ Nhật Quang (bắc, bên trái Phật) và trụ Nguyệt Quang (nam), đôi đèn đá ----------
   safe('nhật quang, nguyệt quang', () => {
-    const px = TH ? TH.ox + (LA_THAP ? 13.6 : 11.0) : HL.x1 + 3.6; // hai bên chân bậc đông của tháp, hoặc ngoài vành nền của lầu bát giác (bán kính 9,63), hoặc trước bậc toà điện dựng bằng mã
+    const px = TH ? TH.ox + (LA_THAP ? 13.6 : 11.0 * KL) : HL.x1 + 3.6; // hai bên chân bậc đông của tháp, hoặc ngoài vành nền của lầu bát giác (bán kính 9,63), hoặc trước bậc toà điện dựng bằng mã
     const DIA = new THREE.CylinderGeometry(0.36, 0.36, 0.06, 22), VANH = new THREE.TorusGeometry(0.43, 0.022, 4, 22); own.push(DIA, VANH);
     [[-1, ['Nhật', 'Quang'], 0xffd66a, [1, 0.82, 0.42], C.gold], [1, ['Nguyệt', 'Quang'], 0xe2ecf8, [0.75, 0.86, 1.0], 0xb9c4d2]].forEach(([s, ten, mau, sang, vien]) => {
       const z = HZ + s * 3.5;
@@ -488,7 +493,7 @@ function buildDuocSuVien(G) {
     if (!DD) return;
     const diem = [], LUU_LY = [0.5, 0.72, 1.0];
     if (TH) for (let k = 0; k < 4; k++) {
-      const a = (45 + k * 90) * PI / 180, r = LA_THAP ? 13.6 : 11.6, x = TH.ox + Math.cos(a) * r, z = TH.oz + Math.sin(a) * r;
+      const a = (45 + k * 90) * PI / 180, r = LA_THAP ? 13.6 : KL !== 1 ? TR0 - 0.35 : 11.6, x = TH.ox + Math.cos(a) * r, z = TH.oz + Math.sin(a) * r;
       const p = DD.cot(S, LB, x, z, TH.ox - x, TH.oz - z); diem.push([p[0], p[1], p[2], p[0], p[1], p[2]]);
     }
     for (const z of [36, 39, 42]) for (const x of [GX - 2.25, GX + 2.25]) { const p = DD.tru(S, LB, x, z); diem.push([p[0], p[1], p[2], p[0], p[1], p[2]]); }
@@ -496,7 +501,7 @@ function buildDuocSuVien(G) {
     for (let k = 0; k < 12; k++) { const a = ((k + 0.5) / 12) * TAU, x = HX + Math.cos(a) * 6.0, z = HZ + Math.sin(a) * 6.0; diem.push([x, 1.5, z, x, 1.5, z].concat(LUU_LY)); } // trụ đèn lưu ly
     diem.push([HX, 1.4, HZ, HX, 5.0, HZ]);                                                                                         // đài đèn bảy tầng 49 ngọn
     for (const [x, y, z] of DEN_HO) diem.push([x, y, z, x, y, z].concat(LUU_LY));                                                  // đèn lưu ly trên bờ hai hồ (2026-12-09): soi mép sân lát quanh lầu
-    { const px = TH ? TH.ox + (LA_THAP ? 13.6 : 11.0) : HL.x1 + 3.6; diem.push([px, 2.6, HZ - 3.5, px, 2.6, HZ - 3.5, 1, 0.82, 0.42], [px, 2.6, HZ + 3.5, px, 2.6, HZ + 3.5, 0.75, 0.86, 1.0]); } // Nhật Quang, Nguyệt Quang
+    { const px = TH ? TH.ox + (LA_THAP ? 13.6 : 11.0 * KL) : HL.x1 + 3.6; diem.push([px, 2.6, HZ - 3.5, px, 2.6, HZ - 3.5, 1, 0.82, 0.42], [px, 2.6, HZ + 3.5, px, 2.6, HZ + 3.5, 0.75, 0.86, 1.0]); } // Nhật Quang, Nguyệt Quang
     if (latMat) DD.gan(latMat, DD.nguon('dsv', diem, { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
   });
 

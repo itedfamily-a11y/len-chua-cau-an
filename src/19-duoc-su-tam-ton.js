@@ -110,10 +110,11 @@ function installDuocSuTamTon(G) {
 
   // ---------- hệ toạ độ của lầu (như 17-dia-tang-dien.js: gốc tâm lầu trên mặt sân, z ra cửa chính, x sang bên trái Phật) ----------
   const lau = LAU ? new THREE.Group() : null;
+  const KL = LAU && +LBG.site.k > 0 ? +LBG.site.k : 1; // 2026-12-09: lầu phóng 1,25 lần (DS_SITE.lau.k): tam tôn, hương án, lư phóng theo cùng hệ
   let FY = 0, seatL = null;
   if (lau) {
-    lau.name = 'dsTamTon'; lau.position.set(LBG.site.ox, 0, LBG.site.oz); lau.rotation.y = LBG.site.yaw || 0; scene.add(lau); lau.updateMatrixWorld(true);
-    FY = Number.isFinite(+LBG.site.floor) ? +LBG.site.floor : 1.365;
+    lau.name = 'dsTamTon'; lau.position.set(LBG.site.ox, 0, LBG.site.oz); lau.rotation.y = LBG.site.yaw || 0; lau.scale.setScalar(KL); scene.add(lau); lau.updateMatrixWorld(true);
+    FY = Number.isFinite(+LBG.site.floor) ? +LBG.site.floor / KL : 1.365; // site.floor ở thế giới (đã nhân hệ số phóng của lầu); FY trong hệ lầu
     seatL = lau.worldToLocal(new THREE.Vector3(D.seat.x, D.seat.y, D.seat.z));
   }
   const toW = (x, y, z) => lau.localToWorld(new THREE.Vector3(x, y, z));
@@ -226,7 +227,7 @@ function installDuocSuTamTon(G) {
         GB.cyl(B, x, FY + 0.17, z, C.deR - 0.1, C.deR - 0.02, 0.08, 0x8a2a20, 12);
         for (let k = 0; k < 14; k++) { const a = (k / 14) * TAU; B.add(PET, k % 2 ? 0xc89a50 : 0xb8873e, { p: [x + Math.cos(a) * (C.deR - 0.06), FY + 0.25, z + Math.sin(a) * (C.deR - 0.06)], s: [0.1, 0.08, 0.1] }); }
         GB.cyl(B, x, FY + C.de - 0.02, z, C.deR - 0.08, C.deR - 0.06, 0.04, 0xa88446, 16);
-        const w = toW(x, 0, z); col.circle(w.x, w.z, C.va, 'statue');
+        const w = toW(x, 0, z); col.circle(w.x, w.z, C.va * KL, 'statue');
         grp.updateMatrixWorld(true);                                     // grp chưa vào lầu: localToWorld cho toạ độ trong hệ lầu, rồi toW ra thế giới
         const gl = t.localToWorld(dp.clone()), gp = toW(gl.x, gl.y, gl.z);
         glows.push([ben > 0 ? qNhat : qNguyet, gp, ben > 0 ? [1, 0.45, 0.16] : [0.62, 0.78, 1]]);

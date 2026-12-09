@@ -31,7 +31,7 @@ function installBanDo(G) {
   const SERIF = '"Noto Serif", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif';
 
   // ---------- khung bản đồ: mọi chỗ đi được (x −80…117, z −217…76) và một ít lề ----------
-  const RECT = { x0: -80, x1: 268, z0: -222, z1: 80 }; // 2026-12-02: x1 88 → 120 (vườn Quan Âm gấp 4, tường đông x 116,3) → 188 (vườn thêm núi, tường đông x 182,3); 2026-12-03: → 268 (thêm núi tháp, tường đông x 262,3)
+  const RECT = { x0: typeof DS2_SITE !== 'undefined' ? -206 : -80, x1: 268, z0: -222, z1: 80 }; // 2026-12-09: x0 −80 → −206 (Vườn thuốc Lưu Ly, tường tây x −200). // 2026-12-02: x1 88 → 120 (vườn Quan Âm gấp 4, tường đông x 116,3) → 188 (vườn thêm núi, tường đông x 182,3); 2026-12-03: → 268 (thêm núi tháp, tường đông x 262,3)
   const RW = RECT.x1 - RECT.x0, RH = RECT.z1 - RECT.z0;
   const trongKhung = (x, z) => Number.isFinite(x) && Number.isFinite(z) && x >= RECT.x0 && x <= RECT.x1 && z >= RECT.z0 && z <= RECT.z1;
 
@@ -48,6 +48,7 @@ function installBanDo(G) {
   const S_DT = typeof DT_SITE !== 'undefined' ? DT_SITE : null;
   const S_QA = typeof QA_SITE !== 'undefined' ? QA_SITE : null;
   const S_DS = typeof DS_SITE !== 'undefined' ? DS_SITE : null;
+  const S_DS2 = typeof DS2_SITE !== 'undefined' ? DS2_SITE : null; // 2026-12-09: Vườn thuốc Lưu Ly và núi Lưu Ly (19-duoc-su-mo-rong.js)
   // 2026-12-02: hai vườn dời sang hai bên chính điện (19-doi-cho-vuon.js) → tâm hồ Cam Lồ, tâm sân đài đèn và chỗ in tên vườn đọc ở QA_SITE / DS_SITE (trước: số cứng ở chỗ cũ ngoài tường trước)
   const HO_QA = (S_QA && S_QA.ho) || { x: 22, z: 53 }, DD_DS = (S_DS && S_DS.daiDen) || { x: -22, z: 53 };
   const VS = G.vuonSau || null, L2 = G.L2 || null;
@@ -80,7 +81,21 @@ function installBanDo(G) {
     kRc('Lối Ba Mươi Ba Ứng Thân', S_QA.vong); // 2026-12-02: phần đất mới của vườn gấp 4
     kRc('Vườn Quan Âm', S_QA.court);
   }
-  if (S_DS) { kC('Đài đèn Dược Sư', DD_DS.x, DD_DS.z, 7.3); for (const h of S_DS.ho || []) kR('Hồ Lưu Ly', h.x0 - 0.3, h.x1 + 0.3, h.z0 - 0.3, h.z1 + 0.3); kRc('Vườn Dược Sư', S_DS.court); } // 2026-12-09: hai hồ Lưu Ly hai bên Điện Dược Sư (DS_SITE.ho)
+  if (S_DS) { kC('Đài đèn Dược Sư', DD_DS.x, DD_DS.z, 7.3); for (const h of S_DS.ho || []) kR('Hồ Lưu Ly', h.x0 - 0.3, h.x1 + 0.3, h.z0 - 0.3, h.z1 + 0.3); kRc('Vườn Dược Sư', S_DS.court); }
+  if (S_DS2) { // 2026-12-09: khu mở rộng phía tây vườn Dược Sư
+    const N2 = S_DS2.nui, B2 = N2.bac, Z2 = S_DS2.gz, nh = S_DS2.nhaThuoc, h2 = S_DS2.ho, gi = S_DS2.gian, cau = S_DS2.cau;
+    kC('Sân đỉnh núi Lưu Ly', N2.x, N2.z, N2.san + 0.6);
+    kR('Bậc đá lên núi Lưu Ly', N2.x + B2.tren, N2.x + B2.chan + 0.5, Z2 - B2.hw - 0.6, Z2 + B2.hw + 0.6);
+    KHU.push({ ten: 'Núi Lưu Ly', t: (x, z) => ((x - N2.x) / N2.rx) ** 2 + ((z - N2.z) / N2.rz) ** 2 <= 1 });
+    kR('Nhà thuốc Tuệ Tĩnh', nh.x0 - 1.2, nh.x1 + 1.2, nh.z0 - 1.2, nh.z1 + 2.4);
+    KHU.push({ ten: 'Hồ Thất Bảo', t: (x, z) => ((x - h2.x) / (h2.rx + 0.6)) ** 2 + ((z - h2.z) / (h2.rz + 0.6)) ** 2 <= 1 });
+    kC('Ao Nhật Nguyệt', S_DS2.ao.x, S_DS2.ao.z, S_DS2.ao.r + 0.8);
+    kR('Cầu đá qua suối', cau.x - cau.dai / 2 - 0.3, cau.x + cau.dai / 2 + 0.3, Z2 - cau.rong / 2 - 0.3, Z2 + cau.rong / 2 + 0.3);
+    kR('Giàn tử đằng', gi.x0 - 0.3, gi.x1 + 0.3, Z2 - gi.hw - 0.3, Z2 + gi.hw + 0.3);
+    kR('Vườn thuốc nam', -114.5, -89.5, -114.0, -66.0);
+    kR('Đồi hoa', -152, -114, -88, -44.3);
+    kRc('Vườn thuốc Lưu Ly', S_DS2.court);
+  } // 2026-12-09: hai hồ Lưu Ly hai bên Điện Dược Sư (DS_SITE.ho)
   if (VS && VS.rect) {
     if (VS.island) kC('Đảo tượng Quan Âm', VS.island.x, VS.island.z, (VS.island.r || 5.5) + 0.6);
     if (VS.pavilion) kC('Thủy tạ', VS.pavilion.x, VS.pavilion.z, (VS.pavilion.R || 3.4) + 0.8);
@@ -114,6 +129,7 @@ function installBanDo(G) {
   if (S_DT) VUNG.push(['Vườn Địa Tạng', -53.8, -35.5]);
   if (S_QA) VUNG.push(['Vườn Quan Âm'].concat(S_QA.nhan || [33, 78]));
   if (S_DS) VUNG.push(['Vườn Dược Sư'].concat(S_DS.nhan || [-37, 78]));
+  if (S_DS2) VUNG.push(['Vườn thuốc Lưu Ly'].concat(S_DS2.nhan || [-140, -40]));
 
   // ---------- nơi chốn: W.places + điểm hoạt động (G.poi) gộp những chỗ trùng nhau ----------
   const poiHien = (p) => {
@@ -184,6 +200,19 @@ function installBanDo(G) {
     if (VS && VS.rect) hcn(VS.rect, CO);
     if (S_TKC) hcn(S_TKC.court, DA);
     for (const s of [S_DT, S_QA, S_DS]) if (s) hcn(s.court, CO);
+    if (S_DS2) { // 2026-12-09: Vườn thuốc Lưu Ly: núi (hai vòng màu theo độ cao), sân đỉnh, bậc, lối chính, hồ, suối, ao
+      const N2 = S_DS2.nui, Z2 = S_DS2.gz, L2_ = S_DS2.loi, M2 = W.duocSuMoRong;
+      hcn(S_DS2.court, CO);
+      g.fillStyle = '#76844a'; g.beginPath(); g.ellipse(N2.x, N2.z, N2.rx, N2.rz, 0, 0, TAU); g.fill();
+      g.fillStyle = '#8c9157'; g.beginPath(); g.ellipse(N2.x, N2.z, N2.rx * 0.6, N2.rz * 0.6, 0, 0, TAU); g.fill();
+      g.fillStyle = DA; g.beginPath(); g.arc(N2.x, N2.z, N2.san, 0, TAU); g.fill();
+      g.fillRect(N2.x + N2.bac.tren, Z2 - N2.bac.hw, N2.bac.chan - N2.bac.tren, 2 * N2.bac.hw);
+      g.fillRect(L2_.x0, Z2 - L2_.hw, L2_.x1 - L2_.x0, 2 * L2_.hw);
+      g.fillStyle = NUOC; g.beginPath(); g.ellipse(S_DS2.ho.x, S_DS2.ho.z, S_DS2.ho.rx, S_DS2.ho.rz, 0, 0, TAU); g.fill();
+      g.beginPath(); g.arc(S_DS2.ao.x, S_DS2.ao.z, S_DS2.ao.r, 0, TAU); g.fill();
+      const sp = (M2 && M2.suoi) || S_DS2.suoi;
+      g.strokeStyle = NUOC; g.lineWidth = 2.2; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); sp.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.stroke();
+    }
     if (L2 && L2.pond) hcn(L2.pond, NUOC);
     if (VS && VS.pond) { const p = VS.pond; g.fillStyle = NUOC; g.beginPath(); rr(g, p.x0, p.z0, p.x1, p.z1, p.r || 4); g.fill(); }
     if (S_QA) { g.fillStyle = NUOC; g.beginPath(); g.arc(HO_QA.x, HO_QA.z, (HO_QA.rw || 5.4) + 0.05, 0, TAU); g.fill(); }

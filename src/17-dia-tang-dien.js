@@ -67,14 +67,23 @@ function buildDiaTangDien(G, A, O) {
   const DS = O.site || (typeof DT_SITE !== 'undefined' ? DT_SITE : null); // O.site: chỗ đặt do 17-dien-phu.js chỉ định (từ khi hai toà đổi chỗ: DS_SITE.lau)
   // 2026-12-02: vườn Dược Sư dời sang bên trái chính điện (19-duoc-su-vien.js) → lầu đứng ở (−58,3; −101,6), mặt chính quay về NAM: chỗ đặt mang theo yaw (không ghi thì π/2 = quay về đông như trước)
   const OX = DS ? DS.ox : -25.4, OZ = DS ? DS.oz : 20.1, YAW = DS && Number.isFinite(DS.yaw) ? DS.yaw : PI / 2, FY = 1.365, RD = 9.63, CAO = 15;
-  const fr = A.frame(OX, OZ, YAW);
+  // 2026-12-09: K = hệ số phóng cả toà (chỗ đặt ghi k: DS_SITE.lau.k = 1,25 — chủ chùa: "điện dược sư có bé quá ko, tôi muốn mở rộng ra…").
+  // Mọi số đo trong file vẫn ở cỡ GỐC của mô hình (bảng đo, nội thất, đèn, nút): fr đổi điểm cục bộ ra thế giới có nhân K, lưới cục bộ phóng K qua fr.mat,
+  // độ cao ra thế giới nhân K (KY), mô hình và bản dựng tạm phóng K. K = 1: y như trước.
+  const K = DS && +DS.k > 0 ? +DS.k : 1, KY = (y) => y * K;
+  const fr = (() => {
+    const f = A.frame(OX, OZ, YAW);
+    if (K === 1) return f;
+    return { ox: OX, oz: OZ, yaw: YAW, k: K, mat: f.mat.clone().multiply(new THREE.Matrix4().makeScale(K, K, K)),
+      X: (x, z) => f.X(x * K, z * K), Z: (x, z) => f.Z(x * K, z * K), lx: (X, Z) => f.lx(X, Z) / K, lz: (X, Z) => f.lz(X, Z) / K };
+  })();
   const wx = (x, z) => fr.X(x, z), wz = (x, z) => fr.Z(x, z);   // điểm cục bộ → thế giới
   const wbox = (x0, z0, x1, z1) => { // hộp cục bộ → hộp thế giới [x0, x1, z0, z1]
     const xs = [wx(x0, z0), wx(x1, z1), wx(x0, z1), wx(x1, z0)], zs = [wz(x0, z0), wz(x1, z1), wz(x0, z1), wz(x1, z0)];
     return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
   };
   const cbox = (x0, z0, x1, z1, tag) => { const b = wbox(x0, z0, x1, z1); col.box(b[0], b[2], b[1], b[3], tag); };
-  const SITE = { ox: OX, oz: OZ, yaw: YAW, floor: FY, r: RD, bbox: wbox(-RD, -RD, RD, RD), url: 'assets/mo-hinh/dien-dia-tang.glb', urlLo: 'assets/mo-hinh/dien-dia-tang-nhe.glb' };
+  const SITE = { ox: OX, oz: OZ, yaw: YAW, k: K, floor: FY * K, r: RD * K, bbox: wbox(-RD, -RD, RD, RD), url: 'assets/mo-hinh/dien-dia-tang.glb', urlLo: 'assets/mo-hinh/dien-dia-tang-nhe.glb' };
   if (NEN.length !== NEN_N * NEN_N || CAN.length % 3) throw new Error('bảng đo của Điện Địa Tạng hỏng');
   // nội thất dọc trục z: lối sau tượng (cửa sau) → bệ tượng → bàn thờ → hai hàng bồ đoàn → cửa chính (hàng cột ở z 4,73)
   const PW = 2.4, PD = 1.5, PH = 0.25, PZ0 = -2.95, PZC = PZ0 + PD / 2;      // bệ tượng rất thấp: tượng mới ngồi sẵn trên tảng đá, và mặt tượng (cách bệ 1,8 m) phải nằm dưới mặt dầm cửa (3,81) thì đứng ngoài sân mới thấy
@@ -88,7 +97,7 @@ function buildDiaTangDien(G, A, O) {
   for (const k of Object.keys(G.spots || {})) { const a = G.spots[k]; if (Array.isArray(a)) for (let i = a.length - 1; i >= 0; i--) if (a[i] && inFoot(a[i].x, a[i].z)) a.splice(i, 1); }
 
   // ---------- vật cản: bảng CAN (lan can, cột, lan can thấp giữa cột, vách bậc) + bệ tượng và bàn thờ ----------
-  for (let i = 0; i < CAN.length; i += 3) { const x = CAN[i] / 100, z = CAN[i + 1] / 100; col.circle(wx(x, z), wz(x, z), CAN[i + 2] / 100, 'dtd'); }
+  for (let i = 0; i < CAN.length; i += 3) { const x = CAN[i] / 100, z = CAN[i + 1] / 100; col.circle(wx(x, z), wz(x, z), CAN[i + 2] / 100 * K, 'dtd'); }
   cbox(-PW / 2, PZ0, PW / 2, PZ0 + PD, 'altar'); cbox(-1.3, TZ - 0.4, 1.3, TF, 'altar');
 
   // ---------- độ cao: nội suy song tuyến trên lưới NEN (đĩa nền, tám bậc, nền lầu, gờ ngưỡng); ngoài đĩa nền trả null để nền sân lo ----------
@@ -101,11 +110,11 @@ function buildDiaTangDien(G, A, O) {
     const hh = (HN[k] * (1 - u) + HN[k + 1] * u) * (1 - v) + (HN[k + NEN_N] * (1 - u) + HN[k + NEN_N + 1] * u) * v;
     return hh > 0.01 ? hh : null;
   };
-  A.floors.push((x, z) => caoNen(fr.lx(x, z), fr.lz(x, z)));
+  A.floors.push((x, z) => { const h = caoNen(fr.lx(x, z), fr.lz(x, z)); return h == null ? null : h * K; });
 
   // ---------- máy quay: dưới mái thì giữ máy gần; khối nền, vành dầm – mái dưới và các tầng trên chắn tia ngắm ----------
   G.roofZones.push(wbox(-6.2, -6.2, 6.2, 6.2));
-  const blk = (x0, y0, z0, x1, y1, z1) => { const b = wbox(x0, z0, x1, z1); G.cam.blockers.push(new THREE.Box3(new THREE.Vector3(b[0], y0, b[2]), new THREE.Vector3(b[1], y1, b[3]))); };
+  const blk = (x0, y0, z0, x1, y1, z1) => { const b = wbox(x0, z0, x1, z1); G.cam.blockers.push(new THREE.Box3(new THREE.Vector3(b[0], y0 * K, b[2]), new THREE.Vector3(b[1], y1 * K, b[3]))); };
   blk(-5.4, 0, -5.4, 5.4, FY - 0.05, 5.4);                                  // khối nền đá
   blk(-6.3, 5.6, -6.3, 6.3, CAO, 6.3);                                      // sàn tầng hai trở lên
   blk(-6.3, 3.85, 4.4, 6.3, 5.6, 6.3); blk(-6.3, 3.85, -6.3, 6.3, 5.6, -4.4); // vành dầm + mái dưới quanh lòng lầu (lòng lầu |x|, |z| < 4,4 thông lên sàn tầng hai)
@@ -132,6 +141,7 @@ function buildDiaTangDien(G, A, O) {
   glow(0, sy + 1.8, PZC + 0.3, 3.0, [1.0, 0.78, 0.36], false);
   const hallGlow = W.glows[W.glows.length - 1];
   A.flush(T, fr); A.toWorldFx(fr, g0, s0);
+  if (K !== 1) { for (const q of W.glows.slice(g0)) { q.y *= K; q.size *= K; } for (const q of (W.smokeSpots || []).slice(s0)) q[1] *= K; } // toWorldFx chỉ đổi x, z
   const tuong = new THREE.Group(); tuong.name = 'dienPhu:' + CHU;
   if (solo) {
     for (const [B, mat, o] of [[solo.G, G.mats.gold, { cast: false, receive: true }], [solo.L, G.mats.lantern, { cast: false, receive: false }]]) {
@@ -143,9 +153,9 @@ function buildDiaTangDien(G, A, O) {
   }
   const alt = { x: wx(0, PZC), z: wz(0, PZC) };
   W.ext = W.ext || {};
-  const seat = { x: alt.x, y: sy, z: alt.z, yaw: fr.yaw };
+  const seat = { x: alt.x, y: sy * K, z: alt.z, yaw: fr.yaw };
   const D = (W.ext[EXT] = SOLO ? { statue: tuong, hall: CHU, seat, glows: figGlows, hallGlow, credit: null, creditHall: null } : Object.assign(W.ext[EXT] || {}, { hall: CHU, seat, creditHall: null })); // glows, hallGlow: toạ độ thế giới (toWorldFx đã đổi)
-  addSign([BIEN], 2.3, 0.52, wx(0, 3.5), 6.62, wz(0, 3.5), YAW, { ppu: 260 }); // biển treo trên vách mặt chính của tầng hai (mặt vách ở z 3,3…3,4, đo bằng soi.mjs), trên tay vịn ban công (y 6,12), dưới diềm mái giữa (7,18): không che tượng khi nhìn qua cửa
+  addSign([BIEN], 2.3 * K, 0.52 * K, wx(0, 3.5), 6.62 * K, wz(0, 3.5), YAW, { ppu: 260 }); // biển treo trên vách mặt chính của tầng hai (mặt vách ở z 3,3…3,4, đo bằng soi.mjs), trên tay vịn ban công (y 6,12), dưới diềm mái giữa (7,18): không che tượng khi nhìn qua cửa
 
   // ---------- nút dẫn đường (17-dien-phu.js thêm vào đồ thị) và chỗ đứng cho khách ----------
   // Tên nút theo hướng thế giới của chỗ đặt hiện nay (mặt chính quay đông): dtdDong = chân bậc trước, dtdTay = chân bậc sau (sát tường tây), dtdBac / dtdNam = chân hai bậc
@@ -160,12 +170,12 @@ function buildDiaTangDien(G, A, O) {
   ].filter((n) => !col.hit(n.x, n.z, 0.5));
   const spots = [[-1.7, C1], [1.7, C1], [0, C2]].map(([x, z]) => ({ x: wx(x, z), z: wz(x, z), yaw: U.yawTo(wx(x, z), wz(x, z), alt.x, alt.z) }));
   const h = {
-    id: CHU, title: TEN, extra: [], lamp: [wx(0, 0.8), FY + 3.3, wz(0, 0.8)], lampK: 0.9, // đèn điểm dùng chung của 17: giữa lòng lầu, dưới sàn tầng hai
-    cushion: { x: wx(0, C1), z: wz(0, C1), y: FY + 0.16, yaw: U.yawTo(wx(0, C1), wz(0, C1), alt.x, alt.z) }, altar: alt,
+    id: CHU, title: TEN, extra: [], lamp: [wx(0, 0.8), KY(FY + 3.3), wz(0, 0.8)], lampK: 0.9, // đèn điểm dùng chung của 17: giữa lòng lầu, dưới sàn tầng hai
+    cushion: { x: wx(0, C1), z: wz(0, C1), y: KY(FY + 0.16), yaw: U.yawTo(wx(0, C1), wz(0, C1), alt.x, alt.z) }, altar: alt,
     front: { x: wx(0, 6.3), z: wz(0, 6.3) },                                                            // điểm "Lễ Địa Tạng": trên thềm trước cửa chính, ngay đầu bậc (bán kính 2,4 m phủ tới chân bậc). Không đặt dưới sân: ở đó vòng này chồng lên vòng "Xin quẻ đầu năm" cách 3,8 m
     nodes, spots,
-    cam: { pos: [wx(0.3, 3.9), FY + 2.3, wz(0.3, 3.9)], look: [wx(1.8, PZC), sy + 0.75, wz(1.8, PZC)] }, // trong lầu, sát cửa chính, máy dưới mặt dầm (3,81) để khi lõi máy quay kéo lùi ra thềm vẫn nhìn lọt; nhìn lệch phải cho tượng nằm bên trái bảng
-    camP: { pos: [wx(0, 11.5), FY + 1.6, wz(0, 11.5)], look: [wx(0, 0), FY - 1.6, wz(0, 0)] },           // màn hình dọc hẹp: đứng ngoài sân nhìn qua cửa chính, tượng ở nửa trên, nhường nửa dưới cho bảng
+    cam: { pos: [wx(0.3, 3.9), KY(FY + 2.3), wz(0.3, 3.9)], look: [wx(1.8, PZC), KY(sy + 0.75), wz(1.8, PZC)] }, // trong lầu, sát cửa chính, máy dưới mặt dầm (3,81) để khi lõi máy quay kéo lùi ra thềm vẫn nhìn lọt; nhìn lệch phải cho tượng nằm bên trái bảng
+    camP: { pos: [wx(0, 11.5), KY(FY + 1.6), wz(0, 11.5)], look: [wx(0, 0), KY(FY - 1.6), wz(0, 0)] },           // màn hình dọc hẹp: đứng ngoài sân nhìn qua cửa chính, tượng ở nửa trên, nhường nửa dưới cho bảng
   };
 
   // =====================================================================
@@ -189,7 +199,7 @@ function buildDiaTangDien(G, A, O) {
     cyl(SB, 0, 9.2, 0, R8(2.5), R8(2.5), 1.4, GO, 8, o8);                     // tầng ba
     cyl(SB, 0, 11.4, 0, 0.35, R8(4.35), 3.0, NGOI, 8, o8);                    // mái trên cùng
     cyl(SB, 0, 13.25, 0, 0.3, 0.42, 0.7, BOC, 8); cyl(SB, 0, 14.3, 0, 0.5, 0.5, 1.4, VANG, 8); // cổ chóp, quả cầu (bản tạm: trụ ngắn)
-    const mv = (B, o) => { if (!B.list.length) return; const m = B.mesh(G.mats.vc, o); m.name = 'dtd:tam'; m.position.set(OX, 0, OZ); m.rotation.y = YAW; m.matrixAutoUpdate = false; m.updateMatrix(); standIn.add(m); };
+    const mv = (B, o) => { if (!B.list.length) return; const m = B.mesh(G.mats.vc, o); m.name = 'dtd:tam'; m.position.set(OX, 0, OZ); m.rotation.y = YAW; m.scale.setScalar(K); m.matrixAutoUpdate = false; m.updateMatrix(); standIn.add(m); };
     mv(SB, { cast: true, receive: true }); mv(FB, { cast: false, receive: true });
   }
   scene.add(standIn);
@@ -211,9 +221,9 @@ function buildDiaTangDien(G, A, O) {
     for (const [rT, yT, rV, yV] of TANG) {
       for (let k = 0; k < 8; k++) {
         const a = (22.5 + k * 45) * PI / 180, b = (22.5 + (k + 1) * 45) * PI / 180, x = Math.cos(a) * rT, z = Math.sin(a) * rT;
-        DD.treo(SBD, LBD, wx(x, z), yT, wz(x, z));
+        DD.treo(SBD, LBD, wx(x, z), KY(yT), wz(x, z));
         const x0 = Math.cos(a) * rV, z0 = Math.sin(a) * rV, x1 = Math.cos(b) * rV, z1 = Math.sin(b) * rV;
-        doan.push([wx(x0, z0), yV, wz(x0, z0), wx(x1, z1), yV, wz(x1, z1)]);
+        doan.push([wx(x0, z0), KY(yV), wz(x0, z0), wx(x1, z1), KY(yV), wz(x1, z1)]);
       }
     }
     for (const [B, mat] of [[SBD, G.mats.vc], [LBD, G.mats.lantern]]) { if (!B.list.length) continue; const m = B.mesh(mat, { cast: false, receive: false }); m.name = 'dtd:den'; den.add(m); }
@@ -255,7 +265,7 @@ function buildDiaTangDien(G, A, O) {
     if (tris < 1000) throw new Error('mô hình quá ít mặt: ' + tris);
     if (!mau) throw new Error('mô hình không có màu đỉnh');
     for (const m of old) m.dispose();
-    const hold = new THREE.Group(); hold.name = 'dtd:mo-hinh'; hold.position.set(OX, 0, OZ); hold.rotation.y = YAW; hold.add(root);
+    const hold = new THREE.Group(); hold.name = 'dtd:mo-hinh'; hold.position.set(OX, 0, OZ); hold.rotation.y = YAW; hold.scale.setScalar(K); hold.add(root);
     scene.add(hold); hold.updateMatrixWorld(true);
     hold.traverse((o) => { o.matrixAutoUpdate = false; });
     V.mesh = hold; V.tris = Math.round(tris);
@@ -287,7 +297,7 @@ function buildDiaTangDien(G, A, O) {
     now = t || 0;
     if (V.state !== 'idle' || now < V.next) return;
     const conn = navigator.connection;
-    if (conn && conn.saveData) { const P = G.player; if (!P || !P.pos || Math.hypot(P.pos.x - OX, P.pos.z - OZ) > 40) return; } // tiết kiệm dữ liệu: chỉ tải khi tới gần
+    if (conn && conn.saveData) { const P = G.player; if (!P || !P.pos || Math.hypot(P.pos.x - OX, P.pos.z - OZ) > 40 * K) return; } // tiết kiệm dữ liệu: chỉ tải khi tới gần
     load();
   }, 57);
 

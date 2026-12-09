@@ -147,7 +147,8 @@ function buildScenery(G) {
   const inK = (K, x, z, r) => !!K && x > K.x0 - r && x < K.x1 + r && z > K.z0 - r && z < K.z1 + r;
   const QAK = typeof QA_SITE !== 'undefined' ? QA_SITE.keep : null; // vườn Quan Âm (19-quan-am-vien.js): 2026-11-30 phía đông nam ngoài tường trước; 2026-12-02 sang bên phải chính điện, ngoài tường đông
   const DSK = typeof DS_SITE !== 'undefined' ? DS_SITE.keep : null; // vườn Dược Sư (19-duoc-su-vien.js): 2026-11-30 phía tây nam ngoài tường trước; 2026-12-02 sang bên trái chính điện, ngoài tường tây
-  const inTK = (x, z, r = 0) => inK(TK, x, z, r) || inK(DTK, x, z, r) || inK(QAK, x, z, r) || inK(DSK, x, z, r);
+  const DS2K = typeof DS2_SITE !== 'undefined' ? DS2_SITE.keep : null; // 2026-12-09: Vườn thuốc Lưu Ly và núi Lưu Ly phía tây vườn Dược Sư (19-duoc-su-mo-rong.js)
+  const inTK = (x, z, r = 0) => inK(TK, x, z, r) || inK(DTK, x, z, r) || inK(QAK, x, z, r) || inK(DSK, x, z, r) || inK(DS2K, x, z, r);
   function canPlace(x, z, r) {
     if (col.hit(x, z, r)) return false;
     if (Math.abs(x) < 2.6 + r && z > 28 && z < 80) return false;                                  // lối vào chùa
@@ -335,9 +336,9 @@ function buildScenery(G) {
   // =====================================================================
   const RIVER = [];  // mẫu dọc dòng: {x,z,nx,nz,hw,lv}
   const EXC = [], BOATS = [];    // vùng cấm dựng ruộng: hình tròn {x,z,r}
-  for (const K of [TK, DTK, QAK, DSK]) if (K) for (let x = K.x0 + 6; x < K.x1 + 6; x += 12) for (let z = K.z0 + 6; z < K.z1 + 6; z += 12) EXC.push({ x: Math.min(x, K.x1 - 6), z: Math.min(z, K.z1 - 6), r: 9 }); // (2026-11-30: thêm vườn Địa Tạng phía tây) // 2026-11-27: sân Tàng Kinh Các nằm ngoài tầm canPlace của ruộng xa nên phủ bằng các hình tròn
+  for (const K of [TK, DTK, QAK, DSK, DS2K]) if (K) for (let x = K.x0 + 6; x < K.x1 + 6; x += 12) for (let z = K.z0 + 6; z < K.z1 + 6; z += 12) EXC.push({ x: Math.min(x, K.x1 - 6), z: Math.min(z, K.z1 - 6), r: 9 }); // (2026-11-30: thêm vườn Địa Tạng phía tây) // 2026-11-27: sân Tàng Kinh Các nằm ngoài tầm canPlace của ruộng xa nên phủ bằng các hình tròn
   safe('sông', () => {
-    const CP = W.riverCP || [[205, -160], [150, -140], [100, -136], [84, -170 - VUON_DAI / 2], [64, -204 - VUON_DAI], [34, -218 - VUON_DAI], [0, -220 - VUON_DAI], [-34, -218 - VUON_DAI], [-64, -204 - VUON_DAI], [-84, -170 - VUON_DAI / 2], [-95, -128], [-97, -70], [-85, -30], [-85, 8], [-82, 40], [-76, 76], [-92, 110], [-112, 140]]; // danh sách điểm điều khiển nằm ở 05-world.js (cùng nguồn với núi xa); v5: đoạn giữa vòng ra sau vườn sau chùa. Bản sao sau || chỉ để dự phòng nếu khối núi xa của 05 chưa chạy (hai danh sách phải giống hệt nhau)
+    const CP = W.riverCP || [[205, -160], [150, -140], [100, -136], [84, -170 - VUON_DAI / 2], [64, -204 - VUON_DAI], [34, -218 - VUON_DAI], [0, -220 - VUON_DAI], [-34, -218 - VUON_DAI], [-64, -204 - VUON_DAI], [-84, -170 - VUON_DAI / 2], [-150, -170], [-212, -162], [-238, -130], [-241, -80], [-232, -40], [-198, -16], [-142, -14], [-108, -8], [-85, 8], [-82, 40], [-76, 76], [-92, 110], [-112, 140]]; // danh sách điểm điều khiển nằm ở 05-world.js (cùng nguồn với núi xa); v5: đoạn giữa vòng ra sau vườn sau chùa. Bản sao sau || chỉ để dự phòng nếu khối núi xa của 05 chưa chạy (hai danh sách phải giống hệt nhau)
     const dense = [];
     for (let i = 0; i < CP.length - 1; i++) {
       const p0 = CP[Math.max(0, i - 1)], p1 = CP[i], p2 = CP[i + 1], p3 = CP[Math.min(CP.length - 1, i + 2)];

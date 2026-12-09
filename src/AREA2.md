@@ -500,3 +500,14 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Each model file falls back on its own: the code statue, code ding and code lotus stay if a file fails; the bodhisattvas and the hall censer simply do not appear.
 - Licences: CC BY 4.0 (Buddha, court ding, lotus) and CC0 (bodhisattvas, hall censer), credited in the Lễ panel, Cài đặt and README.
 - Files: new `src/19-duoc-su-tam-ton.js`, `src/19-duoc-su-vien.js`, `src/17-dien-phu.js`, `src/17-dia-tang-dien.js`, `src/26-ban-do.js`, `src/99-boot.js`, eight GLBs in `assets/mo-hinh/`. Details: `src/API.md`, bullet dated 2026-12-09 "Điện Dược Sư furnished with GLB models".
+
+## Vườn thuốc Lưu Ly và núi Lưu Ly (2026-12-09)
+
+- Owner: "điện dược sư có bé quá ko, tôi muốn mở rộng ra rồi trang trí thêm hoa lá nhiều, vườn thuốc rộng thơ mộc, nhiều loài hoa mới giống dược sư, kể cả xây thêm núi cũng mở rộng vô hạn nếu cần"; the owner approved downloading all 15 proposed Sketchfab models (CC BY 4.0).
+- The octagonal Điện Dược Sư is 1.25 times bigger in place (statues, altar and court items moved with it).
+- A new walled court of 120 × 92 m west of the Dược Sư garden, entered through a three-bay gate "VƯỜN THUỐC LƯU LY" in the garden's west wall (z −90). The country road now bends around it further west.
+- Inside: a 16-bed medicinal herb garden with a name plaque at each bed; the "Nhà thuốc Tuệ Tĩnh" pharmacy (veranda, counter, drawer cabinet, jars, hanging scale, mortars, mint pots, drying racks); a 16 m wisteria pergola over the main path; Hồ Thất Bảo (water lilies, hydrangeas) with a stream under a stone bridge down to the small Ao Nhật Nguyệt pool; flower meadows (frangipani, lupins, peonies, chrysanthemums, jungle geranium, hibiscus, bananas) and colourful flower carpets; benches and stone lamps.
+- Núi Lưu Ly at the end of the path: an 11 m hill with a stone gate and two flights of 32 steps with a landing, a round railed terrace on top, and a 7 m outdoor Medicine Buddha on a lotus throne facing east towards the temple, with a censer, two lamps and two frangipani trees. The slopes can only be climbed by the stairs.
+- Five new stops: Vườn thuốc nam, Nhà thuốc Tuệ Tĩnh, Giàn tử đằng, Hồ Thất Bảo, Tượng Dược Sư lộ thiên (texts end with a reminder that the garden is not medical advice). The 2D map shows the court, hill, pond, pool, stream and paths with their names.
+- Models load one by one when the player comes within 70 m of the court; touch devices and low graphics use the light files and fewer plants; data saver loads nothing and keeps the code-built plants.
+- Files: new `src/19-duoc-su-mo-rong.js`; changes in `src/05-world.js`, `src/13-scenery.js`, `src/17-dia-tang-dien.js`, `src/19-duoc-su-tam-ton.js`, `src/19-duoc-su-vien.js`, `src/26-ban-do.js`, `src/99-boot.js`; 30 GLBs in `assets/mo-hinh/`. Details: `src/API.md`, bullet dated 2026-12-09 "Vườn thuốc Lưu Ly".

@@ -65,6 +65,25 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   đỉnh đồng giữa sân là [Chinese Incense Burner-LowPory-Material test](https://sketchfab.com/3d-models/chinese-incense-burner-lowpory-material-test-69dbb96caea84dcab6ac8fa83af78ff9)
   của chiwei, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã thu nhỏ ảnh bề mặt (`dinh-dong.glb` 0,2 MB / `dinh-dong-nhe.glb` 0,1 MB, bản nhẹ giảm số mặt).
   Sen trong hai hồ Lưu Ly hai bên điện dùng lại tệp sen của hồ vườn sau. Lệnh chuyển tệp: tests-local/quan-am-tools/LENH-DIEN-DUOC-SU.md.
+  Vườn thuốc Lưu Ly và núi Lưu Ly (từ 09/12/2026, khu đất phía tây vườn Dược Sư, src/19-duoc-su-mo-rong.js; điện Dược Sư cũng được phóng to 1,25 lần):
+  tượng Phật Dược Sư lộ thiên cao 7 m trên đỉnh núi dùng lại tệp tượng trong điện ở trên; cây hoa và đồ vật dùng 15 mô hình trên Sketchfab, đều giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  đã giảm số mặt và thu nhỏ ảnh bề mặt (mỗi mô hình một tệp máy tính và một tệp `-nhe`, tổng 5,7 MB; tệp nào lỗi thì phần ấy giữ bản dựng bằng mã, cân thuốc thì không hiện):
+  cây sứ cùi (hoa đại) — [Realistic HD Frangipani tree (13/50)](https://sketchfab.com/3d-models/realistic-hd-frangipani-tree-1350-6afe1892d9fb419993cdfe54721110e9) của PlantCatalog (`assets/mo-hinh/hoa-dai.glb`);
+  chuối — [Banana Plant](https://sketchfab.com/3d-models/banana-plant-85695b82c7ba4b3497a663616cc3bf25) của evolveduk (`assets/mo-hinh/chuoi.glb`);
+  cẩm tú cầu — [Hydrangea_blue_20220615 紫陽花（青）](https://sketchfab.com/3d-models/hydrangea-blue-20220615-69fd19ab6fe545999fa1e71bea910288) của Akiko_NAKAMURA (`assets/mo-hinh/cam-tu-cau.glb`);
+  lupin — [Realistic HD Large-leaved lupine (5/18)](https://sketchfab.com/3d-models/realistic-hd-large-leaved-lupine-518-787816e2961c45849c2d6a4fe13e212a) của PlantCatalog (`assets/mo-hinh/lupin.glb`);
+  chùm hoa tử đằng — [Wisteria Flowers](https://sketchfab.com/3d-models/wisteria-flowers-44e2546c4d554d4c8dd6b884e0a9b5e0) của omiyaio (`assets/mo-hinh/tu-dang.glb`);
+  hoa súng — [Water Lily (Nymphaea Odorata)](https://sketchfab.com/3d-models/water-lily-nymphaea-odorata-4c793ce129424a1aa8e05aef5838e269) của Valery.Li (`assets/mo-hinh/hoa-sung.glb`);
+  dâm bụt — [Realistic HD Chinese hibiscus (6/20)](https://sketchfab.com/3d-models/realistic-hd-chinese-hibiscus-620-805e6e8c0dad4860970a1588827a8c5a) của PlantCatalog (`assets/mo-hinh/dam-but.glb`);
+  đơn đỏ (hoa trang) — [Realistic HD Chinese jungle geranium (2/10)](https://sketchfab.com/3d-models/realistic-hd-chinese-jungle-geranium-210-268a0cc517c24094b66b27b6b8047d7c) của PlantCatalog (`assets/mo-hinh/hoa-trang.glb`);
+  mẫu đơn — [Moranhwa(peony)](https://sketchfab.com/3d-models/moranhwapeony-77eee05730d049979c86ee46e1bb15a4) của KOREA HERITAGE SERVICE [KHS] (`assets/mo-hinh/mau-don.glb`);
+  cúc vàng — [Chrysanthemum](https://sketchfab.com/3d-models/chrysanthemum-dbd44831caae4625834665c86e63af25) của KOREA HERITAGE SERVICE [KHS] (`assets/mo-hinh/cuc-vang.glb`);
+  nhài — [Jasmine](https://sketchfab.com/3d-models/jasmine-7ccfc2b34bcb45a2b46cef3d3ba15f5d) của SCADL & Co (`assets/mo-hinh/hoa-nhai.glb`);
+  nha đam — [Aloe Vera](https://sketchfab.com/3d-models/aloe-vera-039478621559470a9bc8b80e62d916c4) của Aiman.Ghani (`assets/mo-hinh/nha-dam.glb`);
+  chậu bạc hà — [Mint plant](https://sketchfab.com/3d-models/mint-plant-5af1204900c7476e9ccddf0a1675e252) của ellievaskali (`assets/mo-hinh/bac-ha.glb`);
+  cối giã thuốc — [Mortar](https://sketchfab.com/3d-models/mortar-c1b42be1370e49458973015674f74364) của National Heritage Administration (nay là KOREA HERITAGE SERVICE) (`assets/mo-hinh/coi-gia.glb`);
+  cân thuốc — [Pharmacyscale](https://sketchfab.com/3d-models/pharmacyscale-1352878865444adfb44a4876e5313c7d) của KOREA HERITAGE SERVICE [KHS] (`assets/mo-hinh/can-thuoc.glb`).
+  Lệnh chuyển tệp: tests-local/quan-am-tools/LENH-VUON-DUOC-SU-MO-RONG.md.
   Tháp Địa Tạng (bảo tháp chín tầng giữa vườn Địa Tạng ngoài tường tây, lối chính quay ra cổng vườn; lúc mới dựng là Tháp Dược Sư) là bản quét 3D
   [Dasheng Tower (大聖塔)](https://sketchfab.com/3d-models/dasheng-tower-a48f83ca59ef4714abb0959c4e0eb578) của Metazeon,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ,

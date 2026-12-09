@@ -80,7 +80,7 @@ function installBanDo(G) {
     kRc('Lối Ba Mươi Ba Ứng Thân', S_QA.vong); // 2026-12-02: phần đất mới của vườn gấp 4
     kRc('Vườn Quan Âm', S_QA.court);
   }
-  if (S_DS) { kC('Đài đèn Dược Sư', DD_DS.x, DD_DS.z, 7.3); kRc('Vườn Dược Sư', S_DS.court); }
+  if (S_DS) { kC('Đài đèn Dược Sư', DD_DS.x, DD_DS.z, 7.3); for (const h of S_DS.ho || []) kR('Hồ Lưu Ly', h.x0 - 0.3, h.x1 + 0.3, h.z0 - 0.3, h.z1 + 0.3); kRc('Vườn Dược Sư', S_DS.court); } // 2026-12-09: hai hồ Lưu Ly hai bên Điện Dược Sư (DS_SITE.ho)
   if (VS && VS.rect) {
     if (VS.island) kC('Đảo tượng Quan Âm', VS.island.x, VS.island.z, (VS.island.r || 5.5) + 0.6);
     if (VS.pavilion) kC('Thủy tạ', VS.pavilion.x, VS.pavilion.z, (VS.pavilion.R || 3.4) + 0.8);
@@ -187,6 +187,7 @@ function installBanDo(G) {
     if (L2 && L2.pond) hcn(L2.pond, NUOC);
     if (VS && VS.pond) { const p = VS.pond; g.fillStyle = NUOC; g.beginPath(); rr(g, p.x0, p.z0, p.x1, p.z1, p.r || 4); g.fill(); }
     if (S_QA) { g.fillStyle = NUOC; g.beginPath(); g.arc(HO_QA.x, HO_QA.z, (HO_QA.rw || 5.4) + 0.05, 0, TAU); g.fill(); }
+    if (S_DS && S_DS.ho) for (const h of S_DS.ho) { g.fillStyle = NUOC; g.beginPath(); rr(g, h.x0, h.z0, h.x1, h.z1, Math.min(h.x1 - h.x0, h.z1 - h.z0) / 2); g.fill(); } // 2026-12-09: hai hồ Lưu Ly (viên thuốc)
     if (VS && VS.island) { g.fillStyle = DA; g.beginPath(); g.arc(VS.island.x, VS.island.z, VS.island.r || 5.5, 0, TAU); g.fill(); }
     for (const c of G.collide.list) {
       const l = LOAI[c.tag]; if (!l) continue; // bỏ thẻ lạ, đồ vặt (ghế, đèn), mặt nước (đã vẽ), lưới cột nhỏ của hai toà mô hình (dtd, dst)

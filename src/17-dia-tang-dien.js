@@ -42,6 +42,8 @@
 // vườn Dược Sư làm ĐIỆN DƯỢC SƯ, bảo tháp chín tầng (17-duoc-su-thap.js) sang vườn Địa Tạng làm THÁP ĐỊA TẠNG. Vì thế hàm nhận thêm O (17-dien-phu.js soạn):
 //   O = { id, title, bien (chữ trên biển), ext (tên trong W.ext), fig (hàm dựng tượng bằng mã), solo (true: tượng thành lưới riêng cho bộ tải tượng quét ẩn được),
 //         tiLe (cỡ tượng dựng bằng mã), site: { ox, oz } }. Không có O: Địa Tạng ở chỗ ghi trong DT_SITE như trước. Tên file và tên hàm giữ nguyên cho khỏi xáo trộn.
+// 2026-12-09: thêm O.mai(mat) (không bắt buộc): gọi một lần với vật liệu của toà mô hình trước lần vẽ đầu; điện Dược Sư dùng để đổi ngói xám sang ngói lưu ly
+// (duocSuMaiLuuLy, 19-duoc-su-tam-ton.js). Tượng Dược Sư nay cũng solo (lưới riêng) để tượng mô hình thay vào.
 function buildDiaTangDien(G, A, O) {
   const { THREE, util: U, scene } = G;
   const W = G.world, col = G.collide, KB = G.build;
@@ -241,6 +243,7 @@ function buildDiaTangDien(G, A, O) {
     // file đã ở đúng hệ toạ độ và đúng cỡ (19,3 × 15 × 19,3 m): lệch quá 0,6 m nghĩa là file sai, thà giữ bản tạm còn hơn lệch với bảng vật cản
     if (!(Math.abs(size.x - 2 * RD) < 0.6 && Math.abs(size.z - 2 * RD) < 0.6 && Math.abs(size.y - CAO) < 0.6)) throw new Error('mô hình sai cỡ: ' + [size.x, size.y, size.z].map((v) => v.toFixed(2)).join(' × '));
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }); if (DD && nguonLau) DD.gan(mat, nguonLau); // ánh đèn đêm (xem "ĐÈN ĐÊM" ở trên). Màu nằm ở từng đỉnh; file không có pháp tuyến nên tô phẳng; hai mặt vì lòng lầu nhìn thấy mặt trong của mái
+    if (typeof O.mai === 'function') { try { O.mai(mat); } catch (e) { console.warn('[lầu bát giác, ' + TEN + '] không đổi được màu mái: ' + ((e && e.message) || e)); } } // 2026-12-09: điện Dược Sư đổi ngói xám sang ngói lưu ly (19-duoc-su-tam-ton.js)
     const old = new Set(); let tris = 0, mau = 0;
     root.traverse((o) => {
       if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;

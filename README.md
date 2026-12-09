@@ -52,6 +52,19 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   và tô lại màu gỗ cổ, ngói xám cho hợp với Tàng Kinh Các,
   lưu thành `assets/mo-hinh/dien-dia-tang.glb` (0,9 MB, máy tính) và `assets/mo-hinh/dien-dia-tang-nhe.glb` (0,5 MB, điện thoại);
   tải sau khi game chạy vài giây, chưa có file hoặc tải lỗi thì game hiện bản dựng tạm bằng khối.
+  Từ ngày 09/12/2026 mái điện được tô lại thành ngói lưu ly xanh trong game, và điện có tam tôn Dược Sư cùng đồ thờ bằng mô hình 3D (src/19-duoc-su-tam-ton.js;
+  tải khi người chơi tới gần, tệp nào lỗi thì phần ấy giữ bản dựng bằng mã):
+  tượng Phật Dược Sư là [長福寺薬師如来坐像 Yakushi Nyorai at Chofuku-ji](https://sketchfab.com/3d-models/yakushi-nyorai-at-chofuku-ji-701eb01e1f494d29a2e8466b47c191fb)
+  của TerraPictures, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giảm số mặt và thu nhỏ ảnh bề mặt
+  (`assets/mo-hinh/duoc-su-tuong.glb` 1,3 MB / `duoc-su-tuong-nhe.glb` 0,5 MB);
+  hai Bồ Tát Nhật Quang, Nguyệt Quang dùng hai lần mô hình [1997.11 Standing Bodhisattva](https://sketchfab.com/3d-models/199711-standing-bodhisattva-1a57a0d6609145b486ed5b1d3e9ec7fb)
+  của Bảo tàng Nghệ thuật Cleveland, giấy phép [CC0](https://creativecommons.org/publicdomain/zero/1.0/), đã giảm số mặt, nhuộm vàng ấm và bạc xanh, một tượng lật đối xứng
+  (`bo-tat-dung.glb` 1,2 MB / `bo-tat-dung-nhe.glb` 0,4 MB);
+  lư hương men lam trước bàn thờ là [Ding censer with an openwork cover](https://sketchfab.com/3d-models/ding-censer-with-an-openwork-cover-1034cd8e4df5430cb874f012415a43b0)
+  của Virtual Museums of Małopolska, giấy phép [CC0](https://creativecommons.org/publicdomain/zero/1.0/), đã giảm số mặt (`lu-men-lam.glb` 0,6 MB / `lu-men-lam-nhe.glb` 0,2 MB);
+  đỉnh đồng giữa sân là [Chinese Incense Burner-LowPory-Material test](https://sketchfab.com/3d-models/chinese-incense-burner-lowpory-material-test-69dbb96caea84dcab6ac8fa83af78ff9)
+  của chiwei, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã thu nhỏ ảnh bề mặt (`dinh-dong.glb` 0,2 MB / `dinh-dong-nhe.glb` 0,1 MB, bản nhẹ giảm số mặt).
+  Sen trong hai hồ Lưu Ly hai bên điện dùng lại tệp sen của hồ vườn sau. Lệnh chuyển tệp: tests-local/quan-am-tools/LENH-DIEN-DUOC-SU.md.
   Tháp Địa Tạng (bảo tháp chín tầng giữa vườn Địa Tạng ngoài tường tây, lối chính quay ra cổng vườn; lúc mới dựng là Tháp Dược Sư) là bản quét 3D
   [Dasheng Tower (大聖塔)](https://sketchfab.com/3d-models/dasheng-tower-a48f83ca59ef4714abb0959c4e0eb578) của Metazeon,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ,

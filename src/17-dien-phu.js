@@ -330,7 +330,10 @@ function buildDienPhu(G) {
   const DTS = typeof DT_SITE !== 'undefined' ? DT_SITE : null, DSS = typeof DS_SITE !== 'undefined' ? DS_SITE : null;
   const DSH = DSS ? DSS.hall : null;
   const O_DT = { id: 'dia-tang', title: 'Địa Tạng Vương Bồ Tát', ext: 'diaTang', fig: diaTang, solo: true, bien: 'ĐIỆN ĐỊA TẠNG', bia: ['THÁP ĐỊA TẠNG', 'Địa Tạng Vương Bồ Tát'], tiLeLau: 0.6, tiLeThap: 0.44, cao: 1.7, sang: [1.0, 0.78, 0.36] };
-  const O_DS = { id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', ext: 'duocSu', fig: drugBuddha, solo: false, bien: 'ĐIỆN DƯỢC SƯ', bia: ['THÁP DƯỢC SƯ', 'Dược Sư Lưu Ly Quang Vương Phật'], tiLeLau: 0.78, tiLeThap: 0.55, sang: [0.62, 0.8, 1.0] };
+  // 2026-12-09 (chủ chùa: "thiết kế không gian và quang cảnh điện dược sư cho tôi, dùng GLB cho tôi nhé"): tượng Dược Sư dựng bằng mã thành lưới riêng (solo) để
+  // 19-duoc-su-tam-ton.js ẩn khi tượng mô hình tải xong; mai: lầu bát giác gọi hàm này với vật liệu của toà (ngói xám → ngói lưu ly xanh, duocSuMaiLuuLy).
+  const O_DS = { id: 'duoc-su', title: 'Dược Sư Lưu Ly Quang Vương Phật', ext: 'duocSu', fig: drugBuddha, solo: true, bien: 'ĐIỆN DƯỢC SƯ', bia: ['THÁP DƯỢC SƯ', 'Dược Sư Lưu Ly Quang Vương Phật'], tiLeLau: 0.78, tiLeThap: 0.55, sang: [0.62, 0.8, 1.0],
+    mai: typeof duocSuMaiLuuLy === 'function' ? (m) => duocSuMaiLuuLy(G, m) : null };
   const oToa = (kieu) => { for (const [S, o] of [[DTS, O_DT], [DSS, O_DS]]) if (S && S.toa === kieu && S[kieu]) return Object.assign({ site: S[kieu], tiLe: kieu === 'thap' ? o.tiLeThap : o.tiLeLau }, o); return null; };
   const O_THAP = typeof buildDuocSuThap === 'function' ? oToa('thap') : null;
   const O_LAU = typeof buildDiaTangDien !== 'function' ? null : oToa('lau') || (DTS && DTS.toa ? null : Object.assign({ site: DTS ? { ox: DTS.ox, oz: DTS.oz } : null, tiLe: 0.6 }, O_DT)); // bố cục cũ không ghi toa: lầu bát giác thờ Địa Tạng như trước
@@ -439,9 +442,10 @@ function buildDienPhu(G) {
       for (const t of info.intro) body.append(U.el('p', 'small', t));
       { // Quan Âm Các / Điện Địa Tạng đang hiển thị mô hình 3D tải về (17-quan-am-quet.js, 17-dia-tang-quet.js): ghi công tác giả mô hình theo giấy phép CC BY 4.0
         const X = W.ext || {}, cr0 = (h.id === 'quan-am-cac' && X.quanAm && X.quanAm.credit) || (h.id === 'dia-tang' && X.diaTang && X.diaTang.credit);
-        for (const cr of [cr0, h.id === 'quan-am-cac' && X.quanAm && X.quanAm.creditHall, h.id === 'dia-tang' && X.diaTang && X.diaTang.creditHall, h.id === 'duoc-su' && X.duocSu && X.duocSu.creditHall].filter(Boolean)) { // creditHall: mô hình toà điện (17-quan-am-cac.js, 17-dia-tang-dien.js)
+        const dsK = (h.id === 'duoc-su' && X.duocSu && Array.isArray(X.duocSu.credits)) ? X.duocSu.credits : []; // 2026-12-09: tượng tam tôn, lư hương trong Điện Dược Sư (19-duoc-su-tam-ton.js)
+        for (const cr of [cr0, h.id === 'quan-am-cac' && X.quanAm && X.quanAm.creditHall, h.id === 'dia-tang' && X.diaTang && X.diaTang.creditHall, h.id === 'duoc-su' && X.duocSu && X.duocSu.creditHall].concat(dsK).filter(Boolean)) { // creditHall: mô hình toà điện (17-quan-am-cac.js, 17-dia-tang-dien.js)
           const p = U.el('p', 'muted small', cr.text + ' ');
-          [['Xem mô hình gốc', cr.href], ['Giấy phép CC BY 4.0', cr.licence]].filter((l) => l[1]).forEach(([label, href], i) => {
+          [['Xem mô hình gốc', cr.href], [cr.giayPhep || 'Giấy phép CC BY 4.0', cr.licence]].filter((l) => l[1]).forEach(([label, href], i) => { // giayPhep: tên giấy phép khác CC BY 4.0 (CC0)
             const a = U.el('a', null, label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
             a.style.cssText = 'color:inherit;display:inline-block;padding:13px 4px;margin:-13px -4px'; // vùng chạm cao khoảng 45 px, bố cục dòng không đổi
             if (i) p.append(' · ');

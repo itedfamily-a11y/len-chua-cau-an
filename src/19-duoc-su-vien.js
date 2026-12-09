@@ -43,6 +43,10 @@ const DS_SITE = {
   flatX: 59,                                              // địa hình phẳng tới x = −(flatX + 25) = −84 (05-world.js G.terrainY lấy số lớn hơn giữa vườn này và vườn Địa Tạng)
   daiDen: { x: -58.3, z: -79.0 },                         // tâm sân đài đèn bảy tầng
   nhan: [-58, -66.5],                                     // chỗ in tên vườn trên bảng lớn (26-ban-do.js), ngay ngoài tường nam của vườn
+  // 2026-12-09: hai HỒ LƯU LY hai bên lầu (mép ngoài bờ kè, hình viên thuốc: hai đầu tròn) và ĐỈNH ĐỒNG giữa hai trụ Nhật Quang / Nguyệt Quang (tâm bệ đá).
+  // Cùng chỗ với ve.ho / ve.dinh bên dưới (hệ vẽ), ghi sẵn ở đây cho 26-ban-do.js đọc; sửa thì sửa cả hai.
+  ho: [{ x0: -44.8, x1: -39.0, z0: -113.5, z1: -94.5 }, { x0: -77.6, x1: -71.8, z0: -113.5, z1: -94.5 }],
+  dinh: { x: -58.3, z: -90.6 },
   doi: { px: -22, pz: 31, gx: -36.3, gz: -79, q: -1 },    // hệ vẽ → thế giới: tâm cổng (−22; 31) tới (−36,3; −79), xoay −90°
   // ---- hệ vẽ (chỗ cũ, 2026-11-30): chỉ file này dùng ----
   ve: {
@@ -52,6 +56,9 @@ const DS_SITE = {
     court: { x0: -60.0, x1: -14.2, z0: 31.3, z1: 74.0 },  // lòng vườn (45,8 × 42,7 m)
     wallXW: -60.3, wallXE: -13.9, wallZS: 74.3,           // tim ba bức tường mới (tây, đông, nam); tường bắc = tường trước z 31 (ở thế giới: tường tây sân chùa)
     gate: { x0: -25.02, x1: -18.98 },                     // khoảng trống trên tường trước = bề ngang nền đá của cổng ba gian (tâm x −22)
+    // hồ lưu ly (2026-12-09): dài theo x từ x0 tới x1 (kể cả hai đầu tròn), tim hồ ở z = zc, nửa bề ngang r (mép ngoài bờ kè). Ra thế giới: hồ đông / hồ tây của lầu
+    ho: [{ x0: -56.5, x1: -37.5, zc: 36.6, r: 2.9 }, { x0: -56.5, x1: -37.5, zc: 69.4, r: 2.9 }],
+    dinh: { x: -33.6, z: 53.0 },                          // đỉnh đồng: trên trục điện, giữa hai trụ Nhật Quang / Nguyệt Quang (z 53 ∓ 3,5), trước chân bậc chính của lầu (x −36,35)
   },
 };
 function buildDuocSuVien(G) {
@@ -96,7 +103,9 @@ function buildDuocSuVien(G) {
     N(HX, HZ - 4.2, 'DaiBac'); N(HX + 4.2, HZ, 'DaiDong'); N(HX, HZ + 4.2, 'DaiNam'); N(HX - 4.2, HZ, 'DaiTay'); // vòng trong, giữa đài đèn và hàng trụ
     if (!TH) N(HL.x1 + 4.4, HZ, 'TruocDien');
     N(GX, 61.0, 'Bia'); N(GX + 3.5, 61.2, 'ThuocDau'); N(GX + 4.6, 65.3, 'Thuoc1'); N(GX + 2.0, 68.4, 'Thuoc2'); N(GX - 0.2, 68.0, 'Gieng');
-    N(-30.5, 37.5, 'BacGiua'); N(-43.0, 36.5, 'TayBac'); N(-33.0, 68.6, 'NamGiua'); N(-44.0, 69.6, 'TayNam');
+    // 2026-12-09: TayBac (−43; 36,5) và TayNam (−44; 69,6) rơi vào hai hồ lưu ly → dời ra khoảng cỏ giữa đầu hồ và tường tây (hệ vẽ), cách bờ kè 1,9 m
+    N(-30.5, 37.5, 'BacGiua'); N(-58.4, 36.6, 'TayBac'); N(-33.0, 68.6, 'NamGiua'); N(-58.4, 69.4, 'TayNam');
+    if (TH && !LA_THAP && T.dinh) { N(T.dinh.x, T.dinh.z - 1.8, 'DinhBac'); N(T.dinh.x, T.dinh.z + 1.8, 'DinhNam'); } // hai bên đỉnh đồng (bệ bán kính 0,95): lối từ sân đài đèn lên bậc lầu vòng qua đỉnh
     if (TH) { // quanh chân tháp: bảy nút trên sân lát (bán kính 14,7; phía đông là nút SanTay của sân đài đèn), nối với chân bốn bậc của tháp
       for (let k = 1; k < 8; k++) { const a = (k / 8) * TAU, r = TR0 + (k === 4 ? 0.1 : 0.3); N(TH.ox + Math.cos(a) * r, TH.oz + Math.sin(a) * r, 'Thap' + k); }
     } else { N(HL.x0 - 3.0, HZ, 'SauDien'); N(-42.0, HL.z0 - 2.2, 'HoiBac'); N(-42.0, HL.z1 + 2.2, 'HoiNam'); N(HL.x1 + 1.6, HL.z0 - 2.2, 'GocDB'); N(HL.x1 + 1.6, HL.z1 + 2.2, 'GocDN'); }
@@ -104,6 +113,8 @@ function buildDuocSuVien(G) {
       { label: 'Đài đèn Dược Sư', desc: 'Cây đèn bảy tầng, bốn mươi chín ngọn, giữa mười hai trụ đèn lưu ly', icon: 'lantern', x: HX, z: HZ - 4.4 },
       { label: 'Bia Tiêu tai Diên thọ', desc: 'Câu niệm danh hiệu Đức Phật Dược Sư', icon: 'lotus', x: GX, z: 61.0 },
       { label: 'Vườn thuốc nam', desc: 'Giếng Lưu Ly và câu “Nam dược trị Nam nhân” của Thiền sư Tuệ Tĩnh', icon: 'lotus', x: GX - 0.2, z: 68.0 });
+    if (TH && !LA_THAP) for (const [h, ben] of (T.ho || []).map((h, i) => [h, i ? 'tây' : 'đông'])) // hai hồ lưu ly hai bên lầu (2026-12-09); "đông / tây" là hướng ở thế giới
+      W.places.push({ label: 'Hồ Lưu Ly phía ' + ben, desc: 'Hồ nước xanh trồng sen, bờ kè đá có đèn lưu ly, phía ' + ben + ' Điện Dược Sư', icon: 'lotus', x: (h.x0 + h.x1) / 2, z: h.zc });
   });
 
   // ---------- Tường, cổng ----------
@@ -298,6 +309,11 @@ function buildDuocSuVien(G) {
     glow(x, 6.52, z, 2.8, LAMG, true); glow(x, 6.52, z, 1.0, [0.62, 0.8, 1.0], false);
     col.circle(x, z, 2.15, 'lamp');
     const NOC = new THREE.ConeGeometry(0.28, 0.2, 4); own.push(NOC);
+    // 2026-12-09: MƯỜI HAI DƯỢC XOA ĐẠI TƯỚNG — dưới chân mỗi trụ đèn, phía trong sân, một bia đá nhỏ khắc tên một vị và con giáp vị ấy hộ trì, mặt chữ quay vào tâm sân.
+    // Tên theo kinh Dược Sư (bản Hán Việt quen dùng). Con giáp theo cách ghép phổ biến trong truyền thống Hán: Cung Tỳ La – Hợi … Tỳ Yết La – Tý
+    // (có truyền thống ghép theo chiều ngược lại: Cung Tỳ La – Tý).
+    const XOA = [['CUNG TỲ LA', 'Hợi'], ['PHẠT CHIẾT LA', 'Tuất'], ['MÊ XÍ LA', 'Dậu'], ['AN ĐỂ LA', 'Thân'], ['ÁT NỄ LA', 'Mùi'], ['SAN ĐỂ LA', 'Ngọ'],
+      ['NHÂN ĐẠT LA', 'Tỵ'], ['BA DI LA', 'Thìn'], ['MA HỔ LA', 'Mão'], ['CHÂN ĐẠT LA', 'Dần'], ['CHIÊU ĐỖ LA', 'Sửu'], ['TỲ YẾT LA', 'Tý']];
     for (let k = 0; k < 12; k++) { // mười hai trụ đèn lưu ly quanh sân, lệch 15° để chừa bốn trục
       const a = ((k + 0.5) / 12) * TAU, px = x + Math.cos(a) * 6.0, pz = z + Math.sin(a) * 6.0;
       box(S, px, 0.1, pz, 0.4, 0.2, 0.4, C.stoneD); box(S, px, 0.75, pz, 0.2, 1.1, 0.2, C.stone); box(S, px, 1.34, pz, 0.34, 0.08, 0.34, C.stoneD);
@@ -306,6 +322,14 @@ function buildDuocSuVien(G) {
       S.add(NOC, C.stoneD, { p: [px, 1.72, pz], r: [0, PI / 4, 0] });
       glow(px, 1.5, pz, 0.85, LAMG, true);
       col.circle(px, pz, 0.22, 'pillar');
+      { // bia Dược Xoa: bán kính 5,42 (mặt trong đế trụ ở 5,8); vòng nút trong sân ở bán kính 4,2 trên bốn trục, bia lệch trục 15° nên cách nút hơn 1,4 m
+        const bx = x + Math.cos(a) * 5.42, bz = z + Math.sin(a) * 5.42, ry = Math.atan2(-Math.cos(a), -Math.sin(a)), nx = Math.sin(ry), nz = Math.cos(ry);
+        S.add(BOX, C.stoneD, { p: [bx, 0.07, bz], s: [0.66, 0.14, 0.3], r: [0, ry, 0] });
+        S.add(BOX, C.stone, { p: [bx, 0.42, bz], s: [0.58, 0.56, 0.12], r: [0, ry, 0] });
+        S.add(BOX, C.stoneD, { p: [bx, 0.74, bz], s: [0.66, 0.08, 0.18], r: [0, ry, 0] });
+        addSign([XOA[k][0], 'Đại tướng · ' + XOA[k][1]], 0.52, 0.4, bx + nx * 0.062, 0.42, bz + nz * 0.062, ry, Object.assign({}, BIA, { ppu: 420 }));
+        col.circle(bx, bz, 0.3, 'stele');
+      }
     }
     thong(HX - 6.3, HZ - 6.6, 5.2, 'tung'); thong(HX + 6.2, HZ - 6.5, 4.8, 'tung'); thong(HX - 6.4, HZ + 6.6, 5.0, 'tung'); thong(HX + 6.1, HZ + 6.5, 5.3, 'tung');
   });
@@ -359,9 +383,98 @@ function buildDuocSuVien(G) {
 
   // ---------- Thảm cỏ bắc và nam của điện: cây tán tròn, tùng cao sau điện ----------
   safe('cây', () => {
-    cayTron(-34.6, 35.6, 1.0); cayTron(-47.6, 36.2, 1.04); cayTron(-36.4, 70.6, 1.02); cayTron(-48.2, 70.2, 1.0);
+    // 2026-12-09: hai cây (−47,6; 36,2) và (−48,2; 70,2) đứng đúng chỗ hai hồ lưu ly → dời ra sau đầu hồ, sát tường tây (hệ vẽ; ở thế giới: sát tường bắc của vườn)
+    cayTron(-34.6, 35.6, 1.0); cayTron(TH && !LA_THAP ? -58.0 : -47.6, TH && !LA_THAP ? 39.5 : 36.2, 1.04); cayTron(-36.4, 70.6, 1.02); cayTron(TH && !LA_THAP ? -58.0 : -48.2, TH && !LA_THAP ? 66.5 : 70.2, 1.0);
     if (TH) { thong(-57.4, 34.4, 7.6, 'du'); thong(-57.6, 71.4, 8.0, 'du'); thong(-33.2, 38.8, 4.8, 'tung'); thong(-31.6, 65.6, 5.0, 'tung'); } // bốn góc quanh sân tháp
     else { thong(-50.2, 45.6, 7.6, 'du'); thong(-50.3, 60.4, 8.0, 'du'); }
+  });
+
+  // ---------- Hai HỒ LƯU LY hai bên lầu, ĐỈNH ĐỒNG trước bậc lầu (2026-12-09) ----------
+  // Chủ chùa: "thiết kế không gian và quang cảnh điện dược sư cho tôi, dùng GLB cho tôi nhé" → phương án đã duyệt (giữ lầu bát giác, mái ngói lưu ly, tam tôn
+  // Dược Sư – Nhật Quang – Nguyệt Quang, đỉnh đồng giữa sân, hai hồ lưu ly, bia Mười hai Dược Xoa). Phần dựng bằng mã ở đây (hệ vẽ, chỉ khi lầu bát giác đứng trong vườn);
+  // phần mô hình tải về ở 19-duoc-su-tam-ton.js.
+  //  - HỒ: bờ kè đá hình viên thuốc (hai đầu tròn) cao 0,36 m, rộng 0,35 m, gờ đá sáng trên mặt kè; mặt nước ở 0,17 m dùng chung chất liệu W.water như hồ Cam Lộ
+  //    (không khoét đất); một lớp "ánh lưu ly" cộng màu xanh lên mặt nước, rất nhạt ban ngày, rõ dần khi lên đèn; bốn đèn lưu ly trên bờ kè mỗi hồ.
+  //    Sen dựng bằng mã (lưới 'dsv:sen'): 19-duoc-su-tam-ton.js thay bằng sen mô hình (cùng tệp với hồ vườn sau). Chỗ lá ghi ở V.sen (thế giới, sau khi dời).
+  //  - ĐỈNH ĐỒNG: bệ đá bát giác (mặt bệ 0,32 m), đỉnh dựng bằng mã (lưới 'dsv:dinh', mô hình thay vào), ba nén hương lớn, khói hương và đốm lửa đầu hương.
+  const SEN = U.batch(), DINH = U.batch(), DEN_HO = []; // DEN_HO: đèn bờ hồ cho nguồn ánh đèn 'dsv' (khối "đèn vườn")
+  safe('hồ lưu ly, đỉnh đồng', () => {
+    if (!TH || LA_THAP || !T.ho) return;
+    const YK = 0.36, YN = 0.17, KE = 0.35;
+    const vien = (P, h, inset) => { // viên thuốc theo hệ vẽ, điểm (x, −z): sau rotateX(−π/2) ra đúng (x, y, z)
+      const r = h.r - inset, xa = h.x0 + h.r, xb = h.x1 - h.r, yc = -h.zc; // cạnh trên (yc + r) → nửa tròn phải (qua góc 0, chiều kim đồng hồ) → cạnh dưới → nửa tròn trái (qua góc π)
+      P.moveTo(xa, yc + r); P.lineTo(xb, yc + r); P.absarc(xb, yc, r, PI / 2, -PI / 2, true);
+      P.lineTo(xa, yc - r); P.absarc(xa, yc, r, -PI / 2, PI / 2, true);
+      return P;
+    };
+    const ke = (h, o0, o1, y0, y1) => { // vành đá giữa hai đường viền (lùi vào o0 và o1 so với mép ngoài), từ y0 tới y1
+      const s = vien(new THREE.Shape(), h, o0); s.holes.push(vien(new THREE.Path(), h, o1));
+      const g = new THREE.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false, curveSegments: 16 }); g.rotateX(-PI / 2); g.translate(0, y0, 0); own.push(g);
+      return g;
+    };
+    const lop = new THREE.MeshBasicMaterial({ color: 0x2f7bff, transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false });
+    const PAD = new THREE.CylinderGeometry(1, 1, 0.02, 9); own.push(PAD);
+    const ho = [], padsHo = [];
+    T.ho.forEach((h, i) => {
+      S.add(ke(h, 0, KE, 0, YK - 0.05), C.stone, { j: 0.04 });
+      S.add(ke(h, -0.05, KE + 0.05, YK - 0.05, YK), C.stoneL, { j: 0.03 });
+      const mat = new THREE.ShapeGeometry(vien(new THREE.Shape(), h, KE - 0.01), 16); mat.rotateX(-PI / 2);
+      const nuoc = new THREE.Mesh(mat, W.water ? W.water.material : new THREE.MeshPhongMaterial({ color: 0x1f5566, shininess: 90 }));
+      nuoc.position.y = YN; nuoc.receiveShadow = true; nuoc.matrixAutoUpdate = false; nuoc.updateMatrix(); nuoc.name = 'dsv:nuoc'; scene.add(nuoc);
+      const anh = new THREE.Mesh(mat, lop); anh.position.y = YN + 0.006; anh.renderOrder = 2; anh.matrixAutoUpdate = false; anh.updateMatrix(); anh.name = 'dsv:nuoc-luu-ly'; scene.add(anh);
+      const xa = h.x0 + h.r, xb = h.x1 - h.r;
+      col.box(xa, h.zc - h.r, xb, h.zc + h.r, 'pond'); col.circle(xa, h.zc, h.r, 'pond'); col.circle(xb, h.zc, h.r, 'pond');
+      // bốn đèn lưu ly trên bờ kè: hai đầu hồ và giữa hai cạnh dài
+      for (const [px, pz] of [[h.x0 + KE / 2, h.zc], [h.x1 - KE / 2, h.zc], [(xa + xb) / 2, h.zc - h.r + KE / 2], [(xa + xb) / 2, h.zc + h.r - KE / 2]]) {
+        box(S, px, YK + 0.14, pz, 0.16, 0.28, 0.16, C.stoneD); LB.add(BOX, LAM, { p: [px, YK + 0.38, pz], s: [0.15, 0.18, 0.15] });
+        box(S, px, YK + 0.5, pz, 0.24, 0.05, 0.24, C.stoneD); box(S, px, YK + 0.55, pz, 0.1, 0.05, 0.1, C.stone);
+        glow(px, YK + 0.38, pz, 0.75, LAMG, true);
+        DEN_HO.push([px, YK + 0.38, pz]);
+      }
+      glow((xa + xb) / 2, YN + 0.3, h.zc, 2.4, [0.2, 0.38, 0.8], true); // quầng xanh nhạt trên mặt hồ về đêm
+      // sen dựng bằng mã: lá nổi (đĩa chín cạnh), vài bông hoa và nụ trên cuống. Lá cách bờ trong ít nhất 0,5 m, cách nhau ít nhất 0,75 m; chừa khoảng nước giữa hồ
+      const r = U.rng(9410 + i * 37), rr = (a, b) => a + (b - a) * r(), lim = h.r - KE - 0.5, pads = [];
+      for (let t = 0; t < 400 && pads.length < 18; t++) {
+        const x = rr(h.x0 + KE, h.x1 - KE), z = rr(h.zc - lim, h.zc + lim), cx = U.clamp(x, xa, xb);
+        if (Math.hypot(x - cx, z - h.zc) > lim) continue;
+        if (Math.abs(x - (xa + xb) / 2) < 2.2 && Math.abs(z - h.zc) < 1.0) continue;
+        if (pads.some((p) => Math.hypot(p.x - x, p.z - z) < 0.75)) continue;
+        pads.push({ x, z, r: rr(0.22, 0.36) });
+      }
+      const XL = [0x3f7a34, 0x4c8a3a, 0x376d30];
+      pads.forEach((p, k) => {
+        SEN.add(PAD, XL[k % 3], { p: [p.x, YN + 0.012, p.z], s: [p.r, 1, p.r], r: [0, rr(0, TAU), 0], j: 0.08 });
+        if (k < 4) { // bông sen trắng / hồng trên cuống
+          const fx = p.x + rr(-0.12, 0.12), fz = p.z + rr(-0.12, 0.12), fh = rr(0.4, 0.62);
+          box(SEN, fx, YN + fh / 2, fz, 0.025, fh, 0.025, 0x5b7a3a);
+          for (let q = 0; q < 6; q++) { const b = (q / 6) * TAU; SEN.add(OCT, k % 2 ? 0xf4e6ec : 0xf0a8bc, { p: [fx + Math.cos(b) * 0.07, YN + fh + 0.06, fz + Math.sin(b) * 0.07], s: [0.05, 0.11, 0.05], r: [Math.sin(b) * 0.5, 0, -Math.cos(b) * 0.5] }); }
+          SEN.add(ICO, 0xf2c230, { p: [fx, YN + fh + 0.05, fz], s: 0.04 });
+        }
+      });
+      ho.push({ x0: h.x0, x1: h.x1, zc: h.zc, r: h.r, y: YN });
+      padsHo.push(pads);
+    });
+    { // lá xen kẽ hai hồ: sen mô hình lấy `hoa` lá đầu danh sách để cắm hoa, chia đều hai hồ
+      const ds = []; for (let k = 0; k < Math.max(...padsHo.map((a) => a.length)); k++) for (const a of padsHo) if (a[k]) ds.push(a[k]);
+      V.sen = { y: YN, luoi: 'dsv:sen', hoa: 8, pads: ds };
+    }
+    V.ho = ho;
+    // lớp ánh lưu ly: rất nhạt ban ngày, rõ dần khi lên đèn (19-den-dem.js: G.denDem.dem 0…1)
+    if (G.onUpdate) G.onUpdate(() => { const d = G.denDem ? G.denDem.dem.value : 0; lop.opacity = 0.04 + 0.16 * d; }, 60);
+
+    // đỉnh đồng trên bệ đá bát giác
+    const d = T.dinh, Y0 = 0.32;
+    cyl(S, d.x, 0.11, d.z, 0.95, 1.0, 0.22, C.stoneD, 8); cyl(S, d.x, 0.27, d.z, 0.82, 0.86, 0.1, C.stone, 8);
+    for (let k = 0; k < 4; k++) { const a = PI / 4 + k * PI / 2; cyl(DINH, d.x + Math.cos(a) * 0.4, Y0 + 0.14, d.z + Math.sin(a) * 0.4, 0.1, 0.13, 0.28, C.bronze, 8); } // bốn chân
+    cyl(DINH, d.x, Y0 + 0.64, d.z, 0.6, 0.48, 0.72, C.bronze, 16);                       // thân
+    cyl(DINH, d.x, Y0 + 1.04, d.z, 0.63, 0.63, 0.08, C.goldD, 16);                       // vành miệng
+    cyl(DINH, d.x, Y0 + 1.07, d.z, 0.55, 0.55, 0.02, 0x8a8478, 16);                      // mặt tro
+    for (const s of [-1, 1]) { box(DINH, d.x + s * 0.72, Y0 + 1.06, d.z, 0.06, 0.26, 0.36, C.bronze); box(DINH, d.x + s * 0.66, Y0 + 0.95, d.z, 0.16, 0.06, 0.36, C.bronze); } // hai quai
+    for (const s of [-0.12, 0, 0.12]) { box(DINH, d.x, Y0 + 1.62, d.z + s, 0.03, 1.1, 0.03, 0xa8281e); DINH.add(BOX, 0xff8a3a, { p: [d.x, Y0 + 2.18, d.z + s], s: [0.035, 0.03, 0.035] }); } // ba nén hương lớn, đầu hương đỏ lửa (cùng lưới với đỉnh: ẩn theo khi mô hình thay vào)
+    W.smokeSpots = W.smokeSpots || []; W.smokeSpots.push([d.x, Y0 + 2.2, d.z]);
+    glow(d.x, Y0 + 2.18, d.z, 0.32, [1, 0.35, 0.1], false);
+    col.circle(d.x, d.z, 0.98, 'censer');
+    V.dinh = { x: d.x, z: d.z, y: Y0, luoi: 'dsv:dinh' };
   });
 
   // ---------- Đèn vườn (2026-12-01) — chủ chùa: "làm tiếp đèn" (sau khi Vườn Quan Âm có đèn) ----------
@@ -382,6 +495,7 @@ function buildDuocSuVien(G) {
     for (const d of G.denDat || []) if (inside(d.x, d.z)) diem.push([d.x, 1.52, d.z, d.x, 1.52, d.z]);                           // đèn đá
     for (let k = 0; k < 12; k++) { const a = ((k + 0.5) / 12) * TAU, x = HX + Math.cos(a) * 6.0, z = HZ + Math.sin(a) * 6.0; diem.push([x, 1.5, z, x, 1.5, z].concat(LUU_LY)); } // trụ đèn lưu ly
     diem.push([HX, 1.4, HZ, HX, 5.0, HZ]);                                                                                         // đài đèn bảy tầng 49 ngọn
+    for (const [x, y, z] of DEN_HO) diem.push([x, y, z, x, y, z].concat(LUU_LY));                                                  // đèn lưu ly trên bờ hai hồ (2026-12-09): soi mép sân lát quanh lầu
     { const px = TH ? TH.ox + (LA_THAP ? 13.6 : 11.0) : HL.x1 + 3.6; diem.push([px, 2.6, HZ - 3.5, px, 2.6, HZ - 3.5, 1, 0.82, 0.42], [px, 2.6, HZ + 3.5, px, 2.6, HZ + 3.5, 0.75, 0.86, 1.0]); } // Nhật Quang, Nguyệt Quang
     if (latMat) DD.gan(latMat, DD.nguon('dsv', diem, { sang: 0.8, tat: 0.8, tran: 1.0, nen: 0, cat: 6 }));
   });
@@ -398,6 +512,7 @@ function buildDuocSuVien(G) {
       onAction: () => bang('Đài đèn Dược Sư', [
         'Trong kinh Dược Sư có nói việc thắp bốn mươi chín ngọn đèn khi cầu an cho người bệnh. Nhiều chùa dựng cây đèn bảy tầng, mỗi tầng bảy ngọn; cây đèn giữa sân làm theo ý ấy.',
         'Mười hai trụ đèn xanh quanh sân nhắc mười hai lời nguyện của Đức Phật Dược Sư, trong đó có nguyện cho người bệnh có thuốc thang, người thiếu thốn được no ấm.',
+        'Dưới chân mỗi trụ là một bia nhỏ ghi tên một vị trong Mười hai Dược Xoa Đại tướng. Trong kinh, mười hai vị nguyện hộ trì người nhớ niệm danh hiệu Đức Phật Dược Sư; về sau người ta ghép mỗi vị với một con giáp, nên nhiều người tìm đến vị ứng với tuổi mình.',
         'Lưu ly là thứ ngọc xanh trong suốt. Thân Ngài được ví như ngọc lưu ly, trong ngoài sáng sạch; viên ngọc xanh trên đỉnh đài đèn gợi ánh sáng ấy.',
       ]) });
     G.poi.add({ id: 'dsv-bia', label: 'Đọc bia Tiêu tai Diên thọ', icon: 'lotus', x: GX, z: 61.0, r: 2.0, desc: 'Câu niệm danh hiệu Đức Phật Dược Sư',
@@ -423,6 +538,8 @@ function buildDuocSuVien(G) {
     if (DEN.list.length) { const m = DEN.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dsv:den-da'; scene.add(m); (G.denCu || (G.denCu = [])).push(m); }
     if (F.list.length) { const m = F.mesh(G.mats.vc, { cast: false, receive: true }); m.name = 'dsv:phang'; scene.add(m); }
     if (LB.list.length) { const m = LB.mesh(G.mats.lantern, { cast: false, receive: false }); m.name = 'dsv:den'; scene.add(m); }
+    if (SEN.list.length) { const m = SEN.mesh(G.mats.vc, { cast: false, receive: true }); m.name = 'dsv:sen'; scene.add(m); }    // sen dựng bằng mã (19-duoc-su-tam-ton.js ẩn khi sen mô hình hiện)
+    if (DINH.list.length) { const m = DINH.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dsv:dinh'; scene.add(m); } // đỉnh đồng dựng bằng mã (mô hình thay vào)
     for (const g of own) g.dispose();
   });
 
@@ -434,6 +551,10 @@ function buildDuocSuVien(G) {
     V.inside = (x, z) => { const l = D.L(x, z); return inside(l[0], l[1]); };   // 05-world.js (hộp bóng), 10-audio.js gọi bằng toạ độ thế giới
     V.surfaceAt = (x, z) => { const l = D.L(x, z); return sf(l[0], l[1]); };
     V.doi = D;
+    // 2026-12-09: chỗ đỉnh đồng, lá sen, hồ lưu ly ra toạ độ thế giới (19-duoc-su-tam-ton.js đọc)
+    if (V.dinh) { const p = D.P(V.dinh.x, V.dinh.z); V.dinh.x = p[0]; V.dinh.z = p[1]; }
+    if (V.sen) for (const q of V.sen.pads) { const p = D.P(q.x, q.z); q.x = p[0]; q.z = p[1]; }
+    if (V.ho) V.ho = V.ho.map((h) => { const b = D.hop(h.x0, h.zc - h.r, h.x1, h.zc + h.r); return { x0: b[0], x1: b[1], z0: b[2], z1: b[3], y: h.y }; });
   });
   dungCong();
 }

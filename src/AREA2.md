@@ -490,3 +490,13 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - A switch "Hình ngoài trời rõ nét" in Cài đặt turns it off. If a computer is too slow the game first drops the corner darkening, then switches the outdoor look off for that visit by itself. Phones are unchanged.
 - Distant hills no longer turn harsh orange when drawn through the film look (fog colour fix).
 - Files: `src/07-hau-ky.js`, new `src/19-anh-troi.js`, `src/05-world.js` (keeps `W.sky` / `W.skyU`), `src/99-boot.js`. Details: `src/API.md`, bullet dated 2026-12-08 "Outdoor look on desktop".
+
+## Điện Dược Sư: tam tôn, đỉnh đồng, hồ Lưu Ly, mái lưu ly (2026-12-09)
+
+- Owner: "thiết kế không gian và quang cảnh điện dược sư cho tôi, dùng GLB cho tôi nhé"; the owner chose the recommended set plus the court censer.
+- Inside the octagonal hall: a scanned seated Medicine Buddha with a gilt canopy on a lotus throne, the bodhisattvas Nhật Quang (sun disc, warm gold, to the Buddha's left) and Nguyệt Quang (moon disc, silver-blue) standing on lotus bases at either side, and a blue-and-gold cloisonné censer on a small red table in front of the altar.
+- The roofs are now blue glazed (lưu ly) tiles; the red wood and gold stay.
+- In the court: a bronze ding censer with incense and smoke on an octagonal stone base between the Nhật Quang and Nguyệt Quang pillars; two long "Hồ Lưu Ly" ponds with lotus and blue lamps either side of the hall (they glow softly blue at night); twelve small steles of the Twelve Dược Xoa generals with their zodiac animals under the twelve lamp pillars.
+- Each model file falls back on its own: the code statue, code ding and code lotus stay if a file fails; the bodhisattvas and the hall censer simply do not appear.
+- Licences: CC BY 4.0 (Buddha, court ding, lotus) and CC0 (bodhisattvas, hall censer), credited in the Lễ panel, Cài đặt and README.
+- Files: new `src/19-duoc-su-tam-ton.js`, `src/19-duoc-su-vien.js`, `src/17-dien-phu.js`, `src/17-dia-tang-dien.js`, `src/26-ban-do.js`, `src/99-boot.js`, eight GLBs in `assets/mo-hinh/`. Details: `src/API.md`, bullet dated 2026-12-09 "Điện Dược Sư furnished with GLB models".

@@ -31,7 +31,7 @@ function installBanDo(G) {
   const SERIF = '"Noto Serif", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif';
 
   // ---------- khung bản đồ: mọi chỗ đi được (x −80…117, z −217…76) và một ít lề ----------
-  const RECT = { x0: typeof DS2_SITE !== 'undefined' ? -206 : -80, x1: 268, z0: -222, z1: 80 }; // 2026-12-09: x0 −80 → −206 (Vườn thuốc Lưu Ly, tường tây x −200). // 2026-12-02: x1 88 → 120 (vườn Quan Âm gấp 4, tường đông x 116,3) → 188 (vườn thêm núi, tường đông x 182,3); 2026-12-03: → 268 (thêm núi tháp, tường đông x 262,3)
+  const RECT = { x0: typeof DS2_SITE !== 'undefined' ? Math.floor(DS2_SITE.tuong.xw - 6) : -80, x1: 268, z0: -222, z1: 80 }; // 2026-12-09: x0 −80 → −206 (Vườn thuốc Lưu Ly, tường tây x −200); lần hai: tường tây ra x −213 → −219. // 2026-12-02: x1 88 → 120 (vườn Quan Âm gấp 4, tường đông x 116,3) → 188 (vườn thêm núi, tường đông x 182,3); 2026-12-03: → 268 (thêm núi tháp, tường đông x 262,3)
   const RW = RECT.x1 - RECT.x0, RH = RECT.z1 - RECT.z0;
   const trongKhung = (x, z) => Number.isFinite(x) && Number.isFinite(z) && x >= RECT.x0 && x <= RECT.x1 && z >= RECT.z0 && z <= RECT.z1;
 
@@ -56,7 +56,7 @@ function installBanDo(G) {
   const thap = W.thapDuocSu && W.thapDuocSu.site && Number.isFinite(W.thapDuocSu.site.ox) ? W.thapDuocSu.site : null; // bảo tháp chín tầng
   const lau = W.dienDiaTang && W.dienDiaTang.site && Number.isFinite(W.dienDiaTang.site.ox) ? W.dienDiaTang.site : null; // lầu bát giác
   const tenToa = (s, kieu) => { // tên toà theo khu vườn nó đang đứng (DT_SITE.toa / DS_SITE.toa đổi chỗ hai toà thì tên tự đổi theo)
-    const o = S_DT && trongCN(S_DT.court, s.ox, s.oz) ? 'Địa Tạng' : S_DS && trongCN(S_DS.court, s.ox, s.oz) ? 'Dược Sư' : '';
+    const o = S_DT && trongCN(S_DT.court, s.ox, s.oz) ? 'Địa Tạng' : (S_DS && trongCN(S_DS.court, s.ox, s.oz)) || (S_DS2 && trongCN(S_DS2.court, s.ox, s.oz)) ? 'Dược Sư' : ''; // 2026-12-09 (lần hai): điện Dược Sư lên núi Lưu Ly (khu tây, đã gộp với vườn Dược Sư)
     return o ? (kieu === 'thap' ? 'Tháp ' : 'Điện ') + o : kieu === 'thap' ? 'Bảo tháp chín tầng' : 'Lầu bát giác';
   };
   const KHU = []; // khu nhỏ, cụ thể đứng trước; khớp khu đầu tiên
@@ -81,6 +81,7 @@ function installBanDo(G) {
     kRc('Lối Ba Mươi Ba Ứng Thân', S_QA.vong); // 2026-12-02: phần đất mới của vườn gấp 4
     kRc('Vườn Quan Âm', S_QA.court);
   }
+  if (S_DS2 && S_DS2.phat) kC('Tượng Dược Sư lộ thiên', S_DS2.phat.x, S_DS2.phat.z, 7.6); // 2026-12-09 (lần hai): nền cũ của điện Dược Sư
   if (S_DS) { kC('Đài đèn Dược Sư', DD_DS.x, DD_DS.z, 7.3); for (const h of S_DS.ho || []) kR('Hồ Lưu Ly', h.x0 - 0.3, h.x1 + 0.3, h.z0 - 0.3, h.z1 + 0.3); kRc('Vườn Dược Sư', S_DS.court); }
   if (S_DS2) { // 2026-12-09: khu mở rộng phía tây vườn Dược Sư
     const N2 = S_DS2.nui, B2 = N2.bac, Z2 = S_DS2.gz, nh = S_DS2.nhaThuoc, h2 = S_DS2.ho, gi = S_DS2.gian, cau = S_DS2.cau;

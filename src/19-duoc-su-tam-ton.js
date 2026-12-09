@@ -29,14 +29,16 @@ function duocSuMaiLuuLy(G, mat) {
   if (!mat) return mat;
   const W = G.world || {}, U = W.maiLuuLyU || (W.maiLuuLyU = { value: 1 });
   const truoc = mat.onBeforeCompile, khoa = mat.customProgramCacheKey;
+  // 2026-12-09 (lần hai): lầu lên đứng trên đỉnh núi Lưu Ly (DS_SITE.lau.oy = 11): ngưỡng độ cao của mái tính từ NỀN toà (vLlP là toạ độ thế giới)
+  const Y0 = typeof DS_SITE !== 'undefined' && DS_SITE.lau && Number.isFinite(+DS_SITE.lau.oy) ? +DS_SITE.lau.oy : 0, y1 = (3.9 + Y0).toFixed(2), y2 = (4.3 + Y0).toFixed(2);
   // Màu đỉnh của tệp lầu là màu tuyến tính: ngói độ sáng 0,03–0,1, độ đậm 0,2–0,35; gỗ đỏ độ đậm 0,9; vàng 0,8; đá sáng 0,3 (đo bằng thống kê màu theo độ cao).
   // Màu lưu ly (tuyến tính) nhân theo độ sáng gốc của viên ngói nên các lớp ngói, rãnh, bờ nóc vẫn đọc được.
   const FS = `#include <color_fragment>
-	if ( uLuuLy > 0.0 && vLlP.y > 3.9 ) {
+	if ( uLuuLy > 0.0 && vLlP.y > ${y1} ) {
 		vec3 c0 = diffuseColor.rgb;
 		float mx = max( c0.r, max( c0.g, c0.b ) ), mn = min( c0.r, min( c0.g, c0.b ) );
 		float dam = ( mx - mn ) / max( mx, 1e-4 ), sang = dot( c0, vec3( 0.2126, 0.7152, 0.0722 ) );
-		float w = uLuuLy * ( 1.0 - smoothstep( 0.38, 0.6, dam ) ) * ( 1.0 - smoothstep( 0.15, 0.22, sang ) ) * smoothstep( 3.9, 4.3, vLlP.y );
+		float w = uLuuLy * ( 1.0 - smoothstep( 0.38, 0.6, dam ) ) * ( 1.0 - smoothstep( 0.15, 0.22, sang ) ) * smoothstep( ${y1}, ${y2}, vLlP.y );
 		diffuseColor.rgb = mix( c0, vec3( 0.03, 0.10, 0.34 ) * clamp( sang / 0.075, 0.45, 1.5 ), w );
 	}`;
   mat.onBeforeCompile = (sh, r) => {
@@ -48,7 +50,7 @@ function duocSuMaiLuuLy(G, mat) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLlP;\nuniform float uLuuLy;')
       .replace('#include <color_fragment>', FS);
   };
-  mat.customProgramCacheKey = () => (typeof khoa === 'function' ? khoa.call(mat) + '|' : '') + 'luu-ly-1';
+  mat.customProgramCacheKey = () => (typeof khoa === 'function' ? khoa.call(mat) + '|' : '') + 'luu-ly-1-' + y1;
   mat.needsUpdate = true;
   return mat;
 }
@@ -113,7 +115,7 @@ function installDuocSuTamTon(G) {
   const KL = LAU && +LBG.site.k > 0 ? +LBG.site.k : 1; // 2026-12-09: lầu phóng 1,25 lần (DS_SITE.lau.k): tam tôn, hương án, lư phóng theo cùng hệ
   let FY = 0, seatL = null;
   if (lau) {
-    lau.name = 'dsTamTon'; lau.position.set(LBG.site.ox, 0, LBG.site.oz); lau.rotation.y = LBG.site.yaw || 0; lau.scale.setScalar(KL); scene.add(lau); lau.updateMatrixWorld(true);
+    lau.name = 'dsTamTon'; lau.position.set(LBG.site.ox, Number.isFinite(+LBG.site.oy) ? +LBG.site.oy : 0, LBG.site.oz); lau.rotation.y = LBG.site.yaw || 0; lau.scale.setScalar(KL); scene.add(lau); lau.updateMatrixWorld(true); // oy: nền lầu trên đỉnh núi Lưu Ly
     FY = Number.isFinite(+LBG.site.floor) ? +LBG.site.floor / KL : 1.365; // site.floor ở thế giới (đã nhân hệ số phóng của lầu); FY trong hệ lầu
     seatL = lau.worldToLocal(new THREE.Vector3(D.seat.x, D.seat.y, D.seat.z));
   }

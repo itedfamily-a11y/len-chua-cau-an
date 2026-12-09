@@ -511,3 +511,11 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Five new stops: Vườn thuốc nam, Nhà thuốc Tuệ Tĩnh, Giàn tử đằng, Hồ Thất Bảo, Tượng Dược Sư lộ thiên (texts end with a reminder that the garden is not medical advice). The 2D map shows the court, hill, pond, pool, stream and paths with their names.
 - Models load one by one when the player comes within 70 m of the court; touch devices and low graphics use the light files and fewer plants; data saver loads nothing and keeps the code-built plants.
 - Files: new `src/19-duoc-su-mo-rong.js`; changes in `src/05-world.js`, `src/13-scenery.js`, `src/17-dia-tang-dien.js`, `src/19-duoc-su-tam-ton.js`, `src/19-duoc-su-vien.js`, `src/26-ban-do.js`, `src/99-boot.js`; 30 GLBs in `assets/mo-hinh/`. Details: `src/API.md`, bullet dated 2026-12-09 "Vườn thuốc Lưu Ly".
+
+## Vườn Dược Sư gộp làm một, Điện Dược Sư lên núi Lưu Ly (2026-12-09, lần hai)
+
+- Owner: "Vườn thuốc lưu ly gộp với điện dược sư gộp thành 1, đặt tòa tháp dược sư lên núi lưu ly". Read as: merge the two gardens and move the Dược Sư hall (the octagonal pavilion with three roof tiers) onto the hill; the nine-storey pagoda stays where it is as Tháp Địa Tạng.
+- The wall between the Dược Sư garden and Vườn thuốc Lưu Ly (x −79.6) and its three-bay gate are gone: one garden from the temple's west wall to x −213. The stone path runs straight from the herb garden into the old garden.
+- Điện Dược Sư (×1.25, 18.75 m) now stands on top of Núi Lưu Ly, its front facing east down the stairs; the Buddha triad, altar and lapis roof went with it. The hill is bigger (summit 14.6 m radius, 29.6 × 31.6 m base, still 11 m high, same two flights of 32 steps); the west wall moved out 13 m.
+- The 7 m outdoor Medicine Buddha moved from the hilltop to the old hall site in the Dược Sư garden, between the two Hồ Lưu Ly ponds, facing the seven-tier lamp court, with its censer, two lamps and two frangipani trees.
+- Files: `src/17-dia-tang-dien.js` (base height `oy`), `src/19-duoc-su-tam-ton.js`, `src/19-duoc-su-vien.js`, `src/19-duoc-su-mo-rong.js`, `src/26-ban-do.js`. Details: `src/API.md`, bullet "Dược Sư garden and Vườn thuốc Lưu Ly merged".

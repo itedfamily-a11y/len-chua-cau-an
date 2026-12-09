@@ -65,8 +65,8 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   đỉnh đồng giữa sân là [Chinese Incense Burner-LowPory-Material test](https://sketchfab.com/3d-models/chinese-incense-burner-lowpory-material-test-69dbb96caea84dcab6ac8fa83af78ff9)
   của chiwei, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã thu nhỏ ảnh bề mặt (`dinh-dong.glb` 0,2 MB / `dinh-dong-nhe.glb` 0,1 MB, bản nhẹ giảm số mặt).
   Sen trong hai hồ Lưu Ly hai bên điện dùng lại tệp sen của hồ vườn sau. Lệnh chuyển tệp: tests-local/quan-am-tools/LENH-DIEN-DUOC-SU.md.
-  Vườn thuốc Lưu Ly và núi Lưu Ly (từ 09/12/2026, khu đất phía tây vườn Dược Sư, src/19-duoc-su-mo-rong.js; điện Dược Sư cũng được phóng to 1,25 lần):
-  tượng Phật Dược Sư lộ thiên cao 7 m trên đỉnh núi dùng lại tệp tượng trong điện ở trên; cây hoa và đồ vật dùng 15 mô hình trên Sketchfab, đều giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  Vườn thuốc Lưu Ly và núi Lưu Ly (từ 09/12/2026, khu đất phía tây vườn Dược Sư, src/19-duoc-su-mo-rong.js; điện Dược Sư cũng được phóng to 1,25 lần; cùng ngày hai vườn gộp làm một,
+  điện Dược Sư lên đỉnh núi Lưu Ly): tượng Phật Dược Sư lộ thiên cao 7 m giữa vườn Dược Sư (nền cũ của điện) dùng lại tệp tượng trong điện ở trên; cây hoa và đồ vật dùng 15 mô hình trên Sketchfab, đều giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
   đã giảm số mặt và thu nhỏ ảnh bề mặt (mỗi mô hình một tệp máy tính và một tệp `-nhe`, tổng 5,7 MB; tệp nào lỗi thì phần ấy giữ bản dựng bằng mã, cân thuốc thì không hiện):
   cây sứ cùi (hoa đại) — [Realistic HD Frangipani tree (13/50)](https://sketchfab.com/3d-models/realistic-hd-frangipani-tree-1350-6afe1892d9fb419993cdfe54721110e9) của PlantCatalog (`assets/mo-hinh/hoa-dai.glb`);
   chuối — [Banana Plant](https://sketchfab.com/3d-models/banana-plant-85695b82c7ba4b3497a663616cc3bf25) của evolveduk (`assets/mo-hinh/chuoi.glb`);

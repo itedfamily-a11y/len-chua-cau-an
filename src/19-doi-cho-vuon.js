@@ -21,7 +21,7 @@ function vuonMoc(G) {
   return {
     col: G.collide.list.length, blk: G.cam.blockers.length, kids: G.scene.children.length, nav: G.nav.nodes.length, poi: G.poi ? G.poi.list.length : 0,
     places: n(W.places), glow: n(W.glows), petal: n(W.petalSources), smoke: n(W.smokeSpots), seats: n(W.seats), ff: n(W.fireflyAreas),
-    cay: n(G.cayDat), den: n(G.denDat), truc: n(G.trucDat), ban: n(G.decorBans), roof: n(G.roofZones),
+    cay: n(G.cayDat), den: n(G.denDat), truc: n(G.trucDat), ban: n(G.decorBans), roof: n(G.roofZones), hoa: n(G.hoaMHDat),
     nguon: Object.keys((G.denDem && G.denDem.nguonDa) || {}), h: G.heightAt,
   };
 }
@@ -49,6 +49,7 @@ function vuonDoi(G, m, D) {
   G.nav.built = false;
   for (const [a, i0] of [[W.places, m.places], [W.glows, m.glow], [W.petalSources, m.petal], [W.fireflyAreas, m.ff], [G.cayDat, m.cay], [G.denDat, m.den], [G.trucDat, m.truc || 0]]) for (const o of sau(a, i0)) xz(o);
   for (const s of sau(W.seats, m.seats)) { xz(s); if (Number.isFinite(s.yaw)) s.yaw += th; }
+  for (const h of sau(G.hoaMHDat, m.hoa || 0)) { xz(h); h.yaw = (h.yaw || 0) + th; } // chỗ trồng hoa mô hình (19-hoa-mo-hinh.js); y giữ nguyên (đất phẳng) hoặc null (đọc độ cao lúc đặt)
   for (const s of sau(W.smokeSpots, m.smoke)) { const p = P(s[0], s[2]); s[0] = p[0]; s[2] = p[1]; }
   for (const a of [sau(G.decorBans, m.ban), sau(G.roofZones, m.roof)]) for (const r of a) { const h = hop(r[0], r[2], r[1], r[3]); r[0] = h[0]; r[1] = h[1]; r[2] = h[2]; r[3] = h[3]; }
   // nguồn ánh đèn đêm vườn mới tạo (đoạn đèn ở toạ độ thế giới trong vật liệu: dời theo)

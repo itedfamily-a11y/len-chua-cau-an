@@ -151,7 +151,7 @@ function buildQuanAmVien(G) {
     W.places.push({ label: 'Vườn Quan Âm', desc: 'Khu vườn bên phải chính điện: qua cổng ba gian là lối rừng trúc, hồ Cam Lồ rồi bậc đá lên Quan Âm Các trên núi', icon: 'gate', x: GX, z: 34.4 },
       { label: 'Hồ Cam Lồ', desc: 'Hồ sen tròn; sáu phiến đá khắc sáu chữ dẫn ra đảo có tịnh bình', icon: 'lotus', x: HX, z: HZ - RN },
       { label: 'Bia Đại Bi', desc: 'Câu niệm danh hiệu Bồ Tát Quan Thế Âm, trước rừng trúc', icon: 'lotus', x: GX, z: BZ - 1.9 },
-      { label: 'Lối Ba Mươi Ba Ứng Thân', desc: 'Vòng lối lát có ba mươi ba ngọn đèn đá quanh thảm cỏ và bồn huệ trắng', icon: 'lotus', x: 9.4, z: HZ });
+      { label: 'Lối Ba Mươi Ba Ứng Thân', desc: 'Vòng lối lát có ba mươi ba ngọn đèn đá quanh thảm cỏ và bồn huệ tây', icon: 'lotus', x: 9.4, z: HZ });
   });
 
   // ---------- Tường, cổng ----------
@@ -313,17 +313,22 @@ function buildQuanAmVien(G) {
     addSign(lines, sw, sh, x + dx * 0.178, 0.44 + cao / 2, z + dz * 0.178, ry, BIA);
     col.box(x - b0[0] / 2, z - b0[1] / 2, x + b0[0] / 2, z + b0[1] / 2, 'stele');
   };
+  // 2026-12-10: huệ trong luống và bồn tròn là mô hình bách hợp (huệ tây, 19-hoa-mo-hinh.js): khóm dựng bằng mã vào lưới riêng HUE (ẩn khi mô hình
+  // tải xong), chỗ trồng ghi vào G.hoaMHDat ở hệ vẽ (vuonDoi dời theo)
+  const HUE = U.batch(), HDAT = G.hoaMHDat || (G.hoaMHDat = []);
+  const hueMH = (x, y, z, r, i) => HDAT.push({ k: 'bachhop', x, y, z, s: 0.8 * (0.88 + 0.24 * r()), yaw: r() * TAU, thua: i % 2 === 1 });
   // luống hoa: bờ đá thấp, đất, từng khóm lá với ngồng hoa trắng (huệ)
   const luongHue = (x0, z0, x1, z1, seed) => {
-    const r = U.rng(seed), rr = (a, b) => a + (b - a) * r();
+    const r = U.rng(seed), rr = (a, b) => a + (b - a) * r(); let n = 0;
     boxMM(S, x0, 0, z0, x1, 0.26, z0 + 0.18, C.stoneD); boxMM(S, x0, 0, z1 - 0.18, x1, 0.26, z1, C.stoneD); boxMM(S, x0, 0, z0, x0 + 0.18, 0.26, z1, C.stoneD); boxMM(S, x1 - 0.18, 0, z0, x1, 0.26, z1, C.stoneD);
     boxMM(F, x0 + 0.16, 0, z0 + 0.16, x1 - 0.16, 0.2, z1 - 0.16, 0x5a4332, { j: 0.05 });
     const nx = Math.max(1, Math.round((x1 - x0 - 0.6) / 0.62)), nz = Math.max(1, Math.round((z1 - z0 - 0.6) / 0.72));
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const x = x0 + 0.3 + ((i + 0.5) / nx) * (x1 - x0 - 0.6) + rr(-0.08, 0.08), z = z0 + 0.3 + ((j + 0.5) / nz) * (z1 - z0 - 0.6) + rr(-0.08, 0.08), h = rr(0.55, 0.8);
-      S.add(ICO, r() < 0.5 ? 0x3f6b30 : 0x4c7a35, { p: [x, 0.3, z], s: [0.2, 0.14, 0.2], r: [0, rr(0, TAU), 0], j: 0.1 });
-      box(S, x, 0.2 + h / 2, z, 0.022, h, 0.022, 0x4f8a3c);
-      for (let k = 0; k < 3; k++) S.add(OCT, k ? 0xfbf8f1 : 0xf3efe4, { p: [x + rr(-0.03, 0.03), 0.2 + h - k * 0.12, z + rr(-0.03, 0.03)], s: [0.06, 0.085, 0.06], j: 0.04 });
+      HUE.add(ICO, r() < 0.5 ? 0x3f6b30 : 0x4c7a35, { p: [x, 0.3, z], s: [0.2, 0.14, 0.2], r: [0, rr(0, TAU), 0], j: 0.1 });
+      box(HUE, x, 0.2 + h / 2, z, 0.022, h, 0.022, 0x4f8a3c);
+      for (let k = 0; k < 3; k++) HUE.add(OCT, k ? 0xfbf8f1 : 0xf3efe4, { p: [x + rr(-0.03, 0.03), 0.2 + h - k * 0.12, z + rr(-0.03, 0.03)], s: [0.06, 0.085, 0.06], j: 0.04 });
+      hueMH(x, 0.2, z, r, n++);
     }
     col.box(x0, z0, x1, z1, 'bed');
   };
@@ -447,14 +452,15 @@ function buildQuanAmVien(G) {
     for (let i = 0; i < SO_DEN; i++) { const p = vongDiem(S0 + i * BUOC); DV.add(denDa(p[0] - p[2] * 1.6, p[1] - p[3] * 1.6)); }
     bia(9.4, HZ + 2.4, 'bac', 2.2, 1.3, ['BA MƯƠI BA ỨNG THÂN', 'Phẩm Phổ Môn · Kinh Pháp Hoa', 'ba mươi ba ngọn đèn'], 2.0, 1.1);
     // bồn huệ tròn giữa thảm cỏ: bờ đá, đất, từng khóm lá với ngồng hoa trắng như luống huệ ở lối cổng
-    const bx = VX, bz = (VZ0 + VZ1) / 2, br = 3.2, rnd = U.rng(733), rr = (a, b) => a + (b - a) * rnd();
+    const bx = VX, bz = (VZ0 + VZ1) / 2, br = 3.2, rnd = U.rng(733), rr = (a, b) => a + (b - a) * rnd(); let nHue = 0;
     cyl(S, bx, 0.13, bz, br, br + 0.05, 0.26, C.stoneD, 32); cyl(F, bx, 0.265, bz, br - 0.18, br - 0.18, 0.01, 0x5a4332, 32);
     for (let x = -br + 0.5; x <= br - 0.5; x += 0.62) for (let z = -br + 0.5; z <= br - 0.5; z += 0.7) {
       if (Math.hypot(x, z) > br - 0.45) continue;
       const px = bx + x + rr(-0.08, 0.08), pz = bz + z + rr(-0.08, 0.08), h = rr(0.55, 0.85);
-      S.add(ICO, rnd() < 0.5 ? 0x3f6b30 : 0x4c7a35, { p: [px, 0.36, pz], s: [0.2, 0.14, 0.2], r: [0, rr(0, TAU), 0], j: 0.1 });
-      box(S, px, 0.27 + h / 2, pz, 0.022, h, 0.022, 0x4f8a3c);
-      for (let k = 0; k < 3; k++) S.add(OCT, k ? 0xfbf8f1 : 0xf3efe4, { p: [px + rr(-0.03, 0.03), 0.27 + h - k * 0.12, pz + rr(-0.03, 0.03)], s: [0.06, 0.085, 0.06], j: 0.04 });
+      HUE.add(ICO, rnd() < 0.5 ? 0x3f6b30 : 0x4c7a35, { p: [px, 0.36, pz], s: [0.2, 0.14, 0.2], r: [0, rr(0, TAU), 0], j: 0.1 });
+      box(HUE, px, 0.27 + h / 2, pz, 0.022, h, 0.022, 0x4f8a3c);
+      for (let k = 0; k < 3; k++) HUE.add(OCT, k ? 0xfbf8f1 : 0xf3efe4, { p: [px + rr(-0.03, 0.03), 0.27 + h - k * 0.12, pz + rr(-0.03, 0.03)], s: [0.06, 0.085, 0.06], j: 0.04 });
+      hueMH(px, 0.27, pz, rnd, nHue++);
     }
     col.circle(bx, bz, br, 'bed');
     for (const [x, z, s] of [[VX - 6.0, 52.0, 1.0], [VX + 6.0, 52.0, 1.04], [VX - 6.0, 88.0, 1.02], [VX + 6.0, 88.0, 0.98]]) cayTron(x, z, s);
@@ -515,6 +521,7 @@ function buildQuanAmVien(G) {
   // ---------- Gom lưới ----------
   safe('gom mesh', () => {
     if (S.list.length) { const m = S.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:than'; scene.add(m); }
+    if (HUE.list.length) { const m = HUE.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:hoa-cu:bachhop'; scene.add(m); (G.hoaMHDuPhong || (G.hoaMHDuPhong = [])).push({ k: 'bachhop', m }); } // huệ dựng bằng mã (bản dự phòng của 19-hoa-mo-hinh.js)
     if (TG) { const m = TG.mesh('qav'); if (m) scene.add(m); }
     if (TR.list.length) { const m = TR.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:cay'; scene.add(m); (G.cayCu || (G.cayCu = [])).push(m); }
     if (BT.list.length) { const m = BT.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'qav:truc'; scene.add(m); (G.trucCu || (G.trucCu = [])).push(m); }

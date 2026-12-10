@@ -240,11 +240,12 @@ function buildDuocSuMoRong(G) {
     else { B.add(ICO, 0x4c7a35, { p: [x, y + 0.15, z], s: [0.17, 0.15, 0.17], r: [0, a, 0], j: 0.1 }); for (let k = 0; k < 3; k++) B.add(OCT, k ? 0xf2c230 : 0xf7d95a, { p: [x + rr(-0.1, 0.1), y + 0.33 + rr(0, 0.05), z + rr(-0.1, 0.1)], s: [0.06, 0.03, 0.06], j: 0.05 }); } // cúc hoa
   };
   const TRONG = [];   // chỗ trồng cây hoa / đặt đồ vật bằng mô hình: { k, x, y, z, s, yaw, thua } (thua: bỏ trên máy nhẹ)
-  const LUONG = [ // [kiểu dựng bằng mã, tên trên biển, loại mô hình (nếu có), cỡ, khoảng cách khóm, so le]
-    [['cuc', 'Cúc hoa', 'cucvang', 0.72, 0.72], ['tia-to', 'Tía tô'], ['nha-dam', 'Nha đam', 'nhadam', 0.55, 0.72], ['ngai-cuu', 'Ngải cứu']],
-    [['sa', 'Sả'], ['gung', 'Gừng'], ['don-do', 'Đơn đỏ', 'hoatrang', 0.85, 1.4, true], ['la-lot', 'Lá lốt']],
-    [['nhai', 'Nhài', 'nhai', 0.85, 0.85, true], ['rau-ma', 'Rau má'], ['nghe', 'Nghệ'], ['huong-nhu', 'Hương nhu']],
-    [['bac-ha', 'Bạc hà'], ['kinh-gioi', 'Kinh giới'], ['ma-de', 'Mã đề'], ['hoac-huong', 'Hoắc hương']],
+  const LUONG = [ // [kiểu dựng bằng mã (bản dự phòng), tên trên biển, loại mô hình, cỡ (cao, m), khoảng cách khóm, so le]
+    // 2026-12-10: mười hai luống trước chỉ có khóm dựng bằng mã nay trồng cây có mô hình (bộ sưu tập "hoa và cây" chủ chùa chọn), biển đổi theo cây
+    [['cuc', 'Cúc hoa', 'cucvang', 0.72, 0.72], ['tia-to', 'Tử hoa địa đinh', 'hoatim', 0.3, 0.34], ['nha-dam', 'Nha đam', 'nhadam', 0.55, 0.72], ['nhai', 'Bồ công anh', 'bocong', 0.32, 0.7]],
+    [['sa', 'Mạch môn', 'machmon', 0.58, 0.46], ['tia-to', 'Cù mạch', 'cumach', 0.45, 0.6], ['don-do', 'Đơn đỏ', 'hoatrang', 0.85, 1.4, true], ['huong-nhu', 'Lão quán thảo', 'laoquan', 0.55, 0.55]],
+    [['nhai', 'Nhài', 'nhai', 0.85, 0.85, true], ['kinh-gioi', 'Bách hợp', 'bachhop', 0.8, 0.75], ['don-do', 'Mai khôi', 'hoahong', 0.85, 0.85, true], ['don-do', 'Thạch toán', 'bingan', 0.5, 0.4]],
+    [['don-do', 'Dâm bụt', 'dambut', 1.1, 1.4, true], ['tia-to', 'Mẫu đơn', 'maudon', 0.85, 0.85, true], ['kinh-gioi', 'Hoa chuông', 'hoachuong', 0.16, 0.6], ['nhai', 'Bạch cúc', 'cuctrang', 0.6, 0.6]],
   ];
   safe('vườn thuốc nam', () => {
     LT.hang.forEach(([za, zb], h) => LT.cot.forEach((xc, c) => {
@@ -718,28 +719,38 @@ function buildDuocSuMoRong(G) {
     for (const s of [-1, 1]) { const [x, z] = pw(-6.0, s * 6.0); trong('hoadai', x, z, 3.9, { r: 2.0, can: 0.3, tag: 'tree' }); }
   });
 
-  // ---------- thảm hoa dựng bằng mã (luôn hiện, rẻ): từng đám một màu phủ kín đồi hoa và các dải ven tường ----------
+  // ---------- thảm hoa: từng đám một màu phủ kín đồi hoa và các dải ven tường. 2026-12-10: mỗi màu là một loài có mô hình (TEP), khóm dựng bằng mã
+  //            vào mẻ dự phòng của loài ấy (ẩn khi tệp tải xong, tệp lỗi thì thảm mã vẫn hiện) ----------
   safe('thảm hoa', () => {
     const r = U.rng(13579), rr = (a, b) => a + (b - a) * r();
     const MAU = [0x9a7fd0, 0xf0a0c0, 0xfbf7ee, 0xf2c230, 0xd8402e, 0x7b8fd8, 0xe86a90, 0xf7d95a];
+    // loài mô hình theo màu: [loại, cao (m), bề ngang mô hình / chiều cao (khung bao của tệp)]
+    const LOAI = [['phlox', 0.22, 4.27], ['cuchong', 0.6, 1.24], ['cuctrang', 0.62, 0.73], ['bocong', 0.34, 2.62], ['cucdo', 0.55, 1.2], ['lupinxanh', 0.65, 0.6], ['hoachuong', 0.16, 5.26], ['hoacam', 0.52, 0.95]];
     const LA = [0x4c7a35, 0x557f3c, 0x46703a];
     const VUNG = [[[-150, -118, -84, -48], 22], [[-113, -84, -64, -47], 11], [[-211, -150, -62, -47], 12], [[-211, -150, -134, -119], 9], [[-150, -117, -134, -127], 6], [[-211, -196, -134, -124], 3], [[-211, -196, -56, -46], 3], [[-97, -84, -134, -116], 4], [[-117, -84, -114, -94], 3], [[-117, -84, -86, -66], 3]];
-    let n = 0;
+    let n = 0, nm = 0;
     for (const [v, so] of VUNG) for (let t = 0, c = 0; t < so * 40 && c < so; t++) {
       const cx = rr(v[0], v[1]), cz = rr(v[2], v[3]);
       if (chan(cx, cz, 0.6)) continue;
       c++;
-      const mau = MAU[(r() * MAU.length) | 0], m = 16 + ((r() * 12) | 0), R0 = 1.4 + r() * 1.4;
+      const im = (r() * MAU.length) | 0, mau = MAU[im], m = 16 + ((r() * 12) | 0), R0 = 1.4 + r() * 1.4, B = fb(LOAI[im][0]);
       for (let q = 0; q < m; q++) {
         const a = r() * TAU, l = Math.sqrt(r()) * R0, x = cx + Math.cos(a) * l, z = cz + Math.sin(a) * l;
         if (chan(x, z, 0.2)) continue;
         const s = 1.2 + r() * 0.7;
-        F.add(ICO, LA[q % 3], { p: [x, 0.07 * s, z], s: [0.2 * s, 0.1 * s, 0.2 * s], r: [0, r() * TAU, 0], j: 0.1 });
-        for (let k = 0; k < 5; k++) F.add(OCT, mau, { p: [x + (r() - 0.5) * 0.34 * s, (0.15 + r() * 0.08) * s, z + (r() - 0.5) * 0.34 * s], s: 0.05 * s, j: 0.06 });
+        B.add(ICO, LA[q % 3], { p: [x, 0.07 * s, z], s: [0.2 * s, 0.1 * s, 0.2 * s], r: [0, r() * TAU, 0], j: 0.1 });
+        for (let k = 0; k < 5; k++) B.add(OCT, mau, { p: [x + (r() - 0.5) * 0.34 * s, (0.15 + r() * 0.08) * s, z + (r() - 0.5) * 0.34 * s], s: 0.05 * s, j: 0.06 });
         n++;
       }
+      // khóm mô hình của đám: số khóm theo diện tích đám / bề ngang một khóm (6…16), đám rộng thì khóm to thêm tới 1,4 lần cho kín
+      const [k, h, rong] = LOAI[im], w = h * rong, can = (0.7 * PI * R0 * R0) / (w * w), so2 = Math.max(6, Math.min(16, Math.round(can))), to = Math.min(1.4, Math.sqrt(Math.max(1, can / 16)));
+      for (let q = 0, d = 0; q < so2 * 6 && d < so2; q++) {
+        const a = r() * TAU, l = Math.sqrt(r()) * Math.max(0.2, R0 - w * to * 0.35), x = cx + Math.cos(a) * l, z = cz + Math.sin(a) * l;
+        if (chan(x, z, 0.25)) continue;
+        TRONG.push({ k, x, y: 0, z, s: h * to * (0.85 + 0.3 * r()), yaw: r() * TAU, thua: d % 2 === 1 }); d++; nm++;
+      }
     }
-    V.thamHoa = n;
+    V.thamHoa = n; V.thamHoaMH = nm;
   });
 
   // =====================================================================
@@ -788,7 +799,7 @@ function buildDuocSuMoRong(G) {
     const bang = (title, doan) => () => { const body = U.el('div'); for (const t of doan) body.append(U.el('p', 'small', t)); G.ui.panel({ title, body, actions: [{ label: 'Đóng', primary: true, onClick: (close) => close() }] }); };
     const LOI_KHUYEN = 'Đây là vườn cảnh trong trò chơi, không phải lời khuyên chữa bệnh. Khi ốm đau, bạn hãy đi khám và nghe theo thầy thuốc.';
     G.poi.add({ id: 'ds2-vuon-thuoc', label: 'Vườn thuốc nam', icon: 'lotus', x: XC[1], z: GZ + 0.9, r: 2.0, desc: 'Mười sáu luống thuốc nam và lời của Thiền sư Tuệ Tĩnh',
-      onAction: bang('Vườn thuốc nam', ['Mười sáu luống, mỗi luống một loài, biển tên đặt ở đầu luống sát lối đi: cúc hoa, tía tô, nha đam, ngải cứu, sả, gừng, đơn đỏ, lá lốt, nhài, rau má, nghệ, hương nhu, bạc hà, kinh giới, mã đề, hoắc hương.',
+      onAction: bang('Vườn thuốc nam', ['Mười sáu luống, mỗi luống một loài, biển tên đặt ở đầu luống sát lối đi: cúc hoa, tử hoa địa đinh, nha đam, bồ công anh, mạch môn, cù mạch, đơn đỏ, lão quán thảo, nhài, bách hợp, mai khôi, thạch toán, dâm bụt, mẫu đơn, hoa chuông, bạch cúc.',
         'Thiền sư Tuệ Tĩnh dạy "Nam dược trị Nam nhân": cây cỏ quê nhà chữa bệnh cho người quê nhà. Vườn trồng theo tinh thần ấy, để người đi lễ nhớ ơn cỏ cây và những người thầy thuốc.', LOI_KHUYEN]) });
     G.poi.add({ id: 'ds2-nha-thuoc', label: 'Nhà thuốc Tuệ Tĩnh', icon: 'lotus', x: (NT.x0 + NT.x1) / 2, z: SAN_NT.z0 + 0.9, r: 2.0, desc: 'Quầy thuốc, tủ thuốc, cân thuốc và cối giã',
       onAction: bang('Nhà thuốc Tuệ Tĩnh', ['Gian nhà thuốc nhỏ mang tên Thiền sư Tuệ Tĩnh: hiên rộng, quầy gỗ, tủ thuốc nhiều ngăn kéo, chum lọ trên kệ, cân thuốc treo dưới xà hiên và cối giã thuốc bằng đá.',
@@ -851,6 +862,22 @@ function buildDuocSuMoRong(G) {
     { ten: 'bacha', f: 'bac-ha', xa: 30, gio: 0.02, la: 'chậu bạc hà', goc: 'Mint plant', tg: 'ellievaskali', href: SF + 'mint-plant-5af1204900c7476e9ccddf0a1675e252' },
     { ten: 'coigia', f: 'coi-gia', xa: 45, gio: 0, la: 'cối giã thuốc', goc: 'Mortar', tg: 'National Heritage Administration (nay là KOREA HERITAGE SERVICE)', href: SF + 'mortar-c1b42be1370e49458973015674f74364' },
     { ten: 'canthuoc', f: 'can-thuoc', xa: 45, gio: 0, la: 'cân thuốc', goc: 'Pharmacyscale', tg: 'KOREA HERITAGE SERVICE [KHS]', href: SF + 'pharmacyscale-1352878865444adfb44a4876e5313c7d' },
+    // 2026-12-10: bộ sưu tập "hoa và cây" (chủ chùa chọn 15 mô hình) cho mười hai luống thuốc và thảm hoa; cả máy tính cũng dùng bản -nhe
+    { ten: 'hoatim', f: 'hoa-tim', nhe: true, xa: 30, gio: 0.02, la: 'tử hoa địa đinh', goc: 'Viola odorata, violet, Wohlriechendes Veilchen', tg: 'plantuz', href: SF + 'viola-odorata-violet-wohlriechendes-veilchen-55208d945d6047ac841af7a0e40d7f1d' },
+    { ten: 'bocong', f: 'bo-cong-anh', nhe: true, xa: 34, gio: 0.05, la: 'bồ công anh', goc: 'Dandelion Blossom Flower (game ready asset)', tg: 'Pixel Life', href: SF + 'dandelion-blossom-flower-game-ready-asset-c09331338f7745a980865098c4c7da6e' },
+    { ten: 'machmon', f: 'mach-mon', nhe: true, xa: 34, gio: 0.03, la: 'mạch môn', goc: 'Lilyturf', tg: 'tojamerlin', href: SF + 'lilyturf-817b0b067f8942c1b8976c338d59982e' },
+    { ten: 'cumach', f: 'cu-mach', nhe: true, xa: 34, gio: 0.05, la: 'cù mạch', goc: 'Dianthus carthusianorum, Carthusian pink', tg: 'plantuz', href: SF + 'dianthus-carthusianorum-carthusian-pink-6c1b098527b748da8e1b568a93a69fa4' },
+    { ten: 'laoquan', f: 'lao-quan', nhe: true, xa: 34, gio: 0.05, la: 'lão quán thảo', goc: 'Geranium flower', tg: 'MyVisoin', href: SF + 'geranium-flower-e2b49bd91dcd4bc3aecbd65160a38756' },
+    { ten: 'bachhop', f: 'bach-hop', nhe: true, xa: 40, gio: 0.04, la: 'bách hợp', goc: 'Purple lilies', tg: 'MyVisoin', href: SF + 'purple-lilies-a73ee85609bf48ef98eb08b29590e40f' },
+    { ten: 'hoahong', f: 'hoa-hong', nhe: true, xa: 40, gio: 0.03, la: 'mai khôi (hoa hồng)', goc: 'rose flower', tg: 'SCANIMAT (Makovetkyi Volodymyr)', href: SF + 'rose-flower-65df7c2d34ca47d4ae0c0e2b91850ee7' },
+    { ten: 'bingan', f: 'bi-ngan', nhe: true, xa: 34, gio: 0.04, la: 'thạch toán (hoa bỉ ngạn)', goc: 'Flowers', tg: 'Hippocrocaduck', href: SF + 'flowers-e9e8b1ca9d3640f8be00b760e1fad170' },
+    { ten: 'hoachuong', f: 'hoa-chuong', nhe: true, xa: 30, gio: 0.03, la: 'hoa chuông', goc: 'Earleaf Bellflower', tg: 'eb78', href: SF + 'earleaf-bellflower-20351c1cc2ef425da9682e76988831aa' },
+    { ten: 'cuctrang', f: 'cuc-trang', nhe: true, xa: 40, gio: 0.04, la: 'bạch cúc', goc: 'white flower', tg: 'tojamerlin', href: SF + 'white-flower-9e025b18a39741a4a38b197cee3cdcac' },
+    { ten: 'phlox', f: 'phlox', nhe: true, xa: 40, gio: 0.02, la: 'phlox thảm', goc: 'Blanket Phlox', tg: 'eb78', href: SF + 'blanket-phlox-69bf5e21f767419dafec910f7a6be799' },
+    { ten: 'cuchong', f: 'cuc-hong', nhe: true, xa: 40, gio: 0.05, la: 'cúc hồng', goc: 'Flowers', tg: 'kieryyxy', href: SF + 'flowers-a840e59c4e8f42c5ad7f433ca879597b' },
+    { ten: 'cucdo', f: 'cuc-do', nhe: true, xa: 40, gio: 0.04, la: 'cúc tây đỏ', goc: 'Flowers', tg: 'Ineswithsourabh', href: SF + 'flowers-99ac1973a54848729894a51982222c1e' },
+    { ten: 'hoacam', f: 'hoa-cam', nhe: true, xa: 40, gio: 0.04, la: 'hoa cam', goc: 'flower', tg: 'tojamerlin', href: SF + 'flower-0fa50cf622f44f2ba59eff6c11cb8fbd' },
+    { ten: 'lupinxanh', f: 'lupin-xanh', nhe: true, xa: 40, gio: 0.05, la: 'lupin xanh', goc: 'Bluebonnets', tg: 'Cartawampus', href: SF + 'bluebonnets-2ba7631844754d5d83fd8a90b2ee8fab' },
   ];
   for (const T of TEP) V.tep[T.ten] = T.tt = { state: 'idle', url: null, error: null, count: 0, tris: 0, tries: 0, next: 0 };
   const lowSaved = () => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; };

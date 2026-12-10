@@ -84,6 +84,25 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   cối giã thuốc — [Mortar](https://sketchfab.com/3d-models/mortar-c1b42be1370e49458973015674f74364) của National Heritage Administration (nay là KOREA HERITAGE SERVICE) (`assets/mo-hinh/coi-gia.glb`);
   cân thuốc — [Pharmacyscale](https://sketchfab.com/3d-models/pharmacyscale-1352878865444adfb44a4876e5313c7d) của KOREA HERITAGE SERVICE [KHS] (`assets/mo-hinh/can-thuoc.glb`).
   Lệnh chuyển tệp: tests-local/quan-am-tools/LENH-VUON-DUOC-SU-MO-RONG.md.
+  Hoa cỏ mô hình thay hoa dựng bằng mã (từ 10/12/2026; src/19-hoa-mo-hinh.js cho sân chùa, vườn Dược Sư, vườn Quan Âm, vườn Địa Tạng, ngoài cổng chùa; mười hai luống thuốc
+  và thảm hoa vườn thuốc Lưu Ly trong src/19-duoc-su-mo-rong.js): 15 mô hình trong bộ sưu tập "hoa và cây" trên Sketchfab, đều giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  đã giảm số mặt và thu nhỏ ảnh bề mặt (mỗi mô hình một tệp máy tính và một tệp `-nhe`, trò chơi dùng bản `-nhe`; tệp nào lỗi thì chỗ ấy giữ hoa dựng bằng mã):
+  tử hoa địa đinh (hoa tím) — [Viola odorata, violet, Wohlriechendes Veilchen](https://sketchfab.com/3d-models/viola-odorata-violet-wohlriechendes-veilchen-55208d945d6047ac841af7a0e40d7f1d) của plantuz (`assets/mo-hinh/hoa-tim.glb`, nền đen của ảnh bề mặt làm trong suốt);
+  bồ công anh — [Dandelion Blossom Flower (game ready asset)](https://sketchfab.com/3d-models/dandelion-blossom-flower-game-ready-asset-c09331338f7745a980865098c4c7da6e) của Pixel Life (`assets/mo-hinh/bo-cong-anh.glb`);
+  mạch môn — [Lilyturf](https://sketchfab.com/3d-models/lilyturf-817b0b067f8942c1b8976c338d59982e) của tojamerlin (`assets/mo-hinh/mach-mon.glb`);
+  cù mạch — [Dianthus carthusianorum, Carthusian pink](https://sketchfab.com/3d-models/dianthus-carthusianorum-carthusian-pink-6c1b098527b748da8e1b568a93a69fa4) của plantuz (`assets/mo-hinh/cu-mach.glb`, nền đen của ảnh bề mặt làm trong suốt);
+  lão quán thảo — [Geranium flower](https://sketchfab.com/3d-models/geranium-flower-e2b49bd91dcd4bc3aecbd65160a38756) của MyVisoin (`assets/mo-hinh/lao-quan.glb`);
+  bách hợp (huệ tây) — [Purple lilies](https://sketchfab.com/3d-models/purple-lilies-a73ee85609bf48ef98eb08b29590e40f) của MyVisoin (`assets/mo-hinh/bach-hop.glb`);
+  hoa hồng — [rose flower](https://sketchfab.com/3d-models/rose-flower-65df7c2d34ca47d4ae0c0e2b91850ee7) của SCANIMAT (Makovetkyi Volodymyr) (`assets/mo-hinh/hoa-hong.glb`; bản đổi cánh hồng sang đỏ / trắng cho luống hồng đỏ / hồng trắng vườn Địa Tạng: `assets/mo-hinh/hoa-hong-do.glb`, `assets/mo-hinh/hoa-hong-trang.glb`);
+  thạch toán (hoa bỉ ngạn) — [Flowers](https://sketchfab.com/3d-models/flowers-e9e8b1ca9d3640f8be00b760e1fad170) của Hippocrocaduck (`assets/mo-hinh/bi-ngan.glb`);
+  hoa chuông — [Earleaf Bellflower](https://sketchfab.com/3d-models/earleaf-bellflower-20351c1cc2ef425da9682e76988831aa) của eb78 (`assets/mo-hinh/hoa-chuong.glb`);
+  bạch cúc — [white flower](https://sketchfab.com/3d-models/white-flower-9e025b18a39741a4a38b197cee3cdcac) của tojamerlin (`assets/mo-hinh/cuc-trang.glb`);
+  phlox thảm — [Blanket Phlox](https://sketchfab.com/3d-models/blanket-phlox-69bf5e21f767419dafec910f7a6be799) của eb78 (`assets/mo-hinh/phlox.glb`);
+  cúc hồng — [Flowers](https://sketchfab.com/3d-models/flowers-a840e59c4e8f42c5ad7f433ca879597b) của kieryyxy (`assets/mo-hinh/cuc-hong.glb`);
+  cúc tây đỏ — [Flowers](https://sketchfab.com/3d-models/flowers-99ac1973a54848729894a51982222c1e) của Ineswithsourabh (`assets/mo-hinh/cuc-do.glb`);
+  hoa cam — [flower](https://sketchfab.com/3d-models/flower-0fa50cf622f44f2ba59eff6c11cb8fbd) của tojamerlin (`assets/mo-hinh/hoa-cam.glb`);
+  lupin xanh — [Bluebonnets](https://sketchfab.com/3d-models/bluebonnets-2ba7631844754d5d83fd8a90b2ee8fab) của Cartawampus (`assets/mo-hinh/lupin-xanh.glb`).
+  Bụi hoa vườn Dược Sư và ngoài cổng dùng lại dâm bụt, nhài, hoa hồng ở trên. Lệnh chuyển tệp: tests-local/quan-am-tools/LENH-HOA-CAY.md.
   Tháp Địa Tạng (bảo tháp chín tầng giữa vườn Địa Tạng ngoài tường tây, lối chính quay ra cổng vườn; lúc mới dựng là Tháp Dược Sư) là bản quét 3D
   [Dasheng Tower (大聖塔)](https://sketchfab.com/3d-models/dasheng-tower-a48f83ca59ef4714abb0959c4e0eb578) của Metazeon,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ,

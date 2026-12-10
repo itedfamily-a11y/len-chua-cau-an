@@ -84,6 +84,7 @@ function buildDiaTangVien(G) {
 
   // ---------- Tường, cổng ----------
   const S = U.batch(), F = U.batch(), LB = U.batch(), own = [];
+  const HB = {}, HDAT = G.hoaMHDat || (G.hoaMHDat = []); // 2026-12-10: hoa dựng bằng mã theo từng loại mô hình (bản dự phòng của 19-hoa-mo-hinh.js) + chỗ trồng hoa mô hình
   const DEN = U.batch(); // đèn đá dựng bằng mã đi riêng một lưới 'dtv:den-da' để 19-den-da.js ẩn đi khi mô hình đèn tải xong; chỗ đứng ghi vào G.denDat
   const TR = U.batch();  // cây dựng bằng mã đi riêng một lưới 'dtv:cay' để 13-cay-mo-hinh.js ẩn đi khi mô hình cây tải xong; chỗ đứng ghi vào G.cayDat
   const ICO = new THREE.IcosahedronGeometry(1, 0), ICO1 = new THREE.IcosahedronGeometry(1, 1), OCT = new THREE.OctahedronGeometry(1, 0); own.push(ICO, ICO1, OCT);
@@ -304,19 +305,23 @@ function buildDiaTangVien(G) {
   // ---------- Góc đông nam: vườn hồng hiếu hạnh (luống hồng đỏ, luống hồng trắng, bia) ----------
   safe('vườn hồng', () => {
     const rnd = U.rng(517), rr = (a, b) => a + (b - a) * rnd();
-    const luong = (x0, z0, x1, z1, mau) => {
+    // 2026-12-10: khóm hồng là mô hình (19-hoa-mo-hinh.js): hồng đỏ = 'hongdo', hồng trắng = 'hongtrang' (cùng mô hình hoa hồng phấn, cánh đổi màu);
+    // khóm dựng bằng mã vào lưới riêng từng loại (HB, ẩn khi mô hình tải xong), chỗ trồng ghi vào G.hoaMHDat
+    const luong = (x0, z0, x1, z1, mau, K) => {
+      const B = HB[K] || (HB[K] = U.batch()); let n = 0;
       boxMM(S, x0, 0, z0, x1, 0.26, z0 + 0.18, C.stoneD); boxMM(S, x0, 0, z1 - 0.18, x1, 0.26, z1, C.stoneD); boxMM(S, x0, 0, z0, x0 + 0.18, 0.26, z1, C.stoneD); boxMM(S, x1 - 0.18, 0, z0, x1, 0.26, z1, C.stoneD);
       boxMM(F, x0 + 0.16, 0, z0 + 0.16, x1 - 0.16, 0.2, z1 - 0.16, 0x5a4332, { j: 0.05 });
       const nx = Math.max(1, Math.round((x1 - x0 - 0.7) / 0.85)), nz = Math.max(1, Math.round((z1 - z0 - 0.7) / 0.85));
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
         const x = x0 + 0.35 + ((i + 0.5) / nx) * (x1 - x0 - 0.7) + rr(-0.1, 0.1), z = z0 + 0.35 + ((j + 0.5) / nz) * (z1 - z0 - 0.7) + rr(-0.1, 0.1), s = rr(0.3, 0.4);
-        S.add(ICO, rnd() < 0.5 ? 0x3f6b30 : 0x4c7a35, { p: [x, 0.2 + s * 0.8, z], s: [s, s * 0.85, s], r: [0, rr(0, TAU), 0], j: 0.1 });
-        for (let k = 0; k < 4; k++) { const a = rr(0, TAU), d = rr(0.05, s * 0.8); S.add(OCT, mau[(rnd() * mau.length) | 0], { p: [x + Math.cos(a) * d, 0.2 + s * 1.5 + rr(0, 0.1), z + Math.sin(a) * d], s: rr(0.07, 0.1), j: 0.08 }); }
+        B.add(ICO, rnd() < 0.5 ? 0x3f6b30 : 0x4c7a35, { p: [x, 0.2 + s * 0.8, z], s: [s, s * 0.85, s], r: [0, rr(0, TAU), 0], j: 0.1 });
+        for (let k = 0; k < 4; k++) { const a = rr(0, TAU), d = rr(0.05, s * 0.8); B.add(OCT, mau[(rnd() * mau.length) | 0], { p: [x + Math.cos(a) * d, 0.2 + s * 1.5 + rr(0, 0.1), z + Math.sin(a) * d], s: rr(0.07, 0.1), j: 0.08 }); }
+        HDAT.push({ k: K, x, y: 0.2, z, s: 0.82 * rr(0.88, 1.12), yaw: rr(0, TAU), thua: n++ % 2 === 1 });
       }
       col.box(x0, z0, x1, z1, 'bed');
     };
-    luong(-47.0, 14.3, -40.9, 17.75, [0xc8302a, 0xb5242a, 0xd9434a]);      // hồng đỏ
-    luong(-47.0, 20.65, -40.9, 22.5, [0xf6f1e8, 0xfbf7f0, 0xefe6da]);      // hồng trắng
+    luong(-47.0, 14.3, -40.9, 17.75, [0xc8302a, 0xb5242a, 0xd9434a], 'hongdo');       // hồng đỏ
+    luong(-47.0, 20.65, -40.9, 22.5, [0xf6f1e8, 0xfbf7f0, 0xefe6da], 'hongtrang');    // hồng trắng
     bia(-39.5, PZ, 'tay', 2.9, 1.6, ['HIẾU HẠNH', 'Hồng đỏ: còn mẹ còn cha', 'Hồng trắng: lòng tưởng nhớ'], 2.6, 1.4);
     thong(-38.7, 13.2, 5.0, 'tung');
   });
@@ -377,6 +382,7 @@ function buildDiaTangVien(G) {
   // ---------- Gom lưới ----------
   safe('gom mesh', () => {
     if (S.list.length) { const m = S.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dtv:than'; scene.add(m); }
+    for (const k of Object.keys(HB)) if (HB[k].list.length) { const m = HB[k].mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dtv:hoa-cu:' + k; scene.add(m); (G.hoaMHDuPhong || (G.hoaMHDuPhong = [])).push({ k, m }); }
     if (TG) { const m = TG.mesh('dtv'); if (m) scene.add(m); }
     if (TR.list.length) { const m = TR.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dtv:cay'; scene.add(m); (G.cayCu || (G.cayCu = [])).push(m); }
     if (DEN.list.length) { const m = DEN.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dtv:den-da'; scene.add(m); (G.denCu || (G.denCu = [])).push(m); }

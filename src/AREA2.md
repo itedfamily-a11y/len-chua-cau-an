@@ -520,3 +520,13 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Điện Dược Sư (×1.25, 18.75 m) now stands on top of Núi Lưu Ly, its front facing east down the stairs; the Buddha triad, altar and lapis roof went with it. The hill is bigger (summit 14.6 m radius, 29.6 × 31.6 m base, still 11 m high, same two flights of 32 steps); the west wall moved out 13 m.
 - The 7 m outdoor Medicine Buddha moved from the hilltop to the old hall site in the Dược Sư garden, between the two Hồ Lưu Ly ponds, facing the seven-tier lamp court, with its censer, two lamps and two frangipani trees.
 - Files: `src/17-dia-tang-dien.js` (base height `oy`), `src/19-duoc-su-tam-ton.js`, `src/19-duoc-su-vien.js`, `src/19-duoc-su-mo-rong.js`, `src/26-ban-do.js`. Details: `src/API.md`, bullet "Dược Sư garden and Vườn thuốc Lưu Ly merged".
+
+## Hoa cỏ mô hình thay hoa dựng bằng mã (2026-12-10)
+
+- Owner: "Có nhiều loại hoa và thảo dược, thay cho các thảo dược và cây hoa bằng code đi" with the Sketchfab collection "hoa và cây"; chose 15 recommended models (all CC BY 4.0), renaming the herb beds to plants that have a model, and asked for the main courtyard, the Quan Âm and Địa Tạng gardens and the area outside the gate as well.
+- Courtyard flower beds: orange flowers, red asters, pink roses and white daisies instead of the code petals. Outside the front wall: a row of roses and hibiscus instead of the green blobs; small wildflowers on the lawn in front of the gate.
+- Dược Sư garden: the two herb beds at the gate (signs now Tử hoa địa đinh, Bồ công anh, Mạch môn, Cù mạch, Lão quán thảo, Bạch cúc) and the shrubs around the well (roses, hibiscus, jasmine).
+- Quan Âm garden: the tuberose beds at the gate and the round bed on the Ứng Thân lawn are lily beds ("bồn huệ tây"). Địa Tạng garden: the "Hiếu Hạnh" beds have real red roses and white roses (the rose model with its petals recoloured, so the stele's meaning still holds).
+- Vườn thuốc Lưu Ly: twelve herb beds that were still code-built now grow model plants (new names on the signs), and the flower carpets on the hill and along the walls use eight flower models.
+- Flowers load one kind at a time when the player comes near; light devices draw fewer clumps and a shorter distance; if a file fails, that place keeps its code-built flowers. Credits: end of Cài đặt, README.
+- Files: new `src/19-hoa-mo-hinh.js`; changes in `src/12-decor-inside.js`, `src/13-scenery.js`, `src/19-dia-tang-vien.js`, `src/19-doi-cho-vuon.js`, `src/19-duoc-su-mo-rong.js`, `src/19-duoc-su-vien.js`, `src/19-quan-am-vien.js`, `src/99-boot.js`; 34 GLBs in `assets/mo-hinh/`. Details: `src/API.md`, bullet "Code-built flowers and herbs replaced by 15 Sketchfab flower models".

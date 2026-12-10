@@ -244,19 +244,25 @@ function buildDuocSuVien(G) {
     addSign(lines, sw, sh, x + dx * 0.178, 0.44 + cao / 2, z + dz * 0.178, ry, BIA);
     col.box(x - b0[0] / 2, z - b0[1] / 2, x + b0[0] / 2, z + b0[1] / 2, 'stele');
   };
+  // 2026-12-10: cây trong luống và bụi quanh giếng là mô hình (19-hoa-mo-hinh.js): khóm dựng bằng mã vào lưới riêng từng loài (HB, ẩn khi mô hình
+  // tải xong), chỗ trồng ghi vào G.hoaMHDat ở hệ vẽ (vuonDoi dời theo). KT: kiểu khóm mã → [loại mô hình, cao m, bề ngang / chiều cao của tệp]
+  const HB = {}, hb = (k) => HB[k] || (HB[k] = U.batch()), HDAT = G.hoaMHDat || (G.hoaMHDat = []);
+  const KT = { 'tia-to': ['hoatim', 0.24, 1.39], 'ngai-cuu': ['bocong', 0.32, 2.62], sa: ['machmon', 0.5, 0.87], gung: ['cumach', 0.45, 1.2], 'bac-ha': ['laoquan', 0.55, 0.51], cuc: ['cuctrang', 0.6, 0.73] };
   // một ô cây thuốc: rải từng khóm theo kiểu cây
   const thuoc = (x0, z0, x1, z1, kieu, seed) => {
-    const r = U.rng(seed), rr = (a, b) => a + (b - a) * r();
+    const r = U.rng(seed), rr = (a, b) => a + (b - a) * r(), [K, KS, KR] = KT[kieu] || KT.cuc, B = hb(K);
     const nx = Math.max(1, Math.round((x1 - x0) / 0.56)), nz = Math.max(1, Math.round((z1 - z0) / 0.6));
     for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
       const x = x0 + ((i + 0.5) / nx) * (x1 - x0) + rr(-0.07, 0.07), z = z0 + ((j + 0.5) / nz) * (z1 - z0) + rr(-0.07, 0.07), a = rr(0, TAU), y = 0.2;
-      if (kieu === 'tia-to') { S.add(ICO, r() < 0.6 ? 0x6a3d6e : 0x4f6a3a, { p: [x, y + 0.17, z], s: [0.2, 0.17, 0.2], r: [0, a, 0], j: 0.12 }); S.add(ICO, 0x7d4a82, { p: [x + rr(-0.06, 0.06), y + 0.33, z + rr(-0.06, 0.06)], s: [0.13, 0.1, 0.13], j: 0.1 }); }
-      else if (kieu === 'ngai-cuu') { box(S, x, y + 0.24, z, 0.02, 0.48, 0.02, 0x7b8c6c); for (let k = 0; k < 3; k++) S.add(OCT, k % 2 ? 0x93a383 : 0xa3b294, { p: [x + rr(-0.08, 0.08), y + 0.16 + k * 0.15, z + rr(-0.08, 0.08)], s: [0.13, 0.05, 0.08], r: [0, rr(0, TAU), 0], j: 0.08 }); }
-      else if (kieu === 'sa') { for (let k = 0; k < 5; k++) { const b = a + k * 1.26; S.add(BOX, k % 2 ? 0x8fae4e : 0x7c9c42, { p: [x + Math.cos(b) * 0.1, y + 0.34, z + Math.sin(b) * 0.1], s: [0.03, 0.72, 0.012], r: [Math.sin(b) * 0.3, -b, Math.cos(b) * -0.3], j: 0.08 }); } }
-      else if (kieu === 'gung') { box(S, x, y + 0.26, z, 0.022, 0.52, 0.022, 0x5f9a48); for (let k = 0; k < 4; k++) { const sg = k % 2 ? 1 : -1; S.add(OCT, 0x4c8a3a, { p: [x + Math.cos(a) * 0.1 * sg, y + 0.14 + k * 0.11, z + Math.sin(a) * 0.1 * sg], s: [0.12, 0.025, 0.045], r: [0, -a, sg * 0.35], order: 'YXZ', j: 0.08 }); } }
-      else if (kieu === 'bac-ha') S.add(ICO, r() < 0.5 ? 0x5fae52 : 0x4f9a46, { p: [x, y + 0.1, z], s: [0.21, 0.12, 0.21], r: [0, a, 0], j: 0.12 });
-      else { S.add(ICO, 0x4c7a35, { p: [x, y + 0.15, z], s: [0.17, 0.15, 0.17], r: [0, a, 0], j: 0.1 }); for (let k = 0; k < 3; k++) S.add(OCT, k ? 0xf2c230 : 0xf7d95a, { p: [x + rr(-0.1, 0.1), y + 0.33 + rr(0, 0.05), z + rr(-0.1, 0.1)], s: [0.06, 0.03, 0.06], j: 0.05 }); } // cúc hoa
+      if (kieu === 'tia-to') { B.add(ICO, r() < 0.6 ? 0x6a3d6e : 0x4f6a3a, { p: [x, y + 0.17, z], s: [0.2, 0.17, 0.2], r: [0, a, 0], j: 0.12 }); B.add(ICO, 0x7d4a82, { p: [x + rr(-0.06, 0.06), y + 0.33, z + rr(-0.06, 0.06)], s: [0.13, 0.1, 0.13], j: 0.1 }); }
+      else if (kieu === 'ngai-cuu') { box(B, x, y + 0.24, z, 0.02, 0.48, 0.02, 0x7b8c6c); for (let k = 0; k < 3; k++) B.add(OCT, k % 2 ? 0x93a383 : 0xa3b294, { p: [x + rr(-0.08, 0.08), y + 0.16 + k * 0.15, z + rr(-0.08, 0.08)], s: [0.13, 0.05, 0.08], r: [0, rr(0, TAU), 0], j: 0.08 }); }
+      else if (kieu === 'sa') { for (let k = 0; k < 5; k++) { const b = a + k * 1.26; B.add(BOX, k % 2 ? 0x8fae4e : 0x7c9c42, { p: [x + Math.cos(b) * 0.1, y + 0.34, z + Math.sin(b) * 0.1], s: [0.03, 0.72, 0.012], r: [Math.sin(b) * 0.3, -b, Math.cos(b) * -0.3], j: 0.08 }); } }
+      else if (kieu === 'gung') { box(B, x, y + 0.26, z, 0.022, 0.52, 0.022, 0x5f9a48); for (let k = 0; k < 4; k++) { const sg = k % 2 ? 1 : -1; B.add(OCT, 0x4c8a3a, { p: [x + Math.cos(a) * 0.1 * sg, y + 0.14 + k * 0.11, z + Math.sin(a) * 0.1 * sg], s: [0.12, 0.025, 0.045], r: [0, -a, sg * 0.35], order: 'YXZ', j: 0.08 }); } }
+      else if (kieu === 'bac-ha') B.add(ICO, r() < 0.5 ? 0x5fae52 : 0x4f9a46, { p: [x, y + 0.1, z], s: [0.21, 0.12, 0.21], r: [0, a, 0], j: 0.12 });
+      else { B.add(ICO, 0x4c7a35, { p: [x, y + 0.15, z], s: [0.17, 0.15, 0.17], r: [0, a, 0], j: 0.1 }); for (let k = 0; k < 3; k++) B.add(OCT, k ? 0xf2c230 : 0xf7d95a, { p: [x + rr(-0.1, 0.1), y + 0.33 + rr(0, 0.05), z + rr(-0.1, 0.1)], s: [0.06, 0.03, 0.06], j: 0.05 }); } // cúc hoa
     }
+    const b = Math.max(0.36, KS * KR * 1.05), mx = Math.max(1, Math.round((x1 - x0) / b)), mz = Math.max(1, Math.round((z1 - z0) / b)); let n = 0; // khóm mô hình: lưới đều
+    for (let i = 0; i < mx; i++) for (let j = 0; j < mz; j++) HDAT.push({ k: K, x: x0 + ((i + 0.5) / mx) * (x1 - x0) + rr(-0.04, 0.04), y: 0.2, z: z0 + ((j + 0.5) / mz) * (z1 - z0) + rr(-0.04, 0.04), s: KS * (0.88 + 0.24 * r()), yaw: r() * TAU, thua: n++ % 2 === 1 });
   };
   // luống thuốc nam: bờ đá, đất, ba ô cây, mỗi ô một biển tên ở mép sát lối đi (phia = +1: lối đi ở phía đông luống)
   const luongThuoc = (x0, z0, x1, z1, cay, phia, seed) => {
@@ -273,11 +279,13 @@ function buildDuocSuVien(G) {
     col.box(x0, z0, x1, z1, 'bed');
   };
   // bụi / cây thuốc nhỏ: thân, mấy tầng lá, có thể điểm hoa
-  const bui = (x, z, s, la, hoa, seed) => {
-    const r = U.rng(seed), rr = (a, b) => a + (b - a) * r();
-    cyl(S, x, 0.45 * s, z, 0.05 * s, 0.08 * s, 0.9 * s, 0x5b4634, 5);
-    for (let k = 0; k < 4; k++) { const a = rr(0, TAU), d = k ? rr(0.2, 0.5) * s : 0; S.add(ICO, la[k % la.length], { p: [x + Math.cos(a) * d, (0.95 + (k ? rr(-0.15, 0.25) : 0.35)) * s, z + Math.sin(a) * d], s: [rr(0.45, 0.62) * s, rr(0.34, 0.46) * s, rr(0.45, 0.62) * s], r: [0, rr(0, TAU), 0], j: 0.12 }); }
-    if (hoa) for (let k = 0; k < 7; k++) { const a = rr(0, TAU), d = rr(0.1, 0.6) * s; S.add(OCT, hoa, { p: [x + Math.cos(a) * d, (1.15 + rr(0, 0.5)) * s, z + Math.sin(a) * d], s: 0.06 * s, j: 0.06 }); }
+  const bui = (x, z, s, la, hoa, seed) => { // 2026-12-10: bụi là mô hình — hoa trắng: nhài; hoa hồng phấn: hoa hồng; còn lại: dâm bụt
+    const r = U.rng(seed), rr = (a, b) => a + (b - a) * r(), K = hoa === 0xf4efe6 ? 'nhai' : hoa === 0xe58aa0 ? 'hoahong' : 'dambut', B = hb(K);
+    cyl(B, x, 0.45 * s, z, 0.05 * s, 0.08 * s, 0.9 * s, 0x5b4634, 5);
+    for (let k = 0; k < 4; k++) { const a = rr(0, TAU), d = k ? rr(0.2, 0.5) * s : 0; B.add(ICO, la[k % la.length], { p: [x + Math.cos(a) * d, (0.95 + (k ? rr(-0.15, 0.25) : 0.35)) * s, z + Math.sin(a) * d], s: [rr(0.45, 0.62) * s, rr(0.34, 0.46) * s, rr(0.45, 0.62) * s], r: [0, rr(0, TAU), 0], j: 0.12 }); }
+    if (hoa) for (let k = 0; k < 7; k++) { const a = rr(0, TAU), d = rr(0.1, 0.6) * s; B.add(OCT, hoa, { p: [x + Math.cos(a) * d, (1.15 + rr(0, 0.5)) * s, z + Math.sin(a) * d], s: 0.06 * s, j: 0.06 }); }
+    if (K === 'hoahong') for (let q = 0; q < 3; q++) { const a = (q / 3) * TAU + rr(0, 1), d = q ? 0.35 * s : 0; HDAT.push({ k: K, x: x + Math.cos(a) * d, y: 0, z: z + Math.sin(a) * d, s: 1.05 * s * rr(0.85, 1.1), yaw: rr(0, TAU), thua: q === 2 }); }
+    else HDAT.push({ k: K, x, y: 0, z, s: (K === 'nhai' ? 1.5 : 1.6) * s, yaw: rr(0, TAU), thua: false });
     col.circle(x, z, 0.4 * s, 'bush');
   };
 
@@ -285,8 +293,8 @@ function buildDuocSuVien(G) {
   safe('trục cổng', () => {
     for (const s of [-1, 1]) denDa(GX + s * 2.75, 33.75);
     bia(GX + 5.5, 33.5, 'bac', 1.7, 1.4, ['VƯỜN DƯỢC SƯ', 'Lưu ly · Thuốc lành', 'An vui'], 1.5, 1.2);   // bên trái lối vào, mặt chữ quay ra cổng
-    luongThuoc(GX - 5.0, 35.4, GX - 2.5, 44.4, [['tia-to', 'Tía tô'], ['ngai-cuu', 'Ngải cứu'], ['sa', 'Sả']], 1, 711);
-    luongThuoc(GX + 2.5, 35.4, GX + 5.0, 44.4, [['gung', 'Gừng'], ['bac-ha', 'Bạc hà'], ['cuc', 'Cúc hoa']], -1, 721);
+    luongThuoc(GX - 5.0, 35.4, GX - 2.5, 44.4, [['tia-to', 'Tử hoa địa đinh'], ['ngai-cuu', 'Bồ công anh'], ['sa', 'Mạch môn']], 1, 711);   // 2026-12-10: biển đổi theo cây mô hình
+    luongThuoc(GX + 2.5, 35.4, GX + 5.0, 44.4, [['gung', 'Cù mạch'], ['bac-ha', 'Lão quán thảo'], ['cuc', 'Bạch cúc']], -1, 721);
     const SAC = [0x2f5fb5, 0xf2c230, 0xc8302a, 0xf4efe6, 0xe8862a];                                          // xanh, vàng, đỏ, trắng, cam
     for (const s of [-1, 1]) { // phướn năm sắc: cột gỗ, đỉnh vàng, dải phướn năm khúc buông dọc
       const x = GX + s * 3.1, z = 46.2;
@@ -546,6 +554,7 @@ function buildDuocSuVien(G) {
   // ---------- Gom lưới ----------
   safe('gom mesh', () => {
     if (S.list.length) { const m = S.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dsv:than'; scene.add(m); }
+    for (const k of Object.keys(HB)) if (HB[k].list.length) { const m = HB[k].mesh(G.mats.vc, { cast: k === 'dambut' || k === 'nhai', receive: true }); m.name = 'dsv:hoa-cu:' + k; scene.add(m); (G.hoaMHDuPhong || (G.hoaMHDuPhong = [])).push({ k, m }); } // cây thuốc, bụi dựng bằng mã (bản dự phòng của 19-hoa-mo-hinh.js)
     if (TG) { const m = TG.mesh('dsv'); if (m) scene.add(m); }
     if (TR.list.length) { const m = TR.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dsv:cay'; scene.add(m); (G.cayCu || (G.cayCu = [])).push(m); }
     if (DEN.list.length) { const m = DEN.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'dsv:den-da'; scene.add(m); (G.denCu || (G.denCu = [])).push(m); }

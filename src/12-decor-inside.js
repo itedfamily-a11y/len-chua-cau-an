@@ -260,8 +260,12 @@ function buildDecorInside(G) {
   // =====================================================================
   const PALS = [[0xf5a623, 0xffc20e, 0xe8870e, 0xffd23a], [0xd8322a, 0xe8553f, 0xb8261f, 0xf06a4a], [0xf29bb5, 0xf7b8cc, 0xe27a9c, 0xfbe4ea], [0xfff1d6, 0xf5d03a, 0xfbe4ea, 0xffe7a8]];
   let bedSeed = 300;
+  // 2026-12-10: hoa trong bồn là mô hình (19-hoa-mo-hinh.js): mỗi bảng màu một loài [loại, cao m, bề ngang / chiều cao của tệp];
+  // cánh hoa, lá dựng bằng mã vào lưới riêng từng loài (HB) — ẩn khi mô hình tải xong
+  const BEDK = [['hoacam', 0.5, 0.95], ['cucdo', 0.5, 1.2], ['hoahong', 0.7, 0.81], ['cuctrang', 0.6, 0.73]];
+  const HB = {}, hb = (k) => HB[k] || (HB[k] = U.batch()), HDAT = G.hoaMHDat || (G.hoaMHDat = []);
   function bed(x, z, w, d, pal, round) {
-    const r = U.rng(bedSeed++), y0 = hy(x, z);
+    const r = U.rng(bedSeed++), y0 = hy(x, z), [K, KS, KR] = BEDK[Math.max(0, PALS.indexOf(pal))], FH = hb(K);
     if (round) {
       cyl(F, x, y0 + 0.13, z, d / 2, d / 2 + 0.05, 0.26, C.stoneL, 10);
       cyl(F, x, y0 + 0.265, z, d / 2 - 0.12, d / 2 - 0.12, 0.03, 0x3f6b30, 10);
@@ -277,9 +281,15 @@ function buildDecorInside(G) {
       if (round) { const a = r() * 6.28, rr = Math.sqrt(r()) * (d / 2 - 0.2); px = x + Math.cos(a) * rr; pz = z + Math.sin(a) * rr; }
       else { px = x + (r() - 0.5) * (w - 0.4); pz = z + (r() - 0.5) * (d - 0.4); }
       const s = 0.07 + r() * 0.035;
-      put(F, OCT, pal[(r() * pal.length) | 0], px, y0 + 0.32 + r() * 0.1, pz, s, s * 0.8, s, { r: [r(), r() * 3, 0] });
+      put(FH, OCT, pal[(r() * pal.length) | 0], px, y0 + 0.32 + r() * 0.1, pz, s, s * 0.8, s, { r: [r(), r() * 3, 0] });
     }
-    for (let i = 0; i < 3; i++) put(F, ICO, LEAFG[(r() * 3) | 0], x + (r() - 0.5) * (w - 0.6), y0 + 0.27, z + (r() - 0.5) * (d - 0.6), 0.32, 0.14, 0.28, { j: 0.1 });
+    for (let i = 0; i < 3; i++) put(FH, ICO, LEAFG[(r() * 3) | 0], x + (r() - 0.5) * (w - 0.6), y0 + 0.27, z + (r() - 0.5) * (d - 0.6), 0.32, 0.14, 0.28, { j: 0.1 });
+    { // khóm mô hình: lưới đều theo bề ngang một khóm (bồn tròn: các vòng đồng tâm)
+      const b = Math.max(0.36, KS * KR * 1.1), ht = (px, pz, i) => HDAT.push({ k: K, x: px + (r() - 0.5) * 0.06, y: y0 + 0.26, z: pz + (r() - 0.5) * 0.06, s: KS * (0.88 + 0.24 * r()), yaw: r() * 6.283, thua: i % 2 === 1 });
+      let i = 0;
+      if (round) { const R = d / 2 - 0.15 - b * 0.4; ht(x, z, i++); for (let rr = b; rr <= R + 0.01; rr += b) { const m = Math.max(3, Math.round((6.283 * rr) / b)); for (let q = 0; q < m; q++) { const a = (q / m) * 6.283 + rr; ht(x + Math.cos(a) * rr, z + Math.sin(a) * rr, i++); } } }
+      else { const iw = w - 0.36 - b * 0.5, id = d - 0.36 - b * 0.5, nx = Math.max(1, Math.round(iw / b) + 1), nz = Math.max(1, Math.round(id / b) + 1); for (let a = 0; a < nx; a++) for (let c = 0; c < nz; c++) ht(x + (nx > 1 ? (a / (nx - 1) - 0.5) * iw : 0), z + (nz > 1 ? (c / (nz - 1) - 0.5) * id : 0), i++); }
+    }
     if (round) circ(x, z, d / 2 + 0.1, 'bed'); else bbox(x - w / 2 - 0.05, z - d / 2 - 0.05, x + w / 2 + 0.05, z + d / 2 + 0.05, 'bed');
   }
   const footBed = (w, d) => { // vài hình tròn phủ kín hộp w×d (kể cả góc) để kiểm tra cạnh dẫn đường không sót
@@ -652,6 +662,7 @@ function buildDecorInside(G) {
   addMesh(S.mesh(G.mats.vc, { cast: true, receive: true }));
   if (TR.list.length) { const m = addMesh(TR.mesh(G.mats.vc, { cast: true, receive: true })); m.name = 'cay-cu:trang-tri'; (G.cayCu || (G.cayCu = [])).push(m); } // cây dựng bằng mã (bản dự phòng của mô hình cây)
   addMesh(F.mesh(G.mats.vc, { cast: false, receive: true }));
+  for (const k of Object.keys(HB)) if (HB[k].list.length) { const m = addMesh(HB[k].mesh(G.mats.vc, { cast: false, receive: true })); m.name = 'hoa-cu:san:' + k; (G.hoaMHDuPhong || (G.hoaMHDuPhong = [])).push({ k, m }); } // hoa bồn dựng bằng mã (bản dự phòng của 19-hoa-mo-hinh.js)
   addMesh(GD.mesh(G.mats.gold, { cast: false, receive: false }));
   addMesh(LB.mesh(G.mats.lantern, { cast: false, receive: false }));
   if (DEN.list.length) { const m = addMesh(DEN.mesh(G.mats.vc, { cast: true, receive: true })); m.name = 'den-cu:trang-tri'; (G.denCu || (G.denCu = [])).push(m); }               // đèn đá dựng bằng mã (bản dự phòng của mô hình đèn, 19-den-da.js)

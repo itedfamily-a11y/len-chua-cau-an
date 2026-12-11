@@ -707,6 +707,15 @@ const cam = (G.cam = {
   release(dur = 0.9) { this.blendT = 0; this.blendDur = dur; },
   shake(a = 0.12, d = 0.4) { this.shakeA = a; this.shakeT = d; this.shakeD = d; },
   snapBehind() { this.yaw = G.player ? G.player.yaw : this.yaw; },
+  // 2026-12-11 đi nhanh (27-di-nhanh.js): đặt máy quay ngay sau lưng nhân vật vừa được dời đi xa, không trượt từ chỗ cũ tới (điểm bám, khoảng cách,
+  // độ nâng, góc nhìn hoạt động đều đặt lại; giữ góc ngẩng và tầm xa người chơi đã chọn). updateCamera (thứ tự 50) dựng vị trí máy quay ở nhịp sau
+  cut() {
+    const P = G.player; if (!P) return;
+    this.blend = this.blendT = 0; this.focusFov = null; this.shakeT = 0;
+    this.target.set(P.pos.x, P.pos.y + (P.camY || 1.55 * (G.chibi ? G.chibi.k : 1)), P.pos.z);
+    this.yaw = P.yaw; this.hallHold = G.insideHall ? !!G.insideHall(P.pos.x, P.pos.z) : false;
+    this.dist = this.hallHold ? Math.min(this.distT, 4.6) : this.distT; this.collDist = this.dist; this.nang = 0;
+  },
 });
 const _ray = new THREE.Ray(), _hit = new V3(), _fp = new V3(), _fl = new V3(), _fq = new V3(), _dir = new V3();
 function updateCamera(dt) {

@@ -67,6 +67,7 @@ function installDiChuaChung(G) {
   const NAME_GAP = 30;                        // đổi tên hiển thị tối đa 1 lần / 30 giây mỗi người
   const LIM = { id: 64, n: 40, a: 32, p: 16, t: 240, g: 8 }; // độ dài (đơn vị UTF-16) tối đa của từng trường; vượt là bỏ cả gói
   const STALE_S = 5, DROP_S = 30, FADE_RATE = 0.5; // > 5 giây không tin → mờ dần (2 giây), > 30 giây → gỡ
+  const NHAY = 25; // 2026-12-11 đi nhanh (27-di-nhanh.js): chỗ mới cách chỗ đang vẽ hơn ngần này mét = người kia vừa tới ngay nơi khác → hiện luôn ở đó (đi 7 m/giây, tin trễ 3 giây cũng chưa tới)
   const SEAT_LIFT = 0.17 * HS;                // ngồi cao hơn mặt bồ đoàn một chút (giống module 45)
   const CHAT_MAX = 60, CHAT_GAP = 2.0, CHAT_RUN = 20; // lời nói: ≤ 60 ký tự Unicode, 1 câu / 2 giây, chèn khoảng trắng vào chuỗi > 20 ký tự liền
   const ROBES = [0xe0b85a, 0xd7a447, 0xe8c56e, 0xcf9a3c, 0xe3bd63, 0xd9ab50, 0xdcb24f, 0xe6c070]; // áo vàng nhạt, mỗi người một sắc
@@ -385,6 +386,11 @@ function installDiChuaChung(G) {
     const s = Number.isInteger(data.s) && data.s >= 0 && data.s < seats.length ? data.s : -1;
     if (s !== p.seat) { unmarkSeat(p); p.seat = s; p.markTry = 0; }
     if (s >= 0) { const st = seats[s]; p.tx = st.x; p.tz = st.z; p.tyaw = st.yaw != null ? st.yaw : PI; }
+    if (p.got && Math.hypot(p.tx - p.x, p.tz - p.z) > NHAY) { // 2026-12-11 đi nhanh: không trượt ngang cả bản đồ (và chạy tại chỗ một hồi) mà hiện ở chỗ mới, rõ dần trong 1 giây
+      p.x = p.px = p.tx; p.z = p.pz = p.tz; p.yaw = p.tyaw; p.speed = 0; p.walkAmt = 0;
+      p.y = p.gy = p.hGot && G.heightAtY ? G.heightAtY(p.tx, p.tz, p.h) : G.heightAt(p.tx, p.tz);
+      p.vis = 0; if (p.bub) { if (p.bub.live) p.bub.until = 0; p.bub = null; }
+    }
     if (typeof data.n === 'string') setName(p, data.n);
     if (!p.heard) { p.heard = true; dbg('peer:first-state', peerId); if (via) tramCho = true; } // người mới thấy qua trạm: gửi sớm trạng thái của mình để họ cũng thấy mình ngay
     p.last = t; p.gone = false; p.bye = 0;
@@ -955,6 +961,7 @@ function installDiChuaChung(G) {
   window.addEventListener('pageshow', (e) => { if (e && e.persisted && isOn() && G.started && !held && (room || tram)) { disconnect(); connect(); } });
   G.events.on('activity:start', () => { maybeSend(true); closeChat(); });
   G.events.on('activity:end', () => maybeSend(true));
+  G.events.on('player:teleport', () => maybeSend(true)); // 2026-12-11 đi nhanh (27-di-nhanh.js): gửi ngay chỗ mới, không chờ nhịp 0,1 giây
 
   // ---------- Cử chỉ: gửi cho mọi người + tự làm trên nhân vật mình ----------
   let gestLock = 0, gestTimer = 0;

@@ -49,6 +49,7 @@ function installCayMoHinh(G) {
     gan: 42, ganThong: 30, // m từ máy quay: gần hơn thì dùng mức g (thông nhiều mặt hơn sồi nên ngưỡng ngắn hơn)
     xa: 100,               // gần hơn thì dùng mức x, xa hơn dùng mức b
     xaNhe: 46,             // bản nhẹ (không có mức g)
+    het: 820, hetNhe: 560, // m: xa hơn nữa thì không vẽ (2026-12-11: vùng đất mở của 19-mien-rong.js rộng tới 1,6 km; sương che hết từ khoảng 760 m)
     chauGan: 13, chau: 34, // cây trong chậu (cao 1 m): gần hơn 13 m dùng mức g, gần hơn 34 m dùng mức x, xa hơn dùng mức b
     tre: 3, buoc: 3,       // m: khoảng trễ quanh ngưỡng; máy quay đi được chừng này thì xét lại
     thongTron: 0.3, thongVom: 0.2, // phần cây tán tròn / tán vòm đổi thành thông (còn lại là sồi)
@@ -171,8 +172,8 @@ function installCayMoHinh(G) {
         for (const tr of B.list) {
           const d = Math.hypot(tr.x - p.x, tr.y - p.y, tr.z - p.z);
           const R1 = small ? 0 : tr.chau ? CFG.chauGan : tr.thong ? CFG.ganThong : CFG.gan, R2 = tr.chau ? CFG.chau : small ? CFG.xaNhe : CFG.xa;
-          let lv = R1 && d < R1 + (tr.lv === 'g' ? h : -h) ? 'g' : d < R2 + (tr.lv === 'b' ? -h : h) ? 'x' : 'b';
-          if (!B.im[lv]) lv = lv === 'g' ? (B.im.x ? 'x' : 'b') : lv === 'b' ? (B.im.x ? 'x' : 'g') : (B.im.g ? 'g' : 'b'); // mức không có trong file: lấy mức kề
+          let lv = d > (small ? CFG.hetNhe : CFG.het) ? 'n' : R1 && d < R1 + (tr.lv === 'g' ? h : -h) ? 'g' : d < R2 + (tr.lv === 'b' ? -h : h) ? 'x' : 'b'; // 'n': quá xa, không vẽ
+          if (lv !== 'n' && !B.im[lv]) lv = lv === 'g' ? (B.im.x ? 'x' : 'b') : lv === 'b' ? (B.im.x ? 'x' : 'g') : (B.im.g ? 'g' : 'b'); // mức không có trong file: lấy mức kề
           if (lv !== tr.lv) { tr.lv = lv; B.dirty = true; }
         }
         if (!B.dirty) continue;
@@ -183,7 +184,7 @@ function installCayMoHinh(G) {
           for (const im of ims) { im.count = n; im.visible = n > 0; if (n) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); } }
         }
       }
-      if (any) { let tris = 0, calls = 0; const lv = { g: 0, x: 0, b: 0 }; for (const im of all) if (im.visible) { tris += im.userData.tam * im.count; calls++; } for (const B of ro.values()) for (const tr of B.list) lv[tr.lv]++; S.tris = Math.round(tris); S.calls = calls + extraCalls; S.lv = lv; }
+      if (any) { let tris = 0, calls = 0; const lv = { g: 0, x: 0, b: 0, n: 0 }; for (const im of all) if (im.visible) { tris += im.userData.tam * im.count; calls++; } for (const B of ro.values()) for (const tr of B.list) lv[tr.lv]++; S.tris = Math.round(tris); S.calls = calls + extraCalls; S.lv = lv; }
     };
 
     // 4. phần riêng của cây đa và cây bồ đề (dựng bằng mã, đi cùng mô hình)

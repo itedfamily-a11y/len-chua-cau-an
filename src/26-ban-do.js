@@ -7,6 +7,8 @@
 //  2) Bảng "Bản đồ chùa" (nút bản đồ trên thanh công cụ, phím B, hoặc bấm bản đồ nhỏ): toàn bộ chùa và bốn khu vườn; kéo để dời, lăn chuột / chụm
 //     hai ngón / nút + − để thu phóng, nút "chỗ tôi" và "toàn chùa"; chạm một nơi để xem tên, lời giới thiệu, khoảng cách rồi bấm "Đi tới đây"
 //     (nhân vật tự đi như danh sách cũ; chạm chỗ trống thì đi tới đúng điểm đó). Thẻ "Danh sách" giữ danh sách nơi chốn cũ (thêm khoảng cách).
+//     2026-12-11: nút "Đi nhanh" cạnh "Đi tới đây" và ở mỗi dòng danh sách = tới ngay (27-di-nhanh.js, G.diNhanh); nơi xa hơn 300 m thì "Đi nhanh" là nút chính.
+//     Danh sách có cả nơi ngoài khung ảnh bản đồ (miền rộng, vùng đất mở của 19-mien-rong.js: bãi, hồ, núi); khoảng cách từ 1 km ghi bằng km.
 //     Thay openMap() của 00-core.js (G.openMap trỏ sang bảng mới; hàm cũ vẫn nằm đó làm dự phòng nếu module này không chạy).
 //  Ảnh nền: chụp MỘT lần cảnh 3D thật bằng máy quay trực giao đặt cao 420 m nhìn thẳng xuống, cùng renderer và cùng shader (không dựng lại chương trình:
 //  chỉ đổi giá trị đèn, khoảng sương mù, độ lệch bóng, mức chi tiết cây, ẩn tạm người / hạt / chữ / diều / cá rồi trả lại đúng như cũ), sau khi các
@@ -141,7 +143,8 @@ function installBanDo(G) {
   };
   function dsDiem() {
     const out = [];
-    for (const p of W.places || []) if (p && trongKhung(p.x, p.z)) out.push({ ten: p.label, mo: p.desc || '', icon: p.icon, x: p.x, z: p.z, noi: p.label, hd: '' });
+    // 2026-12-11: giữ cả nơi ngoài khung ảnh bản đồ (miền rộng, vùng đất mở): không có huy hiệu trên ảnh (vẽ chỉ khi lọt vào khung nhìn) nhưng có trong "Danh sách" để đi nhanh tới
+    for (const p of W.places || []) if (p && Number.isFinite(p.x) && Number.isFinite(p.z)) out.push({ ten: p.label, mo: p.desc || '', icon: p.icon, x: p.x, z: p.z, noi: p.label, hd: '', xa: !trongKhung(p.x, p.z) });
     for (const p of G.poi.list || []) {
       if (!poiHien(p)) continue;
       let gan = null, best = 2.6 * 2.6;
@@ -375,6 +378,14 @@ function installBanDo(G) {
     const d = (dich = { x: m.x, z: m.z, ten: m.ten });
     Promise.resolve(P.walkTo(m.x, m.z)).then((ok) => { if (dich === d) dich = null; if (ok) G.audio?.play?.('ui'); }, () => { if (dich === d) dich = null; });
   }
+  function diNhanh(m, pan) { // 2026-12-11: tới ngay (27-di-nhanh.js): màn hình tối dần, dời tới nơi chọn, sáng lại
+    if (!G.started || G.activity.current || !G.diNhanh || G.diNhanh.dang) return;
+    if (pan && !pan.closed) pan.close();
+    dich = null;
+    G.diNhanh.toi(m);
+  }
+  const kcChu = (kc) => (kc < 20 ? Math.round(kc) + ' m' : kc < 1000 ? Math.round(kc / 5) * 5 + ' m' : String(Math.round(kc / 100) / 10).replace('.', ',') + ' km'); // 2026-12-11: từ 1 km ghi km (4,5 km)
+  const XA_NHANH = 300; // m: xa hơn ngần này thì "Đi nhanh" là nút chính của thẻ nơi đã chọn
 
   // =====================================================================
   //  BẢN ĐỒ NHỎ (#banDoNho)
@@ -417,6 +428,11 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
 .bd-the-t{font-weight:700;color:var(--gold2);line-height:1.3}
 .bd-the-x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:20px;line-height:1}
 .bd-the .btn{min-height:44px}
+.bd-the-b{display:flex;gap:8px;flex-wrap:wrap}
+.bd-the-b .btn{flex:1 1 auto;white-space:nowrap}
+.bd-ds-h{display:flex;gap:8px;align-items:stretch}
+.bd-ds-h>.btn:first-child{flex:1 1 auto;min-width:0}
+.bd-ds-h>.bd-ds-n{flex:none;min-height:44px;white-space:nowrap;padding-left:12px;padding-right:12px}
 .bd-ds{flex:1 1 auto;min-height:0;overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding:2px}
 .bd-ds[hidden],.bd-khung[hidden]{display:none}
 .bd-chan{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
@@ -424,7 +440,8 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
 /* điện thoại xoay ngang (bảng phủ hết màn, cao ≈ 280–310px): khung bản đồ được thấp hơn, bốn nút xếp 2×2, thẻ nơi chọn thành một hàng
    (trước đây hàng "Tốc độ đi" bị cắt ở 640×360 và thẻ nơi chọn che ≈ 70% bản đồ) */
 @media (max-height:500px){.bd-khung{min-height:110px}.bd-chan .note{display:none}.bd-nut{display:grid;grid-template-columns:44px 44px;gap:6px}
-  .bd-the{right:112px;flex-direction:row;align-items:center;gap:10px;padding:8px 10px}.bd-the-h{flex:1;min-width:0}.bd-the .btn{flex:none;white-space:nowrap}}
+  .bd-the{right:112px;flex-direction:row;align-items:center;gap:10px;padding:8px 10px}.bd-the-h{flex:1;min-width:0}.bd-the .btn{flex:none;white-space:nowrap}.bd-the-b{flex:none;flex-wrap:nowrap}
+  .bd-the{max-width:none}.bd-the-mo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} /* 2026-12-11: hai nút (Đi tới đây + Đi nhanh) chiếm chỗ: thẻ rộng tới cột nút phóng to, mô tả gói một dòng, không tràn lên khỏi thẻ */
 `);
   const hud = $('hud');
   const nho = { el: null, cv: null, g: null, ten: null, tenCu: '' };
@@ -581,9 +598,13 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
       chips.appendChild(c2);
     }
     sp.append(U.el('div', 'small muted', 'Tốc độ đi'), chips);
-    const note = U.el('div', 'note', G.isTouch
-      ? 'Kéo để xem chỗ khác, chụm hai ngón để phóng to. Chạm một nơi rồi bấm "Đi tới đây"; kéo cần điều khiển để dừng.'
-      : 'Kéo chuột để xem chỗ khác, lăn chuột để phóng to. Bấm một nơi rồi bấm "Đi tới đây"; nhấn W A S D để dừng.');
+    const note = U.el('div', 'note', G.diNhanh // 2026-12-11: thêm "Đi nhanh" (27-di-nhanh.js)
+      ? (G.isTouch
+        ? 'Kéo để xem chỗ khác, chụm hai ngón để phóng to. Chạm một nơi rồi bấm "Đi tới đây" để tự đi bộ (kéo cần điều khiển để dừng), hay "Đi nhanh" để tới ngay. Nơi xa ngoài bản đồ có trong "Danh sách".'
+        : 'Kéo chuột để xem chỗ khác, lăn chuột để phóng to. Bấm một nơi rồi bấm "Đi tới đây" để tự đi bộ (nhấn W A S D để dừng), hay "Đi nhanh" để tới ngay. Nơi xa ngoài bản đồ có trong "Danh sách".')
+      : G.isTouch
+        ? 'Kéo để xem chỗ khác, chụm hai ngón để phóng to. Chạm một nơi rồi bấm "Đi tới đây"; kéo cần điều khiển để dừng.'
+        : 'Kéo chuột để xem chỗ khác, lăn chuột để phóng to. Bấm một nơi rồi bấm "Đi tới đây"; nhấn W A S D để dừng.');
     chan.append(sp, note);
     than.append(dau, khung, ds, chan);
 
@@ -635,17 +656,26 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
       const ic = U.el('div', 'bd-the-i'); ic.innerHTML = (G.icons && (G.icons[m.icon] || G.icons.dot)) || '';
       const tx = U.el('div'); tx.style.minWidth = '0';
       tx.appendChild(U.el('div', 'bd-the-t', m.ten));
-      if (m.mo) tx.appendChild(U.el('div', 'small muted', m.mo));
+      if (m.mo) tx.appendChild(U.el('div', 'small muted bd-the-mo', m.mo));
       if (m.hd && m.hd !== m.ten) tx.appendChild(U.el('div', 'small', 'Có hoạt động: ' + m.hd));
       const kc = Math.hypot(m.x - P.pos.x, m.z - P.pos.z);
-      tx.appendChild(U.el('div', 'small muted', kc < 3 ? 'Bạn đang đứng ở đây.' : 'Cách bạn khoảng ' + (kc < 20 ? Math.round(kc) : Math.round(kc / 5) * 5) + ' m.'));
+      tx.appendChild(U.el('div', 'small muted', kc < 3 ? 'Bạn đang đứng ở đây.' : 'Cách bạn khoảng ' + kcChu(kc) + '.'));
       const x = U.el('button', 'bd-the-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Bỏ chọn');
       x.onclick = () => { hienThe(null); khung.focus({ preventScroll: true }); };
       h.append(ic, tx, x);
-      const di = U.el('button', 'btn primary', 'Đi tới đây'); di.type = 'button';
+      const xa = !!G.diNhanh && kc > XA_NHANH;
+      const di = U.el('button', 'btn' + (xa ? '' : ' primary'), 'Đi tới đây'); di.type = 'button';
       di.disabled = !!G.activity.current || kc < 1.5;
       di.onclick = () => diToi(m, pan);
-      the.append(h, di); the.hidden = false;
+      const hang = U.el('div', 'bd-the-b'); hang.appendChild(di);
+      if (G.diNhanh) { // 2026-12-11: tới ngay (27-di-nhanh.js)
+        const nh = U.el('button', 'btn' + (xa ? ' primary' : ''), 'Đi nhanh'); nh.type = 'button';
+        nh.title = 'Tới ngay ' + m.ten + ': màn hình tối một lát rồi sáng lại ở nơi đó';
+        nh.disabled = di.disabled;
+        nh.onclick = () => diNhanh(m, pan);
+        hang.appendChild(nh);
+      }
+      the.append(h, hang); the.hidden = false;
     }
     function chonTai(sx, sy) {
       let best = null, bd = (G.isTouch ? 24 : 17) ** 2;
@@ -737,10 +767,17 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
         const tx = U.el('span'); tx.style.minWidth = '0';
         const t1 = U.el('div', null, m.ten); t1.style.fontWeight = '700';
         const kc = Math.hypot(m.x - P.pos.x, m.z - P.pos.z);
-        const t2 = U.el('div', 'small muted', (m.mo ? m.mo + ' · ' : '') + (kc < 3 ? 'ngay đây' : 'cách ' + (kc < 20 ? Math.round(kc) : Math.round(kc / 5) * 5) + ' m'));
+        const t2 = U.el('div', 'small muted', (m.mo ? m.mo + ' · ' : '') + (kc < 3 ? 'ngay đây' : 'cách ' + kcChu(kc)));
         t2.style.fontWeight = '400'; tx.append(t1, t2); b.append(ic, tx);
         b.onclick = () => diToi(m, pan);
-        ds.appendChild(b);
+        if (G.diNhanh) { // 2026-12-11: mỗi dòng thêm nút "Đi nhanh" bên phải (27-di-nhanh.js); bấm cả dòng vẫn là tự đi bộ như cũ
+          const hang = U.el('div', 'bd-ds-h');
+          const nh = U.el('button', 'btn bd-ds-n' + (kc > XA_NHANH ? ' primary' : ''), 'Đi nhanh'); nh.type = 'button';
+          nh.title = 'Tới ngay ' + m.ten; nh.setAttribute('aria-label', 'Đi nhanh tới ' + m.ten);
+          nh.disabled = !!G.activity.current || kc < 1.5;
+          nh.onclick = () => diNhanh(m, pan);
+          hang.append(b, nh); ds.appendChild(hang);
+        } else ds.appendChild(b);
       }
       if (!L.length) ds.appendChild(U.el('div', 'small muted', 'Chưa có nơi nào để chọn.'));
     }

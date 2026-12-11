@@ -548,3 +548,34 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Both lands are in the "Đi tới" list (five places) and in the place-name line; the map picture still shows only the old area.
 - No new model files. Light mode and phones get fewer trees and a coarser ground.
 - Files: new `src/19-mien-rong.js`; changes in `src/05-world.js`, `src/13-scenery.js`, `src/19-tang-kinh-cac.js`, `src/19-dia-tang-vien.js`, `src/22-di-chua-chung.js`, `src/26-ban-do.js`, `src/99-boot.js`. Details in API.md.
+
+## Vùng đất mở bao quanh (2026-12-11, đợt 2)
+
+- Owner: "mở rộng thêm nữa, thật rộng để sau tôi thiết kế thêm".
+- The world is now about 3.2 × 2.6 km: 1 km more open land on every side of the old strip (temple, east forest and lake, Cõi U Minh), about 7.5 km² of new ground left mostly empty for later building.
+- A green range closes the old strip (as before). Three passes cut through it from the walk around Hồ Tĩnh Tâm: Đèo Bắc, Đèo Nam, Đèo Đông, each with a stele and stone lanterns. Beyond the range lie meadows, rounded hills and patches of forest, and a high mountain range at the edge of the world.
+- A dirt loop road (about 4.7 km) runs round the old strip in the meadows; four side roads lead to four flat clearings 90 m across: Bãi cỏ phía Bắc, Nam, Đông, Tây. Each has a stele, two lanterns and two benches, with the middle left empty. All four are in the "Đi tới" list.
+- To add a new site later, push `{ x, z, r }` into `MIEN_RONG.BAI` from a file sorted after `19-mien-rong.js`: the ground there is flattened and trees / rocks keep off it (API.md).
+- Trees farther than 820 m (560 m on light) are no longer drawn; fog hides them anyway. Most of the old far cone mountains are gone; the new ranges take their place.
+- The 2D map picture still covers only the old area. Walking from the temple to a clearing takes a while (1.5–3 km).
+- Files: `src/19-mien-rong.js`, `src/05-world.js`, `src/13-cay-mo-hinh.js`. Details in API.md.
+
+## Vùng đất mở, đợt 3 (2026-12-11)
+
+- Owner: "Rộng thêm nữa".
+- The world is now about 7.2 × 6.6 km: open land reaches 3 km beyond the old strip on every side (about 46 km²).
+- Far out the ground rolls in large waves. Eight mountains stand in it: four behind the four old clearings, four bigger ones in the far corners (summits about 175–285 m, all climbable). From a summit, distant ground fades into haze instead of ending against a brown band.
+- Three lakes in the meadows: Hồ phía Tây Bắc, Hồ phía Đông Nam, Hồ phía Đông Bắc. Each has a path from the nearest road to a lookout with a stele, two lanterns and two benches, willows on the bank and a bay of lotus.
+- A second, much larger loop road (about 13 km) runs 1.5 km out; four diagonal roads join it to the first loop at the corners. Eight new flat clearings: four far ones (Bãi xa phía Bắc / Nam / Đông / Tây, 140 m across) and four at the corners (Bãi Đông Bắc / Đông Nam / Tây Nam / Tây Bắc, 120 m across), left empty for later building.
+- The eight clearings and three lakes are in the "Đi tới" list. Walking from the temple to a far clearing is 5–6 km, about half an hour.
+- Up to 20 000 more trees (5000 on light), rocks, flowers and lanterns along the new roads; all models already in the game.
+- Files: `src/19-mien-rong.js` only. Details in API.md.
+
+## Đi nhanh (2026-12-11)
+
+- Owner: "Có, thêm đi nhanh" (after the third pass, a far clearing is 5–6 km on foot).
+- In "Bản đồ chùa" every place card now has two buttons: "Đi tới đây" (walk there, as before) and "Đi nhanh" (go there at once). In "Danh sách" every row has its own "Đi nhanh" button on the right; tapping the row itself still walks. When a place is farther than 300 m, "Đi nhanh" is the gold (main) button.
+- "Danh sách" now also lists the far places outside the map picture (clearings, lakes, mountains of the open land), with distances in km from 1 km on.
+- Going there: the screen fades to dark with "Đang tới …", the character appears at the place (facing the way of travel), the camera is right behind, the ground and grass there are built while the screen is dark, then the screen brightens and a note says "Đã tới …". It takes about 1.7 seconds. Faster fades with "reduce motion" on.
+- Not possible while another activity runs. Walking the nhiễu tháp loop stops if you go somewhere else. Other people in the shared world see you appear at the new place (fading in) instead of sliding across the map.
+- Files: new `src/27-di-nhanh.js`; changes in `src/00-core.js` (camera cut), `src/26-ban-do.js`, `src/22-di-chua-chung.js`, `src/50-activities-c.js`, `src/19-mien-rong.js`, `src/99-boot.js`. Details in API.md.

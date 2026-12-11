@@ -1094,6 +1094,15 @@ const cam = (G.cam = {
   release(dur = 0.9) { this.blendT = 0; this.blendDur = dur; },
   shake(a = 0.12, d = 0.4) { this.shakeA = a; this.shakeT = d; this.shakeD = d; },
   snapBehind() { this.yaw = G.player ? G.player.yaw : this.yaw; },
+  // 2026-12-11 đi nhanh (27-di-nhanh.js): đặt máy quay ngay sau lưng nhân vật vừa được dời đi xa, không trượt từ chỗ cũ tới (điểm bám, khoảng cách,
+  // độ nâng, góc nhìn hoạt động đều đặt lại; giữ góc ngẩng và tầm xa người chơi đã chọn). updateCamera (thứ tự 50) dựng vị trí máy quay ở nhịp sau
+  cut() {
+    const P = G.player; if (!P) return;
+    this.blend = this.blendT = 0; this.focusFov = null; this.shakeT = 0;
+    this.target.set(P.pos.x, P.pos.y + (P.camY || 1.55 * (G.chibi ? G.chibi.k : 1)), P.pos.z);
+    this.yaw = P.yaw; this.hallHold = G.insideHall ? !!G.insideHall(P.pos.x, P.pos.z) : false;
+    this.dist = this.hallHold ? Math.min(this.distT, 4.6) : this.distT; this.collDist = this.dist; this.nang = 0;
+  },
 });
 const _ray = new THREE.Ray(), _hit = new V3(), _fp = new V3(), _fl = new V3(), _fq = new V3(), _dir = new V3();
 function updateCamera(dt) {
@@ -1881,7 +1890,7 @@ function buildWorld(G) {
     for (const m of signs) m.emissiveIntensity = 0.18 + tod.night * 0.32;
     if (W.water) { _wc.copy(waterDeep).lerp(cur.top, 0.25).multiplyScalar(0.75 - tod.night * 0.3); W.water.material.color.copy(_wc); }
     if (G.player) { // tâm vùng bóng bám theo người chơi, bước 12 m
-      const sx = Math.round(G.player.pos.x / 12) * 12, sz = U.clamp(Math.round((G.player.pos.z - 16) / 12) * 12, -160 - VUON_DAI, (W.quanAmVien && W.quanAmVien.inside(G.player.pos.x, G.player.pos.z)) || (W.duocSuVien && W.duocSuVien.inside(G.player.pos.x, G.player.pos.z)) ? 40 : 4); // 2026-11-30: đứng trong vườn Quan Âm (z 31…74, ngoài tường trước) thì vùng bóng theo xuống tới tâm z 40; ở chỗ khác vẫn dừng ở 4 // tới −160 (v5): vườn sau chùa z −118…−188 nằm trong hộp bóng ±40 m (v4: −94, chính điện lùi sâu đến z ≈ −113)
+      const sx = Math.round(G.player.pos.x / 12) * 12, sz = typeof MIEN_RONG !== 'undefined' && MIEN_RONG.cua(G.player.pos.x, G.player.pos.z) ? Math.round((G.player.pos.z - 16) / 12) * 12 /* 2026-12-11: đứng trong miền rộng hay vùng đất mở (19-mien-rong.js) thì vùng bóng theo người chơi, không kẹp */ : U.clamp(Math.round((G.player.pos.z - 16) / 12) * 12, -160 - VUON_DAI, (W.quanAmVien && W.quanAmVien.inside(G.player.pos.x, G.player.pos.z)) || (W.duocSuVien && W.duocSuVien.inside(G.player.pos.x, G.player.pos.z)) ? 40 : 4); // 2026-11-30: đứng trong vườn Quan Âm (z 31…74, ngoài tường trước) thì vùng bóng theo xuống tới tâm z 40; ở chỗ khác vẫn dừng ở 4 // tới −160 (v5): vườn sau chùa z −118…−188 nằm trong hộp bóng ±40 m (v4: −94, chính điện lùi sâu đến z ≈ −113)
       if (sx !== tod.shX || sz !== tod.shZ) { tod.shX = sx; tod.shZ = sz; sun.target.position.set(sx, 0, sz); sun.target.updateMatrixWorld(); tod.lastShadowT = -1; }
     }
     sun.position.add(sun.target.position);
@@ -7264,6 +7273,7 @@ function installCayMoHinh(G) {
     gan: 42, ganThong: 30, // m từ máy quay: gần hơn thì dùng mức g (thông nhiều mặt hơn sồi nên ngưỡng ngắn hơn)
     xa: 100,               // gần hơn thì dùng mức x, xa hơn dùng mức b
     xaNhe: 46,             // bản nhẹ (không có mức g)
+    het: 820, hetNhe: 560, // m: xa hơn nữa thì không vẽ (2026-12-11: vùng đất mở của 19-mien-rong.js rộng tới 1,6 km; sương che hết từ khoảng 760 m)
     chauGan: 13, chau: 34, // cây trong chậu (cao 1 m): gần hơn 13 m dùng mức g, gần hơn 34 m dùng mức x, xa hơn dùng mức b
     tre: 3, buoc: 3,       // m: khoảng trễ quanh ngưỡng; máy quay đi được chừng này thì xét lại
     thongTron: 0.3, thongVom: 0.2, // phần cây tán tròn / tán vòm đổi thành thông (còn lại là sồi)
@@ -7386,8 +7396,8 @@ function installCayMoHinh(G) {
         for (const tr of B.list) {
           const d = Math.hypot(tr.x - p.x, tr.y - p.y, tr.z - p.z);
           const R1 = small ? 0 : tr.chau ? CFG.chauGan : tr.thong ? CFG.ganThong : CFG.gan, R2 = tr.chau ? CFG.chau : small ? CFG.xaNhe : CFG.xa;
-          let lv = R1 && d < R1 + (tr.lv === 'g' ? h : -h) ? 'g' : d < R2 + (tr.lv === 'b' ? -h : h) ? 'x' : 'b';
-          if (!B.im[lv]) lv = lv === 'g' ? (B.im.x ? 'x' : 'b') : lv === 'b' ? (B.im.x ? 'x' : 'g') : (B.im.g ? 'g' : 'b'); // mức không có trong file: lấy mức kề
+          let lv = d > (small ? CFG.hetNhe : CFG.het) ? 'n' : R1 && d < R1 + (tr.lv === 'g' ? h : -h) ? 'g' : d < R2 + (tr.lv === 'b' ? -h : h) ? 'x' : 'b'; // 'n': quá xa, không vẽ
+          if (lv !== 'n' && !B.im[lv]) lv = lv === 'g' ? (B.im.x ? 'x' : 'b') : lv === 'b' ? (B.im.x ? 'x' : 'g') : (B.im.g ? 'g' : 'b'); // mức không có trong file: lấy mức kề
           if (lv !== tr.lv) { tr.lv = lv; B.dirty = true; }
         }
         if (!B.dirty) continue;
@@ -7398,7 +7408,7 @@ function installCayMoHinh(G) {
           for (const im of ims) { im.count = n; im.visible = n > 0; if (n) { im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); } }
         }
       }
-      if (any) { let tris = 0, calls = 0; const lv = { g: 0, x: 0, b: 0 }; for (const im of all) if (im.visible) { tris += im.userData.tam * im.count; calls++; } for (const B of ro.values()) for (const tr of B.list) lv[tr.lv]++; S.tris = Math.round(tris); S.calls = calls + extraCalls; S.lv = lv; }
+      if (any) { let tris = 0, calls = 0; const lv = { g: 0, x: 0, b: 0, n: 0 }; for (const im of all) if (im.visible) { tris += im.userData.tam * im.count; calls++; } for (const B of ro.values()) for (const tr of B.list) lv[tr.lv]++; S.tris = Math.round(tris); S.calls = calls + extraCalls; S.lv = lv; }
     };
 
     // 4. phần riêng của cây đa và cây bồ đề (dựng bằng mã, đi cùng mô hình)
@@ -19716,6 +19726,27 @@ function installHoaVuon(G) {
 //  Địa Tạng (chiwei), cổng (ptdtch). Không có tệp mới.
 //  Trạng thái: G.world.mienRong = { state, nhe, cay, hoa, den, nut, da, tep: { ten: { state, error } }, show(on) }.
 //  Năm nơi mới trong danh sách "Đi tới" (W.places): Rừng Thiền Lâm, Hồ Tĩnh Tâm, Đỉnh Linh Thứu, Cõi U Minh, Đài Địa Tạng.
+//
+//  VÙNG ĐẤT MỞ BAO QUANH (đợt 2, cùng ngày). Chủ chùa: "mở rộng thêm nữa, thật rộng để sau tôi thiết kế thêm".
+//    Dải đất cũ BAND (x −545…645, z ±285: chùa, miền đông, Cõi U Minh) nằm giữa vùng đất mở OUT (đợt 2: x −1545…1645, z −1285…1285, rộng thêm 1 km mỗi phía,
+//    khoảng 7,5 km²; đợt 3 nới ra 3 km mỗi phía, xem dưới). Vành núi giáp dải đất cũ (cách mép 0…150 m), dãy núi cao che mép thế giới (200 m cuối); ở giữa là đồng cỏ, đồi, đám rừng (MIEN_RONG.hN).
+//    Ba đèo (DEO: Bắc, Nam, Đông) xẻ qua vành núi từ lối dạo quanh hồ Tĩnh Tâm ra đường vòng VONG_NGOAI (lùi 190 m ra ngoài dải, dài khoảng 4,7 km);
+//    bốn nhánh đường (NHANH) tới bốn bãi phẳng bán kính 45 m (BAI_GOC: Bãi cỏ phía Bắc / Nam / Đông / Tây) để dựng thêm sau.
+//    Đi được: cách dải đất cũ ≥ 140 m và cách mép thế giới ≥ 165 m, hoặc trong lòng đèo (± 7 m quanh tim đường).
+//    ĐỂ DỰNG THÊM: tệp xếp sau tệp này (tên lớn hơn "19-mien-rong") đẩy { x, z, r, y? } vào MIEN_RONG.BAI ở cấp cao nhất của tệp (trước bước dựng):
+//    đất trong bán kính r san phẳng ở độ cao y (bỏ trống: độ cao tự nhiên ở tâm), mép thoải dần 24 m; cây, đá của tệp này tránh các bãi ấy.
+//    Đất dựng dần theo ô (khoảng 100 m) quanh máy quay: mức gần trùng lưới G.heightAt (ô 5 m; máy nhẹ 10 m), mức xa khoảng 20 m một ô, ô quá xa thì bỏ.
+//    Nối thêm: 05-world.js vùng bóng theo người chơi khi đứng trong miền (MIEN_RONG.cua); 13-cay-mo-hinh.js không vẽ cây xa hơn 820 m (máy nhẹ 560 m);
+//    núi xa của 05-world.js có tâm ngoài dải đất cũ thì bỏ (vành núi của vùng đất mở thay chỗ). Bốn nơi mới trong "Đi tới": bốn bãi phẳng.
+//
+//  ĐỢT 3 (cùng ngày). Chủ chùa: "Rộng thêm nữa". OUT nới ra x −3545…3645, z −3285…3285 (3 km mỗi phía; đất mở khoảng 46 km², thế giới khoảng 7,2 × 6,6 km).
+//    Ngoài 700 m tính từ dải đất cũ đất gợn sóng lớn (khoảng ± 40 m, trong hTho). Tám khối núi NUI_MO: bốn khối sau bốn bãi cỏ cũ, bốn khối ở bốn góc xa
+//    (đỉnh 180…280 m, đi lên được). Ba hồ HO_MO (Tây Bắc, Đông Nam, Đông Bắc): mặt nước mucHo thấp hơn chỗ thấp nhất quanh bờ 1 m, lòng hồ đào trong hN,
+//    không lội xuống được (chan); liễu, sen; lối nhỏ ra hồ LOI_HO, cuối lối có bia, ghế đá, đèn.
+//    Đường vòng lớn VONG_LON (lùi 1500 m, khoảng 12,9 km) nối đường vòng cũ bằng bốn đường chéo CHEO ở bốn góc; tám nhánh mới NHANH[4…11] tới tám bãi:
+//    bốn bãi xa (Bãi xa phía Bắc / Nam / Đông / Tây, bán kính 70 m, cách dải cũ 2,35 km) và bốn bãi góc ngay ngoài bốn góc đường vòng lớn (bán kính 60 m).
+//    Đường mới (loai 'noi'): điểm dày khoảng 22 m (muot), độ cao tim đường trung bình trượt rồi ghim hai đầu vào đường nó nối (caoDuong).
+//    Dải đường (VET) dựng dần khi người chơi tới gần. Cây vùng đất mở tối đa 20 000 (máy nhẹ 5 000).
 // =====================================================================
 const MIEN_RONG = (() => {
   const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -19766,7 +19797,7 @@ const MIEN_RONG = (() => {
   const lHo = (x, z) => { const a = (x - HO.x) / HO.rx, b = (z - HO.z) / HO.rz, th = Math.atan2(b, a); return Math.hypot(a, b) / (1 + 0.1 * Math.sin(3 * th + 0.7) + 0.06 * Math.sin(5 * th + 2.1) + 0.035 * Math.sin(8 * th + 0.4)); };
   const NUI = { x: 548, z: -100, cao: 92, r: 105, dinh: 80.6 };
   const uNui = (x, z) => { const mx = x - NUI.x, mz = z - NUI.z, th = Math.atan2(mz, mx); return Math.hypot(mx, mz) / (NUI.r * (1 + 0.16 * Math.sin(4 * th + 0.5) + 0.08 * Math.sin(7 * th + 1.3))); };
-  function thoDong(x, z) {
+  function thoDong(x, z, deo = true) { // deo: xẻ đèo (false khi tính đáy đèo)
     const n1 = fbm(x * 0.017 + 3.7, z * 0.017 + 8.2), n2 = vn(x * 0.075 - 4.1, z * 0.075 + 2.6);
     let y = 0.5 + 3.2 * (n1 - 0.5) + 0.6 * (n2 - 0.5);
     if (x > 345) y += 12 * sst(346, 360, x) * (1 - sst(366, 386, x)) * (1 - sst(-44, -28, z) * (1 - sst(48, 64, z))) * (0.7 + 0.6 * n1); // đồi thấp dọc mép tây ngoài dải A
@@ -19778,6 +19809,7 @@ const MIEN_RONG = (() => {
     }
     const e = Math.max(sst(585, 628, x) * (1 - 0.45 * sst(628, 645, x)), sst(-238, -268, z) * (1 - 0.45 * sst(-268, -285, z)), sst(238, 268, z) * (1 - 0.45 * sst(268, 285, z)));
     if (e > 0) { const sg = 1 - Math.abs(2 * vn(x * 0.032 + 9.1, z * 0.032 - 4.4) - 1); y += e * (88 * (0.7 + 0.6 * n1) + 34 * (sg - 0.5) + 9 * (vn(x * 0.13 - 2.7, z * 0.13 + 5.3) - 0.5)); } // vành núi che mép đất: sống núi gồ ghề (nhiễu gấp), khe nhỏ
+    if (deo) y = catDeo(x, z, y);                                             // đợt 2: ba đèo xẻ qua vành núi ra vùng đất mở
     y = Math.max(y, MN + 0.3);                                               // đất ngoài hồ luôn cao hơn mặt nước: không có vũng nước lạ
     const L = lHo(x, z);
     if (L < 1.6) y = Math.min(y, L < 1 ? MN - 0.35 - 2.8 * sst(0.95, 0.3, L) : MN - 0.35 + (L - 1) * 7.5 + (L > 1.2 ? (L - 1.2) * (L - 1.2) * 400 : 0));
@@ -19859,19 +19891,250 @@ const MIEN_RONG = (() => {
 
   // vùng thuộc miền rộng (để móc ranh giới, độ cao, cấm cảnh vật)
   const vungLoiTay = (x, z, m) => x < -71.8 && x > -292 && z > -48 && z < 8 && gan(loiTay, x, z, o3).d < m;
-  const cua = (x, z) => trongDong(x, z) || trong(H, x, z) || (x > 82.8 && x < 160 && Math.abs(z + 3.4) < 6) || vungLoiTay(x, z, 6);
+
+  // ---------- VÙNG ĐẤT MỞ BAO QUANH (đợt 2) ----------
+  const BAND = { x0: -545, x1: 645, z0: -285, z1: 285 }, OUT = { x0: -3545, x1: 3645, z0: -3285, z1: 3285 }; // đợt 3: 3 km mỗi phía (đợt 2: 1 km)
+  const VAO = 140, MEP = 165, DEO_W = 7; // đi được: cách dải đất cũ ≥ VAO, cách mép thế giới ≥ MEP; lòng đèo ± DEO_W quanh tim đường
+  const ngoai = (x, z) => x < BAND.x0 || x > BAND.x1 || z < BAND.z0 || z > BAND.z1;
+  const dBand = (x, z) => Math.hypot(Math.max(0, BAND.x0 - x, x - BAND.x1), Math.max(0, BAND.z0 - z, z - BAND.z1));
+  const dOut = (x, z) => Math.min(x - OUT.x0, OUT.x1 - x, z - OUT.z0, OUT.z1 - z);
+  const rungMat = (x, z) => sst(0.54, 0.66, fbm(x * 0.0042 + 2.2, z * 0.0042 - 6.6)); // 0…1: đám rừng (cây, màu đất)
+  // lối dạo quanh hồ Tĩnh Tâm (dời từ buildMienRong vào đây: ba đèo bắt đầu từ lối này)
+  const VONG_HO = (() => { const p = []; for (let i = 0; i <= 36; i++) { const th = (i / 36) * Math.PI * 2 - 2.45, r = 1.24, ex = Math.cos(th), ez = Math.sin(th), w = 1 + 0.1 * Math.sin(3 * Math.atan2(ez, ex) + 0.7) + 0.06 * Math.sin(5 * Math.atan2(ez, ex) + 2.1) + 0.035 * Math.sin(8 * Math.atan2(ez, ex) + 0.4); p.push([HO.x + HO.rx * r * w * ex, HO.z + HO.rz * r * w * ez]); } return tuyen(p); })();
+  // đường vòng: chữ nhật lùi R ra ngoài dải, bốn góc tròn tâm ở bốn góc dải; mỗi 30 m một điểm, uốn theo song(s, L) (tuần hoàn theo chiều dài nên khép kín)
+  function vongQuanh(R, song) {
+    const a = BAND.x1 - BAND.x0, b = BAND.z1 - BAND.z0, q = (Math.PI * R) / 2, L = 2 * (a + b) + 4 * q, p = [];
+    const cung = (cx, cz, g0) => (t) => { const g = g0 + t / R; return [cx + R * Math.cos(g), cz + R * Math.sin(g), Math.cos(g), Math.sin(g)]; };
+    const doan = [ // [dài, f(t) → [x, z, pháp tuyến ra ngoài x, z]]: cạnh bắc (tây → đông), góc đông bắc, cạnh đông, góc đông nam, cạnh nam, góc tây nam, cạnh tây, góc tây bắc
+      [a, (t) => [BAND.x0 + t, BAND.z0 - R, 0, -1]], [q, cung(BAND.x1, BAND.z0, -Math.PI / 2)], [b, (t) => [BAND.x1 + R, BAND.z0 + t, 1, 0]], [q, cung(BAND.x1, BAND.z1, 0)],
+      [a, (t) => [BAND.x1 - t, BAND.z1 + R, 0, 1]], [q, cung(BAND.x0, BAND.z1, Math.PI / 2)], [b, (t) => [BAND.x0 - R, BAND.z1 - t, -1, 0]], [q, cung(BAND.x0, BAND.z0, Math.PI)],
+    ];
+    const diem = (s) => { for (const [l, f] of doan) { if (s <= l) return f(s); s -= l; } return doan[0][1](0); };
+    const n = Math.round(L / 30);
+    for (let i = 0; i < n; i++) { const s = (i / n) * L, d = diem(s), u = song(s, L); p.push([d[0] + d[2] * u, d[1] + d[3] * u]); }
+    p.push(p[0].slice());
+    return tuyen(p);
+  }
+  const VONG_NGOAI = vongQuanh(190, (s, L) => 9 * Math.sin((2 * Math.PI * 5 * s) / L + 1) + 5 * Math.sin((2 * Math.PI * 13 * s) / L + 2));
+  const VONG_LON = vongQuanh(1500, (s, L) => 30 * Math.sin((2 * Math.PI * 7 * s) / L + 0.4) + 14 * Math.sin((2 * Math.PI * 17 * s) / L + 2.3)); // đợt 3: đường vòng lớn lùi 1500 m
+  VONG_LON.muotK = 5; // độ cao tim đường trung bình ± 5 điểm (± 150 m): đất gợn sóng lớn ngoài này
+  const bam = (x, z) => { const g = gan(VONG_NGOAI, x, z, {}); return [g.qx, g.qz]; }; // điểm trên đường vòng gần (x, z) nhất
+  const bamL = (x, z) => { const g = gan(VONG_LON, x, z, {}); return [g.qx, g.qz]; }; // … trên đường vòng lớn
+  const DEO = [
+    tuyen([VONG_HO.p[3], [414, -80], [409, -150], [408, -212], [410, -285], [414, -360], [418, -420], bam(420, -475)]),
+    tuyen([VONG_HO.p[23], [455, 150], [462, 212], [468, 285], [472, 360], [476, 420], bam(478, 475)]),
+    tuyen([VONG_HO.p[15], [560, 52], [598, 58], [645, 60], [720, 60], [790, 58], bam(835, 56)]),
+  ];
+  DEO[0].ten = 'Đèo Bắc'; DEO[1].ten = 'Đèo Nam'; DEO[2].ten = 'Đèo Đông';
+  const NHANH = [ // nhánh đường từ đường vòng ra bốn bãi phẳng
+    tuyen([bam(50, -475), [62, -560], [40, -650], [58, -740], [50, -820]]),
+    tuyen([bam(50, 475), [38, 560], [60, 650], [42, 740], [50, 820]]),
+    tuyen([bam(835, -150), [920, -138], [1010, -160], [1100, -142], [1180, -150]]),
+    tuyen([bam(-735, 0), [-820, 12], [-910, -10], [-1000, 8], [-1080, 0]]),
+  ];
+  // ---------- đợt 3: bốn đường chéo nối hai đường vòng; nhánh tới bốn bãi xa và bốn bãi góc ----------
+  const muot = (c, buoc) => { // đường cong Catmull-Rom qua các điểm điều khiển, khoảng buoc m một điểm
+    const p = [c[0].slice()];
+    for (let i = 0; i + 1 < c.length; i++) {
+      const a = c[Math.max(0, i - 1)], b = c[i], d = c[i + 1], e = c[Math.min(c.length - 1, i + 2)], n = Math.max(1, Math.ceil(Math.hypot(d[0] - b[0], d[1] - b[1]) / buoc));
+      for (let k = 1; k <= n; k++) {
+        const t = k / n, t2 = t * t, t3 = t2 * t, f = (j) => 0.5 * (2 * b[j] + (d[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * t2 + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * t3);
+        p.push([f(0), f(1)]);
+      }
+    }
+    return tuyen(p);
+  };
+  const giua = (a, b, t, e) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [a[0] + dx * t - (dz / l) * e, a[1] + dz * t + (dx / l) * e]; }; // điểm ở t trên đoạn ab, lệch ngang e
+  const GOC = [[1, -1, 'Đông Bắc'], [1, 1, 'Đông Nam'], [-1, 1, 'Tây Nam'], [-1, -1, 'Tây Bắc']], C7 = Math.SQRT1_2;
+  const CHEO = GOC.map(([sx, sz, ten], i) => { // từ góc đường vòng ra góc đường vòng lớn theo đường chéo 45°, uốn nhẹ
+    const cx = sx > 0 ? BAND.x1 : BAND.x0, cz = sz > 0 ? BAND.z1 : BAND.z0, a = bam(cx + 190 * C7 * sx, cz + 190 * C7 * sz), b = bamL(cx + 1500 * C7 * sx, cz + 1500 * C7 * sz), k = i % 2 ? -1 : 1;
+    const T = muot([a, giua(a, b, 0.32, 38 * k), giua(a, b, 0.64, -32 * k), b], 22); T.loai = 'noi'; T.dau = VONG_NGOAI; T.cuoi = VONG_LON; T.ten = ten; return T;
+  });
+  for (const [x0, z0, x1, z1, k] of [[50, -1785, 50, -2635, 1], [50, 1785, 50, 2635, -1], [2145, -150, 2995, -150, 1], [-2045, 0, -2895, 0, -1]]) { // NHANH[4…7]: tới bốn bãi xa
+    const a = bamL(x0, z0), e = [x1, z1], T = muot([a, giua(a, e, 0.35, 26 * k), giua(a, e, 0.7, -22 * k), e], 22); T.loai = 'noi'; T.dau = VONG_LON; NHANH.push(T);
+  }
+  for (let i = 0; i < 4; i++) { // NHANH[8…11]: từ góc đường vòng lớn ra bãi góc (nối dài đường chéo)
+    const P = CHEO[i].p, b = P[P.length - 1], e = [b[0] + 150 * C7 * GOC[i][0], b[1] + 150 * C7 * GOC[i][1]], T = muot([b, e], 22); T.loai = 'noi'; T.dau = VONG_LON; T.ngan = true; NHANH.push(T); // ngắn: phẳng bằng đường vòng lớn
+  }
+  const BAI = [ // bãi phẳng { x, z, r, y? }: bốn bãi cuối bốn nhánh đường; tệp dựng thêm đẩy bãi mới vào đây (xem đầu tệp)
+    { x: 50, z: -820, r: 45, nhanh: 0, ten: 'Bãi cỏ phía Bắc', tho: 'Gió đồng thổi mát, lòng nhẹ như mây', mo: 'Qua Đèo Bắc bên hồ Tĩnh Tâm, theo đường vòng ra bãi đất phẳng giữa đồng cỏ phía Bắc' },
+    { x: 50, z: 820, r: 45, nhanh: 1, ten: 'Bãi cỏ phía Nam', tho: 'Cỏ non xanh mướt, bước chậm thong dong', mo: 'Qua Đèo Nam bên hồ Tĩnh Tâm, theo đường vòng ra bãi đất phẳng giữa đồng cỏ phía Nam' },
+    { x: 1180, z: -150, r: 45, nhanh: 2, ten: 'Bãi cỏ phía Đông', tho: 'Đồi xa nắng sớm, ngắm trời bao la', mo: 'Qua Đèo Đông bên hồ Tĩnh Tâm, theo đường vòng ra bãi đất phẳng giữa đồi cỏ phía Đông' },
+    { x: -1080, z: 0, r: 45, nhanh: 3, ten: 'Bãi cỏ phía Tây', tho: 'Chiều tà đồi vắng, lặng nghe tiếng gió', mo: 'Theo đường vòng quanh vùng đất mở ra bãi đất phẳng giữa đồi cỏ phía Tây' },
+  ];
+  const BAI_XA = [ // đợt 3: bốn bãi xa cuối NHANH[4…7]
+    ['Bắc', 'Đường xa thong thả, lòng an mỗi bước'], ['Nam', 'Trời rộng đất dài, thở chậm mà đi'],
+    ['Đông', 'Đón nắng ban mai nơi đồi xa phía Đông'], ['Tây', 'Hoàng hôn xuống chậm, gió đưa mây về'],
+  ];
+  const THO_GOC = ['Mây trắng ngang đồi, gió sớm thênh thang', 'Nắng chiều trải vàng, đồng xa lặng lẽ', 'Cỏ mềm dưới bước, chim gọi bên đồi', 'Sương sớm đọng cỏ, núi xa mờ xanh'];
+  for (let i = 0; i < 8; i++) { // đợt 3: tám bãi mới (cuối NHANH[4…11])
+    const T = NHANH[4 + i], e = T.p[T.p.length - 1];
+    if (i < 4) T.baiR = 70; // cuối đường hạ dần về mặt bãi (caoDuong)
+    if (i < 4) BAI.push({ x: e[0], z: e[1], r: 70, nhanh: 4 + i, ten: 'Bãi xa phía ' + BAI_XA[i][0], tho: BAI_XA[i][1], mo: 'Theo đường vòng lớn rẽ nhánh phía ' + BAI_XA[i][0] + ', tới bãi đất phẳng gần dãy núi cuối trời' });
+    else BAI.push({ x: e[0], z: e[1], r: 60, nhanh: 4 + i, ten: 'Bãi ' + GOC[i - 4][2], tho: THO_GOC[i - 4], mo: 'Theo đường chéo ở góc ' + GOC[i - 4][2].toLowerCase() + ' của đường vòng ra đường vòng lớn, bãi đất phẳng ngay bên ngoài' });
+  }
+  const BAI_GOC = BAI.slice();
+  // ---------- đợt 3: tám khối núi (cộng vào hTho), ba hồ (đào trong hN) ----------
+  const NUI_MO = [ // { x, z, r: bán kính chân, h: cao đỉnh, p: pha mép chân, ten }; chân núi cách đường, bãi, hồ ít nhất khoảng 60 m
+    { x: 120, z: -1310, r: 300, h: 200, p: 0.4, ten: 'Núi phía Bắc' }, { x: -60, z: 1300, r: 300, h: 185, p: 1.9, ten: 'Núi phía Nam' },
+    { x: 1660, z: -180, r: 280, h: 190, p: 3.1, ten: 'Núi phía Đông' }, { x: -1560, z: 30, r: 280, h: 180, p: 5.2, ten: 'Núi phía Tây' },
+    { x: 1500, z: -2450, r: 420, h: 280, p: 2.6, ten: 'Núi Đông Bắc' }, { x: 2650, z: 1350, r: 380, h: 250, p: 0.9, ten: 'Núi Đông Nam' },
+    { x: -1400, z: 2400, r: 420, h: 270, p: 4.4, ten: 'Núi Tây Nam' }, { x: -2600, z: -1500, r: 380, h: 240, p: 3.7, ten: 'Núi Tây Bắc' },
+  ];
+  const wNui = (N, th) => 1 + 0.12 * Math.sin(3 * th + N.p) + 0.07 * Math.sin(5 * th + 2 * N.p) + 0.04 * Math.sin(9 * th - N.p);
+  const uNuiMo = (N, x, z) => Math.hypot(x - N.x, z - N.z) / (N.r * wNui(N, Math.atan2(z - N.z, x - N.x))); // < 1: trong chân núi
+  function nuiMo(x, z) { // sườn lõm (chân thoải, đỉnh dốc), sống núi và khe
+    let y = 0;
+    for (let i = 0; i < NUI_MO.length; i++) {
+      const N = NUI_MO[i], dx = x - N.x, dz = z - N.z, R = N.r * 1.24; if (dx > R || dx < -R || dz > R || dz < -R) continue;
+      const u = uNuiMo(N, x, z); if (u >= 1) continue;
+      const k = 1 - u, sg = 1 - Math.abs(2 * vn(x * 0.014 + N.p * 3, z * 0.014 - N.p * 2) - 1), kh = 1 - Math.abs(2 * vn(x * 0.045 - 2.6, z * 0.045 + 1.9) - 1);
+      y += N.h * Math.pow(k, 1.55) * (0.78 + 0.34 * sg) + 16 * k * k * (kh - 0.5);
+    }
+    return y;
+  }
+  const HO_MO = [ // { x, z, rx, rz, p: pha mép bờ, ten, tho, mo }; mặt nước y = mucHo(L)
+    { x: -700, z: -1200, rx: 240, rz: 170, p: 0.7, ten: 'Hồ phía Tây Bắc', tho: 'Mặt hồ lặng trong, soi bóng mây trời', mo: 'Từ góc tây bắc đường vòng theo lối nhỏ ra bờ hồ giữa đồng cỏ phía Bắc' },
+    { x: 700, z: 1250, rx: 230, rz: 165, p: 2.1, ten: 'Hồ phía Đông Nam', tho: 'Gió lướt mặt nước, lòng cũng lắng yên', mo: 'Từ góc đông nam đường vòng theo lối nhỏ ra bờ hồ giữa đồng cỏ phía Nam' },
+    { x: 2400, z: -1300, rx: 260, rz: 180, p: 4.0, ten: 'Hồ phía Đông Bắc', tho: 'Nước xanh chân núi, nghe sóng vỗ bờ', mo: 'Từ đường vòng lớn phía đông bắc theo lối nhỏ ra bờ hồ' },
+  ];
+  const wHo = (L, a) => 1 + 0.09 * Math.sin(3 * a + L.p) + 0.05 * Math.sin(5 * a + 2.1 * L.p);
+  const lHoMo = (L, x, z) => { const ex = (x - L.x) / L.rx, ez = (z - L.z) / L.rz; return Math.hypot(ex, ez) / wHo(L, Math.atan2(ez, ex)); }; // < 1: dưới nước
+  function mucHo(L) { // mặt nước thấp hơn chỗ thấp nhất của ba vòng quanh bờ (l = 1,3 / 1,7 / 2,1) 1 m: hồ nằm trong chỗ trũng, không thành bờ đê
+    if (L.y === undefined) {
+      let m = Infinity;
+      for (const r of [1.3, 1.7, 2.1]) for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2, w = r * wHo(L, a); m = Math.min(m, hTho(L.x + L.rx * w * Math.cos(a), L.z + L.rz * w * Math.sin(a), 1)); }
+      L.y = m - 1;
+    }
+    return L.y;
+  }
+  function hoMo(x, z, y) { // lòng hồ sâu tới 6 m, bờ thoải ra tới l = 1,6; đất quanh bờ không thấp hơn mặt nước
+    for (let i = 0; i < HO_MO.length; i++) {
+      const L = HO_MO[i]; if (Math.abs(x - L.x) > L.rx * 1.85 || Math.abs(z - L.z) > L.rz * 1.85) continue;
+      const l = lHoMo(L, x, z); if (l >= 1.6) continue;
+      const lv = mucHo(L), yo = Math.max(lv + 0.3, lv + 0.35 + (y - lv - 0.35) * sst(1.0, 1.6, l)), yi = lv - 0.55 - 5.5 * sst(0.95, 0.35, l);
+      y = l <= 0.92 ? yi : l >= 1.06 ? yo : yi + (yo - yi) * sst(0.92, 1.06, l);
+    }
+    return y;
+  }
+  const LOI_HO = HO_MO.map((L, i) => { // lối nhỏ từ đường vòng (hồ Đông Bắc: đường vòng lớn) ra bờ hồ, dừng ở l = 1,1 (cách mép nước khoảng 20 m)
+    const R = i === 2 ? VONG_LON : VONG_NGOAI, g = gan(R, L.x, L.z, {}), a = [g.qx, g.qz], k = 1.1 / lHoMo(L, a[0], a[1]), e = [L.x + (a[0] - L.x) * k, L.z + (a[1] - L.z) * k];
+    const T = muot([a, giua(a, e, 0.5, 18), e], 18); T.loai = 'noi'; T.dau = R; T.ho = L; L.loi = T; return T;
+  });
+  // chỉ mục đoạn đường theo ô 60 m: mỗi đoạn ghi vào mọi ô mà hộp bao (nới 70 m) của nó chạm tới → điểm cách đoạn < 70 m thì thấy đoạn ấy trong ô của mình
+  const OD = 60, ODN = 70, DOAN = new Map(), kD = (i, j) => i * 4099 + j;
+  function ghiDoan(T, loai, nhom) {
+    T.loai = T.loai || loai; // đợt 3: đường mới đặt sẵn loai 'noi'
+    for (let i = 0; i + 1 < T.p.length; i++) {
+      const a = T.p[i], b = T.p[i + 1], s = { ax: a[0], az: a[1], bx: b[0], bz: b[1], T, i, nhom };
+      for (let ii = Math.floor((Math.min(a[0], b[0]) - ODN) / OD); ii <= Math.floor((Math.max(a[0], b[0]) + ODN) / OD); ii++)
+        for (let jj = Math.floor((Math.min(a[1], b[1]) - ODN) / OD); jj <= Math.floor((Math.max(a[1], b[1]) + ODN) / OD); jj++) { const k = kD(ii, jj); let r = DOAN.get(k); if (!r) DOAN.set(k, (r = [])); r.push(s); }
+    }
+  }
+  ghiDoan(VONG_NGOAI, 'vong', 0); ghiDoan(VONG_LON, 'vong', 0); for (const T of NHANH) ghiDoan(T, 'nhanh', 0); for (const T of CHEO) ghiDoan(T, 'noi', 0); for (const T of LOI_HO) ghiDoan(T, 'noi', 0); for (const T of DEO) ghiDoan(T, 'deo', 1);
+  const oY = {};
+  function yDuongTai(T, x, z) { // độ cao tim đường tại điểm gần (x, z) nhất
+    const g = gan(T, x, z, oY), Y = caoDuong(T); let i = 0; while (i < T.p.length - 2 && T.L[i + 1] < g.s) i++;
+    const l = T.L[i + 1] - T.L[i] || 1, t = Math.min(1, Math.max(0, (g.s - T.L[i]) / l)); return Y[i] + (Y[i + 1] - Y[i]) * t;
+  }
+  function caoDuong(T) { // độ cao tim đường ở từng điểm (tính một lần)
+    if (T.Y) return T.Y;
+    const P = T.p, n = P.length, Y = new Float32Array(n);
+    if (T.loai === 'deo') { // đáy đèo: dốc đều theo chiều dài, từ mặt đất ven hồ (chưa xẻ) tới mặt đường vòng
+      const y0 = thoDong(P[0][0], P[0][1], false), e = P[n - 1], y1 = yDuongTai(VONG_NGOAI, e[0], e[1]);
+      for (let i = 0; i < n; i++) Y[i] = y0 + ((y1 - y0) * T.L[i]) / T.dai;
+    } else if (T.loai === 'noi') { // đợt 3: đường nối dài (điểm dày khoảng 22 m): trung bình trượt ± 3 điểm, rồi ghim hai đầu vào đường nó nối (hoặc gần mặt hồ)
+      const raw = P.map((p) => hTho(p[0], p[1], 0.25)), Sm = new Float32Array(n);
+      for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -4; k <= 4; k++) { const j = i + k; if (j >= 0 && j < n) { s += raw[j]; c++; } } Sm[i] = s / c; }
+      const y0 = T.dau ? yDuongTai(T.dau, P[0][0], P[0][1]) : Sm[0], y1 = T.cuoi ? yDuongTai(T.cuoi, P[n - 1][0], P[n - 1][1]) : T.ho ? mucHo(T.ho) + 0.6 : Sm[n - 1];
+      for (let i = 0; i < n; i++) { const t = T.L[i] / T.dai; Y[i] = Sm[i] + (y0 - Sm[0]) * (1 - t) + (y1 - Sm[n - 1]) * t; }
+      if (T.ngan) Y.fill(y0); // nhánh ngắn ra bãi góc: bãi phẳng bằng đường vòng lớn
+      else if (T.baiR) for (let i = 0; i < n; i++) Y[i] = y1 + (Y[i] - y1) * sst(T.baiR, T.baiR + 90, T.dai - T.L[i]); // trong bãi phẳng, 90 m trước bãi hạ dần
+    } else {
+      const raw = P.map((p) => hTho(p[0], p[1], 0.25));
+      if (T.loai === 'vong') { const m = n - 1, K = T.muotK || 2; for (let i = 0; i < m; i++) { let s = 0; for (let k = -K; k <= K; k++) s += raw[(i + k + m) % m]; Y[i] = s / (2 * K + 1); } Y[m] = Y[0]; } // trung bình ± 60 m (đường vòng lớn ± 150 m)
+      else { Y[0] = yDuongTai(VONG_NGOAI, P[0][0], P[0][1]); for (let i = 1; i < n - 1; i++) Y[i] = (raw[i - 1] + raw[i] + raw[i + 1]) / 3; Y[n - 1] = raw[n - 1]; }
+    }
+    return (T.Y = Y);
+  }
+  function caoBai(b) { // độ cao mặt bãi
+    if (Number.isFinite(b.y)) return b.y;
+    if (b._y === undefined) { const T = b.nhanh !== undefined ? NHANH[b.nhanh] : null; b._y = T ? caoDuong(T)[T.p.length - 1] : hTho(b.x, b.z, 1); }
+    return b._y;
+  }
+  const qD = { dR: 1e9, yR: 0, TR: null, dP: 1e9, yP: 0, TP: null };
+  function hoiDuong(x, z) { // khoảng cách tới đường vòng / nhánh (dR, yR: độ cao mặt đường ở điểm gần nhất) và tới tim đèo (dP, yP: đáy đèo); chỉ đúng khi < 70 m
+    qD.dR = 1e9; qD.dP = 1e9; qD.TR = null; qD.TP = null;
+    const a = DOAN.get(kD(Math.floor(x / OD), Math.floor(z / OD))); if (!a) return qD;
+    let iR = 0, tR = 0, iP = 0, tP = 0;
+    for (let k = 0; k < a.length; k++) {
+      const s = a[k], dx = s.bx - s.ax, dz = s.bz - s.az, l2 = dx * dx + dz * dz; let t = l2 > 0 ? ((x - s.ax) * dx + (z - s.az) * dz) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = x - s.ax - dx * t, ez = z - s.az - dz * t, d = Math.sqrt(ex * ex + ez * ez);
+      if (s.nhom === 0) { if (d < qD.dR) { qD.dR = d; qD.TR = s.T; iR = s.i; tR = t; } } else if (d < qD.dP) { qD.dP = d; qD.TP = s.T; iP = s.i; tP = t; }
+    }
+    if (qD.TR) { const Y = caoDuong(qD.TR); qD.yR = Y[iR] + (Y[iR + 1] - Y[iR]) * tR; }
+    if (qD.TP) { const Y = caoDuong(qD.TP); qD.yP = Y[iP] + (Y[iP + 1] - Y[iP]) * tP; }
+    return qD;
+  }
+  function catDeo(x, z, y) { // lòng đèo: đất trong 9 m quanh tim đèo hạ về đáy đèo, sườn đèo thoải dần tới 55 m (chỉ hạ, không đắp)
+    const q = hoiDuong(x, z); return q.dP < 55 && y > q.yP ? q.yP + (y - q.yP) * sst(9, vachDeo(x, z), q.dP) : y;
+  }
+  const vachDeo = (x, z) => 38 + 17 * vn(x * 0.03 + 7.1, z * 0.03 - 3.3); // bề rộng sườn đèo đổi dần dọc đèo (vách không thẳng tắp)
+  const trongDeo = (x, z, w) => hoiDuong(x, z).dP <= w;
+  const moRong = (x, z) => (dBand(x, z) >= VAO && dOut(x, z) >= MEP) || trongDeo(x, z, DEO_W);
+  function hTho(x, z, kDoi) { // đất mở trước khi xẻ đèo, làm đường, san bãi: đồng cỏ, đồi (kDoi: hệ số đồi, nhỏ gần đường), vành núi giáp dải cũ, dãy núi ngoài cùng
+    const n1 = fbm(x * 0.0031 + 1.7, z * 0.0031 - 4.2), n2 = fbm(x * 0.011 - 6.3, z * 0.011 + 2.8);
+    let y = 1.5 + 10 * (n1 - 0.5) + 3.6 * (n2 - 0.5) + 0.8 * (vn(x * 0.045 + 3.1, z * 0.045 - 7.7) - 0.5);
+    const dh = sst(0.5, 0.82, fbm(x * 0.0048 - 9.1, z * 0.0048 + 5.5)); y += 46 * kDoi * dh * dh * (0.65 + 0.7 * n2); // đồi: bình phương nên chân thoải, đỉnh tròn
+    const d = dBand(x, z), e = dOut(x, z);
+    if (d > 700) { const m1 = fbm(x * 0.00062 + 4.4, z * 0.00062 - 1.3), m2 = fbm(x * 0.0017 - 7.7, z * 0.0017 + 3.1); y += sst(700, 1300, d) * (120 * (m1 - 0.5) + 34 * (m2 - 0.5)); } // đợt 3: đất gợn sóng lớn
+    y += nuiMo(x, z); // đợt 3: tám khối núi
+    if (d < 150 || e < 200) {
+      const kh = 1 - Math.abs(2 * vn(x * 0.031 - 2.6, z * 0.031 + 1.9) - 1), nh = vn(x * 0.08 - 1.2, z * 0.08 + 3.3) - 0.5; // sống phụ / khe (nhiễu gấp), gồ nhỏ
+      if (d < 150) { const sg = 1 - Math.abs(2 * vn(x * 0.012 + 4.4, z * 0.012 - 8.1) - 1); y += (70 * (0.7 + 0.6 * n1) + 30 * (sg - 0.5) + 18 * (kh - 0.5) + 6 * nh) * sst(0, 50, d) * (1 - sst(80, 150, d)); }
+      if (e < 200) { const sg = 1 - Math.abs(2 * vn(x * 0.009 - 2.2, z * 0.009 + 6.6) - 1); y += (120 + 60 * n2 + 40 * (sg - 0.5) + 28 * (kh - 0.5) + 8 * nh) * sst(200, 30, e); }
+    }
+    return y;
+  }
+  function hBien(x, z) { // độ cao đất cũ ở điểm gần nhất trên mép dải
+    const qx = Math.min(BAND.x1, Math.max(BAND.x0, x)), qz = Math.min(BAND.z1, Math.max(BAND.z0, z));
+    return qx >= 345 ? hDong(qx, qz) : qx <= -285 ? hTay(qx, qz) : nenNoi(qx, qz);
+  }
+  function hN(x, z) { // độ cao cuối của vùng đất mở (điểm ngoài dải đất cũ)
+    const q = hoiDuong(x, z), dR = q.dR, yR = q.yR, dP = q.dP, yP = q.yP; // chép ra: hBien gọi lại hoiDuong
+    let y = hTho(x, z, 0.25 + 0.75 * sst(10, 70, dR));
+    if (dP < 55 && y > yP) y = yP + (y - yP) * sst(9, vachDeo(x, z), dP); // đèo
+    if (dR < 22) y = yR + (y - yR) * sst(3.5, 22, dR);                     // mặt đường vòng / nhánh, lề thoải 18 m
+    for (let i = 0; i < BAI.length; i++) { const b = BAI[i], d = Math.hypot(x - b.x, z - b.z); if (d < b.r + 24) { const yb = caoBai(b); y = yb + (y - yb) * sst(b.r, b.r + 24, d); } }
+    y = hoMo(x, z, y); // đợt 3: ba hồ
+    const d = dBand(x, z);
+    if (d < 60) { const e = hBien(x, z); y = e + (y - e) * sst(0, 60, d); } // giáp dải đất cũ: liền với đất bên kia mép
+    return y;
+  }
+  const cua = (x, z) => trongDong(x, z) || trong(H, x, z) || (x > 82.8 && x < 160 && Math.abs(z + 3.4) < 6) || vungLoiTay(x, z, 6) || ngoai(x, z);
   return {
     A, B, H, R1, R2, HW, loiDong, loiTay, CAU, NAIHA, MN, HO, NUI, CHAO, DUNG, HDN, DAO, HEM, LOI_CHAO, SONG,
     sst, vn, fbm, tuyen, gan, diemTai, trong, trongDong, dCanhDong, lHo, uNui, uChao, lHdn, uDao, thoTay, hDong, hTay, nenNoi, sangTay, dayTai, cauY, cua,
+    BAND, OUT, VAO, MEP, DEO_W, VONG_HO, VONG_NGOAI, DEO, NHANH, BAI, BAI_GOC, ngoai, dBand, dOut, rungMat, hoiDuong, trongDeo, moRong, caoBai, hN, // vùng đất mở (đợt 2)
+    VONG_LON, CHEO, LOI_HO, NUI_MO, HO_MO, lHoMo, uNuiMo, mucHo, // đợt 3
     datGoc(g) { goc = g; NEN.fill(NaN); },
     phang,
     cam(x, z, r = 0) { // 13-scenery.js: không đặt cảnh vật ở đây
+      if (ngoai(x, z)) return true; // vùng đất mở (đợt 2)
       if (x > 80 && x < 162 && Math.abs(z + 3.4) < 9 + r) return true;
       if (vungLoiTay(x, z, 9 + r)) return true;
       return trong(A, x, z, r + 3) || trong(B, x, z, r + 3) || trong(H, x, z, r + 3);
     },
     ten(x, z) { // 26-ban-do.js: tên nơi đang đứng
       if (x > 82.8 && x < 157 && Math.abs(z + 3.4) < 9) return 'Đường bờ ruộng ra Rừng Thiền Lâm';
+      if (ngoai(x, z) || (x > 345 && !trong(R2, x, z) && trongDeo(x, z, 14))) { // vùng đất mở (đợt 2), lòng đèo ngoài phần đi được của miền đông
+        const q = hoiDuong(x, z); if (q.dP < 14) return q.TP.ten;
+        for (const b of BAI) if (b.ten && Math.hypot(x - b.x, z - b.z) < b.r + 6) return b.ten;
+        for (const L of HO_MO) if (Math.abs(x - L.x) < L.rx * 1.6 && Math.abs(z - L.z) < L.rz * 1.6 && lHoMo(L, x, z) < 1.3) return L.ten; // đợt 3: hồ, núi, vùng xa
+        for (const N of NUI_MO) if (Math.abs(x - N.x) < N.r * 1.3 && Math.abs(z - N.z) < N.r * 1.3 && uNuiMo(N, x, z) < 0.72) return N.ten;
+        const xa = dBand(x, z) > 1300;
+        return z < BAND.z0 ? (xa ? 'Đồng xa phía Bắc' : 'Đồng cỏ phía Bắc') : z > BAND.z1 ? (xa ? 'Đồng xa phía Nam' : 'Đồng cỏ phía Nam') : x > BAND.x1 ? (xa ? 'Đồi xa phía Đông' : 'Đồi cỏ phía Đông') : xa ? 'Đồi xa phía Tây' : 'Đồi cỏ phía Tây';
+      }
       if (trongDong(x, z)) { if (lHo(x, z) < 1.55) return 'Hồ Tĩnh Tâm'; const u = uNui(x, z); if (u < 0.16) return 'Đỉnh Linh Thứu'; if (u < 0.8) return 'Núi Linh Thứu'; return 'Rừng Thiền Lâm'; }
       if (vungLoiTay(x, z, 10)) return Math.hypot(x + 222, z + 29) < 13 ? 'Cầu đá qua sông' : 'Đường xuống Cõi U Minh';
       if (trong(H, x, z)) {
@@ -19900,7 +20163,9 @@ function mienRongY(g) {
 // 05-world.js: núi xa có tâm trong miền (hoặc chân lấn nhiều vào miền) thì bỏ, vành núi của miền thay chỗ
 function mienRongBoNon(cx, cz, foot) { // chân nón lấn vào hai đường đi (hoặc sát đường) thì cũng bỏ: nón thấp đa giác chỉ để nhìn từ xa
   const M = MIEN_RONG, f = foot || 0, m = f * 0.5;
+  if (M.ngoai(cx, cz)) return true; // đợt 2: tâm ngoài dải đất cũ (vùng đất mở có vành núi riêng)
   if (M.trong(M.B, cx, cz, m) || M.trong(M.H, cx, cz, m) || M.trong(M.A, cx, cz, m)) return true;
+  for (const T of M.DEO) if (M.gan(T, cx, cz, {}).d < f + 25) return true; // chân nón lấn lòng đèo
   return Math.hypot(Math.max(0, 80 - cx, cx - 157), cz + 3.4) < f + 25 || M.gan(M.loiTay, cx, cz, {}).d < f + 25;
 }
 
@@ -19945,10 +20210,12 @@ function buildMienRong(G) {
   // =====================================================================
   const oA = {}, oB = {};
   function choPhep(x, z) {
+    if (M.ngoai(x, z)) return M.moRong(x, z); // vùng đất mở (đợt 2): đồng cỏ giữa vành núi và dãy núi ngoài cùng, lòng đèo
     if (x > 78 && x < 159.2 && Math.abs(z + 3.4) <= M.HW) return true;
     if (M.trong(M.R1, x, z) || M.trong(M.R2, x, z)) return true;
     if (x < -66 && x > -292 && z > -42 && z < 2 && M.gan(M.loiTay, x, z, oA).d <= M.HW) return true;
     if (x < -280) { if (M.uChao(x, z) <= M.CHAO.r) return true; if (M.gan(M.HEM, x, z, oA).d <= 6) return true; }
+    if (x > 345 && M.trongDeo(x, z, M.DEO_W)) return true; // lòng đèo xẻ qua vành núi miền đông
     return false;
   }
   function trenCau(C, p, giuLai) { // trong dải cầu (nới 1,5 m hai bên): kẹp vào mặt cầu
@@ -19970,6 +20237,11 @@ function buildMienRong(G) {
       const u = M.uChao(p.x, p.z); if (u > 1e-6) { const k = Math.min(1, (M.CHAO.r - 0.1) / u); thu(M.CHAO.x + (p.x - M.CHAO.x) * k, M.CHAO.z + (p.z - M.CHAO.z) * k); }
       vaoTuyen(M.HEM, 5.95);
     }
+    if (p.x > 345 || M.ngoai(p.x, p.z)) for (const T of M.DEO) vaoTuyen(T, M.DEO_W - 0.05);
+    if (M.ngoai(p.x, p.z)) { // vùng đất mở: ra khỏi vành núi giáp dải đất cũ, lùi khỏi dãy núi ngoài cùng
+      const BD = M.BAND, O = M.OUT, qx = kep(p.x, BD.x0, BD.x1), qz = kep(p.z, BD.z0, BD.z1), dx = p.x - qx, dz = p.z - qz, d = Math.hypot(dx, dz);
+      if (d > 1e-6) { const k = Math.max(1, (M.VAO + 0.05) / d); thu(kep(qx + dx * k, O.x0 + M.MEP + 0.05, O.x1 - M.MEP - 0.05), kep(qz + dz * k, O.z0 + M.MEP + 0.05, O.z1 - M.MEP - 0.05)); }
+    }
     if (bd < Infinity) { p.x = bx; p.z = bz; }
   }
   function chan(p) { // hồ nước, hồ dung nham (trừ cầu và đảo), sông lửa
@@ -19983,6 +20255,10 @@ function buildMienRong(G) {
       }
       for (const T of M.SONG) { const g = M.gan(T, p.x, p.z, oB); if (g.d < 5.2) { const k = 5.2 / Math.max(g.d, 1e-4); p.x = g.qx + (p.x - g.qx) * k; p.z = g.qz + (p.z - g.qz) * k; } }
     }
+    if (M.ngoai(p.x, p.z)) for (const L of M.HO_MO) { // đợt 3: ba hồ (đẩy ra theo tia từ tâm, trong hệ toạ độ elip nên đúng mép)
+      if (Math.abs(p.x - L.x) > L.rx * 1.3 || Math.abs(p.z - L.z) > L.rz * 1.3) continue;
+      const l = M.lHoMo(L, p.x, p.z); if (l < 1.04) { const k = 1.04 / Math.max(l, 1e-4); p.x = L.x + (p.x - L.x) * k; p.z = L.z + (p.z - L.z) * k; }
+    }
   }
   function chanCham(x, z) {
     if (x > 340 && M.lHo(x, z) < 1.08) return true;
@@ -19990,6 +20266,7 @@ function buildMienRong(G) {
       if (M.lHdn(x, z) < 1.14) { const p = { x, z }; if (!trenCau(M.NAIHA, p, false) && M.uDao(x, z) >= 0.95) return true; }
       for (const T of M.SONG) if (M.gan(T, x, z, oB).d < 5.2) return true;
     }
+    if (M.ngoai(x, z)) for (const L of M.HO_MO) if (Math.abs(x - L.x) < L.rx * 1.3 && Math.abs(z - L.z) < L.rz * 1.3 && M.lHoMo(L, x, z) < 1.04) return true; // đợt 3
     return false;
   }
   const diDuoc = (x, z, r) => choPhep(x, z) && !chanCham(x, z) && !luoiCham(x, z, r);
@@ -20107,7 +20384,16 @@ function buildMienRong(G) {
   const yCau = (x, z) => { const v = M.cauY(M.CAU, x, z, M.nenNoi(M.CAU.x0, M.CAU.z0), M.nenNoi(M.CAU.x1, M.CAU.z1)); return v; };
   const yNH0 = M.thoTay(M.NAIHA.x0, M.NAIHA.z0), yNH1 = M.DAO.y;
   const yNaiHa = (x, z) => M.cauY(M.NAIHA, x, z, yNH0, yNH1);
+  // vùng đất mở (đợt 2): độ cao ở góc ô lưới VC (nhớ lại), nội suy đúng tam giác của lưới vẽ mức gần (cùng đường chéo với dungDat)
+  const VC = NHE ? 10 : 5, VO = M.OUT, CACHE = new Map();
+  const hV = (i, j) => { const k = i * 1000003 + j; let v = CACHE.get(k); if (v === undefined) { if (CACHE.size > 250000) CACHE.clear(); v = M.hN(VO.x0 + i * VC, VO.z0 + j * VC); CACHE.set(k, v); } return v; };
+  function hVong(x, z) {
+    const fx = (x - VO.x0) / VC, fz = (z - VO.z0) / VC, i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, h00 = hV(i, j), h10 = hV(i + 1, j), h01 = hV(i, j + 1);
+    if (u + v <= 1) return h00 + (h10 - h00) * u + (h01 - h00) * v;
+    const h11 = hV(i + 1, j + 1); return h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v);
+  }
   function matDatMR(x, z) { // độ cao mặt đất của miền rộng; null nếu không thuộc
+    if (M.ngoai(x, z)) return hVong(x, z);
     const L = luoiTai(x, z);
     if (L) { let y = hLuoi(L, x, z); if (L === LH && x < -403.5 && x > -437) { const c = yNaiHa(x, z); if (c !== null) y = Math.max(y, c); } return y; }
     if ((x > 82.8 && x < 160 && Math.abs(z + 3.4) < 7) || (x < -71.8 && x > -292 && z > -48 && z < 8 && M.gan(M.loiTay, x, z, oA).d < 7)) {
@@ -20121,10 +20407,10 @@ function buildMienRong(G) {
   // =====================================================================
   safe('độ cao', () => {
     const base = G.heightAt;
-    G.heightAt = (x, z) => { if (x > -71.8 && x < 82.8) return base(x, z); const y = matDatMR(x, z); return y === null ? base(x, z) : y; };
-    if (G.cam) { const d0 = typeof G.cam.dia === 'function' ? G.cam.dia : null; G.cam.dia = (x, z) => { const a = d0 ? d0(x, z) : -1e9; if (x > -71.8 && x < 82.8) return a; const y = matDatMR(x, z); return y === null ? a : Math.max(a, y); }; }
+    G.heightAt = (x, z) => { if (x > -71.8 && x < 82.8 && z >= -285 && z <= 285) return base(x, z); const y = matDatMR(x, z); return y === null ? base(x, z) : y; };
+    if (G.cam) { const d0 = typeof G.cam.dia === 'function' ? G.cam.dia : null; G.cam.dia = (x, z) => { const a = d0 ? d0(x, z) : -1e9; if (x > -71.8 && x < 82.8 && z >= -285 && z <= 285) return a; const y = matDatMR(x, z); return y === null ? a : Math.max(a, y); }; }
   });
-  const cuaR = (x, z) => (x > 82.0 && x < 160 && Math.abs(z + 3.4) < 6) || (x < -71.0 && x > -292 && z > -48 && z < 8 && M.gan(M.loiTay, x, z, oB).d < 6) || M.trongDong(x, z) || M.trong(M.H, x, z);
+  const cuaR = (x, z) => (x > 82.0 && x < 160 && Math.abs(z + 3.4) < 6) || (x < -71.0 && x > -292 && z > -48 && z < 8 && M.gan(M.loiTay, x, z, oB).d < 6) || M.trongDong(x, z) || M.trong(M.H, x, z) || M.ngoai(x, z);
   safe('ranh giới', () => {
     const baseResolve = col.resolve;
     col.resolve = function (p, r) {
@@ -20137,21 +20423,23 @@ function buildMienRong(G) {
       return p;
     };
     const p0 = col.x0At, p1 = col.x1At; // 22-di-chua-chung.js kẹp vị trí người chơi khác
-    col.x0At = (z) => { const v = p0 ? p0(z) : col.bounds.x0; return z > -290 && z < 290 ? Math.min(v, -550) : v; };
-    col.x1At = (z) => { const v = p1 ? p1(z) : col.bounds.x1; return z > -290 && z < 290 ? Math.max(v, 650) : v; };
+    const O = M.OUT, trongZ = (z) => z > O.z0 - 5 && z < O.z1 + 5, trongX = (x) => x > O.x0 - 5 && x < O.x1 + 5; // đợt 2: tới mép vùng đất mở
+    col.x0At = (z) => { const v = p0 ? p0(z) : col.bounds.x0; return trongZ(z) ? Math.min(v, O.x0 - 5) : v; };
+    col.x1At = (z) => { const v = p1 ? p1(z) : col.bounds.x1; return trongZ(z) ? Math.max(v, O.x1 + 5) : v; };
     const q0 = col.z0At, q1 = col.z1At;
-    col.z0At = (x) => { const v = q0 ? q0(x) : col.bounds.z0; return x > 150 || x < -280 ? Math.min(v, -290) : v; };
-    col.z1At = (x) => { const v = q1 ? q1(x) : col.bounds.z1; return x > 150 || x < -280 ? Math.max(v, 290) : v; };
+    col.z0At = (x) => { const v = q0 ? q0(x) : col.bounds.z0; return trongX(x) ? Math.min(v, O.z0 - 5) : v; };
+    col.z1At = (x) => { const v = q1 ? q1(x) : col.bounds.z1; return trongX(x) ? Math.max(v, O.z1 + 5) : v; };
   });
   safe('đường tự đi', () => {
     const nav = G.nav; if (!nav || !nav.los) return;
     const baseLos = nav.los;
     nav.los = function (x0, z0, x1, z1, r = 0.45) {
+      if ((M.ngoai(x0, z0) || M.ngoai(x1, z1)) && Math.hypot(x1 - x0, z1 - z0) > 60) return false; // vùng đất mở: chỉ xét đoạn ngắn (đường tự đi đi theo nút dọc đường; tránh lấy mẫu đoạn dài hàng cây số)
       if (!baseLos.call(this, x0, z0, x1, z1, r)) return false;
       const m0 = cuaR(x0, z0), m1 = cuaR(x1, z1);
       if (!m0 && !m1) return true;
       const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.8));
-      for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; if (x > -71.8 && x < 82.8) continue; if (!diDuoc(x, z, r)) return false; }
+      for (let i = 0; i <= n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; if (x > -71.8 && x < 82.8 && z >= -285 && z <= 285) continue; if (!diDuoc(x, z, r)) return false; }
       return true;
     };
   });
@@ -20192,7 +20480,7 @@ function buildMienRong(G) {
   }
   const hMR = (x, z) => { const y = matDatMR(x, z); return y === null ? G.heightAt(x, z) : y; };
   // đường trong rừng, vòng quanh hồ, đường mòn lên núi (đặt sau để còn dùng cho cây, đèn, nút đường)
-  const VONG_HO = (() => { const p = []; for (let i = 0; i <= 36; i++) { const th = (i / 36) * TAU - 2.45; let r = 1.24; const ex = Math.cos(th), ez = Math.sin(th); const w = 1 + 0.1 * Math.sin(3 * Math.atan2(ez, ex) + 0.7) + 0.06 * Math.sin(5 * Math.atan2(ez, ex) + 2.1) + 0.035 * Math.sin(8 * Math.atan2(ez, ex) + 0.4); p.push([M.HO.x + M.HO.rx * r * w * ex, M.HO.z + M.HO.rz * r * w * ez]); } return M.tuyen(p); })();
+  const VONG_HO = M.VONG_HO; // đợt 2: dời vào MIEN_RONG (ba đèo bắt đầu từ lối này)
   const DUONG_RUNG = M.tuyen([[156.5, -3.4], [178, -1.2], [203, -5.6], [228, -2.4], [254, -7.2], [280, -3.0], [306, -6.6], [332, -2.6], [356, -4.8], VONG_HO.p[0]]); // nối vào đầu lối vòng hồ
   const DUONG_NUI = (() => { const R = [101, 89, 78, 68, 59, 51, 44, 38, 32, 27, 22, 17.5, 13, 8.5, 3], p = [[M.HO.x + M.HO.rx, 3.8]]; R.forEach((r, i) => { const th = i % 2 ? 2.85 : 1.65; p.push([M.NUI.x + r * Math.cos(th), M.NUI.z + r * Math.sin(th)]); }); return M.tuyen(p); })();
   const LOI_CHAO = M.LOI_CHAO;
@@ -20265,6 +20553,19 @@ function buildMienRong(G) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(idx); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, matHo); m.position.y = M.MN; m.name = 'mienRong:ho'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); giu.add(m);
   });
+  safe('mặt ba hồ vùng đất mở', () => { // đợt 3: ô 8 m (máy nhẹ 12 m) có tâm trong mép nước (l < 1,06; phần lấn vào bờ bị đất che)
+    M.HO_MO.forEach((L, hi) => {
+      const c = NHE ? 12 : 8, x0 = L.x - L.rx * 1.3, z0 = L.z - L.rz * 1.3, nx = Math.ceil((L.rx * 2.6) / c), nz = Math.ceil((L.rz * 2.6) / c), pos = [], idx = [], dinh = new Map();
+      const v = (i, j) => { const k = i * 10007 + j; let r = dinh.get(k); if (r === undefined) { r = pos.length / 3; pos.push(x0 + i * c, 0, z0 + j * c); dinh.set(k, r); } return r; };
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+        if (M.lHoMo(L, x0 + i * c + c / 2, z0 + j * c + c / 2) > 1.06) continue;
+        const a = v(i, j), b = v(i, j + 1), cc = v(i + 1, j + 1), d = v(i + 1, j); idx.push(a, b, d, b, cc, d);
+      }
+      const g = new THREE.BufferGeometry(), nor = new Float32Array(pos.length); for (let i = 1; i < nor.length; i += 3) nor[i] = 1;
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(idx); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, matHo); m.position.y = M.mucHo(L); m.name = 'mienRong:ho-mo-' + hi; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); giu.add(m);
+    });
+  });
   const GL_NHIEU = [
     'float mrH( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }',
     'float mrN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mrH( i ), mrH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( mrH( i + vec2( 0.0, 1.0 ) ), mrH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }',
@@ -20336,7 +20637,7 @@ function buildMienRong(G) {
   //  CÂY (G.cayDat), HOA (G.hoaMHDat), ĐÈN ĐÁ (G.denDat), DƯƠNG XỈ / ĐÁ / LIỄU / SEN (tải riêng, rải theo khối 100 m)
   // =====================================================================
   const CAY = G.cayDat || (G.cayDat = []), HOA = G.hoaMHDat || (G.hoaMHDat = []), DEN = G.denDat || (G.denDat = []);
-  const LOI_ALL = [DUONG_RUNG, VONG_HO, DUONG_NUI], o7 = {};
+  const LOI_ALL = [DUONG_RUNG, VONG_HO, DUONG_NUI, ...M.DEO], o7 = {}; // đợt 2: và ba đèo
   const ganLoi = (x, z) => { let d = Infinity; for (const T of LOI_ALL) d = Math.min(d, M.gan(T, x, z, o7).d); return d; };
   const XI = [], DA_DONG = [], DA_TAY = [], LIEU = [], SEN = { la: [], hoa: [], nu: [] }, GHE = [];
   safe('cây rừng', () => {
@@ -20461,6 +20762,208 @@ function buildMienRong(G) {
   });
 
   // =====================================================================
+  //  VÙNG ĐẤT MỞ BAO QUANH (đợt 2): ô đất dựng dần quanh máy quay, đường vòng, nhánh, đèo, cây, đá, hoa, đèn, bia, ghế
+  // =====================================================================
+  const MAU_N = { co: C3(0x638240), co2: C3(0x76923f), kho: C3(0x9a9252), rung: C3(0x3c5829), da: C3(0x77736a), da2: C3(0x908b82), bo: C3(0x8a805a) };
+  const _e = new Float32Array(3), _c2 = new THREE.Color();
+  function mauNgoai(x, z, y, ny, out, o) {
+    const d = M.dBand(x, z); let kb = 0;
+    if (d < 60) { // giáp dải đất cũ: hoà về màu đất bên kia mép (tính trước: mauDong / mauTay dùng chung _c)
+      const BD = M.BAND, qx = Math.min(BD.x1, Math.max(BD.x0, x)), qz = Math.min(BD.z1, Math.max(BD.z0, z));
+      if (qx >= 345) mauDong(qx, qz, y, ny, _e, 0); else if (qx <= -285) mauTay(qx, qz, y, ny, _e, 0, 0); else { const c = mauNen(qx, qz); _e[0] = c.r; _e[1] = c.g; _e[2] = c.b; }
+      _c2.setRGB(_e[0], _e[1], _e[2]); kb = 1 - sst(0, 60, d);
+    }
+    const n = M.vn(x * 0.04 + 7.7, z * 0.04 - 2.9), n2 = M.fbm(x * 0.006 - 3.3, z * 0.006 + 9.1);
+    _c.copy(MAU_N.co).lerp(MAU_N.co2, n).lerp(MAU_N.kho, sst(0.58, 0.78, n2) * 0.4).lerp(MAU_N.rung, Math.min(1, M.rungMat(x, z) * 0.7 + sst(18, 60, y) * 0.5));
+    const st = 1 - sst(0.4, 0.62, ny), hi = sst(110, 165, y);                    // sườn rất dốc, đỉnh núi cao: đá
+    _c.lerp(MAU_N.da, Math.max(st * 0.85, hi * 0.75)); if (hi > 0) _c.lerp(MAU_N.da2, hi * n * 0.5);
+    for (const L of M.HO_MO) { if (Math.abs(x - L.x) > L.rx * 1.45 || Math.abs(z - L.z) > L.rz * 1.45) continue; const l = M.lHoMo(L, x, z); if (l < 1.25) _c.lerp(MAU_N.bo, 0.6 * (1 - sst(1.0, 1.25, l))); } // đợt 3: bờ hồ
+    _c.multiplyScalar(0.92 + 0.16 * M.vn(x * 0.17 + 1, z * 0.17 - 4));
+    if (kb > 0) _c.lerp(_c2, kb);
+    out[o] = _c.r; out[o + 1] = _c.g; out[o + 2] = _c.b;
+  }
+  // ô đất: cột / hàng theo bước 100 m tính từ mép vùng đất mở và từ mép dải đất cũ (mép dải trùng mép ô; ô trong dải thì bỏ)
+  const O_DS = [];
+  {
+    const cot = [], hang = [], BD = M.BAND, O = M.OUT;
+    for (let x = O.x0; x < BD.x0; x += 100) cot.push(x); for (let x = BD.x0; x < BD.x1; x += 100) cot.push(x); for (let x = BD.x1; x < O.x1; x += 100) cot.push(x); cot.push(O.x1);
+    for (let z = O.z0; z < BD.z0; z += 100) hang.push(z); for (let z = BD.z0; z < BD.z1; z += 100) hang.push(z); for (let z = BD.z1; z < O.z1; z += 100) hang.push(z); hang.push(O.z1);
+    for (let j = 0; j + 1 < hang.length; j++) for (let i = 0; i + 1 < cot.length; i++) {
+      const x0 = cot[i], x1 = cot[i + 1], z0 = hang[j], z1 = hang[j + 1];
+      if (x0 >= BD.x0 && x1 <= BD.x1 && z0 >= BD.z0 && z1 <= BD.z1) continue;
+      O_DS.push({ x0, x1, z0, z1, gan: null, xa: null, muon: 0, dc: 1e9 });
+    }
+  }
+  function dungO(o, gan) { // gan: mức gần (lưới VC, trùng lưới G.heightAt); không thì mức xa (khoảng 20 m một ô; máy nhẹ 25 m)
+    const w = o.x1 - o.x0, h = o.z1 - o.z0;
+    let nx, nz, hAt;
+    if (gan) { nx = Math.round(w / VC); nz = Math.round(h / VC); const i0 = Math.round((o.x0 - VO.x0) / VC), j0 = Math.round((o.z0 - VO.z0) / VC); hAt = (i, j) => hV(i0 + i, j0 + j); }
+    else { const c = NHE ? 25 : 20; nx = Math.max(2, Math.round(w / c)); nz = Math.max(2, Math.round(h / c)); hAt = (i, j) => M.hN(o.x0 + (i * w) / nx, o.z0 + (j * h) / nz); }
+    const sx = w / nx, sz = h / nz, W2 = nx + 3, Hs = new Float32Array(W2 * (nz + 3)), H = (i, j) => Hs[(j + 1) * W2 + i + 1];
+    for (let j = -1; j <= nz + 1; j++) for (let i = -1; i <= nx + 1; i++) Hs[(j + 1) * W2 + i + 1] = hAt(i, j);
+    const vw = nx + 1, pos = [], nor = [], mau = [], idx = [], tmp = [0, 0, 0];
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+      const x = o.x0 + i * sx, z = o.z0 + j * sz, y = H(i, j), gx = (H(i + 1, j) - H(i - 1, j)) / (2 * sx), gz = (H(i, j + 1) - H(i, j - 1)) / (2 * sz), l = Math.hypot(gx, 1, gz);
+      pos.push(x, y, z); nor.push(-gx / l, 1 / l, -gz / l); mauNgoai(x, z, y, 1 / l, tmp, 0); mau.push(tmp[0], tmp[1], tmp[2]);
+    }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a0 = j * vw + i, b0 = (j + 1) * vw + i, c0 = b0 + 1, d0 = a0 + 1; idx.push(a0, b0, d0, b0, c0, d0); }
+    const sau = gan ? 2 : 6; // váy quanh mép ô (hai mặt): che khe giữa hai mức chi tiết và với đất của dải cũ
+    const vay = (ds) => {
+      const base = pos.length / 3;
+      for (const v of ds) { pos.push(pos[v * 3], pos[v * 3 + 1] - sau, pos[v * 3 + 2]); nor.push(nor[v * 3], nor[v * 3 + 1], nor[v * 3 + 2]); mau.push(mau[v * 3], mau[v * 3 + 1], mau[v * 3 + 2]); }
+      for (let k = 0; k + 1 < ds.length; k++) { const a = ds[k], b = ds[k + 1], c = base + k + 1, d = base + k; idx.push(a, b, c, a, c, d, a, c, b, a, d, c); }
+    };
+    const day = [], tren = [], trai = [], phai = [];
+    for (let i = 0; i <= nx; i++) { day.push(i); tren.push(nz * vw + i); }
+    for (let j = 0; j <= nz; j++) { trai.push(j * vw); phai.push(j * vw + nx); }
+    vay(day); vay(tren); vay(trai); vay(phai);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(mau, 3));
+    g.setIndex(idx); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, matDong); m.name = 'mienRong:dat-mo-' + (gan ? 'gan' : 'xa'); m.receiveShadow = true; m.castShadow = false; m.matrixAutoUpdate = false; giu.add(m);
+    return m;
+  }
+  const GAN_R = NHE ? 170 : 260, NGAN_SACH = NHE ? 2.5 : 4, CHO = [];
+  let oX = 1e9, oZ = 1e9, oTam = 0;
+  S.vung = { o: O_DS.length, gan: 0, xa: 0, cho: 0 };
+  const boO = (o, k) => { const m = o[k]; giu.remove(m); m.geometry.dispose(); o[k] = null; S.vung[k]--; };
+  function hienO(o) { const g = o.muon === 2 ? o.gan || o.xa : o.muon === 1 ? o.xa || o.gan : null; if (o.gan) o.gan.visible = o.gan === g; if (o.xa) o.xa.visible = o.xa === g; }
+  function xetO(x, z, tam) { // ô nào cần mức gần (< GAN_R), mức xa (< tam), ô nào bỏ; xếp hàng chờ dựng theo khoảng cách
+    oX = x; oZ = z; oTam = tam; CHO.length = 0;
+    for (const o of O_DS) {
+      const dc = Math.hypot(Math.max(0, o.x0 - x, x - o.x1), Math.max(0, o.z0 - z, z - o.z1)); o.dc = dc;
+      o.muon = dc < GAN_R ? 2 : dc < tam ? 1 : 0;
+      if (o.gan && dc > GAN_R + 160) boO(o, 'gan');
+      if (o.xa && dc > tam + 250) boO(o, 'xa');
+      if ((o.muon === 2 && !o.gan) || (o.muon === 1 && !o.xa)) CHO.push(o);
+      hienO(o);
+    }
+    CHO.sort((a, b) => a.dc - b.dc); S.vung.cho = CHO.length;
+  }
+  function dungTiep(ms) {
+    const t0 = performance.now();
+    while (CHO.length && performance.now() - t0 < ms) {
+      const o = CHO.shift();
+      if (o.muon === 2 && !o.gan) { o.gan = dungO(o, true); S.vung.gan++; } else if (o.muon === 1 && !o.xa) { o.xa = dungO(o, false); S.vung.xa++; }
+      hienO(o);
+    }
+    S.vung.cho = CHO.length;
+  }
+  S.dungQuanh = (x, z, tam) => { xetO(x, z, tam || oTam || 700); dungTiep(1e9); for (const v of VET) if (!v.m && Math.hypot(x - v.x, z - v.z) < GAN_R + 20) dungVet(v); }; // dựng ngay mọi ô, dải đường quanh (x, z): kiểm thử, đi nhanh (27-di-nhanh.js)
+  S.lamMoi = () => { nhip = 0; }; // 2026-12-11 đi nhanh: nhịp 0,4 giây (khối mô hình, dải đường, tải mô hình miền) chạy ngay ở khung sau
+  S.hVong = hVong;
+  // đường vòng, nhánh, đèo: dải đất theo từng đoạn 100 m (chỉ hiện gần máy quay, nơi đất là lưới mức gần)
+  const VET = []; // đợt 3: dựng dần khi tới gần (đường dài hàng chục cây số), không dựng lúc vào game
+  S.vetDung = 0;
+  const dungVet = (v) => { v.m = loi(v.T, v.w, v.mau, hMR, v.ten, v.s, v.e); S.vetDung++; return v.m; };
+  safe('đường vùng đất mở', () => {
+    const manh = (T, w, mau, ten, s0, s1) => { for (let s = s0; s < s1 - 0.5; s += 100) { const e = Math.min(s1, s + 100), q = M.diemTai(T, (s + e) / 2); VET.push({ m: null, T, w, mau, ten, s, e, x: q[0], z: q[1] }); } };
+    manh(M.VONG_NGOAI, 3.2, 0x8a7a5c, 'vong-ngoai', 0, M.VONG_NGOAI.dai);
+    manh(M.VONG_LON, 3.2, 0x8a7a5c, 'vong-lon', 0, M.VONG_LON.dai);
+    M.NHANH.forEach((T, i) => manh(T, 2.6, 0x8a7a5c, 'nhanh-' + i, 1.6, T.dai));
+    M.CHEO.forEach((T, i) => manh(T, 3.0, 0x8a7a5c, 'cheo-' + i, 1.6, T.dai - 1.6));
+    M.LOI_HO.forEach((T, i) => manh(T, 2.2, 0x8f8062, 'loi-ho-' + i, 1.4, T.dai));
+    M.DEO.forEach((T, i) => manh(T, 2.8, 0x7d6e52, 'deo-' + i, 1.2, T.dai - 1.6));
+    S.vet = VET.length;
+  });
+  const rv = U.rng(20261212); // bộ số riêng: không đổi chỗ cây, đá của phần trước
+  const trongBai = (x, z, m) => { for (const b of M.BAI) if (Math.hypot(x - b.x, z - b.z) < b.r + m) return true; return false; };
+  const ganHo = (x, z, k) => { for (const L of M.HO_MO) if (Math.abs(x - L.x) < L.rx * k * 1.2 && Math.abs(z - L.z) < L.rz * k * 1.2 && M.lHoMo(L, x, z) < k) return true; return false; }; // đợt 3
+  safe('cây vùng đất mở', () => { // đám rừng (rungMat) và cây lẻ, cả trên sườn vành núi; tránh đường, đèo, bãi phẳng
+    const sp = NHE ? 30 : 18, MAX = NHE ? 5000 : 20000, O = M.OUT, ds = [];
+    for (let gx = O.x0 + sp / 2; gx < O.x1; gx += sp) for (let gz = O.z0 + sp / 2; gz < O.z1; gz += sp) {
+      const x = gx + (rv() - 0.5) * sp * 0.9, z = gz + (rv() - 0.5) * sp * 0.9, a = rv(), b = rv(), c = rv(), e = rv();
+      if (!M.ngoai(x, z)) continue;
+      const dB = M.dBand(x, z), dO = M.dOut(x, z); if (dB < 22 || dO < 55) continue;
+      const nui = sst(20, 50, dB) * (1 - sst(110, 145, dB)) + sst(260, 120, dO) * sst(55, 90, dO); // sườn vành núi trong, chân dãy núi ngoài
+      const nguong = M.rungMat(x, z) * 0.85 + 0.012 + 0.34 * nui;
+      if (a > nguong + 0.1) continue; // lọc sớm (đợt 3: vùng rộng gấp sáu)
+      if (trongBai(x, z, 8) || ganHo(x, z, 1.2)) continue;
+      const q = M.hoiDuong(x, z); if (q.dR < 7 || q.dP < 10) continue;
+      if (a > nguong + (q.dR < 70 ? 0.1 * (1 - sst(20, 70, q.dR)) : 0)) continue;
+      ds.push({ x, z, b, c, e });
+    }
+    const buoc = Math.max(1, ds.length / MAX); let n = 0; // nhiều hơn mức cho phép thì lấy đều khắp vùng; độ cao chỉ tính cho cây được lấy (M.hN, lún 0,12 m cho khỏi hở chân trên sườn)
+    for (let f = 0; f < ds.length; f += buoc) {
+      const t = ds[Math.floor(f)], y = M.hN(t.x, t.z) - 0.12; if (y > 115) continue;
+      let k, s;
+      if (y > 30 || t.b < 0.3) { k = t.c < 0.6 ? 'du' : 'tung'; s = k === 'du' ? 0.85 + t.e * 0.45 : 1.2 + t.e * 0.4; }
+      else if (t.b < 0.72) { k = 'vom'; s = 1.05 + t.e * 0.5; }
+      else { k = 'tron'; s = 1.0 + t.e * 0.35; }
+      CAY.push({ k, x: t.x, y, z: t.z, s, seed: 71000 + n }); if (choPhep(t.x, t.z)) vatCan(t.x, t.z, 0.28 + 0.12 * s); n++;
+    }
+    S.cayNgoai = n; S.cayNgoaiCho = ds.length;
+  });
+  safe('đá, hoa, đèn, bia, ghế vùng đất mở', () => {
+    const O = M.OUT;
+    let nDa = 0;
+    const DUONG_DA = [M.VONG_NGOAI, M.VONG_LON, M.VONG_LON, ...M.NHANH, ...M.CHEO, ...M.LOI_HO]; // đợt 3: mọi đường
+    for (let i = 0; i < (NHE ? 320 : 900); i++) { // đá rêu: nửa ven đường và lòng đèo, nửa rải trên đồng
+      let x, z;
+      if (i % 2) { const T = i % 8 === 3 ? M.DEO[(i >> 3) % 3] : DUONG_DA[(i >> 1) % DUONG_DA.length], q = M.diemTai(T, rv() * T.dai), e = (rv() < 0.5 ? -1 : 1) * (3.5 + rv() * 9); x = q[0] - q[3] * e; z = q[1] + q[2] * e; }
+      else { x = O.x0 + rv() * (O.x1 - O.x0); z = O.z0 + rv() * (O.z1 - O.z0); }
+      if (!M.ngoai(x, z) || M.dOut(x, z) < 120 || (M.dBand(x, z) < 100 && !M.trongDeo(x, z, 14)) || trongBai(x, z, 3) || ganHo(x, z, 1.12)) continue;
+      const q = M.hoiDuong(x, z); if (q.dR < 3 || q.dP < 4) continue;
+      const s = 0.7 + rv() * 1.3;
+      DA_DONG.push({ x, y: hVong(x, z) - 0.12 * s, z, s, sy: 1, yaw: rv() * TAU, d: 1 + ((rv() * 5) | 0) }); if (choPhep(x, z)) vatCan(x, z, 0.55 * s); nDa++;
+    }
+    S.da += nDa;
+    const DONG_HOA = ['cuctrang', 'hoatim', 'bocong', 'lupinxanh', 'cucdo', 'phlox', 'hoachuong', 'cuchong', 'bachhop', 'machmon'];
+    let nh = 0;
+    const them = (k, x, z, s) => { HOA.push({ k, x, y: null, z, s, yaw: rv() * TAU, thua: nh % 2 === 1 }); nh++; };
+    for (const b of M.BAI_GOC) for (let i = 0; i < (NHE ? 5 : 10); i++) { // đám hoa quanh mép bãi (lòng bãi để trống cho việc dựng sau)
+      const a = rv() * TAU, r = b.r * (0.85 + rv() * 0.45), cx = b.x + Math.cos(a) * r, cz = b.z + Math.sin(a) * r, k = DONG_HOA[(rv() * DONG_HOA.length) | 0];
+      for (let j = 0; j < 6; j++) { const x = cx + (rv() - 0.5) * 3.4, z = cz + (rv() - 0.5) * 3.4; if (M.hoiDuong(x, z).dR < 2.2) continue; them(k, x, z, 0.45 + rv() * 0.3); }
+    }
+    const DUONG_HOA = [M.VONG_NGOAI, M.VONG_LON, ...M.NHANH, ...M.CHEO, ...M.LOI_HO];
+    for (let i = 0; i < (NHE ? 30 : 75); i++) { // đám hoa ven các đường (đợt 3: cả đường mới)
+      const T = DUONG_HOA[i % DUONG_HOA.length], q = M.diemTai(T, rv() * T.dai), e = (rv() < 0.5 ? -1 : 1) * (3 + rv() * 5), cx = q[0] - q[3] * e, cz = q[1] + q[2] * e, k = DONG_HOA[(rv() * DONG_HOA.length) | 0];
+      for (let j = 0; j < 5; j++) { const x = cx + (rv() - 0.5) * 3.2, z = cz + (rv() - 0.5) * 3.2; if (!M.ngoai(x, z) || M.hoiDuong(x, z).dR < 2.2) continue; them(k, x, z, 0.45 + rv() * 0.3); }
+    }
+    S.hoa += nh;
+    const den = (x, z) => { DEN.push({ x, y: hMR(x, z), z, h: 2.0 }); vatCan(x, z, 0.42); S.den++; };
+    const doc = (T, buoc, lech, s0, s1) => { let i = 0; for (let s = s0; s <= s1; s += buoc, i++) { const q = M.diemTai(T, s), e = (i % 2 ? 1 : -1) * lech; den(q[0] - q[3] * e, q[1] + q[2] * e); } };
+    for (const T of M.DEO) doc(T, 45, 2.4, 30, T.dai - 25);
+    doc(M.VONG_NGOAI, 160, 2.6, 40, M.VONG_NGOAI.dai - 40);
+    doc(M.VONG_LON, 220, 2.6, 60, M.VONG_LON.dai - 60); // đợt 3
+    for (const T of M.NHANH) doc(T, T.loai === 'noi' ? 120 : 90, 2.3, 60, T.dai - 50);
+    for (const T of M.CHEO) doc(T, 160, 2.4, 50, T.dai - 50);
+    const biaDeo = (T, x0, z0, dong) => { const q = M.diemTai(T, M.gan(T, x0, z0, {}).s); bia(q[0] - q[3] * 3.3, q[1] + q[2] * 3.3, q[0], q[1], dong, 1.9, 0.95); };
+    biaDeo(M.DEO[0], 408.2, -205, ['ĐÈO BẮC', 'Qua vành núi ra đồng cỏ phía Bắc', 'và đường vòng quanh vùng đất mở']);
+    biaDeo(M.DEO[1], 461.5, 205, ['ĐÈO NAM', 'Qua vành núi ra đồng cỏ phía Nam', 'và đường vòng quanh vùng đất mở']);
+    biaDeo(M.DEO[2], 590, 57.5, ['ĐÈO ĐÔNG', 'Qua vành núi ra đồi cỏ phía Đông', 'và đường vòng quanh vùng đất mở']);
+    for (const b of M.BAI_GOC) { // cuối mỗi nhánh: bia, hai đèn, hai ghế đá
+      const P = M.NHANH[b.nhanh].p, a = P[P.length - 2], e = P[P.length - 1], l = Math.hypot(e[0] - a[0], e[1] - a[1]), ux = (e[0] - a[0]) / l, uz = (e[1] - a[1]) / l;
+      const sx = e[0] + ux * 6, sz = e[1] + uz * 6;
+      bia(sx, sz, e[0] - ux * 10, e[1] - uz * 10, [b.ten.toUpperCase(), b.tho], 1.9, 0.8);
+      for (const s of [-1, 1]) den(sx - uz * 2.6 * s, sz + ux * 2.6 * s);
+      for (const s of [-1, 1]) { const gx = e[0] - uz * 9 * s, gz = e[1] + ux * 9 * s; GHE.push({ x: gx, y: hMR(gx, gz), z: gz, s: 1, yaw: Math.atan2(e[0] - gx, e[1] - gz) }); vatCan(gx, gz, 0.75); }
+    }
+    // đợt 3: bia đầu bốn đường chéo
+    M.CHEO.forEach((T) => { const q = M.diemTai(T, 18); bia(q[0] - q[3] * 3.4, q[1] + q[2] * 3.4, q[0], q[1], ['ĐƯỜNG RA GÓC ' + T.ten.toUpperCase(), 'Lên đường vòng lớn', 'tới Bãi ' + T.ten], 1.9, 0.95); });
+    let nLieu = 0;
+    for (const L of M.HO_MO) { // đợt 3: cuối lối ra hồ có bia, hai đèn, hai ghế nhìn ra hồ; liễu quanh bờ; một vịnh sen trước chỗ ngắm
+      const P = L.loi.p, a = P[P.length - 2], e = P[P.length - 1], l = Math.hypot(e[0] - a[0], e[1] - a[1]), ux = (e[0] - a[0]) / l, uz = (e[1] - a[1]) / l;
+      bia(e[0] - uz * 5.5, e[1] + ux * 5.5, e[0] - ux * 8, e[1] - uz * 8, [L.ten.toUpperCase(), L.tho], 1.9, 0.8);
+      for (const s of [-1, 1]) den(e[0] - uz * 3 * s - ux * 2, e[1] + ux * 3 * s - uz * 2);
+      for (const s of [-1, 1]) { const gx = e[0] + ux * 4 - uz * 4.5 * s, gz = e[1] + uz * 4 + ux * 4.5 * s; GHE.push({ x: gx, y: hMR(gx, gz), z: gz, s: 1, yaw: Math.atan2(L.x - gx, L.z - gz) }); vatCan(gx, gz, 0.75); }
+      const lv = M.mucHo(L), w = (g) => 1 + 0.09 * Math.sin(3 * g + L.p) + 0.05 * Math.sin(5 * g + 2.1 * L.p), diem = (g, r) => [L.x + L.rx * r * w(g) * Math.cos(g), L.z + L.rz * r * w(g) * Math.sin(g)];
+      for (let i = 0; i < (NHE ? 14 : 34); i++) {
+        const [x, z] = diem(rv() * TAU, 1.1 + rv() * 0.2); if (M.hoiDuong(x, z).dR < 8 || trongBai(x, z, 4)) continue;
+        LIEU.push({ x, y: hMR(x, z) - 0.05, z, s: 0.78 + rv() * 0.25, yaw: rv() * TAU }); vatCan(x, z, 0.4); nLieu++;
+      }
+      const vinh = Math.atan2((e[1] - L.z) / L.rz, (e[0] - L.x) / L.rx);
+      for (let i = 0; i < (NHE ? 30 : 80); i++) {
+        const [x, z] = diem(vinh + (rv() - 0.5) * 0.9, 0.66 + rv() * 0.26), s = 1.1 + rv() * 0.8;
+        SEN.la.push({ x, y: lv + 0.015, z, s, yaw: rv() * TAU });
+        if (i % 7 === 0) SEN.hoa.push({ x: x + 0.3, y: lv + 0.02, z: z - 0.2, s: 1.1 + rv() * 0.4, yaw: rv() * TAU });
+        else if (i % 9 === 0) SEN.nu.push({ x: x - 0.2, y: lv - 0.05, z: z + 0.3, s: 0.9 + rv() * 0.3, yaw: rv() * TAU });
+      }
+    }
+    S.lieuNgoai = nLieu;
+  });
+
+  // =====================================================================
   //  NÚT ĐƯỜNG TỰ ĐI
   // =====================================================================
   safe('nút đường', () => {
@@ -20479,6 +20982,20 @@ function buildMienRong(G) {
       { label: 'Đỉnh Linh Thứu', desc: 'Đường mòn gấp khúc lên đỉnh núi, tượng Bồ Tát đứng nhìn xuống hồ', icon: 'stupa', x: M.NUI.x + 3.2, z: M.NUI.z + 2.5 },
       { label: 'Cõi U Minh', desc: 'Qua cổng tây vườn Địa Tạng, cầu đá qua sông và hẻm núi lửa xuống lòng chảo dung nham', icon: 'gate', x: -370, z: -16.4 },
       { label: 'Đài Địa Tạng', desc: 'Qua cầu Nại Hà ra đảo đá giữa hồ dung nham, nơi tượng Bồ Tát Địa Tạng', icon: 'lotus', x: M.DAO.x + 4.2, z: M.DAO.z });
+  });
+  safe('nút đường vùng đất mở', () => { // đèo mỗi 10 m (lòng đèo hẹp), đường vòng mỗi 20 m, nhánh mỗi 15 m; nút đầu đèo nối với nút lối dạo quanh hồ
+    const nav = G.nav; if (!nav || !nav.add) return;
+    let n = 0; const nut = (x, z) => { nav.add(x, z, 'mrv' + n++); };
+    for (const T of M.DEO) { for (let s = 10; s < T.dai - 4; s += 10) { const q = M.diemTai(T, s); nut(q[0], q[1]); } const e = T.p[T.p.length - 1]; nut(e[0], e[1]); }
+    for (let s = 0; s < M.VONG_NGOAI.dai - 10; s += 20) { const q = M.diemTai(M.VONG_NGOAI, s); nut(q[0], q[1]); }
+    for (const T of M.NHANH) { const b = T.loai === 'noi' ? 22 : 15; for (let s = T.loai === 'noi' ? 12 : 15; s < T.dai - 4; s += b) { const q = M.diemTai(T, s); nut(q[0], q[1]); } const e = T.p[T.p.length - 1]; nut(e[0], e[1]); }
+    const nL = Math.round(M.VONG_LON.dai / 25), bL = M.VONG_LON.dai / nL; // đợt 3: đường vòng lớn đều 25 m (chỗ khép vòng không hở quá 34 m)
+    for (let i = 0; i < nL; i++) { const q = M.diemTai(M.VONG_LON, i * bL); nut(q[0], q[1]); }
+    for (const T of [...M.CHEO, ...M.LOI_HO]) { const b = T.ho ? 16 : 22; for (let s = 12; s < T.dai - 4; s += b) { const q = M.diemTai(T, s); nut(q[0], q[1]); } const e = T.p[T.p.length - 1]; nut(e[0], e[1]); }
+    S.nutNgoai = n;
+    const PL = W.places || (W.places = []);
+    for (const b of M.BAI_GOC) PL.push({ label: b.ten, desc: b.mo, icon: 'walk', x: b.x, z: b.z });
+    for (const L of M.HO_MO) { const e = L.loi.p[L.loi.p.length - 1]; PL.push({ label: L.ten, desc: L.mo, icon: 'lotus', x: e[0], z: e[1] }); } // đợt 3
   });
 
   // =====================================================================
@@ -20596,6 +21113,8 @@ function buildMienRong(G) {
     if (nhip <= 0 && cp) {
       nhip = 0.4;
       for (const k of KHOI) k.im.visible = Math.hypot(cp.x - k.x, cp.z - k.z) < k.xa + 72;
+      let nv = 0; // đợt 3: dải đường dựng dần, tối đa bốn đoạn mỗi lần xét
+      for (const v of VET) { const on = Math.hypot(cp.x - v.x, cp.z - v.z) < GAN_R + 20; if (on && !v.m && nv < 4) { dungVet(v); nv++; } if (v.m) v.m.visible = on; }
       if (!TIET_KIEM) {
         const px = pp ? pp.x : cp.x;
         if (!xong.dong && (px > 40 || t > 45)) chay('dong');
@@ -20611,11 +21130,22 @@ function buildMienRong(G) {
       let kH = 0, kE = 0;
       if (cp.x < -280) { const u = M.uChao(cp.x, cp.z); kH = Math.max(1 - sst(70, 112, u), (1 - sst(6, 20, M.gan(M.HEM, cp.x, cp.z, o7).d)) * sst(-290, -340, cp.x) * 0.8); }
       else if (cp.x > 150 && Math.abs(cp.z) < 300) kE = sst(160, 300, cp.x);
+      if (M.ngoai(cp.x, cp.z)) kE = Math.max(kE, sst(0, 60, M.dBand(cp.x, cp.z))); // vùng đất mở: nhìn xa như miền đông
       if (kH > 0.001 || kE > 0.001 || fog.near !== sg.n || fog.far !== sg.f || !fog.color.equals(sg.c)) {
         const n0 = sg.n * (1 + 1.5 * kE), f0 = sg.f * (1 + 1.3 * kE);
         fog.color.copy(sg.c).lerp(DO_SUONG, 0.72 * kH); fog.near = n0 + (14 - n0) * kH; fog.far = f0 + (175 - f0) * kH;
         daDat.c.copy(fog.color); daDat.n = fog.near; daDat.f = fog.far;
       }
+      // đợt 3: nửa dưới quả cầu trời (màu bot của 05-world.js, đặt lại mỗi khung ở thứ tự 5) ngả về màu sương khi ở vùng đất mở hay ở cao,
+      // vì từ đỉnh núi nhìn ra, quá tầm ô đất đã dựng là trời phía dưới chân trời
+      const sU = W.skyU, kB = Math.max(kE, sst(40, 110, cp.y));
+      if (sU && sU.bot && kB > 0.001) sU.bot.value.lerp(fog.color, kB);
+    }
+    // vùng đất mở: xét lại ô đất khi máy quay đi quá 10 m hoặc tầm sương đổi; dựng dần trong vài mili giây mỗi khung hình
+    if (cp) {
+      const tam = Math.max(300, Math.min(NHE ? 560 : 900, (fog ? fog.far : 600) + 80));
+      if (Math.abs(cp.x - oX) + Math.abs(cp.z - oZ) > 10 || Math.abs(tam - oTam) > 40) xetO(cp.x, cp.z, tam);
+      if (CHO.length) dungTiep(NGAN_SACH);
     }
   }, 9500);
   S.diDuoc = diDuoc; // kiểm thử
@@ -27964,6 +28494,7 @@ function installDiChuaChung(G) {
   const NAME_GAP = 30;                        // đổi tên hiển thị tối đa 1 lần / 30 giây mỗi người
   const LIM = { id: 64, n: 40, a: 32, p: 16, t: 240, g: 8 }; // độ dài (đơn vị UTF-16) tối đa của từng trường; vượt là bỏ cả gói
   const STALE_S = 5, DROP_S = 30, FADE_RATE = 0.5; // > 5 giây không tin → mờ dần (2 giây), > 30 giây → gỡ
+  const NHAY = 25; // 2026-12-11 đi nhanh (27-di-nhanh.js): chỗ mới cách chỗ đang vẽ hơn ngần này mét = người kia vừa tới ngay nơi khác → hiện luôn ở đó (đi 7 m/giây, tin trễ 3 giây cũng chưa tới)
   const SEAT_LIFT = 0.17 * HS;                // ngồi cao hơn mặt bồ đoàn một chút (giống module 45)
   const CHAT_MAX = 60, CHAT_GAP = 2.0, CHAT_RUN = 20; // lời nói: ≤ 60 ký tự Unicode, 1 câu / 2 giây, chèn khoảng trắng vào chuỗi > 20 ký tự liền
   const ROBES = [0xe0b85a, 0xd7a447, 0xe8c56e, 0xcf9a3c, 0xe3bd63, 0xd9ab50, 0xdcb24f, 0xe6c070]; // áo vàng nhạt, mỗi người một sắc
@@ -28282,6 +28813,11 @@ function installDiChuaChung(G) {
     const s = Number.isInteger(data.s) && data.s >= 0 && data.s < seats.length ? data.s : -1;
     if (s !== p.seat) { unmarkSeat(p); p.seat = s; p.markTry = 0; }
     if (s >= 0) { const st = seats[s]; p.tx = st.x; p.tz = st.z; p.tyaw = st.yaw != null ? st.yaw : PI; }
+    if (p.got && Math.hypot(p.tx - p.x, p.tz - p.z) > NHAY) { // 2026-12-11 đi nhanh: không trượt ngang cả bản đồ (và chạy tại chỗ một hồi) mà hiện ở chỗ mới, rõ dần trong 1 giây
+      p.x = p.px = p.tx; p.z = p.pz = p.tz; p.yaw = p.tyaw; p.speed = 0; p.walkAmt = 0;
+      p.y = p.gy = p.hGot && G.heightAtY ? G.heightAtY(p.tx, p.tz, p.h) : G.heightAt(p.tx, p.tz);
+      p.vis = 0; if (p.bub) { if (p.bub.live) p.bub.until = 0; p.bub = null; }
+    }
     if (typeof data.n === 'string') setName(p, data.n);
     if (!p.heard) { p.heard = true; dbg('peer:first-state', peerId); if (via) tramCho = true; } // người mới thấy qua trạm: gửi sớm trạng thái của mình để họ cũng thấy mình ngay
     p.last = t; p.gone = false; p.bye = 0;
@@ -28852,6 +29388,7 @@ function installDiChuaChung(G) {
   window.addEventListener('pageshow', (e) => { if (e && e.persisted && isOn() && G.started && !held && (room || tram)) { disconnect(); connect(); } });
   G.events.on('activity:start', () => { maybeSend(true); closeChat(); });
   G.events.on('activity:end', () => maybeSend(true));
+  G.events.on('player:teleport', () => maybeSend(true)); // 2026-12-11 đi nhanh (27-di-nhanh.js): gửi ngay chỗ mới, không chờ nhịp 0,1 giây
 
   // ---------- Cử chỉ: gửi cho mọi người + tự làm trên nhân vật mình ----------
   let gestLock = 0, gestTimer = 0;
@@ -30395,6 +30932,8 @@ function installGiongNoiUI(G) {
 //  2) Bảng "Bản đồ chùa" (nút bản đồ trên thanh công cụ, phím B, hoặc bấm bản đồ nhỏ): toàn bộ chùa và bốn khu vườn; kéo để dời, lăn chuột / chụm
 //     hai ngón / nút + − để thu phóng, nút "chỗ tôi" và "toàn chùa"; chạm một nơi để xem tên, lời giới thiệu, khoảng cách rồi bấm "Đi tới đây"
 //     (nhân vật tự đi như danh sách cũ; chạm chỗ trống thì đi tới đúng điểm đó). Thẻ "Danh sách" giữ danh sách nơi chốn cũ (thêm khoảng cách).
+//     2026-12-11: nút "Đi nhanh" cạnh "Đi tới đây" và ở mỗi dòng danh sách = tới ngay (27-di-nhanh.js, G.diNhanh); nơi xa hơn 300 m thì "Đi nhanh" là nút chính.
+//     Danh sách có cả nơi ngoài khung ảnh bản đồ (miền rộng, vùng đất mở của 19-mien-rong.js: bãi, hồ, núi); khoảng cách từ 1 km ghi bằng km.
 //     Thay openMap() của 00-core.js (G.openMap trỏ sang bảng mới; hàm cũ vẫn nằm đó làm dự phòng nếu module này không chạy).
 //  Ảnh nền: chụp MỘT lần cảnh 3D thật bằng máy quay trực giao đặt cao 420 m nhìn thẳng xuống, cùng renderer và cùng shader (không dựng lại chương trình:
 //  chỉ đổi giá trị đèn, khoảng sương mù, độ lệch bóng, mức chi tiết cây, ẩn tạm người / hạt / chữ / diều / cá rồi trả lại đúng như cũ), sau khi các
@@ -30529,7 +31068,8 @@ function installBanDo(G) {
   };
   function dsDiem() {
     const out = [];
-    for (const p of W.places || []) if (p && trongKhung(p.x, p.z)) out.push({ ten: p.label, mo: p.desc || '', icon: p.icon, x: p.x, z: p.z, noi: p.label, hd: '' });
+    // 2026-12-11: giữ cả nơi ngoài khung ảnh bản đồ (miền rộng, vùng đất mở): không có huy hiệu trên ảnh (vẽ chỉ khi lọt vào khung nhìn) nhưng có trong "Danh sách" để đi nhanh tới
+    for (const p of W.places || []) if (p && Number.isFinite(p.x) && Number.isFinite(p.z)) out.push({ ten: p.label, mo: p.desc || '', icon: p.icon, x: p.x, z: p.z, noi: p.label, hd: '', xa: !trongKhung(p.x, p.z) });
     for (const p of G.poi.list || []) {
       if (!poiHien(p)) continue;
       let gan = null, best = 2.6 * 2.6;
@@ -30763,6 +31303,14 @@ function installBanDo(G) {
     const d = (dich = { x: m.x, z: m.z, ten: m.ten });
     Promise.resolve(P.walkTo(m.x, m.z)).then((ok) => { if (dich === d) dich = null; if (ok) G.audio?.play?.('ui'); }, () => { if (dich === d) dich = null; });
   }
+  function diNhanh(m, pan) { // 2026-12-11: tới ngay (27-di-nhanh.js): màn hình tối dần, dời tới nơi chọn, sáng lại
+    if (!G.started || G.activity.current || !G.diNhanh || G.diNhanh.dang) return;
+    if (pan && !pan.closed) pan.close();
+    dich = null;
+    G.diNhanh.toi(m);
+  }
+  const kcChu = (kc) => (kc < 20 ? Math.round(kc) + ' m' : kc < 1000 ? Math.round(kc / 5) * 5 + ' m' : String(Math.round(kc / 100) / 10).replace('.', ',') + ' km'); // 2026-12-11: từ 1 km ghi km (4,5 km)
+  const XA_NHANH = 300; // m: xa hơn ngần này thì "Đi nhanh" là nút chính của thẻ nơi đã chọn
 
   // =====================================================================
   //  BẢN ĐỒ NHỎ (#banDoNho)
@@ -30805,6 +31353,11 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
 .bd-the-t{font-weight:700;color:var(--gold2);line-height:1.3}
 .bd-the-x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:20px;line-height:1}
 .bd-the .btn{min-height:44px}
+.bd-the-b{display:flex;gap:8px;flex-wrap:wrap}
+.bd-the-b .btn{flex:1 1 auto;white-space:nowrap}
+.bd-ds-h{display:flex;gap:8px;align-items:stretch}
+.bd-ds-h>.btn:first-child{flex:1 1 auto;min-width:0}
+.bd-ds-h>.bd-ds-n{flex:none;min-height:44px;white-space:nowrap;padding-left:12px;padding-right:12px}
 .bd-ds{flex:1 1 auto;min-height:0;overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding:2px}
 .bd-ds[hidden],.bd-khung[hidden]{display:none}
 .bd-chan{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
@@ -30812,7 +31365,8 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
 /* điện thoại xoay ngang (bảng phủ hết màn, cao ≈ 280–310px): khung bản đồ được thấp hơn, bốn nút xếp 2×2, thẻ nơi chọn thành một hàng
    (trước đây hàng "Tốc độ đi" bị cắt ở 640×360 và thẻ nơi chọn che ≈ 70% bản đồ) */
 @media (max-height:500px){.bd-khung{min-height:110px}.bd-chan .note{display:none}.bd-nut{display:grid;grid-template-columns:44px 44px;gap:6px}
-  .bd-the{right:112px;flex-direction:row;align-items:center;gap:10px;padding:8px 10px}.bd-the-h{flex:1;min-width:0}.bd-the .btn{flex:none;white-space:nowrap}}
+  .bd-the{right:112px;flex-direction:row;align-items:center;gap:10px;padding:8px 10px}.bd-the-h{flex:1;min-width:0}.bd-the .btn{flex:none;white-space:nowrap}.bd-the-b{flex:none;flex-wrap:nowrap}
+  .bd-the{max-width:none}.bd-the-mo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}} /* 2026-12-11: hai nút (Đi tới đây + Đi nhanh) chiếm chỗ: thẻ rộng tới cột nút phóng to, mô tả gói một dòng, không tràn lên khỏi thẻ */
 `);
   const hud = $('hud');
   const nho = { el: null, cv: null, g: null, ten: null, tenCu: '' };
@@ -30969,9 +31523,13 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
       chips.appendChild(c2);
     }
     sp.append(U.el('div', 'small muted', 'Tốc độ đi'), chips);
-    const note = U.el('div', 'note', G.isTouch
-      ? 'Kéo để xem chỗ khác, chụm hai ngón để phóng to. Chạm một nơi rồi bấm "Đi tới đây"; kéo cần điều khiển để dừng.'
-      : 'Kéo chuột để xem chỗ khác, lăn chuột để phóng to. Bấm một nơi rồi bấm "Đi tới đây"; nhấn W A S D để dừng.');
+    const note = U.el('div', 'note', G.diNhanh // 2026-12-11: thêm "Đi nhanh" (27-di-nhanh.js)
+      ? (G.isTouch
+        ? 'Kéo để xem chỗ khác, chụm hai ngón để phóng to. Chạm một nơi rồi bấm "Đi tới đây" để tự đi bộ (kéo cần điều khiển để dừng), hay "Đi nhanh" để tới ngay. Nơi xa ngoài bản đồ có trong "Danh sách".'
+        : 'Kéo chuột để xem chỗ khác, lăn chuột để phóng to. Bấm một nơi rồi bấm "Đi tới đây" để tự đi bộ (nhấn W A S D để dừng), hay "Đi nhanh" để tới ngay. Nơi xa ngoài bản đồ có trong "Danh sách".')
+      : G.isTouch
+        ? 'Kéo để xem chỗ khác, chụm hai ngón để phóng to. Chạm một nơi rồi bấm "Đi tới đây"; kéo cần điều khiển để dừng.'
+        : 'Kéo chuột để xem chỗ khác, lăn chuột để phóng to. Bấm một nơi rồi bấm "Đi tới đây"; nhấn W A S D để dừng.');
     chan.append(sp, note);
     than.append(dau, khung, ds, chan);
 
@@ -31023,17 +31581,26 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
       const ic = U.el('div', 'bd-the-i'); ic.innerHTML = (G.icons && (G.icons[m.icon] || G.icons.dot)) || '';
       const tx = U.el('div'); tx.style.minWidth = '0';
       tx.appendChild(U.el('div', 'bd-the-t', m.ten));
-      if (m.mo) tx.appendChild(U.el('div', 'small muted', m.mo));
+      if (m.mo) tx.appendChild(U.el('div', 'small muted bd-the-mo', m.mo));
       if (m.hd && m.hd !== m.ten) tx.appendChild(U.el('div', 'small', 'Có hoạt động: ' + m.hd));
       const kc = Math.hypot(m.x - P.pos.x, m.z - P.pos.z);
-      tx.appendChild(U.el('div', 'small muted', kc < 3 ? 'Bạn đang đứng ở đây.' : 'Cách bạn khoảng ' + (kc < 20 ? Math.round(kc) : Math.round(kc / 5) * 5) + ' m.'));
+      tx.appendChild(U.el('div', 'small muted', kc < 3 ? 'Bạn đang đứng ở đây.' : 'Cách bạn khoảng ' + kcChu(kc) + '.'));
       const x = U.el('button', 'bd-the-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Bỏ chọn');
       x.onclick = () => { hienThe(null); khung.focus({ preventScroll: true }); };
       h.append(ic, tx, x);
-      const di = U.el('button', 'btn primary', 'Đi tới đây'); di.type = 'button';
+      const xa = !!G.diNhanh && kc > XA_NHANH;
+      const di = U.el('button', 'btn' + (xa ? '' : ' primary'), 'Đi tới đây'); di.type = 'button';
       di.disabled = !!G.activity.current || kc < 1.5;
       di.onclick = () => diToi(m, pan);
-      the.append(h, di); the.hidden = false;
+      const hang = U.el('div', 'bd-the-b'); hang.appendChild(di);
+      if (G.diNhanh) { // 2026-12-11: tới ngay (27-di-nhanh.js)
+        const nh = U.el('button', 'btn' + (xa ? ' primary' : ''), 'Đi nhanh'); nh.type = 'button';
+        nh.title = 'Tới ngay ' + m.ten + ': màn hình tối một lát rồi sáng lại ở nơi đó';
+        nh.disabled = di.disabled;
+        nh.onclick = () => diNhanh(m, pan);
+        hang.appendChild(nh);
+      }
+      the.append(h, hang); the.hidden = false;
     }
     function chonTai(sx, sy) {
       let best = null, bd = (G.isTouch ? 24 : 17) ** 2;
@@ -31125,10 +31692,17 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
         const tx = U.el('span'); tx.style.minWidth = '0';
         const t1 = U.el('div', null, m.ten); t1.style.fontWeight = '700';
         const kc = Math.hypot(m.x - P.pos.x, m.z - P.pos.z);
-        const t2 = U.el('div', 'small muted', (m.mo ? m.mo + ' · ' : '') + (kc < 3 ? 'ngay đây' : 'cách ' + (kc < 20 ? Math.round(kc) : Math.round(kc / 5) * 5) + ' m'));
+        const t2 = U.el('div', 'small muted', (m.mo ? m.mo + ' · ' : '') + (kc < 3 ? 'ngay đây' : 'cách ' + kcChu(kc)));
         t2.style.fontWeight = '400'; tx.append(t1, t2); b.append(ic, tx);
         b.onclick = () => diToi(m, pan);
-        ds.appendChild(b);
+        if (G.diNhanh) { // 2026-12-11: mỗi dòng thêm nút "Đi nhanh" bên phải (27-di-nhanh.js); bấm cả dòng vẫn là tự đi bộ như cũ
+          const hang = U.el('div', 'bd-ds-h');
+          const nh = U.el('button', 'btn bd-ds-n' + (kc > XA_NHANH ? ' primary' : ''), 'Đi nhanh'); nh.type = 'button';
+          nh.title = 'Tới ngay ' + m.ten; nh.setAttribute('aria-label', 'Đi nhanh tới ' + m.ten);
+          nh.disabled = !!G.activity.current || kc < 1.5;
+          nh.onclick = () => diNhanh(m, pan);
+          hang.append(b, nh); ds.appendChild(hang);
+        } else ds.appendChild(b);
       }
       if (!L.length) ds.appendChild(U.el('div', 'small muted', 'Chưa có nơi nào để chọn.'));
     }
@@ -31267,6 +31841,122 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
     get dangMo() { return !!(bang && bang.pan && !bang.pan.closed); },
   };
   G.openMap = () => { if (!G.activity.current && !G.ui.panelOpen) moBanDo(); };
+}
+
+// ----- 27-di-nhanh.js -----
+// =====================================================================
+//  ĐI NHANH (module 27, 2026-12-11): tới ngay một nơi trong bản đồ / danh sách "Đi tới" thay vì đi bộ.
+//  Chủ chùa: "Có, thêm đi nhanh" (sau đợt 3 của 19-mien-rong.js: thế giới rộng chừng 7 km, đi bộ ra bãi xa mất chừng nửa tiếng).
+//  Nút "Đi nhanh" nằm cạnh "Đi tới đây" trên thẻ nơi đã chọn và ở mỗi dòng thẻ "Danh sách" của bảng "Bản đồ chùa" (26-ban-do.js).
+//  G.diNhanh.toi(m), m = { x, z, ten, noi }:
+//   1) mở hoạt động G.activity 'diNhanh' (khoá di chuyển, dừng đi tự động, ẩn nút điều khiển, không mở được bảng hay hoạt động khác trong lúc chuyển);
+//   2) màn hình tối dần (lớp #diNhanh, z-index 45: trên bảng 40, dưới lời báo 50), giữa màn chữ "Đang tới …";
+//   3) khi đã tối hẳn: chọn chỗ đứng được gần nơi đó nhất (choDung: đẩy ra khỏi vật cản; bị đẩy xa thì đứng ở nút đường tự đi gần nhất, các nút luôn
+//      cách vật cản ≥ 0,45 m), đặt nhân vật (quay mặt theo hướng đi, hay về phía nơi đó nếu phải đứng lệch), đặt máy quay ngay sau lưng (G.cam.cut,
+//      00-core.js: không trượt từ chỗ cũ tới), vùng đất mở thì dựng ngay ô đất và dải đường trong 400 m (19-mien-rong.js dungQuanh; phần xa hơn tự dựng
+//      tiếp ở các khung sau), xét lại khối mô hình ngay nhịp sau (lamMoi), tải mô hình miền đông / tây nếu chưa tải (trừ máy bật tiết kiệm dữ liệu),
+//      vẽ lại bóng nắng, phát sự kiện 'player:teleport' { x, z, tu: { x, z } } (22: gửi ngay vị trí mới cho người cùng đi chùa; 50: dừng đi nhiễu tháp);
+//   4) chờ theo thời gian trò chơi tới khi ô đất quanh chỗ mới và cỏ đã tính xong (ít nhất 0,6 giây, nhiều nhất 2,5 giây), sáng dần, báo "Đã tới …".
+//  Không chuyển khi chưa vào chùa, đang có hoạt động khác hay đang chuyển. Máy bật "giảm chuyển động": tối / sáng nhanh hơn.
+//  Không lưu gì, không gửi gì thêm ngoài vị trí như khi đi bộ.
+//  API: G.diNhanh = { toi(m) → Promise<boolean>, get dang (đang chuyển), choDung(x, z) → { x, z, lech } }.
+// =====================================================================
+function installDiNhanh(G) {
+  const { util: U } = G;
+  if (!U || !G.player || !G.cam || !G.activity || !G.ui || !G.events || !G.collide || !G.heightAt || !G.tween) return;
+  const P = G.player, W = G.world || {};
+  const giamCD = () => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
+  const tietKiem = () => !!(navigator.connection && navigator.connection.saveData);
+
+  G.ui.addStyle(`
+#diNhanh{position:fixed;inset:0;z-index:45;background:#0f0804;opacity:0;pointer-events:none;display:grid;place-items:center}
+#diNhanh.on{pointer-events:auto}
+#diNhanh.an{display:none}
+#diNhanh .dn-chu{color:var(--gold2,#f7d793);font:600 17px/1.45 var(--font,system-ui,sans-serif);text-align:center;padding:0 24px;max-width:36em}
+`);
+  const lop = document.createElement('div'); lop.id = 'diNhanh'; lop.className = 'an'; lop.setAttribute('aria-live', 'polite');
+  const chu = document.createElement('div'); chu.className = 'dn-chu'; lop.appendChild(chu);
+  document.body.appendChild(lop);
+  const toi_ = (k) => { lop.style.opacity = String(k); };
+
+  // chỗ đứng được gần (x, z) nhất: đẩy ra khỏi vật cản (và về vùng đi được của các khu); bị đẩy xa hay vẫn chạm vật cản thì lấy nút đường tự đi gần nhất
+  function choDung(x, z) {
+    const r = P.radius || 0.35, q = { x, z };
+    try { G.collide.resolve(q, r); } catch (e) { q.x = x; q.z = z; }
+    const lech = Math.hypot(q.x - x, q.z - z);
+    let cham = false;
+    try { cham = !!G.collide.hit(q.x, q.z, r * 0.9); } catch (e) { /* bỏ qua */ }
+    if (lech < 1.5 && !cham) return { x: q.x, z: q.z, lech };
+    const N = G.nav && G.nav.nodes;
+    if (N && N.length) {
+      const i = G.nav.nearest(x, z, false), n = i >= 0 ? N[i] : null;
+      if (n && Math.hypot(n.x - x, n.z - z) < 14) return { x: n.x, z: n.z, lech: Math.hypot(n.x - x, n.z - z) };
+    }
+    return { x: q.x, z: q.z, lech };
+  }
+
+  function datMayQuay() {
+    if (G.cam.cut) { G.cam.cut(); return; }
+    const C = G.cam; C.blend = C.blendT = 0; C.yaw = P.yaw; C.collDist = C.dist;
+    C.target.set(P.pos.x, P.pos.y + (P.camY || 1.55 * (G.chibi ? G.chibi.k : 1)), P.pos.z);
+  }
+
+  let dang = false;
+  async function toi(m) {
+    if (dang || !m || !Number.isFinite(m.x) || !Number.isFinite(m.z) || !G.started || G.activity.current) return false;
+    if (!G.activity.begin('diNhanh')) return false;
+    dang = true;
+    const ten = String(m.noi || m.ten || 'nơi đã chọn'), nhanh = giamCD();
+    let xong = false;
+    try {
+      G.audio?.play?.('ui');
+      chu.textContent = 'Đang tới ' + ten + '…';
+      toi_(0); lop.classList.remove('an'); lop.classList.add('on');
+      await G.tween(nhanh ? 0.12 : 0.45, (k) => toi_(k), G.ease.inOut);
+      toi_(1);
+      await G.wait(0.05); // một khung tối hẳn đã vẽ xong
+      // --- chuyển (chạy giữa hai khung hình: nhịp sau thấy đủ trạng thái mới) ---
+      const x0 = P.pos.x, z0 = P.pos.z, q = choDung(m.x, m.z);
+      let yaw = P.yaw;
+      if (q.lech > 1.5) yaw = Math.atan2(m.x - q.x, m.z - q.z);            // đứng lệch: quay về phía nơi đã chọn
+      else if (Math.hypot(q.x - x0, q.z - z0) > 2) yaw = Math.atan2(q.x - x0, q.z - z0); // còn lại: quay theo hướng đi (như vừa đi tới)
+      P.stopWalk();
+      P.placeAt(q.x, q.z, yaw);
+      if (P.root) P.root.rotation.y = P.yaw;
+      datMayQuay();
+      const MR = W.mienRong;
+      if (MR && MR.state === 'ready') {
+        try {
+          if (typeof MIEN_RONG !== 'undefined' && MIEN_RONG.ngoai(q.x, q.z) && MR.dungQuanh) MR.dungQuanh(q.x, q.z, 400);
+          if (MR.lamMoi) MR.lamMoi();
+          if (MR.tai && !tietKiem()) { if (q.x > 40) MR.tai('dong'); else if (q.x < -40) MR.tai('tay'); }
+        } catch (e) { console.warn('[đi nhanh] miền rộng:', e); }
+      }
+      if (G.tod) G.tod.lastShadowTime = -1e9; // 05-world.js: bóng nắng vẽ lại ngay ở nhịp sau (bình thường cách nhau ≥ 2 giây)
+      if (G.renderer && G.renderer.shadowMap) G.renderer.shadowMap.needsUpdate = true;
+      G.events.emit('player:teleport', { x: q.x, z: q.z, tu: { x: x0, z: z0 } });
+      // --- chờ cảnh quanh chỗ mới dựng xong (theo thời gian trò chơi: tab ẩn thì cũng chờ) ---
+      const tMin = nhanh ? 0.3 : 0.6, tMax = 2.5;
+      for (let t = 0; t < tMax; t += 0.1) {
+        await G.wait(0.1);
+        if (t + 0.1 < tMin) continue;
+        const cho = (MR && MR.vung && MR.vung.cho) || 0, co = W.coDat && W.coDat.dangTinh ? W.coDat.dangTinh() : 0;
+        if (!cho && !co) break;
+      }
+      await G.tween(nhanh ? 0.12 : 0.5, (k) => toi_(1 - k), G.ease.inOut);
+      xong = true;
+    } catch (e) {
+      console.error('[đi nhanh]', e);
+    } finally {
+      toi_(0); lop.classList.remove('on'); lop.classList.add('an'); chu.textContent = '';
+      dang = false;
+      if (G.activity.current === 'diNhanh') G.activity.end();
+    }
+    if (xong) G.ui.toast('Đã tới ' + ten + '.', 2200);
+    return xong;
+  }
+
+  G.diNhanh = { toi, choDung, get dang() { return dang; } };
 }
 
 // ----- 30-activities-a.js -----
@@ -35288,6 +35978,8 @@ function installActivitiesC(G) {
       checkSites(); checkAnimals(); flushToasts();
     }
   }, 31);
+  // 2026-12-11 đi nhanh (27-di-nhanh.js): rời tháp tức thì thì dừng đi nhiễu tháp luôn (không để thẻ tiến độ treo 12 giây ở chỗ mới rồi mới báo)
+  G.events.on('player:teleport', () => { if (quest.on) endQuest('x'); });
 
   // =====================================================================
   //  ĐĂNG KÝ ĐIỂM HOẠT ĐỘNG
@@ -35379,6 +36071,7 @@ function installActivitiesC(G) {
     ['giọng nói trong nhóm', typeof installGiongNoi === 'function' ? installGiongNoi : null], // 24: micro, gửi/nhận giọng nói trong nhóm riêng (không có chữ hiển thị)
     ['giao diện giọng nói', typeof installGiongNoiUI === 'function' ? installGiongNoiUI : null], // 25: nút micro, công tắc, nhãn người nói, câu báo
     ['bản đồ 2D', typeof installBanDo === 'function' ? installBanDo : null], // 26: bản đồ nhỏ ở góc màn hình + bảng "Bản đồ chùa" có ảnh chụp từ trên cao (thay danh sách cũ của 00-core); sau 22 (chấm người cùng đi chùa) và sau mọi khu đã dựng
+    ['đi nhanh', typeof installDiNhanh === 'function' ? installDiNhanh : null], // 27 (2026-12-11): nút "Đi nhanh" của bảng bản đồ: màn hình tối dần, tới ngay nơi chọn, sáng lại
   ];
   for (const [name, fn] of steps) {
     if (!fn) continue;

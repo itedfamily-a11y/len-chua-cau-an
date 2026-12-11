@@ -858,6 +858,8 @@ function installActivitiesC(G) {
       checkSites(); checkAnimals(); flushToasts();
     }
   }, 31);
+  // 2026-12-11 đi nhanh (27-di-nhanh.js): rời tháp tức thì thì dừng đi nhiễu tháp luôn (không để thẻ tiến độ treo 12 giây ở chỗ mới rồi mới báo)
+  G.events.on('player:teleport', () => { if (quest.on) endQuest('x'); });
 
   // =====================================================================
   //  ĐĂNG KÝ ĐIỂM HOẠT ĐỘNG

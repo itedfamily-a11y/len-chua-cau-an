@@ -60,6 +60,7 @@
     ['giọng nói trong nhóm', typeof installGiongNoi === 'function' ? installGiongNoi : null], // 24: micro, gửi/nhận giọng nói trong nhóm riêng (không có chữ hiển thị)
     ['giao diện giọng nói', typeof installGiongNoiUI === 'function' ? installGiongNoiUI : null], // 25: nút micro, công tắc, nhãn người nói, câu báo
     ['bản đồ 2D', typeof installBanDo === 'function' ? installBanDo : null], // 26: bản đồ nhỏ ở góc màn hình + bảng "Bản đồ chùa" có ảnh chụp từ trên cao (thay danh sách cũ của 00-core); sau 22 (chấm người cùng đi chùa) và sau mọi khu đã dựng
+    ['đi nhanh', typeof installDiNhanh === 'function' ? installDiNhanh : null], // 27 (2026-12-11): nút "Đi nhanh" của bảng bản đồ: màn hình tối dần, tới ngay nơi chọn, sáng lại
   ];
   for (const [name, fn] of steps) {
     if (!fn) continue;

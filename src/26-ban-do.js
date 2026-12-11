@@ -121,6 +121,7 @@ function installBanDo(G) {
   function khuVuc(x, z) {
     const T = W.tangKinhCac;
     if (T && T.level === 1 && S_TKC && trongCN(S_TKC.court, x, z)) return 'Tàng Kinh Các · tầng hai';
+    const mr = typeof MIEN_RONG !== 'undefined' ? MIEN_RONG.ten(x, z) : null; if (mr) return mr; // 2026-12-11: miền rộng (19-mien-rong.js)
     for (const k of KHU) if (k.t(x, z)) return k.ten;
     return 'Ngoài tường chùa';
   }

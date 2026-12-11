@@ -205,7 +205,9 @@ function buildTangKinhCac(G) {
     col.box(Math.min(x0, x1) - (alongX ? 0 : 0.3), Math.min(z0, z1) - (alongX ? 0.3 : 0), Math.max(x0, x1) + (alongX ? 0 : 0.3), Math.max(z0, z1) + (alongX ? 0.3 : 0), 'wall');
   }
   safe('tường sân', () => {
-    wall(36.6, T.wallZN, T.wallX, T.wallZN); wall(T.wallX, T.wallZN, T.wallX, T.wallZS); wall(36.6, T.wallZS, T.wallX, T.wallZS);
+    wall(36.6, T.wallZN, T.wallX, T.wallZN); wall(36.6, T.wallZS, T.wallX, T.wallZS);
+    if (typeof MIEN_RONG !== 'undefined') { wall(T.wallX, T.wallZN, T.wallX, T.gate.z0); wall(T.wallX, T.gate.z1, T.wallX, T.wallZS); } // 2026-12-11: chừa chỗ cổng Rừng Thiền Lâm (19-mien-rong.js dựng cổng, cùng dải z với cổng tây của sân)
+    else wall(T.wallX, T.wallZN, T.wallX, T.wallZS);
     box(S, T.wallX, 1.0, T.wallZS, 0.62, 2.0, 0.62, C.ochreD); box(S, T.wallX, 2.08, T.wallZS, 0.78, 0.16, 0.78, C.ridge); // cột góc đông nam
   });
   safe('cổng nách', () => { // 2026-11-28: cổng ba gian theo mô hình tải về (19-cong-tkc.js): vật cản, nền đá, chắn máy quay, biển, bản tạm, tải mô hình. Cổng cũ dựng bằng mã (hai trụ, xà, hai lớp mái) đã bỏ
@@ -243,7 +245,7 @@ function buildTangKinhCac(G) {
     };
     let k = 0;
     for (const x of [43, 51, 59, 67, 75]) tree(x, -29.2, 1 + (k % 3) * 0.08, k++);
-    for (const z of [-20, -8, 4, 16]) tree(80.2, z, 1.05 + (k % 3) * 0.07, k++);
+    for (const z of (typeof MIEN_RONG !== 'undefined' ? [-20, -12, 6, 16] : [-20, -8, 4, 16])) tree(80.2, z, 1.05 + (k % 3) * 0.07, k++); // 2026-12-11: hai cây giữa lùi ra xa cổng Rừng Thiền Lâm (z −6,42…−0,38)
     for (const s of [-1, 1]) { // đôi đèn đá hai bên bậc chính
       const x = OX + s * 2.4, z = OZ + 19.3;
       box(DEN, x, 0.12, z, 0.56, 0.24, 0.56, C.stoneD); box(DEN, x, 0.72, z, 0.26, 0.96, 0.26, C.stone); box(DEN, x, 1.27, z, 0.5, 0.14, 0.5, C.stoneD);

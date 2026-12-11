@@ -310,10 +310,11 @@ function buildWorld(G) {
   updateTod(0);
 
   // độ cao mặt cỏ (phẳng khắp vùng đi lại được, nhấp nhô dần ra xa) — dùng chung cho cảnh vật bên ngoài
-  G.terrainY = (x, z) => {
+  const tyGoc = (x, z) => {
     const ox = Math.max(0, Math.abs(x) - (x > 0 ? (typeof TKC_SITE !== 'undefined' ? TKC_SITE.flatX : 32) : Math.max(typeof DT_SITE !== 'undefined' ? DT_SITE.flatX : 32, typeof DS_SITE !== 'undefined' && DS_SITE.flatX ? DS_SITE.flatX : 0))), oz = Math.max(0, z - 77, -197.2 - VUON_DAI - z), QC = typeof QA_SITE !== 'undefined' ? QA_SITE.court : null, dOut = Math.min(Math.hypot(ox, oz), QC ? Math.hypot(Math.max(0, QC.x0 - x, x - QC.x1 + 18), Math.max(0, QC.z0 + 18 - z, z - QC.z1 + 18)) : 1e9, typeof DS2_SITE !== 'undefined' ? Math.hypot(Math.max(0, DS2_SITE.flat.x0 - x, x - DS2_SITE.flat.x1), Math.max(0, DS2_SITE.flat.z0 - z, z - DS2_SITE.flat.z1)) : 1e9); // 2026-12-09: thêm vùng phẳng của Vườn thuốc Lưu Ly (19-duoc-su-mo-rong.js, DS2_SITE.flat: lòng sân + tường + 5 m), núi Lưu Ly là một lớp độ cao riêng // 2026-12-02: vườn Quan Âm gấp 4 (tường đông x 116,3) → thêm một vùng phẳng quanh vườn (lõi = lòng vườn thu vào 18 m, phẳng thêm 25 m ra mọi phía: góc vườn vẫn phẳng); lấy khoảng cách nhỏ hơn của hai vùng nên đất vẫn liền // 2026-11-27: phía đông phẳng tới x 87 cho sân Tàng Kinh Các (19-tang-kinh-cac.js) // v5: −197,2 = tường sau vườn (−188,2) − 9 m (v4: −109 = tường bao −118 + 9): phẳng (−0,03) khắp vườn và quanh vườn |x| ≤ 57, z ≥ −222,2
     return (Math.sin(x * 0.031) * Math.cos(z * 0.027) * 3.2 + Math.sin(x * 0.012 + 1.3) * 4) * U.smoothstep(25, 120, dOut) - 0.03;
   };
+  G.terrainY = typeof mienRongY === 'function' ? mienRongY(tyGoc) : tyGoc; // 2026-12-11: miền rộng (19-mien-rong.js): mặt cỏ phẳng dần quanh hai đường ra Rừng Thiền Lâm / Cõi U Minh, chìm xuống −30 trong lòng miền đông (đất riêng phủ lên)
   // =====================================================================
   //  MẶT ĐẤT: cỏ, sân gạch, lối đi
   // =====================================================================
@@ -899,6 +900,7 @@ function buildWorld(G) {
       while (k < 2.3 && !clear(k, r * k)) k += 0.02; // 2026-11-28: trần 1,6 → 1,8 vì sông sau vườn lùi thêm VUON_DAI; 2026-12-09: → 2,3 vì phía tây có Vườn thuốc Lưu Ly và sông vòng ra x −241
       q = r * k; while (q > r * k * 0.6 && !clear(k, q)) q *= 0.96;
       W.farCones.push({ i, x: Math.cos(a) * d * k, z: Math.sin(a) * d * k + 15, h: h * k, k, q, foot: q * (1 - 3 / (h * k)) });
+      if (typeof mienRongBoNon === 'function' && mienRongBoNon(Math.cos(a) * d * k, Math.sin(a) * d * k + 15, q * (1 - 3 / (h * k)))) { rnd(); W.farCones[W.farCones.length - 1].bo = true; continue; } // 2026-12-11: nón có tâm trong miền rộng (19-mien-rong.js) thì bỏ, vẫn rút số ngẫu nhiên của góc xoay để các nón sau không đổi
       const g = nuiGeo(q, h * k, i), gp = U.piece(g, i % 2 ? 0x6a4a62 : 0x55405a, { p: [Math.cos(a) * d * k, (h * k) / 2 - 3, Math.sin(a) * d * k + 15], r: [0, rnd() * 3, 0], j: 0.1 }); g.dispose();
       { const cy = (h * k) / 2 - 3, pp = gp.attributes.position, cc = gp.attributes.color; for (let v = 0; v < pp.count; v++) { const f = 0.8 + 0.32 * U.clamp((pp.getY(v) - cy) / (h * k) + 0.5, 0, 1); cc.setXYZ(v, cc.getX(v) * f, cc.getY(v) * f, cc.getZ(v) * f); } } // chân núi tối, đỉnh sáng
       FAR.addGeo(gp);

@@ -100,7 +100,9 @@ function buildDiaTangVien(G) {
     col.box(Math.min(x0, x1) - (alongX ? 0 : 0.3), Math.min(z0, z1) - (alongX ? 0.3 : 0), Math.max(x0, x1) + (alongX ? 0 : 0.3), Math.max(z0, z1) + (alongX ? 0.3 : 0), 'wall');
   }
   safe('tường vườn', () => {
-    wall(T.wallX, T.wallZN, -36.6, T.wallZN); wall(T.wallX, T.wallZN, T.wallX, T.wallZS); wall(T.wallX, T.wallZS, -36.6, T.wallZS);
+    wall(T.wallX, T.wallZN, -36.6, T.wallZN); wall(T.wallX, T.wallZS, -36.6, T.wallZS);
+    if (typeof MIEN_RONG !== 'undefined') { wall(T.wallX, T.wallZN, T.wallX, T.gate.z0); wall(T.wallX, T.gate.z1, T.wallX, T.wallZS); } // 2026-12-11: chừa chỗ cổng Cõi U Minh (19-mien-rong.js dựng cổng, cùng dải z với cổng đông của vườn)
+    else wall(T.wallX, T.wallZN, T.wallX, T.wallZS);
     for (const z of [T.wallZN, T.wallZS]) { box(S, -36.6, 1.0, z, 0.62, 2.0, 0.62, C.ochreD); box(S, -36.6, 2.08, z, 0.78, 0.16, 0.78, C.ridge); } // hai cột nối vào tường tây của sân chùa
   });
   safe('cổng', () => { // cùng mô hình, cùng màu gỗ cổ với cổng Tàng Kinh Các; vế trên ở tấm trái (đứng ngoài sân nhìn vào), kết vần trắc, vế dưới kết vần bằng

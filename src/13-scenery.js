@@ -155,7 +155,7 @@ function buildScenery(G) {
     if (x > -VR - 0.9 - r && x < VR + 0.9 + r && z > -188.5 - VUON_DAI - r && z < -117.4 + r) return false;               // trong vườn sau chùa kể cả tường (v5: x ±36,6, z −188,2…−117,7)
     if (x > -38.5 - r && x < 38.5 + r && z > -121 - r && z < 34) return false;                     // trong khuôn viên + dải đi bộ ngoài tường bên (2026-11-26: tường bên ra x ±36,3 nên cấm x ±38,5, z −121…34; trước x ±24,3, z −118,4…31,4; mép trước z 34 = hàng bụi hoa / cau ngoài tường trước)
     for (const s of STRIPS) if (rectHit(x, z, r, s[0], s[1], s[2], s[3])) return false;
-    if (inTK(x, z, r)) return false;                                                               // 2026-11-27: sân Tàng Kinh Các phía đông (19-tang-kinh-cac.js), kể cả tường và 2 m quanh tường
+    if (inTK(x, z, r) || (typeof MIEN_RONG !== 'undefined' && MIEN_RONG.cam(x, z, r))) return false; // 2026-12-11: và miền rộng (19-mien-rong.js: hai đường đi, rừng, hồ, núi, Cõi U Minh)                                                               // 2026-11-27: sân Tàng Kinh Các phía đông (19-tang-kinh-cac.js), kể cả tường và 2 m quanh tường
     if (x < bnd.x0 - 4 - r || x > bnd.x1 + 4 + r || z < bnd.z0 - 4 - r || z > bnd.z1 + 4 + r) return true; // ngoài tầm đi bộ
     for (const n of NV) { const dx = n.x - x, dz = n.z - z, m = r + 0.6; if (dx * dx + dz * dz < m * m) return false; }
     const me = r + 0.45, me2 = me * me;
@@ -766,6 +766,7 @@ function buildScenery(G) {
         if (dview(x, z) > 150) continue;
         const near = inBounds(x, z, 4), yw = near ? 0 : yaw, rc = { x, z, hx: cw / 2, hz: rh / 2, yaw: yw, cs: Math.cos(yw), sn: Math.sin(yw) };
         if (EXC.some((e) => rectNear(rc, e.x, e.z, e.r))) continue;
+        if (typeof MIEN_RONG !== 'undefined' && [[x, z], ...cornersOf(rc)].some((c) => MIEN_RONG.cam(c[0], c[1], 1))) { kindFor(x, z); continue; } // 2026-12-11: chừa đường bờ ruộng ra Rừng Thiền Lâm, đường xuống Cõi U Minh và các miền mới (19-mien-rong.js); vẫn rút số ngẫu nhiên của loại ruộng
         if (old.some((o) => rectNear(rc, o.x, o.z, o.r + 0.9))) continue;
         if (placed.some((q) => overlapRect(rc, q))) continue;
         if (near) {

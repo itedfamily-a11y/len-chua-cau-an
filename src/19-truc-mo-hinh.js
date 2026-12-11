@@ -130,7 +130,7 @@ function installTrucMoHinh(G) {
           const dang = k === 0 ? thang : dangs[Math.floor(r() * dangs.length) % dangs.length], ng = idx[dang].u.nghieng || [0, 0];
           // thân ngả ra ngoài khóm: xoay sao cho hướng nghiêng của dáng trùng hướng từ tâm khóm ra gốc thân (lệch ngẫu nhiên ±0,7 rad)
           const yaw = lech(dang) > 0.15 ? Math.atan2(+ng[1], +ng[0]) - (a + rr(-0.7, 0.7)) : r() * TAU;
-          const s = rr(CFG.co[0], CFG.co[1]) * (k === 0 ? 1.06 : 1);
+          const s = rr(CFG.co[0], CFG.co[1]) * (k === 0 ? 1.06 : 1) * (+t.s || 1); // 2026-12-11: khóm có thể mang cỡ s (tre làng 13-scenery, 05-world: 0,6)
           list[dang].push({ x: t.x + x, y: t.y || 0, z: t.z + z, yaw, s, h: null, nga: 0 });
         }
       }

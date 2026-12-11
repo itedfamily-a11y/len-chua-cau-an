@@ -36,6 +36,13 @@ function installHoaMoHinh(G) {
     lupinxanh: { f: 'lupin-xanh', xa: 45, gio: 0.05, la: 'lupin xanh', goc: 'Bluebonnets', tg: 'Cartawampus', href: SF + 'bluebonnets-2ba7631844754d5d83fd8a90b2ee8fab' },
     dambut: { f: 'dam-but', nhe: true, xa: 60, gio: 0.02, bong: true, la: 'dâm bụt', goc: 'Realistic HD Chinese hibiscus (6/20)', tg: 'PlantCatalog', href: SF + 'realistic-hd-chinese-hibiscus-620-805e6e8c0dad4860970a1588827a8c5a' },
     nhai: { f: 'hoa-nhai', nhe: true, xa: 40, gio: 0.04, la: 'nhài', goc: 'Jasmine', tg: 'SCADL & Co', href: SF + 'jasmine-7ccfc2b34bcb45a2b46cef3d3ba15f5d' },
+    // 2026-12-11 (chủ chùa: "trang trí thêm cho chùa, sao cho chân thật hơn… hạn chế các vật dùng code để làm"): cây, bụi dựng bằng mã ở sân chùa, làng, ven đường
+    // (13-scenery cau / dừa / chuối / bụi hoa, hoa đại ở 05-world, 09-world2-geo, 12-decor-inside, 19-vuon-sau) thay bằng mô hình; hoa-dai, chuoi, hoa-trang dùng lại tệp của vườn Dược Sư (19-duoc-su-mo-rong.js)
+    hoadai: { f: 'hoa-dai', xa: 150, gio: 0.012, bong: true, la: 'cây sứ cùi (hoa đại)', goc: 'Realistic HD Frangipani tree (13/50)', tg: 'PlantCatalog', href: SF + 'realistic-hd-frangipani-tree-1350-6afe1892d9fb419993cdfe54721110e9' },
+    chuoi: { f: 'chuoi', xa: 140, gio: 0.015, bong: true, la: 'chuối', goc: 'Banana Plant', tg: 'evolveduk', href: SF + 'banana-plant-85695b82c7ba4b3497a663616cc3bf25' },
+    hoatrang: { f: 'hoa-trang', xa: 55, gio: 0.03, bong: true, la: 'đơn đỏ (hoa trang)', goc: 'Realistic HD Chinese jungle geranium (2/10)', tg: 'PlantCatalog', href: SF + 'realistic-hd-chinese-jungle-geranium-210-268a0cc517c24094b66b27b6b8047d7c' },
+    cau: { f: 'cau', xa: 260, gio: 0.008, bong: true, la: 'cau (một cây cọ trong gói, tán thu hẹp)', goc: 'Tropical Plants Pack M02P', tg: 'MozzarellaARC', href: SF + 'tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0' },
+    dua: { f: 'dua', xa: 260, gio: 0.008, bong: true, la: 'dừa (một cây cọ trong gói)', goc: 'Tropical Plants Pack M02P', tg: 'MozzarellaARC', href: SF + 'tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0' },
   };
   const S = (W.hoaMH = { state: 'idle', tep: {}, count: 0, tris: 0, show: null, lod: null, cfg: CFG });
   // gom chỗ trồng theo loại (bỏ loại lạ, toạ độ hỏng)
@@ -198,7 +205,7 @@ function installHoaMoHinh(G) {
       const co = DS.filter((T) => T.tt.state === 'ready');
       if (!co.length || !hold.visible) return;
       const link = (p, label, href) => { const a = U.el('a', null, label); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.cssText = 'color:inherit;display:inline-block;padding:13px 4px;margin:-13px -4px'; p.append(a); };
-      const p = U.el('p', 'muted small', 'Hoa ở sân chùa, vườn Dược Sư, vườn Quan Âm, vườn Địa Tạng và ngoài cổng chùa dùng mô hình 3D trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, thu nhỏ ảnh bề mặt): ');
+      const p = U.el('p', 'muted small', 'Hoa, bụi hoa, cây hoa đại, cau, dừa, chuối ở sân chùa, các vườn, làng và ngoài cổng chùa dùng mô hình 3D trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, thu nhỏ ảnh bề mặt): ');
       co.forEach((T, i) => { if (i) p.append('; '); p.append(T.la + ': '); link(p, '"' + T.goc + '"', T.href); p.append(' của ' + T.tg); });
       p.append('. '); link(p, 'Giấy phép CC BY 4.0', BY); box.appendChild(p);
     });

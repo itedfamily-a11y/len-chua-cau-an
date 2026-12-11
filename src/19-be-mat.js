@@ -16,7 +16,12 @@
 //    - Máy tính: thêm độ nổi (bump) theo đạo hàm màn hình của t, tắt dần từ 12 m ra 70 m; máy cảm ứng (BM_NHE): không bump.
 //    Shader luôn có sẵn từ đầu (không biên dịch lại); trước khi ảnh tải xong bmOn = 0 nên trông y như cũ.
 //  Dự phòng: tải lỗi / máy bật tiết kiệm dữ liệu → giữ nguyên màu phẳng và hoạ tiết canvas cũ; máy tụt khung hình (G.quality.low) → tắt vân (bmOn = 0). Tải sau khi game chạy CFG.start giây, lỗi thử lại một lần.
-//  API: beMat(G) → G.beMat = { state, nhe, error, on, ganVatLieu(mat), san(mat), loi(mat, rộng, dài), show(bool), credit }.
+//  RÊU PHONG (2026-12-11, chủ chùa: "trang trí thêm cho chùa, sao cho chân thật hơn, ví dụ thêm cỏ ở đất, rêu phong", chọn ảnh "Moss 003" của ambientCG, CC0):
+//    reu = ảnh màu rêu 1024 px (cảm ứng 512 px), màu trung bình kéo về xanh rêu cũ (86, 104, 50). Chỉ phủ lên mặt loại "đá" (bậc, nền, chân tường, bia, ghế đá,
+//    bờ hồ, đèn đá dựng bằng mã): nhiều ở mặt trên (n.y lớn) và ở chân mặt đứng gần mặt đất (y < 1,5 m theo toạ độ của lưới), thành mảng loang (nhiễu hai tầng,
+//    mảng ~2 m và ~0,6 m) bám vào chỗ tối của vân đá. Độ đậm: UNI.bmReuP.y (đặt về 0 thì tắt rêu). Ảnh rêu tải lỗi thì chỉ thiếu rêu, các bề mặt khác vẫn hiện.
+//    Đèn đá mô hình (19-den-da.js) dùng vật liệu riêng: gọi G.beMat.reuGLB(mat, caoVua) để phủ rêu theo cùng ảnh.
+//  API: beMat(G) → G.beMat = { state, nhe, error, on, ganVatLieu(mat), san(mat), loi(mat, rộng, dài), reuGLB(mat, nhãn), reu: { k, loi }, show(bool), credit, uni }.
 // =====================================================================
 function beMat(G) {
   if (G.beMat) return G.beMat;
@@ -27,8 +32,9 @@ function beMat(G) {
   const K = { ngoi: 0.62, go: 0.42, vua: 0.34, da: 0.22, co: 0.5 };             // độ đậm (màu nhân 1 ± k)
   const NOI = { ngoi: 3.2, go: 0.8, vua: 0.5, da: 0.6 };                       // độ nổi
   const CHI = ['ngoi', 'go', 'vua', 'da', 'co'];
+  const REU = { o: 0.9, k: 0.85 };   // rêu: một ô ảnh phủ 0,9 m; độ đậm 0…1
   const CREDIT = {
-    text: 'Bề mặt mái ngói, gỗ, tường vữa, đá, cỏ, sân lát và lối đi dùng ảnh của ambientCG, giấy phép CC0 (dùng tự do): "Roofing Tiles 002", "Wood 062", "Painted Plaster 018", "Concrete 035", "Grass 004", "Tiles 143", "Tiles 084"; đã đổi sang ảnh độ chi tiết, chỉnh màu và thu nhỏ cho vừa trò chơi.',
+    text: 'Bề mặt mái ngói, gỗ, tường vữa, đá, rêu, cỏ, sân lát và lối đi dùng ảnh của ambientCG, giấy phép CC0 (dùng tự do): "Roofing Tiles 002", "Wood 062", "Painted Plaster 018", "Concrete 035", "Moss 003", "Grass 004", "Tiles 143", "Tiles 084"; đã đổi sang ảnh độ chi tiết, chỉnh màu và thu nhỏ cho vừa trò chơi.',
     href: 'https://ambientcg.com/',
     licence: 'https://creativecommons.org/publicdomain/zero/1.0/',
   };
@@ -39,6 +45,7 @@ function beMat(G) {
     bmO: { value: new THREE.Vector4(1 / O.ngoi, 1 / O.go, 1 / O.vua, 1 / O.da) }, bmOCo: { value: new THREE.Vector2(1 / O.co, 1 / O.coLon) },
     bmK: { value: new THREE.Vector4(K.ngoi, K.go, K.vua, K.da) }, bmKCo: { value: K.co },
     bmN: { value: new THREE.Vector4(NOI.ngoi, NOI.go, NOI.vua, NOI.da) },
+    bmReu: { value: trong }, bmReuP: { value: new THREE.Vector3(1 / REU.o, 0, 0) },   // rêu: ảnh màu; P = (1 / cỡ ô, độ đậm — 0 tới khi ảnh tải xong, dự trữ)
   };
   const VS_PARS = 'varying vec3 vBmP;\nvarying vec3 vBmN;\n';
   const VS_MAIN = [
@@ -47,13 +54,24 @@ function beMat(G) {
     '\tvBmP = ( instanceMatrix * vec4( transformed, 1.0 ) ).xyz; vBmN = mat3( instanceMatrix ) * objectNormal;',
     '#endif',
   ].join('\n');
-  const FS_PARS = [
-    'varying vec3 vBmP;', 'varying vec3 vBmN;',
-    'uniform float bmOn;', 'uniform sampler2D bmNgoi, bmGo, bmVua, bmDa, bmCo;',
-    'uniform vec4 bmO; uniform vec2 bmOCo; uniform vec4 bmK; uniform float bmKCo; uniform vec4 bmN;',
+  const FS_HAM = [ // hàm dùng chung: nhiễu + lượng rêu (cả vật liệu tô màu đỉnh lẫn đèn đá mô hình)
+    'uniform float bmOn;',
     'float bmBam( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }', // băm không dùng sin (đủ chính xác ở toạ độ lớn)
     'float bmNhieu( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );',
     '\treturn mix( mix( bmBam( i ), bmBam( i + vec2( 1.0, 0.0 ) ), f.x ), mix( bmBam( i + vec2( 0.0, 1.0 ) ), bmBam( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }',
+    'uniform sampler2D bmReu; uniform vec3 bmReuP;',
+    'float bmReuLuong( vec3 p, vec3 n, float toi, float caoDat ) {', // lượng rêu 0…1: p vị trí (m), n pháp tuyến, toi = chỗ tối của vân (−0,5…0,5), caoDat = cao hơn mặt đất (m)
+    '\tfloat rn = 0.62 * bmNhieu( p.xz * 0.42 + p.y * 0.35 ) + 0.38 * bmNhieu( p.xz * 1.6 + vec2( p.y * 0.9, 7.3 ) );',
+    '\tfloat up = smoothstep( 0.3, 0.9, n.y ), low = smoothstep( 1.5, 0.1, caoDat ) * ( 1.0 - step( 0.955, n.y ) ) * step( -0.5, n.y );',
+    '\tfloat cho = clamp( 0.1 + 0.45 * up + 0.45 * low, 0.0, 1.0 );',
+    '\treturn smoothstep( 0.7 - 0.3 * cho, 0.9 - 0.25 * cho, rn + toi * 0.3 + bmReuP.z ) * cho;',
+    '}',
+  ];
+  const FS_PARS = [
+    'varying vec3 vBmP;', 'varying vec3 vBmN;',
+    'uniform sampler2D bmNgoi, bmGo, bmVua, bmDa, bmCo;',
+    'uniform vec4 bmO; uniform vec2 bmOCo; uniform vec4 bmK; uniform float bmKCo; uniform vec4 bmN;',
+  ].concat(FS_HAM, [
     'vec3 bmNoi( vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDir ) {', // như perturbNormalArb của three (bumpmap_pars_fragment)
     '\tvec3 vSigmaX = normalize( dFdx( surf_pos ) ), vSigmaY = normalize( dFdy( surf_pos ) );',
     '\tvec3 R1 = cross( vSigmaY, surf_norm ), R2 = cross( surf_norm, vSigmaX );',
@@ -61,7 +79,7 @@ function beMat(G) {
     '\tvec3 vGrad = sign( fDet ) * ( dHdxy.x * R1 + dHdxy.y * R2 );',
     '\treturn normalize( abs( fDet ) * surf_norm - vGrad );',
     '}',
-  ].join('\n');
+  ]).join('\n');
   const FS_MAU = [ // sau color_fragment: chọn loại bề mặt, lấy vân, nhân vào màu
     'vec2 bmDH = vec2( 0.0 );',
     'if ( bmOn > 0.001 ) {',
@@ -96,6 +114,12 @@ function beMat(G) {
     '\tfloat bt = wNgoi * tN + wGo * tG + wVua * tV + wDa * tD + wCo * tC;',
     '\tfloat bk = wNgoi * bmK.x + wGo * bmK.y + wVua * bmK.z + wDa * bmK.w + wCo * bmKCo;',
     '\tdiffuseColor.rgb *= 1.0 + bmOn * bk * ( 2.0 * bt - 1.0 );',
+    '\tif ( bmReuP.y > 0.001 && wDa > 0.01 ) {', // rêu trên đá (2026-12-11)
+    '\t\tfloat rm = min( 1.0, bmReuLuong( bp, bn, 0.9 - tD, bp.y ) * 1.4 ) * wDa * bmReuP.y * bmOn;', // đá dựng bằng mã: mảng rêu rộng hơn và đậm hơn đèn đá mô hình (ảnh thử đầu: rêu trên bậc, lan can gần như không thấy)
+    '\t\tvec3 rc = texture2D( bmReu, uvTuong * bmReuP.x ).rgb;',
+    '\t\tdiffuseColor.rgb = mix( diffuseColor.rgb, rc, rm );',
+    '\t\tbt = mix( bt, 0.25 + 2.2 * dot( rc, vec3( 0.3, 0.6, 0.1 ) ), rm );', // độ nổi theo vân rêu
+    '\t}',
     '#ifndef BM_NHE',
     '\tfloat bnb = ( wNgoi * bmN.x + wGo * bmN.y + wVua * bmN.z + wDa * bmN.w ) * bmOn * smoothstep( 70.0, 12.0, length( vViewPosition ) );',
     '\tbmDH = vec2( dFdx( bt ), dFdy( bt ) ) * bnb;',
@@ -124,7 +148,42 @@ function beMat(G) {
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + FS_MAU)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FS_NOI);
     };
-    mat.customProgramCacheKey = () => 'be-mat-1' + (NHE ? '-nhe' : '');
+    mat.customProgramCacheKey = () => 'be-mat-2' + (NHE ? '-nhe' : '');
+    mat.needsUpdate = true;
+    return mat;
+  }
+  // rêu cho vật liệu đá của mô hình (đèn đá GLB…): mặt trên + phần thấp sát nền (cao hơn gốc của từng bản sao), mảng loang bám vào chỗ tối của ảnh gốc
+  const matsReu = new Set();
+  function reuGLB(mat, nhan) {
+    if (!mat || matsReu.has(mat)) return mat;
+    matsReu.add(mat);
+    const truoc = mat.onBeforeCompile, k0 = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : () => '';
+    mat.onBeforeCompile = (sh, r) => {
+      if (typeof truoc === 'function') truoc(sh, r);
+      const vs = sh.vertexShader, fs = sh.fragmentShader;
+      if (vs.indexOf('#include <project_vertex>') < 0 || fs.indexOf('#include <color_fragment>') < 0) return;
+      Object.assign(sh.uniforms, { bmOn: UNI.bmOn, bmReu: UNI.bmReu, bmReuP: UNI.bmReuP });
+      sh.vertexShader = vs.replace('#include <common>', '#include <common>\nvarying vec3 vReuP;\nvarying vec3 vReuN;\nvarying float vReuC;\n')
+        .replace('#include <project_vertex>', [
+          '#include <project_vertex>',
+          'vec4 rwp = vec4( transformed, 1.0 ); vec3 rwn = objectNormal; float rgoc = 0.0;',
+          '#ifdef USE_INSTANCING',
+          'rwp = instanceMatrix * rwp; rwn = mat3( instanceMatrix ) * rwn; rgoc = instanceMatrix[3].y;',
+          '#endif',
+          'rwp = modelMatrix * rwp; vReuP = rwp.xyz; vReuN = mat3( modelMatrix ) * rwn; vReuC = rwp.y - ( modelMatrix * vec4( 0.0, rgoc, 0.0, 1.0 ) ).y;',
+        ].join('\n'));
+      sh.fragmentShader = fs.replace('#include <common>', '#include <common>\nvarying vec3 vReuP;\nvarying vec3 vReuN;\nvarying float vReuC;\n' + FS_HAM.join('\n') + '\n')
+        .replace('#include <color_fragment>', [
+          '#include <color_fragment>',
+          'if ( bmReuP.y > 0.001 && bmOn > 0.001 ) {',
+          '\tvec3 rn = normalize( vReuN ); float rl = dot( diffuseColor.rgb, vec3( 0.3, 0.6, 0.1 ) );',
+          '\tfloat rm = bmReuLuong( vReuP, rn, clamp( 0.35 - rl * 1.4, -0.5, 0.5 ), vReuC ) * bmReuP.y * bmOn;',
+          '\tvec2 ruv = abs( rn.y ) > 0.6 ? vReuP.xz : ( abs( rn.x ) > abs( rn.z ) ? vReuP.zy : vReuP.xy );',
+          '\tdiffuseColor.rgb = mix( diffuseColor.rgb, texture2D( bmReu, ruv * bmReuP.x ).rgb, rm );',
+          '}',
+        ].join('\n'));
+    };
+    mat.customProgramCacheKey = () => k0() + '|reu-1' + (nhan || '');
     mat.needsUpdate = true;
     return mat;
   }
@@ -147,7 +206,7 @@ function beMat(G) {
   }
 
   // ---------- tải ảnh ----------
-  const T = (G.beMat = { state: 'idle', nhe: NHE, error: null, on: 0, tries: 0, next: CFG.start, anh: {}, credit: null, ganVatLieu, san, loi, show: null, cfg: CFG, uni: UNI }); // uni: chỉnh thử độ đậm / cỡ ô ngay trong trình duyệt
+  const T = (G.beMat = { state: 'idle', nhe: NHE, error: null, on: 0, tries: 0, next: CFG.start, anh: {}, credit: null, ganVatLieu, san, loi, reuGLB, reu: { k: REU.k, loi: null }, show: null, cfg: CFG, uni: UNI }); // uni: chỉnh thử độ đậm / cỡ ô ngay trong trình duyệt
   let want = 1, now = 0;
   T.show = (v) => {
     want = v ? 1 : 0;
@@ -157,23 +216,24 @@ function beMat(G) {
   };
   function load() {
     T.state = 'loading'; T.tries++;
-    const L = new THREE.TextureLoader(), ten = CHI.concat(['san', 'loi']), got = {};
+    const L = new THREE.TextureLoader(), ten = CHI.concat(['san', 'loi', 'reu']), got = {};
     const aniso = Math.min(NHE ? 4 : 8, (G.renderer && G.renderer.capabilities && G.renderer.capabilities.getMaxAnisotropy()) || 1);
     let left = ten.length, err = null;
     for (const n of ten) {
       L.load(CFG.dir + n + (NHE ? '-nhe' : '') + '.webp', (tex) => {
         const im = tex.image, w = im && (im.naturalWidth || im.width);
-        if (!(w >= 16)) err = err || new Error('ảnh hỏng: ' + n);
+        if (!(w >= 16)) { if (n === 'reu') { T.reu.loi = 'ảnh hỏng'; tex.dispose(); if (--left === 0) done(); return; } err = err || new Error('ảnh hỏng: ' + n); }
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = aniso;
-        if (n === 'san' || n === 'loi') tex.colorSpace = THREE.SRGBColorSpace; // ảnh xám độ chi tiết giữ nguyên số (không đổi hệ màu)
+        if (n === 'san' || n === 'loi' || n === 'reu') tex.colorSpace = THREE.SRGBColorSpace; // ảnh xám độ chi tiết giữ nguyên số (không đổi hệ màu)
         tex.needsUpdate = true; got[n] = tex;
         if (--left === 0) done();
-      }, undefined, (e) => { err = err || e || new Error('không tải được ' + n); if (--left === 0) done(); });
+      }, undefined, (e) => { if (n === 'reu') T.reu.loi = String((e && e.message) || (e && e.type) || e); else err = err || e || new Error('không tải được ' + n); if (--left === 0) done(); }); // rêu tải lỗi: chỉ thiếu rêu
     }
     function done() {
-      if (err || Object.keys(got).length !== ten.length) { for (const k in got) got[k].dispose(); fail(err); return; }
+      if (err || ten.some((n) => n !== 'reu' && !got[n])) { for (const k in got) got[k].dispose(); fail(err); return; }
       T.anh = got; T.state = 'ready'; T.error = null; T.credit = CREDIT;
       UNI.bmNgoi.value = got.ngoi; UNI.bmGo.value = got.go; UNI.bmVua.value = got.vua; UNI.bmDa.value = got.da; UNI.bmCo.value = got.co;
+      if (got.reu) { UNI.bmReu.value = got.reu; UNI.bmReuP.value.y = T.reu.k; }
       T.show(want);
     }
   }

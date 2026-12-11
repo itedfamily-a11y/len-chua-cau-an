@@ -66,6 +66,7 @@ function installDenDa(G) {
     if (!map || !map.image) throw new Error('mô hình không có ảnh bề mặt');                 // GLTFLoader nuốt lỗi giải mã ảnh: thà giữ đèn dựng bằng mã
     map.anisotropy = Math.min(4, G.renderer.capabilities.getMaxAnisotropy()); map.needsUpdate = true;
     mat = new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide });
+    if (typeof beMat === 'function') beMat(G).reuGLB(mat, 'den'); // 2026-12-11: rêu phong trên mặt trên và chân đèn (ảnh rêu của 19-be-mat.js)
     if (emap && emap.image) { mat.emissiveMap = emap; mat.emissive.setRGB(1, 0.86, 0.6); mat.emissiveIntensity = CFG.glowDay; } // ô cửa đèn sáng màu lửa ấm
     // ---------- chỗ đặt: mỗi (nhóm, kiểu) một danh sách ----------
     const B = {};                                                                           // 'v:den4' (trong vườn sau) / 's:den5' (ngoài vườn) … → [{ x, y, z, s, ry }]

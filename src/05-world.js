@@ -24,6 +24,7 @@ function buildWorld(G) {
     bronze: 0x8f6a36, leaf: [0x4c7a35, 0x5d8c3d, 0x3f6b30, 0x6f9a45], bark: 0x6b5240, red: 0xc8302a, cream: 0xf3e3c3,
   };
   const S = U.batch(), F = U.batch(), M = U.batch(), LB = U.batch(), FAR = U.batch(), DEN = U.batch(), DENS = U.batch(); // DEN / DENS (2026-11-28): thân đá và hộp sáng của đèn đá đi riêng hai lưới (W.meshes.D / DS) để 19-den-da.js ẩn đi khi mô hình đèn tải xong; chỗ đứng từng đèn ghi vào G.denDat
+  const HD = U.batch(), TRE = U.batch(); // 2026-12-11: hoa đại và khóm tre dựng bằng mã đi riêng — bản dự phòng của mô hình (19-hoa-mo-hinh.js 'hoadai', 19-truc-mo-hinh.js)
   const TR = U.batch(); // 2026-11-27: thân + tán của cây tròn và cây trong chậu cảnh đi riêng một lưới (W.meshes.T) để 13-cay-mo-hinh.js ẩn đi khi mô hình cây tải xong; chỗ đứng từng cây ghi vào G.cayDat
   const cayGhi = (o) => { (G.cayDat || (G.cayDat = [])).push(o); };
   const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -795,12 +796,13 @@ function buildWorld(G) {
   function frangipani(x, z, seed) {
     const rnd = U.rng(seed);
     const trunk = 0x8a7a68, leaves = [];
-    branch(S, [x, 0, z], [x + 0.1, 1.3, z], 0.2, 0.15, trunk, 7);
+    (G.hoaMHDat || (G.hoaMHDat = [])).push({ k: 'hoadai', x, y: 0, z, s: 3.5 + (seed % 3) * 0.2, yaw: seed * 2.1, thua: false }); // 2026-12-11
+    branch(HD, [x, 0, z], [x + 0.1, 1.3, z], 0.2, 0.15, trunk, 7);
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * PI * 2 + rnd(), r = 1.0 + rnd() * 0.5, top = [x + Math.cos(a) * r, 2.2 + rnd() * 0.5, z + Math.sin(a) * r];
-      branch(S, [x + 0.1, 1.25, z], top, 0.12, 0.07, trunk, 6);
-      S.add(new THREE.IcosahedronGeometry(0.62 + rnd() * 0.25, 0), 0x3f6a32, { p: [top[0], top[1] + 0.25, top[2]], s: [1.1, 0.7, 1.1], j: 0.12 });
-      for (let k = 0; k < 5; k++) sph(S, top[0] + (rnd() - 0.5) * 0.9, top[1] + 0.48 + rnd() * 0.18, top[2] + (rnd() - 0.5) * 0.9, 0.07, k % 2 ? 0xfff4dc : 0xffe7a8, 5, 4);
+      branch(HD, [x + 0.1, 1.25, z], top, 0.12, 0.07, trunk, 6);
+      HD.add(new THREE.IcosahedronGeometry(0.62 + rnd() * 0.25, 0), 0x3f6a32, { p: [top[0], top[1] + 0.25, top[2]], s: [1.1, 0.7, 1.1], j: 0.12 });
+      for (let k = 0; k < 5; k++) sph(HD, top[0] + (rnd() - 0.5) * 0.9, top[1] + 0.48 + rnd() * 0.18, top[2] + (rnd() - 0.5) * 0.9, 0.07, k % 2 ? 0xfff4dc : 0xffe7a8, 5, 4);
       leaves.push(top);
     }
     col.circle(x, z, 0.4, 'tree');
@@ -826,10 +828,11 @@ function buildWorld(G) {
   }
   function bamboo(x, z, seed, collide = true) {
     const rnd = U.rng(seed);
+    (G.trucDat || (G.trucDat = [])).push({ x, y: 0, z, seed, s: 0.56 }); // 2026-12-11: khóm trúc mô hình thay khóm tre này (cao 4–7 m)
     for (let i = 0; i < 9; i++) {
       const bx = x + (rnd() - 0.5) * 1.2, bz = z + (rnd() - 0.5) * 1.2, h = 4 + rnd() * 3, lean = (rnd() - 0.5) * 0.6;
-      branch(S, [bx, 0, bz], [bx + lean, h, bz + lean * 0.5], 0.06, 0.05, i % 2 ? 0x8aa04a : 0x7a9440, 5);
-      S.add(new THREE.IcosahedronGeometry(0.6 + rnd() * 0.4, 0), 0x5d8c3d, { p: [bx + lean, h, bz + lean * 0.5], s: [1, 1.4, 1], j: 0.15 });
+      branch(TRE, [bx, 0, bz], [bx + lean, h, bz + lean * 0.5], 0.06, 0.05, i % 2 ? 0x8aa04a : 0x7a9440, 5);
+      TRE.add(new THREE.IcosahedronGeometry(0.6 + rnd() * 0.4, 0), 0x5d8c3d, { p: [bx + lean, h, bz + lean * 0.5], s: [1, 1.4, 1], j: 0.15 });
     }
     if (collide) col.circle(x, z, 0.85, 'bamboo');
   }
@@ -920,6 +923,8 @@ function buildWorld(G) {
   //  GỘP & ĐƯA VÀO CẢNH
   // =====================================================================
   const meshS = S.mesh(G.mats.vc, { cast: true, receive: true }); scene.add(meshS);
+  if (HD.list.length) { const m = HD.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'hoa-cu:hoadai:san'; scene.add(m); (G.hoaMHDuPhong || (G.hoaMHDuPhong = [])).push({ k: 'hoadai', m }); } // 2026-12-11
+  if (TRE.list.length) { const m = TRE.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'tre-cu:san'; scene.add(m); (G.trucCu || (G.trucCu = [])).push(m); }
   const meshF = F.mesh(G.mats.vc, { cast: false, receive: true }); scene.add(meshF);
   const meshM = M.mesh(G.mats.metal, { cast: true, receive: true }); scene.add(meshM);
   const meshL = LB.mesh(G.mats.lantern, { cast: false, receive: false }); scene.add(meshL);

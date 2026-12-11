@@ -291,6 +291,7 @@ function buildVuonSau(G) {
   // S: cấu trúc (tường, cổng, sàn thủy tạ, bồn; đổ bóng) · Fl: phẳng/nhỏ (thảm cỏ, bờ hồ; không đổ bóng) · PATH: lối đá · LB: thân đèn (MeshBasic) · GD: kim loại / vàng
   // DEC: trang trí rắn (cây, tượng, ghế, đèn đá; đổ bóng) · DECF: trang trí phẳng/nhỏ (sen; không đổ bóng). GD, DEC, DECF nằm trong nhóm "near", ẩn khi máy quay còn ở phía trước chính điện (xem 'ẩn khi xa')
   const S = U.batch(), Fl = U.batch(), PATH = U.batch(), LB = U.batch(), GD = U.batch(), DEC = U.batch(), DECF = U.batch();
+  const HD = U.batch(); // 2026-12-11: bốn cây hoa đại dựng bằng mã đi riêng — bản dự phòng của mô hình 'hoadai' (19-hoa-mo-hinh.js)
   const CAY = U.batch(); // 2026-11-27: thân + tán của tùng, cây trong chậu cảnh và cây bồ đề (trừ 6 cành thấp buộc dải lụa, vẫn ở DEC) đi riêng một lưới 'vuonSau:cay' trong nhóm "near" để 13-cay-mo-hinh.js ẩn đi khi mô hình cây tải xong; chỗ đứng ghi vào G.cayDat (nhom: 'vuon' = mô hình cũng vào nhóm "near", ẩn hiện theo vườn)
   const SEN = U.batch(); // 2026-11-28: lá, hoa, nụ sen dựng bằng mã đi riêng một lưới 'vuonSau:sen' trong nhóm "near" để 19-sen-ho.js ẩn đi khi mô hình sen tải xong; chỗ đặt ghi vào V.pads (lá nổi, hoa trên 22 lá đầu, nụ ở 10 lá kế) và V.senCao (12 lá vươn cao)
   const TUONG = U.batch(); // 2026-11-28: thân tượng Quan Âm dựng bằng mã (áo, đầu, hào quang, tay, bình) đi riêng một lưới 'vuonSau:tuong' trong nhóm "near" để 19-quan-am-ho.js ẩn đi khi mô hình tượng tải xong; bệ sen vẫn ở DEC
@@ -475,12 +476,13 @@ function buildVuonSau(G) {
   count('hoa đại', () => {
     for (const t of FRANGI) {
       const r = U.rng(t.seed), x = t.x, z = t.z, trunk = 0x8a7a68;
-      branch(DEC, [x, 0, z], [x + 0.1, 1.3, z], 0.2, 0.15, trunk, 7);
+      (G.hoaMHDat || (G.hoaMHDat = [])).push({ k: 'hoadai', x, y: 0, z, s: 3.6 + (t.seed % 3) * 0.2, yaw: t.seed * 2.1, thua: false }); // 2026-12-11
+      branch(HD, [x, 0, z], [x + 0.1, 1.3, z], 0.2, 0.15, trunk, 7);
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * TAU + r(), d = 1.0 + r() * 0.5, top = [x + Math.cos(a) * d, 2.2 + r() * 0.5, z + Math.sin(a) * d];
-        branch(DEC, [x + 0.1, 1.25, z], top, 0.12, 0.07, trunk, 6);
-        put(DEC, ICO, 0x3f6a32, top[0], top[1] + 0.25, top[2], 0.7 + r() * 0.25, 0.5, 0.7 + r() * 0.25, { j: 0.12 });
-        for (let k = 0; k < 5; k++) put(DEC, OCT, k % 2 ? 0xfff4dc : 0xffe7a8, top[0] + (r() - 0.5) * 0.9, top[1] + 0.48 + r() * 0.18, top[2] + (r() - 0.5) * 0.9, 0.075);
+        branch(HD, [x + 0.1, 1.25, z], top, 0.12, 0.07, trunk, 6);
+        put(HD, ICO, 0x3f6a32, top[0], top[1] + 0.25, top[2], 0.7 + r() * 0.25, 0.5, 0.7 + r() * 0.25, { j: 0.12 });
+        for (let k = 0; k < 5; k++) put(HD, OCT, k % 2 ? 0xfff4dc : 0xffe7a8, top[0] + (r() - 0.5) * 0.9, top[1] + 0.48 + r() * 0.18, top[2] + (r() - 0.5) * 0.9, 0.075);
       }
       W.petalSources.push({ x, y: 2.8, z, r: 1.6, kind: 'flower' });
     }
@@ -748,6 +750,7 @@ function buildVuonSau(G) {
     if (LB.list.length) addMesh(LB.mesh(G.mats.lantern, { cast: false, receive: false }), 'den');
     if (GD.list.length) addMesh(GD.mesh(G.mats.metal, { cast: true, receive: true }), 'kimloai', true);
     if (DEC.list.length) addMesh(DEC.mesh(G.mats.vc, { cast: true, receive: true }), 'trangtri', true);
+    if (HD.list.length) { const m = HD.mesh(G.mats.vc, { cast: true, receive: true }); addMesh(m, 'hoadai-cu', true); (G.hoaMHDuPhong || (G.hoaMHDuPhong = [])).push({ k: 'hoadai', m }); } // 2026-12-11
     if (CAY.list.length) { const m = CAY.mesh(G.mats.vc, { cast: true, receive: true }); addMesh(m, 'cay', true); (G.cayCu || (G.cayCu = [])).push(m); } // cây dựng bằng mã (bản dự phòng của mô hình cây)
     if (DECF.list.length) addMesh(DECF.mesh(G.mats.vc, { cast: false, receive: true }), 'trangtri-phang', true);
     if (DEN.list.length) addMesh(DEN.mesh(G.mats.vc, { cast: true, receive: true }), 'denda', true);                 // đèn đá dựng bằng mã (bản dự phòng của mô hình đèn, 19-den-da.js)

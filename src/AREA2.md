@@ -530,3 +530,12 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Vườn thuốc Lưu Ly: twelve herb beds that were still code-built now grow model plants (new names on the signs), and the flower carpets on the hill and along the walls use eight flower models.
 - Flowers load one kind at a time when the player comes near; light devices draw fewer clumps and a shorter distance; if a file fails, that place keeps its code-built flowers. Credits: end of Cài đặt, README.
 - Files: new `src/19-hoa-mo-hinh.js`; changes in `src/12-decor-inside.js`, `src/13-scenery.js`, `src/19-dia-tang-vien.js`, `src/19-doi-cho-vuon.js`, `src/19-duoc-su-mo-rong.js`, `src/19-duoc-su-vien.js`, `src/19-quan-am-vien.js`, `src/99-boot.js`; 34 GLBs in `assets/mo-hinh/`. Details: `src/API.md`, bullet "Code-built flowers and herbs replaced by 15 Sketchfab flower models".
+
+## Cỏ mọc trên đất, rêu phong, cây mô hình (2026-12-11)
+
+- Owner: "tôi đã thêm nhiều hoa và cây vào đây, trang trí thêm cho chùa, sao cho chân thật hơn, ví dụ thêm cỏ ở đất, rêu phong, hạn chế các vật dùng code để làm".
+- Every lawn now grows real grass clumps around the player (fresh, faded and dry tufts, taller grass and tussocks along walls, paths and pond edges, wild grass with seed heads here and there); nothing grows on paving, under trees or roofs, or in water. Phones and the light mode draw fewer clumps and a smaller ring.
+- Stone is mossy: olive moss patches on steps, balustrade tops, the lowest part of stone walls, steles and stone lanterns, thickest in the dark parts of the stone.
+- Village, roadsides and the front gate: areca and coconut palms, bananas, red Ixora (đơn đỏ) bushes and bamboo clumps are models now; a third of the bushes in the row outside the front wall are Ixora; most village houses have an Ixora bush at the front corner. Frangipani trees in the court, in front of the side halls and in the back garden are the frangipani model.
+- Anything whose file fails to load keeps its old code-built shape.
+- Files: new `src/19-co-dat.js`, `assets/mo-hinh/co-dat(-nhe).glb`, `cau(-nhe).glb`, `dua(-nhe).glb`, `assets/be-mat/reu(-nhe).webp`; changes in `src/05-world.js`, `src/09-world2-geo.js`, `src/12-decor-inside.js`, `src/13-scenery.js`, `src/19-be-mat.js`, `src/19-den-da.js`, `src/19-hoa-mo-hinh.js`, `src/19-truc-mo-hinh.js`, `src/19-vuon-sau.js`, `src/99-boot.js`, `README.md`. Details in API.md.

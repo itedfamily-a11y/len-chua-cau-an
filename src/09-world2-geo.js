@@ -13,6 +13,7 @@ function buildWorld2Geo(G) {
 
   // ---------- Bộ gom hình (5 mesh chính) + hình gốc dùng chung ----------
   const S = U.batch(), F = U.batch(), M = U.batch(), LB = U.batch();
+  const HD = U.batch(); // 2026-12-11: hoa đại dựng bằng mã đi riêng — bản dự phòng của mô hình 'hoadai' (19-hoa-mo-hinh.js)
   const TR = U.batch(); // 2026-11-27: tùng và cây trong chậu cảnh đi riêng một lưới (W.meshes2.T) để 13-cay-mo-hinh.js ẩn đi khi mô hình cây tải xong; chỗ đứng ghi vào G.cayDat
   const cayGhi = (o) => { (G.cayDat || (G.cayDat = [])).push(o); };
   const own = [], mk = (g) => (own.push(g), g);
@@ -114,12 +115,13 @@ function buildWorld2Geo(G) {
   // ---------- Cây cối ----------
   function frangipani(x, z, seed) { // cây hoa sứ như cây ở sân trước
     const r = U.rng(seed), trunk = 0x8a7a68;
-    branch(S, [x, 0, z], [x + 0.1, 1.3, z], 0.2, 0.15, trunk, 7);
+    (G.hoaMHDat || (G.hoaMHDat = [])).push({ k: 'hoadai', x, y: 0, z, s: 3.5 + (seed % 3) * 0.2, yaw: seed * 2.1, thua: false }); // 2026-12-11
+    branch(HD, [x, 0, z], [x + 0.1, 1.3, z], 0.2, 0.15, trunk, 7);
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * PI * 2 + r(), d = 1.0 + r() * 0.5, top = [x + Math.cos(a) * d, 2.2 + r() * 0.5, z + Math.sin(a) * d];
-      branch(S, [x + 0.1, 1.25, z], top, 0.12, 0.07, trunk, 6);
-      S.add(new THREE.IcosahedronGeometry(0.62 + r() * 0.25, 0), 0x3f6a32, { p: [top[0], top[1] + 0.25, top[2]], s: [1.1, 0.7, 1.1], j: 0.12 });
-      for (let k = 0; k < 5; k++) S.add(OCTA, k % 2 ? 0xfff4dc : 0xffe7a8, { p: [top[0] + (r() - 0.5) * 0.9, top[1] + 0.48 + r() * 0.18, top[2] + (r() - 0.5) * 0.9], s: 0.075 });
+      branch(HD, [x + 0.1, 1.25, z], top, 0.12, 0.07, trunk, 6);
+      HD.add(new THREE.IcosahedronGeometry(0.62 + r() * 0.25, 0), 0x3f6a32, { p: [top[0], top[1] + 0.25, top[2]], s: [1.1, 0.7, 1.1], j: 0.12 });
+      for (let k = 0; k < 5; k++) HD.add(OCTA, k % 2 ? 0xfff4dc : 0xffe7a8, { p: [top[0] + (r() - 0.5) * 0.9, top[1] + 0.48 + r() * 0.18, top[2] + (r() - 0.5) * 0.9], s: 0.075 });
     }
     col.circle(x, z, 0.4, 'tree');
     W.petalSources.push({ x, y: 2.8, z, r: 1.6, kind: 'flower' });
@@ -935,6 +937,7 @@ function buildWorld2Geo(G) {
   const meshes = {};
   const add = (key, B, mat, opt) => { if (!B.list.length) return; const m = B.mesh(mat, opt); scene.add(m); meshes[key] = m; };
   add('S', S, G.mats.vc, { cast: true, receive: true }); add('F', F, G.mats.vc, { cast: false, receive: true });
+  add('HD', HD, G.mats.vc, { cast: true, receive: true }); if (meshes.HD) { meshes.HD.name = 'hoa-cu:hoadai:khu-mo-rong'; (G.hoaMHDuPhong || (G.hoaMHDuPhong = [])).push({ k: 'hoadai', m: meshes.HD }); } // 2026-12-11
   if (BNS.list.length || BNF.list.length) { // tháp Báo Nghiêm + vành nhiễu tháp (2026-12-05): bản riêng của vật liệu màu theo đỉnh (như 19-thap-pho-da.js), ảnh bề mặt gắn trước rồi mới tới ánh đèn đêm
     const mBN = G.mats.vc.clone(); mBN.name = 'baoNghiem:thap'; if (G.beMat && G.beMat.ganVatLieu) G.beMat.ganVatLieu(mBN);
     if (nguonBN) denDem(G).gan(mBN, nguonBN);

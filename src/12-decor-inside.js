@@ -328,15 +328,17 @@ function buildDecorInside(G) {
     (G.denDat || (G.denDat = [])).push({ x, y: y0, z });
   }
   function placeLamp(x, z, rad) { const p = find(x, z, [[0, 0, 0.42]], rad || 1.5, 0.3); if (!p) return null; stoneLamp(p.x, p.z); mark(p.x, p.z, 0.6); return p; }
+  const HD = U.batch(); // 2026-12-11: hoa đại dựng bằng mã đi riêng (bồn đá vẫn ở F) — bản dự phòng của mô hình 'hoadai' (19-hoa-mo-hinh.js)
   function frangipani(x, z, seed, ring) {
     const r = U.rng(seed), y0 = hy(x, z), trunk = 0x8a7a68;
+    (G.hoaMHDat || (G.hoaMHDat = [])).push({ k: 'hoadai', x, y: y0 + (ring ? 0.36 : 0), z, s: ring ? 3.4 : 3.6, yaw: seed * 2.1, thua: false }); // 2026-12-11: gốc cây trên mặt đất trong bồn
     if (ring) { cyl(F, x, y0 + 0.17, z, 0.85, 0.92, 0.34, C.stone, 10); cyl(F, x, y0 + 0.35, z, 0.72, 0.72, 0.03, 0x5a4030, 10); }
-    branch(S, [x, y0, z], [x + 0.1, y0 + 1.3, z], 0.2, 0.15, trunk, 7);
+    branch(HD, [x, y0, z], [x + 0.1, y0 + 1.3, z], 0.2, 0.15, trunk, 7);
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * PI * 2 + r(), d = 1.0 + r() * 0.5, top = [x + Math.cos(a) * d, y0 + 2.2 + r() * 0.5, z + Math.sin(a) * d];
-      branch(S, [x + 0.1, y0 + 1.25, z], top, 0.12, 0.07, trunk, 6);
-      put(S, ICO, 0x3f6a32, top[0], top[1] + 0.25, top[2], 0.7 + r() * 0.25, 0.5, 0.7 + r() * 0.25, { j: 0.12 });
-      for (let k = 0; k < 7; k++) put(S, OCT, k % 2 ? 0xfff4dc : 0xffe7a8, top[0] + (r() - 0.5) * 1.0, top[1] + 0.5 + r() * 0.2, top[2] + (r() - 0.5) * 1.0, 0.075, 0.075, 0.075);
+      branch(HD, [x + 0.1, y0 + 1.25, z], top, 0.12, 0.07, trunk, 6);
+      put(HD, ICO, 0x3f6a32, top[0], top[1] + 0.25, top[2], 0.7 + r() * 0.25, 0.5, 0.7 + r() * 0.25, { j: 0.12 });
+      for (let k = 0; k < 7; k++) put(HD, OCT, k % 2 ? 0xfff4dc : 0xffe7a8, top[0] + (r() - 0.5) * 1.0, top[1] + 0.5 + r() * 0.2, top[2] + (r() - 0.5) * 1.0, 0.075, 0.075, 0.075);
     }
     circ(x, z, ring ? 0.95 : 0.4, 'tree');
     W.petalSources.push({ x, y: y0 + 2.8, z, r: 1.7, kind: 'flower' });
@@ -660,6 +662,7 @@ function buildDecorInside(G) {
   const meshes = [];
   const addMesh = (m) => { scene.add(m); meshes.push(m); return m; };
   addMesh(S.mesh(G.mats.vc, { cast: true, receive: true }));
+  if (HD.list.length) { const m = addMesh(HD.mesh(G.mats.vc, { cast: true, receive: true })); m.name = 'hoa-cu:hoadai:trang-tri'; (G.hoaMHDuPhong || (G.hoaMHDuPhong = [])).push({ k: 'hoadai', m }); } // 2026-12-11
   if (TR.list.length) { const m = addMesh(TR.mesh(G.mats.vc, { cast: true, receive: true })); m.name = 'cay-cu:trang-tri'; (G.cayCu || (G.cayCu = [])).push(m); } // cây dựng bằng mã (bản dự phòng của mô hình cây)
   addMesh(F.mesh(G.mats.vc, { cast: false, receive: true }));
   for (const k of Object.keys(HB)) if (HB[k].list.length) { const m = addMesh(HB[k].mesh(G.mats.vc, { cast: false, receive: true })); m.name = 'hoa-cu:san:' + k; (G.hoaMHDuPhong || (G.hoaMHDuPhong = [])).push({ k, m }); } // hoa bồn dựng bằng mã (bản dự phòng của 19-hoa-mo-hinh.js)

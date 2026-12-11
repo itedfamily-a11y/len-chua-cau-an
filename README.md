@@ -103,6 +103,15 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   hoa cam — [flower](https://sketchfab.com/3d-models/flower-0fa50cf622f44f2ba59eff6c11cb8fbd) của tojamerlin (`assets/mo-hinh/hoa-cam.glb`);
   lupin xanh — [Bluebonnets](https://sketchfab.com/3d-models/bluebonnets-2ba7631844754d5d83fd8a90b2ee8fab) của Cartawampus (`assets/mo-hinh/lupin-xanh.glb`).
   Bụi hoa vườn Dược Sư và ngoài cổng dùng lại dâm bụt, nhài, hoa hồng ở trên. Lệnh chuyển tệp: tests-local/quan-am-tools/LENH-HOA-CAY.md.
+  Cây và bụi dựng bằng mã còn lại ở sân chùa, làng, ven đường và vườn sau thay bằng mô hình (từ 11/12/2026, cùng src/19-hoa-mo-hinh.js; tệp nào lỗi thì chỗ ấy giữ bản dựng bằng mã):
+  cau và dừa — hai cây cọ trong [Tropical Plants Pack M02P](https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0) của MozzarellaARC,
+  giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã tách riêng từng cây, dời gốc thân về gốc toạ độ, thu hẹp tán cây cau, giảm số mặt và thu nhỏ ảnh bề mặt
+  (`assets/mo-hinh/cau.glb`, `dua.glb` và bản `-nhe`); hoa đại, chuối, đơn đỏ (hoa trang) dùng lại tệp của vườn Dược Sư ở trên; khóm tre làng dùng trúc Sagano của rừng trúc.
+  Cỏ mọc trên đất (src/19-co-dat.js, từ 11/12/2026): khóm cỏ mô hình quanh người chơi trên mọi bãi cỏ, gộp trong `assets/mo-hinh/co-dat.glb` (0,7 MB) / `co-dat-nhe.glb` (0,4 MB) từ ba mô hình
+  giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): [Grass pack (lowpoly, game-ready)](https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403) của LOLIPOP,
+  [Realistics grass 06](https://sketchfab.com/3d-models/realistics-grass-06-b5956b7d4d1f4ff6ae1dd1320dab0d12) của POLYSCAN (Digital screen official),
+  [Real Bush](https://sketchfab.com/3d-models/real-bush-62618c3260b142cfb7ef499d75a8d21a) của Marbles studio (Salman Ramezani); đã tách từng khóm, bỏ phần thừa, giảm số mặt, thu nhỏ ảnh.
+  Chỗ nào là bãi cỏ đọc từ ảnh chụp từ trên cao của bản đồ 2D; tệp lỗi thì mặt đất giữ ảnh cỏ phẳng như cũ. Lệnh chuyển tệp: tests-local/quan-am-tools/LENH-CO-REU.md.
   Tháp Địa Tạng (bảo tháp chín tầng giữa vườn Địa Tạng ngoài tường tây, lối chính quay ra cổng vườn; lúc mới dựng là Tháp Dược Sư) là bản quét 3D
   [Dasheng Tower (大聖塔)](https://sketchfab.com/3d-models/dasheng-tower-a48f83ca59ef4714abb0959c4e0eb578) của Metazeon,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã chỉnh sửa (bỏ nền sân và cây quanh tháp, mở gian giữa mặt đông để đặt khám thờ,
@@ -277,7 +286,7 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   bầu trời hoàng hôn → đêm là bốn ảnh trời 360° bản "Pure Sky" của [Poly Haven](https://polyhaven.com/hdris/skies) — Evening Road 01 (Jarod Guest, Sergej Majboroda),
   Belfast Sunset (Greg Zaal, Dimitrios Savva, Jarod Guest), Qwantani Dusk 2 và Qwantani Night (Greg Zaal, Jarod Guest) — đã xoay cho khớp hướng mặt trời, chỉnh màu theo giờ trong game,
   lưu ở `assets/troi/` (0,65 MB máy tính, 0,18 MB điện thoại); mái ngói, gỗ, tường vữa, đá, cỏ, sân lát và lối đi dùng ảnh của [ambientCG](https://ambientcg.com/)
-  (Roofing Tiles 002, Wood 062, Painted Plaster 018, Concrete 035, Grass 004, Tiles 143, Tiles 084), đã đổi thành ảnh độ chi tiết phủ lên màu cũ hoặc kéo màu về màu cũ,
+  (Roofing Tiles 002, Wood 062, Painted Plaster 018, Concrete 035, Grass 004, Tiles 143, Tiles 084; rêu phong trên đá và đèn đá: Moss 003, từ 11/12/2026), đã đổi thành ảnh độ chi tiết phủ lên màu cũ hoặc kéo màu về màu cũ,
   lưu ở `assets/be-mat/` (2,1 MB máy tính, 0,57 MB điện thoại); dáng đi (đùi, gối, vặn vai, vung tay) và nhịp thở khi đứng lấy số đo từ thư viện động tác
   [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) của Quaternius (chỉ là bảng số trong mã, không thêm file).
   Ảnh tải sau khi game chạy vài giây; máy bật tiết kiệm dữ liệu hoặc tải lỗi thì giữ trời vẽ bằng mã và màu phẳng như cũ. Núi xa dựng lại bằng mã (sườn, khe, đỉnh) thay cho các khối chóp.

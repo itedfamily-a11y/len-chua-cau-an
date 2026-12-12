@@ -901,7 +901,8 @@ function buildWorld(G) {
       q = r * k; while (q > r * k * 0.6 && !clear(k, q)) q *= 0.96;
       W.farCones.push({ i, x: Math.cos(a) * d * k, z: Math.sin(a) * d * k + 15, h: h * k, k, q, foot: q * (1 - 3 / (h * k)) });
       if (typeof mienRongBoNon === 'function' && mienRongBoNon(Math.cos(a) * d * k, Math.sin(a) * d * k + 15, q * (1 - 3 / (h * k)))) { rnd(); W.farCones[W.farCones.length - 1].bo = true; continue; } // 2026-12-11: nón có tâm trong miền rộng (19-mien-rong.js) thì bỏ, vẫn rút số ngẫu nhiên của góc xoay để các nón sau không đổi
-      const g = nuiGeo(q, h * k, i), gp = U.piece(g, i % 2 ? 0x6a4a62 : 0x55405a, { p: [Math.cos(a) * d * k, (h * k) / 2 - 3, Math.sin(a) * d * k + 15], r: [0, rnd() * 3, 0], j: 0.1 }); g.dispose();
+      // 2026-12-12: màu núi tím (0x6a4a62 / 0x55405a) → xanh rừng: sương núi ở 00-core.js nay để lộ màu núi xa; tím chỉ hợp khi núi chìm hẳn trong sương
+      const g = nuiGeo(q, h * k, i), gp = U.piece(g, i % 2 ? 0x56684c : 0x4b5d46, { p: [Math.cos(a) * d * k, (h * k) / 2 - 3, Math.sin(a) * d * k + 15], r: [0, rnd() * 3, 0], j: 0.1 }); g.dispose();
       { const cy = (h * k) / 2 - 3, pp = gp.attributes.position, cc = gp.attributes.color; for (let v = 0; v < pp.count; v++) { const f = 0.8 + 0.32 * U.clamp((pp.getY(v) - cy) / (h * k) + 0.5, 0, 1); cc.setXYZ(v, cc.getX(v) * f, cc.getY(v) * f, cc.getZ(v) * f); } } // chân núi tối, đỉnh sáng
       FAR.addGeo(gp);
     }
@@ -930,7 +931,10 @@ function buildWorld(G) {
   const meshF = F.mesh(G.mats.vc, { cast: false, receive: true }); scene.add(meshF);
   const meshM = M.mesh(G.mats.metal, { cast: true, receive: true }); scene.add(meshM);
   const meshL = LB.mesh(G.mats.lantern, { cast: false, receive: false }); scene.add(meshL);
-  const meshFar = FAR.mesh(G.mats.vc, { cast: false, receive: false }); scene.add(meshFar);
+  // 2026-12-12: núi nón xa có vật liệu riêng (bản sao G.mats.vc, chưa gắn vân bề mặt 19-be-mat.js: ở 190 m trở ra không thấy vân) với cờ NUI_XA:
+  // sương núi (00-core.js) phủ cả nón thấp (16–50 m), không thì nón dưới 40 m vẫn là hình bìa màu đào trước dãy núi xám
+  const matFar = G.mats.vc.clone(); matFar.defines = Object.assign({}, matFar.defines, { NUI_XA: '' }); G.mats.nuiXa = matFar;
+  const meshFar = FAR.mesh(matFar, { cast: false, receive: false }); scene.add(meshFar);
   const meshT = TR.mesh(G.mats.vc, { cast: true, receive: true }); meshT.name = 'cay-cu:san'; scene.add(meshT); (G.cayCu || (G.cayCu = [])).push(meshT); // cây dựng bằng mã (bản dự phòng của mô hình cây)
   const meshD = DEN.mesh(G.mats.vc, { cast: true, receive: true }); meshD.name = 'den-cu:san'; scene.add(meshD); const meshDS = DENS.mesh(G.mats.lantern, { cast: false, receive: false }); meshDS.name = 'den-cu:san-sang'; scene.add(meshDS); (G.denCu || (G.denCu = [])).push(meshD, meshDS); // đèn đá dựng bằng mã (bản dự phòng của mô hình đèn, 19-den-da.js)
   const meshTG = TG ? TG.mesh('san') : null; if (meshTG) scene.add(meshTG); // thân tường bao gạch cũ (19-tuong-gach.js: ảnh tải sau, lỗi thì tô phẳng)

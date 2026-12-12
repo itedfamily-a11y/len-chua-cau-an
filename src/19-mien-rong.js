@@ -790,6 +790,7 @@ function buildMienRong(G) {
   const DUONG_RUNG = M.tuyen([[156.5, -3.4], [178, -1.2], [203, -5.6], [228, -2.4], [254, -7.2], [280, -3.0], [306, -6.6], [332, -2.6], [356, -4.8], VONG_HO.p[0]]); // nối vào đầu lối vòng hồ
   const DUONG_NUI = (() => { const R = [101, 89, 78, 68, 59, 51, 44, 38, 32, 27, 22, 17.5, 13, 8.5, 3], p = [[M.HO.x + M.HO.rx, 3.8]]; R.forEach((r, i) => { const th = i % 2 ? 2.85 : 1.65; p.push([M.NUI.x + r * Math.cos(th), M.NUI.z + r * Math.sin(th)]); }); return M.tuyen(p); })();
   const LOI_CHAO = M.LOI_CHAO;
+  S.duongMR = { rung: DUONG_RUNG, nui: DUONG_NUI }; // 2026-12-12: bản đồ 2D (26-ban-do-vung.js) vẽ hai lối này khi chưa có ảnh chụp dải đất cũ
   safe('lối đi', () => {
     loi(M.loiDong, 2.6, 0x8a7a5c, hMR, 'bo-ruong', 1.2);
     loi(M.loiTay, 2.6, 0x857559, hMR, 'tay-1', 0.8, M.loiTay.L[8] - 0.4);
@@ -1100,11 +1101,12 @@ function buildMienRong(G) {
       O_DS.push({ x0, x1, z0, z1, gan: null, xa: null, muon: 0, dc: 1e9 });
     }
   }
-  function dungO(o, gan) { // gan: mức gần (lưới VC, trùng lưới G.heightAt); không thì mức xa (khoảng 20 m một ô; máy nhẹ 25 m)
+  function dungO(o, gan) { // gan: mức gần (lưới VC, trùng lưới G.heightAt); không thì mức xa (khoảng 10 m một ô; máy nhẹ 12,5 m; trước 2026-12-12 là 20 / 25 m)
     const w = o.x1 - o.x0, h = o.z1 - o.z0;
     let nx, nz, hAt;
     if (gan) { nx = Math.round(w / VC); nz = Math.round(h / VC); const i0 = Math.round((o.x0 - VO.x0) / VC), j0 = Math.round((o.z0 - VO.z0) / VC); hAt = (i, j) => hV(i0 + i, j0 + j); }
-    else { const c = NHE ? 25 : 20; nx = Math.max(2, Math.round(w / c)); nz = Math.max(2, Math.round(h / c)); hAt = (i, j) => M.hN(o.x0 + (i * w) / nx, o.z0 + (j * h) / nz); }
+    // 2026-12-12: ô mức xa 20 / 25 m → 10 / 12,5 m: sương núi (00-core.js) để lộ sườn núi xa, lưới thưa thành sống núi lởm chởm
+    else { const c = NHE ? 12.5 : 10; nx = Math.max(2, Math.round(w / c)); nz = Math.max(2, Math.round(h / c)); hAt = (i, j) => M.hN(o.x0 + (i * w) / nx, o.z0 + (j * h) / nz); }
     const sx = w / nx, sz = h / nz, W2 = nx + 3, Hs = new Float32Array(W2 * (nz + 3)), H = (i, j) => Hs[(j + 1) * W2 + i + 1];
     for (let j = -1; j <= nz + 1; j++) for (let i = -1; i <= nx + 1; i++) Hs[(j + 1) * W2 + i + 1] = hAt(i, j);
     const vw = nx + 1, pos = [], nor = [], mau = [], idx = [], tmp = [0, 0, 0];
@@ -1449,7 +1451,8 @@ function buildMienRong(G) {
     }
     // vùng đất mở: xét lại ô đất khi máy quay đi quá 10 m hoặc tầm sương đổi; dựng dần trong vài mili giây mỗi khung hình
     if (cp) {
-      const tam = Math.max(300, Math.min(NHE ? 560 : 900, (fog ? fog.far : 600) + 80));
+      // 2026-12-12: có sương núi (00-core.js) thì núi xa không còn chìm hẳn ở fog.far: dựng đất tới tầm sương núi phủ kín (900 m, máy nhẹ 560 m), không thì cây đá trôi trên trời
+      const SN = G.suongNui, tam = SN && SN.ok ? SN.tam : Math.max(300, Math.min(NHE ? 560 : 900, (fog ? fog.far : 600) + 80));
       if (Math.abs(cp.x - oX) + Math.abs(cp.z - oZ) > 10 || Math.abs(tam - oTam) > 40) xetO(cp.x, cp.z, tam);
       if (CHO.length) dungTiep(NGAN_SACH);
     }

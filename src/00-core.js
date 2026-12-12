@@ -254,6 +254,49 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 const scene = (G.scene = new THREE.Scene());
 scene.fog = new THREE.Fog(0xf0a878, 60, 330);
+// 2026-12-12: SƯƠNG NÚI (chủ chùa: "núi xung quanh nhìn màu trắng này nhìn rất xấu và tức mắt"). THREE.Fog phủ kín mọi thứ xa quá fogFar (330 m ở sân chùa),
+// nên các dãy núi ở 310–650 m chỉ còn một mảng màu sương = màu ráng chân trời, sáng hơn hẳn nền trời xanh tím ngay sau đỉnh núi: tấm bìa phẳng, chói.
+// Vá các đoạn sương chung của three ngay ở đây (trước khi chất liệu nào được dịch; không shader tự viết nào trong game dùng các đoạn này):
+//   chỗ vừa XA (từ 0,55·fogFar) vừa CAO (y thế giới 8 → 40 m) dùng sương núi: phủ dần theo hàm mũ (tầm 1,25·fogFar, tối đa 92 %), phủ kín hẳn ở 640 → 888 m
+//   (máy nhẹ 380 → 548 m: mép đất đã dựng, xem `tam` dưới đây); màu ngả xám lam theo góc ngẩng (chân núi, sát chân trời, vẫn đúng màu sương nên tan vào ráng).
+//   Vật liệu có cờ NUI_XA (núi nón xa, 05-world.js) dùng sương núi cho cả nón từ 0,25–0,5·fogFar, không xét độ cao.
+//   Gần hơn hay thấp hơn: y như cũ (sân chùa, đồng ruộng, mặt hồ, chân núi). Ảnh chụp bản đồ (fogFar 2e4) không đổi. Không vá được (three khác bản) thì giữ sương cũ.
+(() => {
+  const SC = THREE.ShaderChunk, A = 'varying float vFogDepth;', B = 'vFogDepth = - mvPosition.z;', C = 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );';
+  const ok = [SC.fog_pars_vertex, SC.fog_pars_fragment].every((s) => typeof s === 'string' && s.includes(A)) && typeof SC.fog_vertex === 'string' && SC.fog_vertex.includes(B) && typeof SC.fog_fragment === 'string' && SC.fog_fragment.includes(C);
+  // tầm phủ kín (đo theo khoảng cách thật tới máy quay) phải tới trước mép đất đã dựng của 19-mien-rong.js (ô trong `tam` m quanh máy quay):
+  // máy tính 900 m (= mặt cắt xa), máy nhẹ 560 m. Quá mép đó không có đất, chỉ có cây / đá trôi trên trời, nên ở đó phải kín sương.
+  // Máy nhẹ: như 19-mien-rong.js (máy cảm ứng, hay đã hạ đồ hoạ nhẹ trong 7 ngày; đọc thẳng bản lưu vì G.save chưa nạp lúc này)
+  const nhe = (() => { if (G.isTouch) return true; try { const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'), a = Date.now() - ((d && +d.lowQ) || 0); return a >= 0 && a < 7 * 864e5; } catch (e) { return false; } })();
+  const tam = nhe ? 560 : 900, xa0 = nhe ? 380 : 640, xa1 = tam - 12;
+  G.suongNui = { ok, nhe, tam };
+  if (!ok) { console.warn('[sương núi] không thấy đoạn sương quen của three: giữ sương cũ'); return; }
+  SC.fog_pars_vertex = SC.fog_pars_vertex.replace(A, A + '\n\tvarying vec3 vFogW;');
+  SC.fog_pars_fragment = SC.fog_pars_fragment.replace(A, A + '\n\tvarying vec3 vFogW;');
+  SC.fog_vertex = SC.fog_vertex.replace(B, B + '\n\tvFogW = ( mvPosition.xyz - viewMatrix[ 3 ].xyz ) * mat3( viewMatrix ); // toạ độ thế giới (viewMatrix chỉ xoay + dời)');
+  SC.fog_fragment = SC.fog_fragment.replace(C, [
+    '#ifndef FOG_EXP2',
+    '\t{',
+    '#ifdef NUI_XA',
+    '\t\tfloat wN = smoothstep( fogFar * 0.25, fogFar * 0.5, vFogDepth ); // núi nón xa (05-world.js): cả nón, không xét độ cao',
+    '#else',
+    '\t\tfloat wN = smoothstep( 8.0, 40.0, vFogW.y ) * smoothstep( fogFar * 0.55, fogFar * 0.95, vFogDepth );',
+    '#endif',
+    '\t\tif ( wN > 0.0 ) {',
+    '\t\t\tvec3 fw = vFogW - cameraPosition;',
+    '\t\t\tfloat fN = 0.92 * ( 1.0 - exp( - max( vFogDepth - fogNear, 0.0 ) / ( fogFar * 1.25 ) ) );',
+    '\t\t\tfN = mix( fN, 1.0, smoothstep( ' + xa0.toFixed(1) + ', ' + xa1.toFixed(1) + ', length( fw ) ) );',
+    '\t\t\tfloat lu = dot( fogColor, vec3( 0.299, 0.587, 0.114 ) );',
+    '\t\t\tvec3 lam = mix( vec3( lu ), fogColor, 0.4 ) * vec3( 0.86, 0.91, 1.05 ) * 0.72;',
+    '\t\t\tvec3 mN = mix( fogColor, lam, wN * smoothstep( 0.015, 0.16, fw.y / max( length( fw ), 1.0 ) ) );',
+    '\t\t\tgl_FragColor.rgb = mix( gl_FragColor.rgb, mN, mix( fogFactor, fN, wN ) );',
+    '\t\t} else gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );',
+    '\t}',
+    '#else',
+    '\t' + C,
+    '#endif',
+  ].join('\n'));
+})();
 const camera = (G.camera = new THREE.PerspectiveCamera(55, 1, 0.1, 900));
 G.size = { w: 1, h: 1 };
 function resize() {

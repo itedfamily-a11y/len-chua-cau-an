@@ -20,6 +20,13 @@
 //  Bản đồ không gửi gì đi đâu, không lưu ảnh có người. Chữ của người khác chỉ vẽ bằng fillText.
 //  Lưu trên máy: G.save.data.banDo = { mini: false (đã tắt bản đồ nhỏ), xoay: true, tam: 0|1|2 } (chỉ ghi khi người chơi bấm).
 //  API: G.banDo (cuối tệp).
+//  2026-12-12 ("Vẽ thêm map 2D cho tôi"): bản đồ phủ cả vùng đất rộng khoảng 7,2 × 6,6 km (MIEN_RONG.OUT). Ba lớp chồng nhau, mép ảnh mờ dần cho liền:
+//    (1) nền vùng đất vẽ từ dữ liệu (26-ban-do-vung.js, taoNenVung: vẽ dần từng hàng, vài mili giây mỗi khung; bảng mở thì nhanh hơn, có dòng "Đang vẽ…"),
+//    (2) ảnh chụp dải đất cũ BAND (x −545…645, z ±285: Rừng Thiền Lâm, hồ Tĩnh Tâm, núi Linh Thứu, Cõi U Minh, đồng ruộng, làng, sông quanh chùa), chụp như
+//        ảnh chùa nhưng nắng từ tây bắc (cùng hướng bóng đồi của lớp 1), 2 điểm ảnh mỗi mét (máy cảm ứng / máy yếu 1), sau ảnh chùa ít nhất 3 giây, tối đa 2 lần,
+//    (3) ảnh chụp khuôn viên chùa như cũ. Trên cùng: đường vùng đất mở, bãi phẳng, nhãn miền / núi / hồ / đèo, huy hiệu nơi chốn ở mọi nơi.
+//    Nút mới "Xem cả vùng đất"; thu nhỏ hẳn thì huy hiệu trong chùa ẩn (chỉ còn chữ "Leyse Project"), huy hiệu chồng lên nhau thì bỏ bớt.
+//    Chạm chỗ trống ở đâu trong vùng cũng chọn được (G.collide.resolve đưa về chỗ đứng được gần nhất). Bản đồ nhỏ vẽ đủ ba lớp quanh nhân vật.
 // =====================================================================
 function installBanDo(G) {
   const { THREE, util: U } = G;
@@ -36,6 +43,11 @@ function installBanDo(G) {
   const RECT = { x0: typeof DS2_SITE !== 'undefined' ? Math.floor(DS2_SITE.tuong.xw - 6) : -80, x1: 268, z0: -222, z1: 80 }; // 2026-12-09: x0 −80 → −206 (Vườn thuốc Lưu Ly, tường tây x −200); lần hai: tường tây ra x −213 → −219. // 2026-12-02: x1 88 → 120 (vườn Quan Âm gấp 4, tường đông x 116,3) → 188 (vườn thêm núi, tường đông x 182,3); 2026-12-03: → 268 (thêm núi tháp, tường đông x 262,3)
   const RW = RECT.x1 - RECT.x0, RH = RECT.z1 - RECT.z0;
   const trongKhung = (x, z) => Number.isFinite(x) && Number.isFinite(z) && x >= RECT.x0 && x <= RECT.x1 && z >= RECT.z0 && z <= RECT.z1;
+  // 2026-12-12: nền vùng đất rộng (26-ban-do-vung.js) và khung ảnh chụp dải đất cũ
+  const VD = (() => { if (typeof taoNenVung !== 'function') return null; try { return taoNenVung(G, { bo: [RECT] }); } catch (e) { console.warn('[bản đồ] nền vùng đất lỗi', e); return null; } })();
+  const WR = VD ? VD.R : RECT, WRW = WR.x1 - WR.x0, WRH = WR.z1 - WR.z0;
+  const trongVung = (x, z) => Number.isFinite(x) && Number.isFinite(z) && x >= WR.x0 && x <= WR.x1 && z >= WR.z0 && z <= WR.z1;
+  const BAND_R = VD && typeof MIEN_RONG !== 'undefined' && MIEN_RONG.BAND ? { x0: MIEN_RONG.BAND.x0, x1: MIEN_RONG.BAND.x1, z0: MIEN_RONG.BAND.z0, z1: MIEN_RONG.BAND.z1 } : null;
 
   // ---------- cài đặt (đọc không tạo khoá; chỉ ghi khi người chơi bấm) ----------
   const cfg = () => { const c = G.save.data.banDo; return c && typeof c === 'object' ? c : {}; };
@@ -237,7 +249,9 @@ function installBanDo(G) {
   }
 
   // ---- ảnh chụp cảnh 3D từ trên cao (một khung, cùng renderer) ----
-  function chupAnh() {
+  function chupAnh(KH, ppmMax, nang) { // 2026-12-12: KH = khung chụp (mặc định khuôn viên chùa RECT), ppmMax, nang = hướng nắng [x, z] trên mặt đất (mặc định tây tây nam như cũ)
+    KH = KH || RECT;
+    const KW = KH.x1 - KH.x0, KD = KH.z1 - KH.z0;
     const gl = R.getContext();
     if (!gl || gl.isContextLost()) return null;
     let cap = Math.min((R.capabilities && R.capabilities.maxTextureSize) || 4096, G.isTouch ? 2048 : 4096);
@@ -245,8 +259,8 @@ function installBanDo(G) {
       const vp = gl.getParameter(gl.MAX_VIEWPORT_DIMS); if (vp && vp.length) cap = Math.min(cap, vp[0], vp[1]);
       const rb = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE); if (rb) cap = Math.min(cap, rb);
     } catch (e) { /* giữ cap */ }
-    const ppm = Math.max(1, Math.min(G.isTouch || G.quality.low ? 4 : 7, cap / RH, cap / RW));
-    const w = Math.round(RW * ppm), h = Math.round(RH * ppm);
+    const ppm = Math.max(1, Math.min(ppmMax || (G.isTouch || G.quality.low ? 4 : 7), cap / KD, cap / KW));
+    const w = Math.round(KW * ppm), h = Math.round(KD * ppm);
     const out = document.createElement('canvas'); out.width = w; out.height = h;
     const ctx = out.getContext('2d'); if (!ctx) return null;
     const undo = [];
@@ -276,17 +290,18 @@ function installBanDo(G) {
       if (L.sun) {
         dat(L.sun, 'intensity', 1.75); datMau(L.sun.color, 0xffe6c2);
         const p0 = L.sun.position.clone(); undo.push(() => L.sun.position.copy(p0));
-        const e = 55 * PI / 180, d = new THREE.Vector3(-0.88, 0, 0.47).normalize().multiplyScalar(Math.cos(e)); d.y = Math.sin(e);
+        const e = 55 * PI / 180, d = (nang ? new THREE.Vector3(nang[0], 0, nang[1]) : new THREE.Vector3(-0.88, 0, 0.47)).normalize().multiplyScalar(Math.cos(e)); d.y = Math.sin(e);
         L.sun.position.copy(d).multiplyScalar(90).add(L.sun.target.position);
         if (L.sun.shadow) dat(L.sun.shadow, 'bias', -1); // mọi phép so độ sâu đều "được chiếu sáng": hộp bóng 80 m quanh người chơi không in thành mảng
       }
       R.shadowMap.needsUpdate = false; // không tiêu lần dựng lại bóng đang chờ bằng cảnh đã đổi tạm
       // 4) cây mô hình: mọi cây mức 'x' (mức 'b' nhìn từ trên xuống chỉ là dấu cộng)
-      if (cc) { cc.gan = cc.ganThong = cc.chauGan = 0; cc.xa = cc.xaNhe = cc.chau = 1e9; CM.lod(true); }
+      // 2026-12-12: tính mức chi tiết từ tâm khung chụp (không từ máy quay: người chơi đứng ở vùng đất mở xa thì cây trong chùa vẫn có), xa tới 720 m vẫn vẽ
+      if (cc) { cc.gan = cc.ganThong = cc.chauGan = 0; cc.xa = cc.xaNhe = cc.chau = 1e9; cc.het = Math.max(cc.het || 0, 720); cc.hetNhe = Math.max(cc.hetNhe || 0, 720); CM.lod(true, { x: (KH.x0 + KH.x1) / 2, y: 0, z: (KH.z0 + KH.z1) / 2 }); }
       // 5) vẽ: tỉ lệ điểm ảnh 1 trước rồi mới phóng khung (ngược lại sẽ cấp một bộ đệm tạm rất lớn)
       doiCo = true;
       R.setPixelRatio(1); R.setSize(w, h, false);
-      const hw = RW / 2, hh = RH / 2, cx = RECT.x0 + hw, cz = RECT.z0 + hh;
+      const hw = KW / 2, hh = KD / 2, cx = KH.x0 + hw, cz = KH.z0 + hh;
       const cam = new THREE.OrthographicCamera(-hw, hw, hh, -hh, 1, 900);
       cam.position.set(cx, 420, cz); cam.up.set(0, 0, -1); cam.lookAt(cx, 0, cz); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       R.setRenderTarget(null);
@@ -304,7 +319,25 @@ function installBanDo(G) {
     let r = null;
     try { r = chupAnh(); } catch (e) { nen.loi = String((e && e.message) || e); console.warn('[bản đồ] chụp ảnh nền lỗi', e); }
     nen.lan++;
-    if (r) { nen.canvas = r.canvas; nen.ppm = r.ppm; nen.kind = 'anh'; nen.ver++; nen.luc = G.time; }
+    if (r) { if (VD) lamMem(r.canvas, 4 * r.ppm); nen.canvas = r.canvas; nen.ppm = r.ppm; nen.kind = 'anh'; nen.ver++; nen.luc = G.time; }
+    return !!r;
+  }
+  // 2026-12-12: mép ảnh mờ dần (px điểm ảnh) để ghép êm vào lớp bên dưới (ảnh dải đất cũ, nền vùng đất)
+  function lamMem(cv, px) {
+    const g = cv.getContext('2d'); if (!g) return;
+    const w = cv.width, h = cv.height; px = Math.min(px, w / 4, h / 4); if (!(px > 1)) return;
+    g.save(); g.globalCompositeOperation = 'destination-out';
+    const canh = (x0, y0, x1, y1, rx, ry, rw, rh) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh); };
+    canh(0, 0, px, 0, 0, 0, px, h); canh(w, 0, w - px, 0, w - px, 0, px, h); canh(0, 0, 0, px, 0, 0, w, px); canh(0, h, 0, h - px, 0, h - px, w, px);
+    g.restore();
+  }
+  // 2026-12-12: ảnh chụp dải đất cũ (rừng, hồ, núi Linh Thứu, Cõi U Minh, đồng ruộng quanh chùa): nắng tây bắc như bóng đồi của nền vùng đất
+  const band = { canvas: null, ppm: 1, lan: 0, ky: '', luc: -1, loi: '' };
+  function chupBand() {
+    let r = null;
+    try { r = chupAnh(BAND_R, G.isTouch || G.quality.low ? 1 : 2, [-1, -1]); } catch (e) { band.loi = String((e && e.message) || e); console.warn('[bản đồ] chụp dải đất cũ lỗi', e); }
+    band.lan++;
+    if (r) { lamMem(r.canvas, 25 * r.ppm); band.canvas = r.canvas; band.ppm = r.ppm; band.luc = G.time; }
     return !!r;
   }
   { const s = veSoDo(); if (s) { nen.canvas = s.canvas; nen.ppm = s.ppm; nen.kind = 'so-do'; nen.ver++; } }
@@ -334,11 +367,54 @@ function installBanDo(G) {
     xongLuc = -1; doiLuc = -1; kyChup = ky;
     chup(); // ngay trong nhịp này, trước G.renderFrame: khung vẽ thường theo sau nên không chớp
   }, 1000);
+  // 2026-12-12: ảnh dải đất cũ: sau ảnh chùa ít nhất 3 giây, khi mọi mô hình lớn đã xong và nhân vật đứng yên (đợi tối đa 8 s); chụp lại khi trạng thái tải đổi, tối đa 2 lần
+  let henB = 0, xongB = -1, doiB = -1;
+  G.onUpdate((dt) => {
+    if (!BAND_R) return;
+    henB -= dt; if (henB > 0) return; henB = 0.5;
+    if (band.lan >= 2 || nen.kind !== 'anh' || G.time - (nen.luc || 0) < 3) return;
+    const ky = chuKy(); if (band.canvas && ky === band.ky) return;
+    if (!daXong()) { xongB = -1; return; }
+    if (xongB < 0) { xongB = G.time; return; }
+    if (G.time - xongB < 1 || G.activity.current) return;
+    if (G.started && P.moving) { if (doiB < 0) doiB = G.time; if (G.time - doiB < 8) return; }
+    xongB = -1; doiB = -1; band.ky = ky;
+    chupBand();
+  }, 1001);
+  // 2026-12-12: vẽ dần nền vùng đất (vài mili giây mỗi khung; bảng bản đồ đang mở thì nhiều hơn)
+  G.onUpdate(() => { if (VD && !VD.xong && !document.hidden) VD.lam(bang ? 12 : G.isTouch || G.quality.low ? 3 : 5); }, 97);
 
   // =====================================================================
   //  VẼ CHUNG
   // =====================================================================
   const camYaw = () => (G.cam && Number.isFinite(G.cam.yaw) ? G.cam.yaw : PI);
+  // 2026-12-12: ba lớp nền theo toạ độ thế giới (g đã đặt phép đổi thế giới → màn hình; bb = khung thế giới đang thấy; s = điểm ảnh CSS mỗi mét):
+  // nền vùng đất → lớp dưới (nước, cây, lối trong dải cũ) → ảnh dải đất cũ → ảnh chùa → đường vùng đất mở, bãi phẳng
+  const MIP = new WeakMap();
+  const thuNho = (cv, f) => { const c2 = document.createElement('canvas'); c2.width = Math.max(1, Math.round(cv.width / f)); c2.height = Math.max(1, Math.round(cv.height / f)); const g2 = c2.getContext('2d'); if (!g2) return null; g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = 'high'; g2.drawImage(cv, 0, 0, c2.width, c2.height); return c2; };
+  function mip(cv, ppm, s) { // ảnh lớn đang thu nhỏ nhiều: dùng bản thu sẵn 1/4, 1/16 (nhẹ và mịn hơn thu mỗi khung)
+    if (s * 3 >= ppm || cv.width < 600) return [cv, ppm];
+    let m = MIP.get(cv); if (!m) MIP.set(cv, (m = {}));
+    if (!m[4]) m[4] = thuNho(cv, 4);
+    if (!m[4]) return [cv, ppm];
+    if (s * 12 < ppm && cv.width >= 2400) { if (!m[16]) m[16] = thuNho(m[4], 4); if (m[16]) return [m[16], ppm / 16]; }
+    return [m[4], ppm / 4];
+  }
+  function veAnh(g, bb, s) {
+    const anh = (cv0, KH, ppm0, coMip) => {
+      const x0 = Math.max(KH.x0, bb.x0), x1 = Math.min(KH.x1, bb.x1), z0 = Math.max(KH.z0, bb.z0), z1 = Math.min(KH.z1, bb.z1);
+      if (!(x1 > x0 && z1 > z0)) return;
+      const [cv, ppm] = coMip ? mip(cv0, ppm0, s) : [cv0, ppm0];
+      g.imageSmoothingQuality = s < ppm ? 'high' : 'medium';
+      g.drawImage(cv, (x0 - KH.x0) * ppm, (z0 - KH.z0) * ppm, (x1 - x0) * ppm, (z1 - z0) * ppm, x0, z0, x1 - x0, z1 - z0);
+    };
+    g.imageSmoothingEnabled = true;
+    const che = [RECT]; if (band.canvas && BAND_R) che.push(BAND_R);
+    if (VD) { anh(VD.canvas, VD.R, 1 / VD.m, VD.xong); try { VD.ve(g, s, bb, 'duoi', che); } catch (e) { /* bỏ qua lớp vẽ */ } }
+    if (band.canvas && BAND_R) anh(band.canvas, BAND_R, band.ppm, true);
+    if (nen.canvas) anh(nen.canvas, RECT, nen.ppm, nen.kind === 'anh');
+    if (VD) { try { VD.ve(g, s, bb, 'tren', che); } catch (e) { /* bỏ qua lớp vẽ */ } }
+  }
   function muiTen(g, x, y, goc, s, mau) { // goc = góc xoay canvas; 0 = mũi chỉ lên
     g.save(); g.translate(x, y); g.rotate(goc);
     g.beginPath(); g.moveTo(0, -s); g.lineTo(s * 0.74, s * 0.8); g.lineTo(0, s * 0.36); g.lineTo(-s * 0.74, s * 0.8); g.closePath();
@@ -488,16 +564,11 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
     const th = xoayBat() ? a - PI : 0, c = Math.cos(th), s = Math.sin(th);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = '#3c5230'; g.fillRect(0, 0, S, S);
-    const N = nen;
-    if (N.canvas) { // chỉ vẽ phần ảnh quanh nhân vật
+    { // chỉ vẽ phần quanh nhân vật; 2026-12-12: đủ ba lớp nền (veAnh), nên ra vùng đất mở vẫn thấy đất, nước, đường, cây
       const half = tam * 0.75;
-      const x0 = Math.max(RECT.x0, px - half), x1 = Math.min(RECT.x1, px + half), z0 = Math.max(RECT.z0, pz - half), z1 = Math.min(RECT.z1, pz + half);
-      if (x1 > x0 && z1 > z0) {
-        g.save(); g.translate(S / 2, S / 2); g.rotate(th); g.scale(k, k); g.translate(-px, -pz);
-        g.imageSmoothingEnabled = true;
-        g.drawImage(N.canvas, (x0 - RECT.x0) * N.ppm, (z0 - RECT.z0) * N.ppm, (x1 - x0) * N.ppm, (z1 - z0) * N.ppm, x0, z0, x1 - x0, z1 - z0);
-        g.restore();
-      }
+      g.save(); g.translate(S / 2, S / 2); g.rotate(th); g.scale(k, k); g.translate(-px, -pz);
+      veAnh(g, { x0: px - half, x1: px + half, z0: pz - half, z1: pz + half }, k / d);
+      g.restore();
     }
     const toS = (x, z) => { const dx = (x - px) * k, dz = (z - pz) * k; return [S / 2 + dx * c - dz * s, S / 2 + dx * s + dz * c]; };
     // nơi có hoạt động: chấm vàng
@@ -556,6 +627,7 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
     tru: SVG('<path d="M5 12h14"/>'),
     toi: SVG('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/>'),
     het: SVG('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    vung: SVG('<path d="M2 19l6.5-10 4 6 2.5-3.5L22 19z"/><circle cx="17" cy="6" r="1.8"/>'), // 2026-12-12: xem cả vùng đất
   };
   let bang = null;
   function moBanDo(tab) {
@@ -598,17 +670,17 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
       chips.appendChild(c2);
     }
     sp.append(U.el('div', 'small muted', 'Tốc độ đi'), chips);
-    const note = U.el('div', 'note', G.diNhanh // 2026-12-11: thêm "Đi nhanh" (27-di-nhanh.js)
+    const note = U.el('div', 'note', G.diNhanh // 2026-12-11: thêm "Đi nhanh" (27-di-nhanh.js); 2026-12-12: bản đồ có cả vùng đất quanh chùa
       ? (G.isTouch
-        ? 'Kéo để xem chỗ khác, chụm hai ngón để phóng to. Chạm một nơi rồi bấm "Đi tới đây" để tự đi bộ (kéo cần điều khiển để dừng), hay "Đi nhanh" để tới ngay. Nơi xa ngoài bản đồ có trong "Danh sách".'
-        : 'Kéo chuột để xem chỗ khác, lăn chuột để phóng to. Bấm một nơi rồi bấm "Đi tới đây" để tự đi bộ (nhấn W A S D để dừng), hay "Đi nhanh" để tới ngay. Nơi xa ngoài bản đồ có trong "Danh sách".')
+        ? 'Kéo để xem chỗ khác, chụm hai ngón để phóng to hay thu nhỏ (thu nhỏ hẳn thấy cả vùng đất quanh chùa). Chạm một nơi rồi bấm "Đi tới đây" để tự đi bộ (kéo cần điều khiển để dừng), hay "Đi nhanh" để tới ngay.'
+        : 'Kéo chuột để xem chỗ khác, lăn chuột để phóng to hay thu nhỏ (thu nhỏ hẳn thấy cả vùng đất quanh chùa). Bấm một nơi rồi bấm "Đi tới đây" để tự đi bộ (nhấn W A S D để dừng), hay "Đi nhanh" để tới ngay.')
       : G.isTouch
         ? 'Kéo để xem chỗ khác, chụm hai ngón để phóng to. Chạm một nơi rồi bấm "Đi tới đây"; kéo cần điều khiển để dừng.'
         : 'Kéo chuột để xem chỗ khác, lăn chuột để phóng to. Bấm một nơi rồi bấm "Đi tới đây"; nhấn W A S D để dừng.');
     chan.append(sp, note);
     than.append(dau, khung, ds, chan);
 
-    const st = { pan: null, view: { s: 1, cx: 0, cz: 0, w: 0, h: 0 }, diem: dsDiem(), chon: null, tro: null, t: 0, tDiem: 0, tTen: 0, ro: null, tab: 'map' };
+    const st = { pan: null, view: { s: 1, cx: 0, cz: 0, w: 0, h: 0 }, diem: dsDiem(), hien: [], chon: null, tro: null, t: 0, tDiem: 0, tTen: 0, ro: null, tab: 'map' }; // hien: huy hiệu đã vẽ ở khung trước (chỉ chọn được những huy hiệu này)
     const pan = G.ui.panel({
       title: 'Bản đồ chùa', body: than, className: 'ban-do',
       onClose: () => { if (st.ro) { try { st.ro.disconnect(); } catch (e) { /* bỏ qua */ } } if (bang === st) bang = null; tNho = 0; },
@@ -618,21 +690,22 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
 
     // ---- phép đổi toạ độ ----
     const V = st.view;
-    const sFit = () => Math.min(V.w / RW, V.h / RH) * 0.97;
+    const sFit = () => Math.min(V.w / RW, V.h / RH) * 0.97;    // toàn chùa
+    const sFitW = () => Math.min(V.w / WRW, V.h / WRH) * 0.97; // 2026-12-12: cả vùng đất (thu nhỏ được tới đây)
     const S_MAX = 16;
     const doKhung = () => { V.w = khung.clientWidth; V.h = khung.clientHeight; };
     const gioi = () => {
       if (V.w < 10 || V.h < 10) return;
-      V.s = clamp(V.s, sFit() * 0.9, S_MAX);
+      V.s = clamp(V.s, sFitW() * 0.9, S_MAX);
       const hw = V.w / 2 / V.s, hh = V.h / 2 / V.s;
-      V.cx = RW <= 2 * hw ? RECT.x0 + RW / 2 : clamp(V.cx, RECT.x0 + hw, RECT.x1 - hw);
-      V.cz = RH <= 2 * hh ? RECT.z0 + RH / 2 : clamp(V.cz, RECT.z0 + hh, RECT.z1 - hh);
+      V.cx = WRW <= 2 * hw ? WR.x0 + WRW / 2 : clamp(V.cx, WR.x0 + hw, WR.x1 - hw);
+      V.cz = WRH <= 2 * hh ? WR.z0 + WRH / 2 : clamp(V.cz, WR.z0 + hh, WR.z1 - hh);
     };
     const toS = (x, z) => [(x - V.cx) * V.s + V.w / 2, (z - V.cz) * V.s + V.h / 2];
     const toW = (sx, sy) => [(sx - V.w / 2) / V.s + V.cx, (sy - V.h / 2) / V.s + V.cz];
     const zoomAt = (sx, sy, f) => {
       const [wx, wz] = toW(sx, sy);
-      V.s = clamp(V.s * f, sFit() * 0.9, S_MAX);
+      V.s = clamp(V.s * f, sFitW() * 0.9, S_MAX);
       V.cx = wx - (sx - V.w / 2) / V.s; V.cz = wz - (sy - V.h / 2) / V.s;
       gioi(); st.t = 0;
     };
@@ -642,6 +715,7 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
     mkNut(IC.tru, 'Thu nhỏ', () => zoomAt(V.w / 2, V.h / 2, 1 / 1.4));
     mkNut(IC.toi, 'Về chỗ tôi đang đứng', () => veChoToi(Math.max(V.s, Math.min(V.w, V.h) / 90)));
     mkNut(IC.het, 'Xem toàn chùa', veToan);
+    if (VD) mkNut(IC.vung, 'Xem cả vùng đất', () => { V.s = sFitW(); V.cx = WR.x0 + WRW / 2; V.cz = WR.z0 + WRH / 2; gioi(); st.t = 0; }); // 2026-12-12
     const batDau = () => { doKhung(); if (V.w < 10) return false; veChoToi(clamp(Math.min(V.w, V.h) / 110, sFit(), S_MAX)); return true; };
     if (!batDau()) requestAnimationFrame(() => { if (!batDau()) requestAnimationFrame(batDau); });
     if (window.ResizeObserver) { st.ro = new ResizeObserver(() => { doKhung(); gioi(); st.t = 0; }); st.ro.observe(khung); }
@@ -679,17 +753,17 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
     }
     function chonTai(sx, sy) {
       let best = null, bd = (G.isTouch ? 24 : 17) ** 2;
-      for (const m of st.diem) { const [x, y] = toS(m.x, m.z); const d2 = (x - sx) * (x - sx) + (y - sy) * (y - sy); if (d2 < bd) { bd = d2; best = m; } }
+      for (const m of st.hien) { const [x, y] = toS(m.x, m.z); const d2 = (x - sx) * (x - sx) + (y - sy) * (y - sy); if (d2 < bd) { bd = d2; best = m; } } // 2026-12-12: chỉ huy hiệu đang thấy (thu nhỏ thì nhiều huy hiệu ẩn)
       if (best) { G.audio?.play?.('ui'); hienThe(best); return; }
       const [wx, wz] = toW(sx, sy);
-      if (!trongKhung(wx, wz)) { hienThe(null); return; }
+      if (!trongVung(wx, wz)) { hienThe(null); return; } // 2026-12-12: cả vùng đất
       const q = { x: wx, z: wz };
       try { G.collide.resolve(q, P.radius || 0.35); } catch (e) { /* giữ điểm bấm */ } // về chỗ đứng được gần nhất (ra khỏi tường, ao, toà; trong tường bao)
       hienThe({ ten: 'Điểm đã chọn', mo: khuVuc(q.x, q.z), icon: 'walk', x: q.x, z: q.z, noi: 'điểm đã chọn', hd: '', diem: true });
     }
     const diemDuoi = (sx, sy) => {
       let best = null, bd = 15 * 15;
-      for (const m of st.diem) { const [x, y] = toS(m.x, m.z); const d2 = (x - sx) * (x - sx) + (y - sy) * (y - sy); if (d2 < bd) { bd = d2; best = m; } }
+      for (const m of st.hien) { const [x, y] = toS(m.x, m.z); const d2 = (x - sx) * (x - sx) + (y - sy) * (y - sy); if (d2 < bd) { bd = d2; best = m; } }
       return best;
     };
 
@@ -815,34 +889,77 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
       if (im) { const s2 = r * 1.3; g.drawImage(im, x - s2 / 2, y - s2 / 2, s2, s2); }
       else { g.beginPath(); g.arc(x, y, r * 0.28, 0, TAU); g.fillStyle = hd ? '#2f1a0f' : '#f7d793'; g.fill(); }
     }
+    function veNhan(n, x, y) { // 2026-12-12: nhãn vùng đất rộng (26-ban-do-vung.js)
+      if (n.kieu === 'nui') { // tam giác nhỏ ở đỉnh, tên và độ cao ngay dưới
+        if (chu(n.ten, x, y + 13, '600 11.5px ' + FONT, '#f6ecd6', 'rgba(28,16,8,.85)')) {
+          g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 5.5, y + 4); g.lineTo(x - 5.5, y + 4); g.closePath();
+          g.fillStyle = '#efe2c4'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = 'rgba(28,16,8,.85)'; g.stroke();
+        }
+        return;
+      }
+      const K = { mien: ['italic 700 14px ' + SERIF, '#f7d793'], lua: ['italic 700 14px ' + SERIF, '#ffb07a'], vung: ['italic 600 13px ' + SERIF, '#efe3c2'], ho: ['italic 600 12.5px ' + SERIF, '#d4eef6'], deo: ['600 11px ' + FONT, '#eadfc4'] }[n.kieu] || ['600 12px ' + FONT, '#fbeed7'];
+      chu(n.ten, x, y, K[0], K[1], n.kieu === 'ho' ? 'rgba(12,32,42,.85)' : 'rgba(28,14,6,.85)');
+    }
     function ve() {
       if (st.tab !== 'map' || V.w < 10 || V.h < 10) return;
       const d = dpr(), W2 = Math.round(V.w * d), H2 = Math.round(V.h * d);
       if (cv.width !== W2 || cv.height !== H2) { cv.width = W2; cv.height = H2; }
       g.setTransform(d, 0, 0, d, 0, 0);
-      g.fillStyle = '#2f3f26'; g.fillRect(0, 0, V.w, V.h);
-      const N = nen;
-      if (N.canvas) { // chỉ phần đang thấy
-        const vx0 = Math.max(RECT.x0, V.cx - V.w / 2 / V.s), vx1 = Math.min(RECT.x1, V.cx + V.w / 2 / V.s);
-        const vz0 = Math.max(RECT.z0, V.cz - V.h / 2 / V.s), vz1 = Math.min(RECT.z1, V.cz + V.h / 2 / V.s);
-        if (vx1 > vx0 && vz1 > vz0) {
-          const [sx, sy] = toS(vx0, vz0);
-          g.imageSmoothingEnabled = true; g.imageSmoothingQuality = V.s < N.ppm ? 'high' : 'medium';
-          g.drawImage(N.canvas, (vx0 - RECT.x0) * N.ppm, (vz0 - RECT.z0) * N.ppm, (vx1 - vx0) * N.ppm, (vz1 - vz0) * N.ppm, sx, sy, (vx1 - vx0) * V.s, (vz1 - vz0) * V.s);
+      // 2026-12-12: ba lớp nền theo toạ độ thế giới (nền vùng đất, ảnh dải đất cũ, ảnh chùa) và đường, bãi của vùng đất mở (veAnh).
+      // Vẽ vào một tấm đệm, chỉ vẽ lại khi khung nhìn hay một lớp đổi: đứng yên thì mỗi khung chỉ chép một ảnh cỡ màn hình
+      const kh = V.s + '|' + V.cx + '|' + V.cz + '|' + W2 + '|' + H2 + '|' + (VD ? VD.ver : 0) + '|' + band.luc + '|' + nen.ver;
+      if (!st.nenC) st.nenC = document.createElement('canvas');
+      const NC = st.nenC;
+      if (st.nenK !== kh) {
+        if (NC.width !== W2 || NC.height !== H2) { NC.width = W2; NC.height = H2; }
+        const g2 = NC.getContext('2d');
+        if (g2) {
+          g2.setTransform(1, 0, 0, 1, 0, 0); g2.fillStyle = '#2f3f26'; g2.fillRect(0, 0, W2, H2);
+          g2.setTransform(d * V.s, 0, 0, d * V.s, d * (V.w / 2 - V.cx * V.s), d * (V.h / 2 - V.cz * V.s));
+          veAnh(g2, { x0: V.cx - V.w / 2 / V.s, x1: V.cx + V.w / 2 / V.s, z0: V.cz - V.h / 2 / V.s, z1: V.cz + V.h / 2 / V.s }, V.s);
+          g2.setTransform(1, 0, 0, 1, 0, 0);
         }
+        st.nenK = kh;
       }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(NC, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
       nhanO.length = 0;
-      const r = clamp(V.s * 3.4, 7.5, 12);
+      const xaHan = V.s < 0.5, thua = V.s < 1.4; // 2026-12-12: thu nhỏ hẳn: huy hiệu trong chùa ẩn; thu nhỏ: huy hiệu nhỏ hơn, chồng nhau thì bỏ bớt
+      const r = thua ? 6.5 : clamp(V.s * 3.4, 7.5, 12);
       const px = P.pos.x, pz = P.pos.z;
       // mình, đích, nơi được chọn: chừa chỗ trước để chữ khác né
       const [mx, my] = toS(px, pz);
       nhanO.push([mx - 13, my - 13, mx + 13, my + 13]);
-      // huy hiệu nơi chốn
-      for (const m of st.diem) { const [x, y] = toS(m.x, m.z); if (x < -r || y < -r || x > V.w + r || y > V.h + r) continue; huy(m, x, y, r, m === st.chon || m === st.tro); nhanO.push([x - r, y - r, x + r, y + r]); }
-      // chữ: nơi được chọn / chuột đang trỏ, tên vùng lớn (khi thu nhỏ), rồi tên nơi chốn (khi phóng to)
+      // huy hiệu nơi chốn: nơi đang chọn / trỏ trước, rồi nơi ngoài khuôn viên chùa, rồi trong chùa
+      st.hien.length = 0;
+      const thuTu = [];
+      if (st.chon && !st.chon.diem) thuTu.push(st.chon);
+      if (st.tro && st.tro !== st.chon) thuTu.push(st.tro);
+      for (const m of st.diem) if (m.xa && m !== st.chon && m !== st.tro) thuTu.push(m);
+      for (const m of st.diem) if (!m.xa && m !== st.chon && m !== st.tro) thuTu.push(m);
+      for (const m of thuTu) {
+        const [x, y] = toS(m.x, m.z); if (x < -r || y < -r || x > V.w + r || y > V.h + r) continue;
+        const sang = m === st.chon || m === st.tro;
+        if (!sang && xaHan && !m.xa) continue;
+        const o = [x - r - 1, y - r - 1, x + r + 1, y + r + 1];
+        if (!sang && thua && nhanO.some((q) => o[0] < q[2] && o[2] > q[0] && o[1] < q[3] && o[3] > q[1])) continue;
+        huy(m, x, y, r, sang); nhanO.push(o); st.hien.push(m);
+      }
+      // chữ: nơi được chọn / chuột đang trỏ, tên vùng lớn (khi thu nhỏ), nhãn vùng đất rộng, rồi tên nơi chốn
       for (const m of [st.chon, st.tro]) if (m) { const [x, y] = toS(m.x, m.z); chu(m.ten, x, y - r - 11, '700 13px ' + FONT, '#fff3cf', 'rgba(28,14,6,.92)', true); }
-      if (V.s < 3.6) for (const [t, x0, z0] of VUNG) { const [x, y] = toS(x0, z0); chu(t, x, y, 'italic 700 ' + (V.s < 2 ? 13 : 15) + 'px ' + SERIF, '#f7d793', 'rgba(28,14,6,.85)'); }
-      if (V.s >= 2.4) for (const m of st.diem) { if (m === st.chon || m === st.tro) continue; const [x, y] = toS(m.x, m.z); chu(m.ten, x, y + r + 9, '600 12px ' + FONT, '#fbeed7', 'rgba(28,14,6,.88)'); }
+      if (xaHan) { // tên chùa ngay trên mép bắc khuôn viên (giữa khuôn viên là mũi tên của mình); chỗ đó vướng thì dưới mép nam
+        const xc = (RECT.x0 + RECT.x1) / 2, f = 'italic 700 14px ' + SERIF, [x, y] = toS(xc, RECT.z0);
+        if (!chu('Leyse Project', x, y - 11, f, '#fff0c8', 'rgba(28,14,6,.9)')) { const [x2, y2] = toS(xc, RECT.z1); chu('Leyse Project', x2, y2 + 11, f, '#fff0c8', 'rgba(28,14,6,.9)'); }
+      }
+      else if (V.s < 3.6) for (const [t, x0, z0] of VUNG) { const [x, y] = toS(x0, z0); chu(t, x, y, 'italic 700 ' + (V.s < 2 ? 13 : 15) + 'px ' + SERIF, '#f7d793', 'rgba(28,14,6,.85)'); }
+      if (VD) for (const n of VD.nhan) { if (V.s < n.sMin || V.s >= n.sMax) continue; const [x, y] = toS(n.x, n.z); veNhan(n, x, y); }
+      if (V.s >= 2.4) for (const m of st.hien) { if (m === st.chon || m === st.tro) continue; const [x, y] = toS(m.x, m.z); chu(m.ten, x, y + r + 9, '600 12px ' + FONT, '#fbeed7', 'rgba(28,14,6,.88)'); }
+      else if (V.s >= 0.16) for (const m of st.hien) { if (!m.xa || m === st.chon || m === st.tro) continue; const [x, y] = toS(m.x, m.z); chu(m.ten, x, y + r + 8, '600 11.5px ' + FONT, '#fbeed7', 'rgba(28,14,6,.88)'); } // nơi ngoài chùa: thưa nên hiện tên sớm
+      if (VD && !VD.xong) { // đang vẽ dần nền vùng đất
+        const t = 'Đang vẽ vùng đất quanh chùa… ' + Math.round(VD.tienDo * 100) + '%';
+        g.font = '600 11.5px ' + FONT; const w = g.measureText(t).width + 16;
+        g.fillStyle = 'rgba(28,16,8,.78)'; g.beginPath(); rr(g, 8, V.h - 31, 8 + w, V.h - 9, 8); g.fill();
+        g.fillStyle = '#f7e7c4'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, 16, V.h - 20);
+      }
       // nơi đang tự đi tới
       if (dich) { const [x, y] = toS(dich.x, dich.z); co(g, x, y, 9); }
       // nơi đã chọn bằng cách chạm chỗ trống
@@ -912,6 +1029,13 @@ body.in-activity #banDoNho{opacity:0!important;pointer-events:none!important}
     get nen() { return { kind: nen.kind, ppm: nen.ppm, w: nen.canvas ? nen.canvas.width : 0, h: nen.canvas ? nen.canvas.height : 0, lan: nen.lan, loi: nen.loi, ver: nen.ver }; },
     anhNen: () => nen.canvas,       // canvas ảnh nền hiện tại (để kiểm tra)
     chupLai: () => { nen.lan = Math.min(nen.lan, 3); kyChup = ''; hen = 0; xongLuc = G.time - 2; }, // chụp lại ở nhịp kế tiếp (nếu các mô hình đã xong)
+    // 2026-12-12: vùng đất rộng
+    WR, BAND: BAND_R,
+    get vung() { return VD ? { xong: VD.xong, tienDo: VD.tienDo, ms: VD.ms, m: VD.m, w: VD.canvas.width, h: VD.canvas.height, nhan: VD.nhan.length } : null; },
+    get band() { return { co: !!band.canvas, ppm: band.ppm, w: band.canvas ? band.canvas.width : 0, h: band.canvas ? band.canvas.height : 0, lan: band.lan, loi: band.loi, luc: band.luc }; },
+    anhVung: () => (VD ? VD.canvas : null), anhBand: () => band.canvas, // kiểm tra
+    veXong: (ms) => { if (VD) { const t0 = performance.now(); while (!VD.xong && performance.now() - t0 < (ms || 60000)) VD.lam(200); } return VD ? VD.xong : false; }, // kiểm thử: vẽ xong nền ngay
+    chupBand: () => chupBand(), // kiểm thử: chụp dải đất cũ ngay
     get dich() { return dich; },
     get dangMo() { return !!(bang && bang.pan && !bang.pan.closed); },
   };

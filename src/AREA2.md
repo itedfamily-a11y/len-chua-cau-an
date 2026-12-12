@@ -579,3 +579,19 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Going there: the screen fades to dark with "Đang tới …", the character appears at the place (facing the way of travel), the camera is right behind, the ground and grass there are built while the screen is dark, then the screen brightens and a note says "Đã tới …". It takes about 1.7 seconds. Faster fades with "reduce motion" on.
 - Not possible while another activity runs. Walking the nhiễu tháp loop stops if you go somewhere else. Other people in the shared world see you appear at the new place (fading in) instead of sliding across the map.
 - Files: new `src/27-di-nhanh.js`; changes in `src/00-core.js` (camera cut), `src/26-ban-do.js`, `src/22-di-chua-chung.js`, `src/50-activities-c.js`, `src/19-mien-rong.js`, `src/99-boot.js`. Details in API.md.
+## Bản đồ 2D có cả vùng đất (2026-12-12)
+
+- Owner: "Vẽ thêm map 2D cho tôi" (the map picture stopped at the temple compound; the forest, lake, Linh Thứu, Cõi U Minh and the 3 km of open land were blank).
+- "Bản đồ chùa" now zooms out to the whole land, about 7.2 × 6.6 km; a new button "Xem cả vùng đất" jumps there. Three layers, blended at their edges: the land painted from the terrain data (relief shading, contour lines on the far hills, lakes, rivers, lava, tree crowns), a photo of the old strip around the temple (forest, Hồ Tĩnh Tâm, Núi Linh Thứu, Cõi U Minh, fields and villages), and the temple photo as before.
+- On top: the open-land roads, the twelve flat clearings (dashed circles), names of lands, mountains (with height), lakes and passes, and place badges everywhere. Zoomed far out, the temple's own badges hide and the map just says "Leyse Project"; overlapping badges are thinned out.
+- The painted land builds itself in the background over about 3 seconds after entering (faster while the map is open, with a line "Đang vẽ vùng đất quanh chùa… N%"). The photo of the old strip is taken a few seconds after the temple photo.
+- Tapping empty ground anywhere on the land gives "Đi tới đây" / "Đi nhanh" as in the temple. The minimap in the corner now shows land, water, roads and trees in the open land too.
+- Files: new `src/26-ban-do-vung.js`; changes in `src/26-ban-do.js`, `src/19-mien-rong.js` (exports two paths). Details in API.md.
+
+## Núi xa không còn trắng (2026-12-12)
+
+- Owner, with a screenshot from the front court at golden hour: "núi xung quanh nhìn màu trắng này nhìn rất xấu và tức mắt" (the ranges around the temple were flat pale-peach cut-outs, brighter than the blue-purple sky behind them).
+- Cause: the scene fog covers everything past about 330 m completely, and the mountains stand at 310–650 m, so each range was one flat patch of fog colour; that colour is the bright horizon glow, while the sky right above the ridges is the darker photo sky.
+- Now distant, high ground gets its own "mountain haze": it thickens gradually instead of covering everything, and turns grey-blue with height (the feet still melt into the horizon glow). Ridges, slopes and trees on the mountains show again, darker than the sky and lighter toward the sun. The temple, fields, lakes and everything near or low look as before; night barely changes.
+- The far cones (05-world.js) are green-grey instead of purple and get the same haze; the far open-land ground is built out to 900 m (560 m on the light build) and with twice as fine a grid, so the newly visible ridges have no holes, floating trees or jagged edges.
+- Files: `src/00-core.js` (fog shader patch), `src/05-world.js` (cone material and colour), `src/19-mien-rong.js` (land radius and grid). Details in API.md.

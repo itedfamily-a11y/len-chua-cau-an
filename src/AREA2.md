@@ -595,3 +595,11 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Now distant, high ground gets its own "mountain haze": it thickens gradually instead of covering everything, and turns grey-blue with height (the feet still melt into the horizon glow). Ridges, slopes and trees on the mountains show again, darker than the sky and lighter toward the sun. The temple, fields, lakes and everything near or low look as before; night barely changes.
 - The far cones (05-world.js) are green-grey instead of purple and get the same haze; the far open-land ground is built out to 900 m (560 m on the light build) and with twice as fine a grid, so the newly visible ridges have no holes, floating trees or jagged edges.
 - Files: `src/00-core.js` (fog shader patch), `src/05-world.js` (cone material and colour), `src/19-mien-rong.js` (land radius and grid). Details in API.md.
+
+## Giờ trong game chung cho mọi người (2026-12-15)
+
+- Owner: "có thể đồng nhất thời gian trong game không, hiện tại là mỗi tài khoản đăng nhập là thời gian trong game khác nhau".
+- Cause: the day–night clock counted from the moment each player pressed enter, so everyone started at golden sunset and two players never saw the same sky.
+- Now every device works the time of day out from the real clock (the same 640-second cycle: about 5 minutes of sunset into night, 4 minutes of night, then dawn back to sunset). Everyone in the shared world sees the same sunset, night and dawn at the same moment, whenever they came in. A player may now arrive at night.
+- A device whose clock is wrong is corrected once at load from the website's own clock (only when it is more than 2 seconds off). Opened from a file or offline, the device clock is used as is.
+- Files: `src/05-world.js`. Details in API.md (`G.tod`).

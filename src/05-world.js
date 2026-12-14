@@ -251,8 +251,30 @@ function buildWorld(G) {
   const cur = { top: new THREE.Color(), hor: new THREE.Color(), bot: new THREE.Color(), sun: new THREE.Color(), hs: new THREE.Color(), hg: new THREE.Color(), fog: new THREE.Color(), sunI: 0, hI: 0, el: 0 };
   const SUN_AZ = new V3(-0.88, 0, 0.47).normalize(), MOON = new V3(0.36, 0.84, 0.42).normalize();
   const waterDeep = new THREE.Color(0x1f5566), _wc = new THREE.Color(), _ld = new V3(), _sd = new V3();
-  const tod = (G.tod = { t: 0, night: 0, clock: 0, speed: 1, fixed: null, phases: [300, 240, 100], lastShadowT: -1, lastShadowTime: 0 });
+  // GIỜ CHUNG (2026-12-15): trước đây đồng hồ đếm từ lúc mỗi người bấm vào chùa nên mỗi máy một giờ;
+  // nay mọi máy tính giờ trong game từ giờ thật (Date.now, giờ UTC nên múi giờ không ảnh hưởng) cùng một chu kỳ
+  // phases → ai vào lúc nào, ở đâu cũng thấy cùng hoàng hôn / đêm / bình minh. lechMay = độ lệch đồng hồ máy
+  // so với máy chủ trang (đọc tiêu đề Date, xem dưới), lech = phần dồn thêm khi gỡ lỗi bằng speed ≠ 1.
+  const tod = (G.tod = { t: 0, night: 0, clock: 0, speed: 1, fixed: null, phases: [300, 240, 100], lech: 0, lechMay: 0, lastShadowT: -1, lastShadowTime: 0 });
   tod.set = (t) => { tod.fixed = t; };
+  tod.gioChung = () => Date.now() / 1000 + tod.lechMay;
+  // Đồng hồ máy có thể lệch vài phút: hỏi giờ máy chủ trang một lần lúc mở (HEAD chính trang, không tải thân;
+  // GitHub Pages ghi Date là giờ trả lời kể cả khi lấy từ bộ nhớ đệm). Lệch quá 2 giây mới sửa (Date chỉ tròn
+  // tới giây). Mở bằng file:// hay mất mạng thì giữ đồng hồ máy; lỗi mạng thử lại một lần sau 5 giây.
+  (async () => {
+    if (!/^https?:$/.test(location.protocol)) return;
+    for (let lan = 0; lan < 2; lan++) {
+      try {
+        const t0 = Date.now();
+        const r = await fetch(location.href.split('#')[0], { method: 'HEAD', cache: 'no-store' });
+        const t1 = Date.now(), d = Date.parse(r.headers.get('date') || '');
+        if (!isFinite(d)) return;
+        const lech = (d + 500 - (t0 + t1) / 2) / 1000;
+        if (Math.abs(lech) > 2) tod.lechMay = lech;
+        return;
+      } catch (e) { await new Promise((ok) => setTimeout(ok, 5000)); }
+    }
+  })();
   function sampleTod(t) {
     let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1].t) i++;
     const a = KEYS[i], b = KEYS[i + 1], f = U.smoothstep(0, 1, U.clamp((t - a.t) / (b.t - a.t), 0, 1));
@@ -260,8 +282,9 @@ function buildWorld(G) {
     cur.sunI = U.lerp(a.sunI, b.sunI, f); cur.hI = U.lerp(a.hI, b.hI, f); cur.el = U.lerp(a.el, b.el, f);
   }
   function updateTod(dt) {
-    if (G.started) tod.clock += dt * tod.speed;
-    const [p1, p2, p3] = tod.phases, cyc = p1 + p2 + p3, c = tod.clock % cyc;
+    if (G.started && tod.speed !== 1) tod.lech += dt * (tod.speed - 1);
+    tod.clock = tod.gioChung() + tod.lech;
+    const [p1, p2, p3] = tod.phases, cyc = p1 + p2 + p3, c = ((tod.clock % cyc) + cyc) % cyc;
     let t = c < p1 ? c / p1 : c < p1 + p2 ? 1 : 1 - (c - p1 - p2) / p3;
     if (tod.fixed != null) t = tod.fixed;
     tod.t = t; tod.night = U.smoothstep(0.45, 0.92, t);

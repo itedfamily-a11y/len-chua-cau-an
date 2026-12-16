@@ -13,10 +13,11 @@
 //      Vành núi cao quanh mép đông (x 645) và hai mép bắc nam (z ±285) của miền B che chỗ hết đất.
 //    - Cổng U Minh: cổng ba gian mới trên tường tây vườn Địa Tạng (x −71,3; z −3,4), biển quay vào vườn.
 //      Đường đất men giữa sông và tường Vườn thuốc Lưu Ly, qua cầu đá vồng ở (−222; −29), tới hẻm núi lửa ở x −285.
-//    - Cõi U Minh: miền H x −545…−285, z −285…285; lòng chảo đá đen tâm (−415; −15) bán kính 70 m trong vành núi lửa cao khoảng 50 m,
-//      hồ dung nham tâm (−437; −32) bán kính 24 m, hai dòng dung nham đổ từ vành núi xuống hồ, cầu Nại Hà bắc ra đảo đá giữa hồ,
-//      tượng Địa Tạng (dia-tang.glb, dùng chung với chính điện) cao 7,2 m trên đảo nhìn về phía hẻm, hoa bỉ ngạn dọc lối, tàn lửa, khói,
-//      sương ngả đỏ khi đứng trong chảo. Cảnh tượng trưng (bia ở cửa hẻm ghi rõ), không tả hình phạt.
+//    - Cõi U Minh: miền H x −545…−285, z −285…285. 2026-12-17: lòng chảo, hồ dung nham, hai sông lửa, cầu Nại Hà, đảo đá có tượng Địa Tạng cũ bỏ hết;
+//      thay bằng HỐ CHÍN TẦNG ĐỊA NGỤC của 19-dia-nguc.js (DIA_NGUC: tâm (−427; −18), miệng hố bán kính 117 m, đáy sâu 63 m, điện Địa Tạng dưới đáy).
+//      Tệp này còn giữ: vành núi quanh miệng hố (thoTayNgoai), hẻm ngắn từ x −287 tới miệng hố (HEM), lối đi hẻm, đá vách hẻm, bia CÕI U MINH, sương đỏ;
+//      trong miệng hố thoTay / sangTay đọc DIA_NGUC, đất của tệp này khoét tròn (HO_DAT) để đất hố của 19-dia-nguc.js hiện ra.
+//      Sương ngả đỏ khi đứng trong hố, xuống gần đáy thì ngả vàng (ánh sáng của Bồ Tát). Cảnh tượng trưng (bia ở cửa hẻm ghi rõ), không tả hình phạt.
 //
 //  NỐI VỚI PHẦN CÒN LẠI (mỗi chỗ có ghi chú 2026-12-11):
 //    05-world.js   G.terrainY = mienRongY(hàm gốc): mặt cỏ chung phẳng dần quanh hai đường đi, chìm xuống −30 trong lòng các miền (đất riêng phủ lên);
@@ -96,7 +97,6 @@ const MIEN_RONG = (() => {
   const loiDong = tuyen([[79.8, -3.4], [90, -3.4], [156.5, -3.4]]);
   const loiTay = tuyen([[-69.4, -3.4], [-77, -3.6], [-87, -9.5], [-100, -18.5], [-115, -26], [-135, -30], [-175, -32], [-205, -34.2], [-216, -35], [-228, -23], [-240, -21.5], [-262, -22], [-287, -22]]);
   const CAU = { x0: -214.6, z0: -36.4, x1: -229.4, z1: -21.6, rong: 2.6, cao: 1.25 }; // cầu đá qua sông (đoạn (−216; −35) → (−228; −23) của loiTay)
-  const NAIHA = { x0: -404.4, z0: -31.0, x1: -433.4, z1: -32.8, rong: 2.6, cao: 1.6 }; // cầu Nại Hà: bờ đông hồ dung nham → đảo (đầu cầu trên đất liền, ngoài vùng chắn dung nham L 1,14)
 
   // ---------- miền đông: hồ, núi ----------
   const MN = -0.6, HO = { x: 450, z: 30, rx: 66, rz: 48 }; // tâm lùi về đông, cách mép giáp mặt cỏ chung (x 345) ≥ 20 m: dải hoà độ cao 30 m không chạm hồ
@@ -122,51 +122,25 @@ const MIEN_RONG = (() => {
     return y;
   }
 
-  // ---------- miền tây: lòng chảo, hồ và sông dung nham ----------
-  const CHAO = { x: -415, z: -15, r: 70 }, DUNG = -1.6, HDN = { x: -437, z: -32, r: 24 }, DAO = { x: -441, z: -33, r: 8, y: 1.2 };
-  const uChao = (x, z) => { const dx = x - CHAO.x, dz = z - CHAO.z, th = Math.atan2(dz, dx); return Math.hypot(dx, dz) / (1 + 0.07 * Math.sin(5 * th + 0.3) + 0.04 * Math.sin(9 * th + 1.7)); };
-  const lHdn = (x, z) => { const dx = x - HDN.x, dz = z - HDN.z, th = Math.atan2(dz, dx); return Math.hypot(dx, dz) / (HDN.r * (1 + 0.09 * Math.sin(4 * th + 1.1) + 0.05 * Math.sin(7 * th + 0.3))); };
-  const uDao = (x, z) => Math.hypot(x - DAO.x, z - DAO.z) / DAO.r;
-  const HEM = tuyen([[-287, -22], [-300, -23.4], [-318, -21.6], [-336, -18.8], [-352, -16.4], [-366, -15.2]]);
-  const LOI_CHAO = tuyen([[-366, -15.2], [-384, -20.5], [-399, -27.3], [-404.4, -31.0]]);
-  const SONG = [tuyen([[-452, -114], [-455, -94], [-451, -76], [-443, -52]]), tuyen([[-472, 54], [-466, 32], [-458, 12], [-447, -14]])];
-  let DAY = null; // đáy lòng sông lửa theo chiều dài (mỗi 2 m), giảm dần về hồ
-  function daySong() {
-    DAY = SONG.map((T) => {
-      const n = Math.ceil(T.dai / 2) + 1, a = new Float32Array(n);
-      for (let i = 0; i < n; i++) { const q = diemTai(T, Math.min(T.dai, i * 2)); a[i] = thoTay(q[0], q[1], false) - 0.3; }
-      for (let i = 1; i < n; i++) a[i] = Math.min(a[i], a[i - 1] - 0.05);
-      for (let i = 0; i < n; i++) { const s = Math.min(T.dai, i * 2), k = sst(T.dai - 12, T.dai, s); a[i] = Math.max(DUNG + 0.15, a[i] * (1 - k) + (DUNG + 0.15) * k); }
-      return a;
-    });
-  }
-  const dayTai = (k, s) => { const a = DAY[k], f = Math.min(a.length - 1.001, Math.max(0, s / 2)), i = Math.floor(f); return a[i] + (a[i + 1] - a[i]) * (f - i); };
-  function thoTay(x, z, song = true) {
-    const n1 = fbm(x * 0.021 + 7.3, z * 0.021 - 3.1), n2 = vn(x * 0.09 + 2.2, z * 0.09 - 6.6), u = uChao(x, z);
-    let y = 0.35 + 1.1 * (n1 - 0.5) + 0.35 * (n2 - 0.5) + 2.2 * sst(40, 72, u);          // đáy chảo đá
-    y += 50 * sst(70, 102, u) * (1 - 0.42 * sst(102, 140, u)) * (0.8 + 0.4 * n1);       // vành núi lửa
-    y += 24 * sst(110, 170, u) * (n2 - 0.3);                                            // đồi đá ngoài vành
+  // ---------- miền tây: vành núi quanh miệng hố chín tầng địa ngục (DIA_NGUC, 19-dia-nguc.js) ----------
+  // 2026-12-17: lòng chảo, hồ dung nham, hai sông lửa, đảo đá cũ bỏ hết. Trong miệng hố (bán kính DIA_NGUC.R_LIP) độ cao, ánh dung nham lấy của DIA_NGUC
+  const DN = DIA_NGUC, CHAO = { x: DN.C.x, z: DN.C.z, r: DN.R_LIP }; // CHAO: miệng hố (26-ban-do-vung.js đặt tên Cõi U Minh ở tâm)
+  const uChao = (x, z) => Math.hypot(x - CHAO.x, z - CHAO.z);
+  const HEM = tuyen([[-287, -22], [-300, -23.4], [-311.5, -18]]); // hẻm vào hố: dừng ở miệng hố, góc 0 của DIA_NGUC (tầng một ngang đáy hẻm)
+  function thoTayNgoai(x, z) { // đất ngoài miệng hố
+    const n1 = fbm(x * 0.021 + 7.3, z * 0.021 - 3.1), n2 = vn(x * 0.09 + 2.2, z * 0.09 - 6.6), u = uChao(x, z), R = CHAO.r;
+    let y = 0.35 + 1.1 * (n1 - 0.5) + 0.35 * (n2 - 0.5);
+    y += (16 + 12 * n1) * sst(R - 6, R + 1, u) * (1 - 0.6 * sst(R + 40, R + 110, u));       // mép miệng hố: vách hố cao 16…28 m tính từ tầng một
+    y += 30 * sst(R, R + 22, u) * (1 - 0.55 * sst(R + 30, R + 85, u)) * (0.75 + 0.5 * n1);   // vành núi quanh miệng hố
+    y += 20 * sst(R + 60, R + 120, u) * (n2 - 0.3);                                           // đồi đá ngoài vành
     const e = Math.max(sst(-500, -528, x) * (1 - 0.45 * sst(-528, -545, x)), sst(-240, -268, z) * (1 - 0.45 * sst(-268, -285, z)), sst(240, 268, z) * (1 - 0.45 * sst(268, 285, z)));
     if (e > 0) y += 70 * e * (0.75 + 0.5 * n1);
     const g = gan(HEM, x, z, o5);
     if (g.d < 26) { const gm = 1 - sst(6, 24, g.d); y = y * (1 - gm) + (0.25 + 0.4 * (n2 - 0.5)) * gm; } // hẻm núi xuyên vành
-    if (song) {
-      if (!DAY) daySong();
-      for (let k = 0; k < SONG.length; k++) { const c = gan(SONG[k], x, z, o6); if (c.d < 9) { const bed = dayTai(k, c.s) - 0.7; y = Math.min(y, bed + (y - bed) * sst(3.2, 8.5, c.d)); } }
-    }
-    const L = lHdn(x, z);
-    if (L < 1.6) y = Math.min(y, L < 1 ? DUNG - 0.7 - 0.8 * sst(1, 0.55, L) : DUNG - 0.7 + (L - 1) * 9 + (L > 1.25 ? (L - 1.25) * (L - 1.25) * 300 : 0));
-    const ui = uDao(x, z);
-    if (ui < 1.4) y = Math.max(y, ui < 1 ? DAO.y : DAO.y - ((ui - 1) / 0.4) * (DAO.y - DUNG + 0.8));
     return y;
   }
-  function sangTay(x, z) { // 0…1: gần dung nham thì đất hắt ánh đỏ
-    const L = lHdn(x, z); let s = L < 1.6 ? 1 - sst(1.05, 1.55, L) : 0;
-    if (!DAY) daySong();
-    for (let k = 0; k < SONG.length; k++) { const c = gan(SONG[k], x, z, o6); if (c.d < 14) s = Math.max(s, 1 - sst(2.5, 12, c.d)); }
-    const ui = uDao(x, z); if (ui < 1.5) s *= 0.12 + 0.88 * sst(0.75, 1.4, ui); // mặt đảo: đá tối, chỉ mép đảo hắt ánh dung nham
-    return s;
-  }
+  function thoTay(x, z) { const y = DN.h(x, z); return y === null ? thoTayNgoai(x, z) : y; }
+  function sangTay(x, z) { return DN.trong(x, z) ? DN.sang(x, z) : 0; } // 0…1: gần dung nham thì đất hắt ánh đỏ
 
   // ---------- mặt cỏ chung (05-world.js, lưới 10 m x −285…565, z ±285): phẳng dần quanh hai đường, nội suy đúng tam giác ----------
   let goc = null; const NEN = new Float32Array(86 * 58).fill(NaN);
@@ -186,6 +160,8 @@ const MIEN_RONG = (() => {
   // độ cao cuối của hai miền: hoà về mặt cỏ chung trong 30 m quanh cạnh giáp
   const hDong = (x, z) => { const n = nenNoi(x, z), w = sst(0, 30, dCanhDong(x, z)); return n + (thoDong(x, z) - n) * w; };
   const hTay = (x, z) => { const n = nenNoi(x, z), w = sst(0, 30, -285 - x); return n + (thoTay(x, z) - n) * w; };
+  const hTayNgoai = (x, z) => { const n = nenNoi(x, z), w = sst(0, 30, -285 - x); return n + (thoTayNgoai(x, z) - n) * w; };
+  DN.datNgoai(hTayNgoai); // 2026-12-17: vách miệng hố của DIA_NGUC lên tới đúng độ cao đất ngoài miệng hố (không gọi vòng lại thoTay)
 
   // mặt cầu: null nếu ngoài cầu
   function cauY(C, x, z, y0, y1) {
@@ -419,8 +395,8 @@ const MIEN_RONG = (() => {
   }
   const cua = (x, z) => trongDong(x, z) || trong(H, x, z) || (x > 82.8 && x < 160 && Math.abs(z + 3.4) < 6) || vungLoiTay(x, z, 6) || ngoai(x, z);
   return {
-    A, B, H, R1, R2, HW, loiDong, loiTay, CAU, NAIHA, MN, HO, NUI, CHAO, DUNG, HDN, DAO, HEM, LOI_CHAO, SONG,
-    sst, vn, fbm, tuyen, gan, diemTai, trong, trongDong, dCanhDong, lHo, uNui, uChao, lHdn, uDao, thoTay, hDong, hTay, nenNoi, sangTay, dayTai, cauY, cua,
+    A, B, H, R1, R2, HW, loiDong, loiTay, CAU, MN, HO, NUI, CHAO, HEM, // 2026-12-17: NAIHA, DUNG, HDN, DAO, LOI_CHAO, SONG bỏ (hố địa ngục thay chỗ)
+    sst, vn, fbm, tuyen, gan, diemTai, trong, trongDong, dCanhDong, lHo, uNui, uChao, thoTay, thoTayNgoai, hDong, hTay, nenNoi, sangTay, cauY, cua,
     BAND, OUT, VAO, MEP, DEO_W, VONG_HO, VONG_NGOAI, DEO, NHANH, BAI, BAI_GOC, ngoai, dBand, dOut, rungMat, hoiDuong, trongDeo, moRong, caoBai, hN, // vùng đất mở (đợt 2)
     VONG_LON, CHEO, LOI_HO, NUI_MO, HO_MO, lHoMo, uNuiMo, mucHo, // đợt 3
     datGoc(g) { goc = g; NEN.fill(NaN); },
@@ -444,10 +420,9 @@ const MIEN_RONG = (() => {
       if (trongDong(x, z)) { if (lHo(x, z) < 1.55) return 'Hồ Tĩnh Tâm'; const u = uNui(x, z); if (u < 0.16) return 'Đỉnh Linh Thứu'; if (u < 0.8) return 'Núi Linh Thứu'; return 'Rừng Thiền Lâm'; }
       if (vungLoiTay(x, z, 10)) return Math.hypot(x + 222, z + 29) < 13 ? 'Cầu đá qua sông' : 'Đường xuống Cõi U Minh';
       if (trong(H, x, z)) {
-        if (uDao(x, z) < 1.4) return 'Đài Địa Tạng';
-        if (cauY(NAIHA, x, z, 0, 0) !== null) return 'Cầu Nại Hà';
-        if (x > -362 && gan(HEM, x, z, o3).d < 10) return 'Hẻm núi lửa';
-        return 'Cõi U Minh';
+        const t = DN.ten(x, z); if (t) return t; // 2026-12-17: chín tầng địa ngục, cầu Nại Hà, điện Địa Tạng (19-dia-nguc.js)
+        if (gan(HEM, x, z, o3).d < 10) return 'Hẻm núi lửa';
+        return 'Vành núi U Minh';
       }
       return null;
     },
@@ -520,7 +495,7 @@ function buildMienRong(G) {
     if (x > 78 && x < 159.2 && Math.abs(z + 3.4) <= M.HW) return true;
     if (M.trong(M.R1, x, z) || M.trong(M.R2, x, z)) return true;
     if (x < -66 && x > -292 && z > -42 && z < 2 && M.gan(M.loiTay, x, z, oA).d <= M.HW) return true;
-    if (x < -280) { if (M.uChao(x, z) <= M.CHAO.r) return true; if (M.gan(M.HEM, x, z, oA).d <= 6) return true; }
+    if (x < -280) { if (M.uChao(x, z) <= DIA_NGUC.R_W0 - 0.4) return true; if (M.gan(M.HEM, x, z, oA).d <= 6) return true; } // 2026-12-17: cả lòng hố; vách, mép tầng, dung nham do 19-dia-nguc.js chặn theo độ dốc
     if (x > 345 && M.trongDeo(x, z, M.DEO_W)) return true; // lòng đèo xẻ qua vành núi miền đông
     return false;
   }
@@ -540,7 +515,7 @@ function buildMienRong(G) {
     const vaoTuyen = (T, w) => { const g = M.gan(T, p.x, p.z, oA); const k = g.d > 1e-6 ? Math.min(1, w / g.d) : 1; thu(g.qx + (p.x - g.qx) * k, g.qz + (p.z - g.qz) * k); };
     if (p.x < -60 && p.x > -300) vaoTuyen(M.loiTay, M.HW - 0.05);
     if (p.x < -270) {
-      const u = M.uChao(p.x, p.z); if (u > 1e-6) { const k = Math.min(1, (M.CHAO.r - 0.1) / u); thu(M.CHAO.x + (p.x - M.CHAO.x) * k, M.CHAO.z + (p.z - M.CHAO.z) * k); }
+      const u = M.uChao(p.x, p.z); if (u > 1e-6) { const k = Math.min(1, (DIA_NGUC.R_W0 - 0.45) / u); thu(M.CHAO.x + (p.x - M.CHAO.x) * k, M.CHAO.z + (p.z - M.CHAO.z) * k); }
       vaoTuyen(M.HEM, 5.95);
     }
     if (p.x > 345 || M.ngoai(p.x, p.z)) for (const T of M.DEO) vaoTuyen(T, M.DEO_W - 0.05);
@@ -550,17 +525,8 @@ function buildMienRong(G) {
     }
     if (bd < Infinity) { p.x = bx; p.z = bz; }
   }
-  function chan(p) { // hồ nước, hồ dung nham (trừ cầu và đảo), sông lửa
+  function chan(p) { // hồ nước (dung nham trong hố địa ngục: 19-dia-nguc.js chặn theo độ dốc bờ)
     if (p.x > 340) { const L = M.lHo(p.x, p.z); if (L < 1.08) { const k = 1.08 / Math.max(L, 1e-4); p.x = M.HO.x + (p.x - M.HO.x) * k; p.z = M.HO.z + (p.z - M.HO.z) * k; } }
-    if (p.x < -370 && p.x > -530) {
-      const L = M.lHdn(p.x, p.z);
-      if (L < 1.14) {
-        if (trenCau(M.NAIHA, p, true)) { /* trên cầu */ }
-        else if (M.uDao(p.x, p.z) < 1.3) { const u = M.uDao(p.x, p.z); if (u > 0.9) { const k = 0.9 / u; p.x = M.DAO.x + (p.x - M.DAO.x) * k; p.z = M.DAO.z + (p.z - M.DAO.z) * k; } }
-        else { const k = 1.14 / Math.max(L, 1e-4); p.x = M.HDN.x + (p.x - M.HDN.x) * k; p.z = M.HDN.z + (p.z - M.HDN.z) * k; }
-      }
-      for (const T of M.SONG) { const g = M.gan(T, p.x, p.z, oB); if (g.d < 5.2) { const k = 5.2 / Math.max(g.d, 1e-4); p.x = g.qx + (p.x - g.qx) * k; p.z = g.qz + (p.z - g.qz) * k; } }
-    }
     if (M.ngoai(p.x, p.z)) for (const L of M.HO_MO) { // đợt 3: ba hồ (đẩy ra theo tia từ tâm, trong hệ toạ độ elip nên đúng mép)
       if (Math.abs(p.x - L.x) > L.rx * 1.3 || Math.abs(p.z - L.z) > L.rz * 1.3) continue;
       const l = M.lHoMo(L, p.x, p.z); if (l < 1.04) { const k = 1.04 / Math.max(l, 1e-4); p.x = L.x + (p.x - L.x) * k; p.z = L.z + (p.z - L.z) * k; }
@@ -568,10 +534,6 @@ function buildMienRong(G) {
   }
   function chanCham(x, z) {
     if (x > 340 && M.lHo(x, z) < 1.08) return true;
-    if (x < -370 && x > -530) {
-      if (M.lHdn(x, z) < 1.14) { const p = { x, z }; if (!trenCau(M.NAIHA, p, false) && M.uDao(x, z) >= 0.95) return true; }
-      for (const T of M.SONG) if (M.gan(T, x, z, oB).d < 5.2) return true;
-    }
     if (M.ngoai(x, z)) for (const L of M.HO_MO) if (Math.abs(x - L.x) < L.rx * 1.3 && Math.abs(z - L.z) < L.rz * 1.3 && M.lHoMo(L, x, z) < 1.04) return true; // đợt 3
     return false;
   }
@@ -585,17 +547,21 @@ function buildMienRong(G) {
   const BM = G.beMat && G.beMat.uni;
   const xam = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); xam.needsUpdate = true;
   const U_CO = BM && BM.bmCo ? BM.bmCo : { value: xam }, U_DA = BM && BM.bmDa ? BM.bmDa : { value: xam }, U_ON = BM && BM.bmOn ? BM.bmOn : { value: 0 };
+  // KHOÉT TRÒN (2026-12-17, cho hố chín tầng địa ngục, 19-dia-nguc.js): bỏ điểm đất trong vòng tròn tâm (x, z) bán kính r khi w > 0,5; đặt qua W.mienRong.hoDat.value
+  const HO_DAT = { value: new THREE.Vector4(0, 0, 0, 0) };
+  S.hoDat = HO_DAT;
   function matDat(ten, o) { // Lambert tô màu đỉnh + vân cỏ / đá (ảnh của 19-be-mat.js, theo toạ độ thế giới); o.sang: đất hắt ánh dung nham; o.da: tỉ lệ vân đá tối thiểu
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });
     m.name = ten;
     if (o.lech) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.bmCo = U_CO; sh.uniforms.bmDa = U_DA; sh.uniforms.bmOn = U_ON; sh.uniforms.uMrT = uT;
+      sh.uniforms.bmCo = U_CO; sh.uniforms.bmDa = U_DA; sh.uniforms.bmOn = U_ON; sh.uniforms.uMrT = uT; sh.uniforms.uHoR = HO_DAT;
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vMrP;\nvarying vec3 vMrN;' + (o.sang ? '\nattribute float aSang;\nvarying float vMrS;' : ''))
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvMrP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz; vMrN = normal;' + (o.sang ? ' vMrS = aSang;' : ''));
       let fs = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D bmCo, bmDa;\nuniform float bmOn, uMrT;\nvarying vec3 vMrP;\nvarying vec3 vMrN;' + (o.sang ? '\nvarying float vMrS;' : ''))
+        .replace('#include <common>', '#include <common>\nuniform sampler2D bmCo, bmDa;\nuniform float bmOn, uMrT;\nuniform vec4 uHoR;\nvarying vec3 vMrP;\nvarying vec3 vMrN;' + (o.sang ? '\nvarying float vMrS;' : ''))
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n\tif ( uHoR.w > 0.5 ) { vec2 dh = vMrP.xz - uHoR.xy; if ( dot( dh, dh ) < uHoR.z * uHoR.z ) discard; }')
         .replace('#include <color_fragment>', [
           '#include <color_fragment>',
           '\t{',
@@ -639,7 +605,6 @@ function buildMienRong(G) {
   function mauTay(x, z, y, ny, out, o, s) {
     const n = M.vn(x * 0.06 + 3, z * 0.06 - 9), n2 = M.vn(x * 0.19, z * 0.19);
     _c.copy(MAU.bazan).lerp(MAU.bazan2, n).lerp(MAU.tro, sst(0.62, 0.8, n2) * (1 - s));
-    if (y < M.DUNG + 0.2) _c.copy(MAU.day);
     _c.lerp(MAU.do, s * 0.8);
     _c.multiplyScalar(0.9 + 0.2 * n2);
     const w = sst(0, 30, -285 - x); if (w < 1) _c.lerp(mauNen(x, z), 1 - w);
@@ -688,8 +653,6 @@ function buildMienRong(G) {
   });
   const luoiTai = (x, z) => (LA && M.trong(M.A, x, z) ? LA : LB && M.trong(M.B, x, z) ? LB : LH && M.trong(M.H, x, z) ? LH : null);
   const yCau = (x, z) => { const v = M.cauY(M.CAU, x, z, M.nenNoi(M.CAU.x0, M.CAU.z0), M.nenNoi(M.CAU.x1, M.CAU.z1)); return v; };
-  const yNH0 = M.thoTay(M.NAIHA.x0, M.NAIHA.z0), yNH1 = M.DAO.y;
-  const yNaiHa = (x, z) => M.cauY(M.NAIHA, x, z, yNH0, yNH1);
   // vùng đất mở (đợt 2): độ cao ở góc ô lưới VC (nhớ lại), nội suy đúng tam giác của lưới vẽ mức gần (cùng đường chéo với dungDat)
   const VC = NHE ? 10 : 5, VO = M.OUT, CACHE = new Map();
   const hV = (i, j) => { const k = i * 1000003 + j; let v = CACHE.get(k); if (v === undefined) { if (CACHE.size > 250000) CACHE.clear(); v = M.hN(VO.x0 + i * VC, VO.z0 + j * VC); CACHE.set(k, v); } return v; };
@@ -701,7 +664,7 @@ function buildMienRong(G) {
   function matDatMR(x, z) { // độ cao mặt đất của miền rộng; null nếu không thuộc
     if (M.ngoai(x, z)) return hVong(x, z);
     const L = luoiTai(x, z);
-    if (L) { let y = hLuoi(L, x, z); if (L === LH && x < -403.5 && x > -437) { const c = yNaiHa(x, z); if (c !== null) y = Math.max(y, c); } return y; }
+    if (L) return hLuoi(L, x, z); // trong miệng hố địa ngục: 19-dia-nguc.js bọc G.heightAt ngoài cùng
     if ((x > 82.8 && x < 160 && Math.abs(z + 3.4) < 7) || (x < -71.8 && x > -292 && z > -48 && z < 8 && M.gan(M.loiTay, x, z, oA).d < 7)) {
       let y = M.nenNoi(x, z); if (x < -212 && x > -232) { const c = yCau(x, z); if (c !== null) y = Math.max(y, c); } return y;
     }
@@ -789,7 +752,6 @@ function buildMienRong(G) {
   const VONG_HO = M.VONG_HO; // đợt 2: dời vào MIEN_RONG (ba đèo bắt đầu từ lối này)
   const DUONG_RUNG = M.tuyen([[156.5, -3.4], [178, -1.2], [203, -5.6], [228, -2.4], [254, -7.2], [280, -3.0], [306, -6.6], [332, -2.6], [356, -4.8], VONG_HO.p[0]]); // nối vào đầu lối vòng hồ
   const DUONG_NUI = (() => { const R = [101, 89, 78, 68, 59, 51, 44, 38, 32, 27, 22, 17.5, 13, 8.5, 3], p = [[M.HO.x + M.HO.rx, 3.8]]; R.forEach((r, i) => { const th = i % 2 ? 2.85 : 1.65; p.push([M.NUI.x + r * Math.cos(th), M.NUI.z + r * Math.sin(th)]); }); return M.tuyen(p); })();
-  const LOI_CHAO = M.LOI_CHAO;
   S.duongMR = { rung: DUONG_RUNG, nui: DUONG_NUI }; // 2026-12-12: bản đồ 2D (26-ban-do-vung.js) vẽ hai lối này khi chưa có ảnh chụp dải đất cũ
   safe('lối đi', () => {
     loi(M.loiDong, 2.6, 0x8a7a5c, hMR, 'bo-ruong', 1.2);
@@ -798,8 +760,7 @@ function buildMienRong(G) {
     loi(DUONG_RUNG, 2.4, 0x76664a, hMR, 'rung');
     loi(VONG_HO, 2.2, 0x9a927e, hMR, 'vong-ho');
     loi(DUONG_NUI, 2.0, 0x8c8678, hMR, 'nui');
-    loi(M.HEM, 3.0, 0x332e2b, hMR, 'hem', 0, M.HEM.dai, matLoiTay);
-    loi(LOI_CHAO, 2.6, 0x332e2b, hMR, 'chao', 0, LOI_CHAO.dai - 0.6, matLoiTay);
+    loi(M.HEM, 3.0, 0x332e2b, hMR, 'hem', 0, M.HEM.dai, matLoiTay); // 2026-12-17: lối trong lòng chảo cũ bỏ (đường trong hố: 19-dia-nguc.js)
   });
   function cau(C, mauMat, mauThanh, y0, y1, ten, mat) { // mặt cầu vồng + hai bên thành + lan can, dựng theo trục cục bộ +x rồi xoay
     const dx = C.x1 - C.x0, dz = C.z1 - C.z0, L = Math.hypot(dx, dz), n = Math.max(8, Math.round(L / 0.9)), w = C.rong / 2;
@@ -818,13 +779,11 @@ function buildMienRong(G) {
   }
   safe('cầu', () => {
     if (!KB) return;
-    cau(M.CAU, 0x8d877c, 0x7a7469, M.nenNoi(M.CAU.x0, M.CAU.z0), M.nenNoi(M.CAU.x1, M.CAU.z1), 'cau-song');
-    const daDen = new THREE.MeshLambertMaterial({ vertexColors: true }); daDen.name = 'mienRong:cau-nai-ha'; // không dùng G.mats.vc: vật liệu ấy phủ rêu lên mặt đá
-    cau(M.NAIHA, 0x3e3734, 0x302a27, yNH0, yNH1, 'cau-nai-ha', daDen);
+    cau(M.CAU, 0x8d877c, 0x7a7469, M.nenNoi(M.CAU.x0, M.CAU.z0), M.nenNoi(M.CAU.x1, M.CAU.z1), 'cau-song'); // 2026-12-17: cầu Nại Hà dời xuống đáy hố (19-dia-nguc.js)
   });
 
   // =====================================================================
-  //  NƯỚC HỒ TĨNH TÂM, DUNG NHAM, TÀN LỬA, KHÓI
+  //  NƯỚC HỒ TĨNH TÂM, BA HỒ VÙNG ĐẤT MỞ
   // =====================================================================
   const nuocGoc = W.water && W.water.material;
   const matHo = new THREE.MeshPhongMaterial({ color: nuocGoc ? nuocGoc.color.clone() : C3(0x1f5566), emissive: nuocGoc && nuocGoc.emissive ? nuocGoc.emissive.clone() : C3(0x0b2c38), shininess: 110, specular: 0x8a7a60 });
@@ -873,72 +832,8 @@ function buildMienRong(G) {
       const m = new THREE.Mesh(g, matHo); m.position.y = M.mucHo(L); m.name = 'mienRong:ho-mo-' + hi; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix(); giu.add(m);
     });
   });
-  const GL_NHIEU = [
-    'float mrH( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }',
-    'float mrN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mrH( i ), mrH( i + vec2( 1.0, 0.0 ) ), f.x ), mix( mrH( i + vec2( 0.0, 1.0 ) ), mrH( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }',
-    'float mrF( vec2 p ) { return 0.5 * mrN( p ) + 0.3 * mrN( p * 2.07 + 7.1 ) + 0.2 * mrN( p * 4.3 - 3.7 ); }',
-  ].join('\n');
-  function matDung(chay) { // chay: dòng chảy theo chiều dài (aMrUv.y = mét dọc dòng)
-    const m = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    m.name = 'mienRong:dung-nham' + (chay ? '-song' : '');
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.uMrT = uT;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aMrUv;\nvarying vec2 vMrUv;\nvarying vec3 vMrP;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvMrUv = aMrUv; vMrP = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uMrT;\nvarying vec2 vMrUv;\nvarying vec3 vMrP;\n' + GL_NHIEU)
-        .replace('vec4 diffuseColor = vec4( diffuse, opacity );', [
-          (chay ? '\tvec2 q = vec2( vMrUv.x * 1.6, vMrUv.y * 0.16 - uMrT * 0.55 );' : '\tvec2 q = vMrP.xz * 0.11 + vec2( uMrT * 0.03, -uMrT * 0.022 );'),
-          '\tfloat n = mrF( q + mrF( q * 0.7 + uMrT * 0.05 ) * 1.3 );',
-          '\tvec3 lc = mix( vec3( 0.1, 0.035, 0.02 ), vec3( 1.45, 0.36, 0.05 ), smoothstep( 0.38, 0.62, n ) );',
-          '\tlc = mix( lc, vec3( 2.0, 1.0, 0.28 ), smoothstep( 0.7, 0.86, n ) );',
-          '\tlc *= 0.85 + 0.15 * sin( uMrT * 2.0 + vMrP.x * 0.3 + vMrP.z * 0.2 );',
-          '\tvec4 diffuseColor = vec4( lc, opacity );',
-        ].join('\n'));
-    };
-    m.customProgramCacheKey = () => 'mien-rong-dung|' + (chay ? 1 : 0);
-    return m;
-  }
-  safe('dung nham', () => {
-    const g = new THREE.CircleGeometry(1, 64); g.rotateX(-PI / 2); g.scale(M.HDN.r * 1.3, 1, M.HDN.r * 1.3);
-    g.setAttribute('aMrUv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-    const m = new THREE.Mesh(g, matDung(false)); m.position.set(M.HDN.x, M.DUNG, M.HDN.z); m.name = 'mienRong:ho-dung-nham'; m.matrixAutoUpdate = false; m.updateMatrix(); giu.add(m);
-    const ms = matDung(true);
-    M.SONG.forEach((T, k) => { // dòng chảy: dải rộng 6,6 m theo đáy lòng sông
-      const n = Math.ceil(T.dai / 1.2) + 1, pos = [], uv = [], idx = [];
-      for (let i = 0; i < n; i++) {
-        const s = Math.min(T.dai, i * 1.2), q = M.diemTai(T, s), y = M.dayTai(k, s) - 0.15;
-        for (const e of [-3.3, 3.3]) { pos.push(q[0] - q[3] * e, y, q[1] + q[2] * e); uv.push(e > 0 ? 1 : 0, s); }
-        if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } // mặt quay lên
-      }
-      const gs = new THREE.BufferGeometry(); gs.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gs.setAttribute('aMrUv', new THREE.Float32BufferAttribute(uv, 2)); gs.setIndex(idx); gs.computeBoundingSphere();
-      const mm = new THREE.Mesh(gs, ms); mm.name = 'mienRong:song-dung-nham-' + k; mm.matrixAutoUpdate = false; giu.add(mm);
-    });
-  });
-  let tanLua = null, khoi = null;
-  const uCo = { value: 900 };
-  safe('tàn lửa, khói', () => {
-    const diem = (n, f) => { const a = new Float32Array(n * 4), p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const d = f(i); p[i * 3] = d[0]; p[i * 3 + 1] = d[1]; p[i * 3 + 2] = d[2]; a[i * 4] = d[0]; a[i * 4 + 1] = d[2]; a[i * 4 + 2] = rnd(); a[i * 4 + 3] = d[3]; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aHat', new THREE.BufferAttribute(a, 4)); return g; };
-    const chonCho = () => { // trên mặt hồ dung nham hoặc dọc sông lửa
-      if (rnd() < 0.62) { const a = rnd() * TAU, r = Math.sqrt(rnd()) * M.HDN.r * 0.95; return [M.HDN.x + Math.cos(a) * r, M.DUNG, M.HDN.z + Math.sin(a) * r]; }
-      const k = rnd() < 0.5 ? 0 : 1, T = M.SONG[k], s = rnd() * T.dai, q = M.diemTai(T, s); return [q[0] + (rnd() - 0.5) * 5, M.dayTai(k, s) - 0.15, q[1] + (rnd() - 0.5) * 5];
-    };
-    const nT = NHE ? 160 : 420, gT = diem(nT, () => { const c = chonCho(); return [c[0], c[1], c[2], 0.06 + rnd() * 0.1]; });
-    gT.boundingSphere = new THREE.Sphere(new THREE.Vector3(M.HDN.x, 10, M.HDN.z - 10), 110);
-    const mT = new THREE.ShaderMaterial({
-      uniforms: { uT, uCo }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: 'attribute vec4 aHat; uniform float uT, uCo; varying float vA;\nvoid main() {\n\tfloat life = fract( aHat.z * 7.31 + uT * aHat.w );\n\tvec3 p = vec3( aHat.x + sin( life * 6.0 + aHat.z * 20.0 ) * 0.9, position.y + 0.3 + life * 16.0, aHat.y + cos( life * 5.0 + aHat.z * 13.0 ) * 0.9 );\n\tvec4 mv = modelViewMatrix * vec4( p, 1.0 );\n\tgl_Position = projectionMatrix * mv;\n\tgl_PointSize = uCo * ( 0.1 + 0.08 * fract( aHat.z * 17.0 ) ) / max( 0.5, -mv.z );\n\tvA = ( 1.0 - life ) * smoothstep( 0.0, 0.06, life );\n}',
-      fragmentShader: 'varying float vA;\nvoid main() {\n\tfloat d = length( gl_PointCoord - 0.5 );\n\tif ( d > 0.5 ) discard;\n\tgl_FragColor = vec4( vec3( 1.0, 0.42, 0.08 ) * 2.2, vA * ( 1.0 - d * 2.0 ) );\n}',
-    });
-    tanLua = new THREE.Points(gT, mT); tanLua.name = 'mienRong:tan-lua'; tanLua.frustumCulled = true; tanLua.matrixAutoUpdate = false; giu.add(tanLua);
-    const nK = NHE ? 24 : 60, gK = diem(nK, () => { const c = chonCho(); return [c[0], c[1], c[2], 0.012 + rnd() * 0.02]; });
-    gK.boundingSphere = new THREE.Sphere(new THREE.Vector3(M.HDN.x, 20, M.HDN.z - 10), 120);
-    const mK = new THREE.ShaderMaterial({
-      uniforms: { uT, uCo }, transparent: true, depthWrite: false,
-      vertexShader: 'attribute vec4 aHat; uniform float uT, uCo; varying float vA;\nvoid main() {\n\tfloat life = fract( aHat.z * 3.7 + uT * aHat.w );\n\tvec3 p = vec3( aHat.x + life * 6.0, position.y + 1.5 + life * 30.0, aHat.y - life * 4.0 );\n\tvec4 mv = modelViewMatrix * vec4( p, 1.0 );\n\tgl_Position = projectionMatrix * mv;\n\tgl_PointSize = min( 320.0, uCo * ( 5.0 + 13.0 * life ) / max( 0.5, -mv.z ) );\n\tvA = 0.2 * ( 1.0 - life ) * smoothstep( 0.0, 0.15, life );\n}',
-      fragmentShader: 'varying float vA;\nvoid main() {\n\tfloat d = length( gl_PointCoord - 0.5 );\n\tif ( d > 0.5 ) discard;\n\tgl_FragColor = vec4( 0.16, 0.12, 0.11, vA * smoothstep( 0.5, 0.1, d ) );\n}',
-    });
-    khoi = new THREE.Points(gK, mK); khoi.name = 'mienRong:khoi'; khoi.matrixAutoUpdate = false; khoi.renderOrder = 2; giu.add(khoi);
-  });
+  // 2026-12-17: hồ dung nham, hai sông lửa, tàn lửa và khói của lòng chảo cũ bỏ (dung nham, tàn lửa trong hố: 19-dia-nguc.js)
+  const uCo = { value: 900 }; // cỡ điểm ảnh theo chiều cao khung vẽ (vẫn đặt mỗi khung hình)
 
   // =====================================================================
   //  CÂY (G.cayDat), HOA (G.hoaMHDat), ĐÈN ĐÁ (G.denDat), DƯƠNG XỈ / ĐÁ / LIỄU / SEN (tải riêng, rải theo khối 100 m)
@@ -990,16 +885,10 @@ function buildMienRong(G) {
       daMoi(DA_DONG, x, z, 0.7 + rnd() * 1.1, 1, 1 + ((rnd() * 5) | 0), choPhep(x, z), M.hDong);
     }
     for (let i = 0; i < 10; i++) { const th = (i / 10) * TAU, x = M.NUI.x + Math.cos(th) * 9.5, z = M.NUI.z + Math.sin(th) * 9.5; if (ganLoi(x, z) < 2.5) continue; daMoi(DA_DONG, x, z, 0.8 + rnd() * 0.6, 1, 1 + (i % 5), true, M.hDong); } // quanh đỉnh
-    for (let i = 0; i < (NHE ? 80 : 170); i++) { // đá bazan trong chảo, cột đá dọc chân vành
-      const cot = i < 26, th = rnd() * TAU, r = cot ? 64 + rnd() * 6 : Math.sqrt(rnd()) * 66;
-      const x = M.CHAO.x + Math.cos(th) * r, z = M.CHAO.z + Math.sin(th) * r;
-      if (M.lHdn(x, z) < 1.3 || M.uDao(x, z) < 1.5 || M.gan(M.HEM, x, z, o7).d < 7 || M.gan(LOI_CHAO, x, z, o7).d < 4 || M.gan(M.SONG[0], x, z, o7).d < 7 || M.gan(M.SONG[1], x, z, o7).d < 7) continue;
-      const s = cot ? 1.6 + rnd() * 1.4 : 0.6 + rnd() * 1.3, sy = cot ? 2.2 + rnd() * 2.4 : 0.8 + rnd() * 0.6;
-      daMoi(DA_TAY, x, z, s, sy, 1 + ((rnd() * 5) | 0), true, M.hTay);
-    }
-    for (let i = 0; i < 26; i++) { // vách hẻm lởm chởm
+    for (let i = 0; i < 26; i++) { // vách hẻm lởm chởm (2026-12-17: đá trong lòng chảo cũ bỏ; đá trong hố: 19-dia-nguc.js)
       const s = rnd() * M.HEM.dai, q = M.diemTai(M.HEM, s), side = rnd() < 0.5 ? -1 : 1, e = side * (6.8 + rnd() * 4), x = q[0] - q[3] * e, z = q[1] + q[2] * e;
-      daMoi(DA_TAY, x, z, 1.2 + rnd() * 1.6, 1.4 + rnd() * 1.8, 1 + ((rnd() * 5) | 0), true, M.hTay);
+      const s1 = 1.2 + rnd() * 1.6, s2 = 1.4 + rnd() * 1.8, d1 = 1 + ((rnd() * 5) | 0);
+      if (!DIA_NGUC.trong(x, z, 4)) daMoi(DA_TAY, x, z, s1, s2, d1, true, M.hTay);
     }
     S.da = DA_DONG.length + DA_TAY.length;
     // ghế đá: hai chỗ ngắm hồ, một trên đỉnh
@@ -1017,11 +906,10 @@ function buildMienRong(G) {
       const k = DONG_HOA[(rnd() * DONG_HOA.length) | 0];
       for (let j = 0; j < 6; j++) { const x = cx + (rnd() - 0.5) * 3.2, z = cz + (rnd() - 0.5) * 3.2; if (ganLoi(x, z) < 1.6 || M.lHo(x, z) < 1.12 || !M.trongDong(x, z)) continue; them(k, x, z, 0.45 + rnd() * 0.3); }
     }
-    for (let i = 0; i < (NHE ? 40 : 80); i++) { // hoa bỉ ngạn dọc lối trong chảo, quanh đảo, hai bên cầu Nại Hà
-      const T = i % 4 === 0 ? M.HEM : LOI_CHAO, q = M.diemTai(T, (0.25 + 0.75 * rnd()) * T.dai), side = rnd() < 0.5 ? -1 : 1, e = side * (1.9 + rnd() * 2.2);
-      them('bingan', q[0] - q[3] * e, q[1] + q[2] * e, 0.4 + rnd() * 0.25);
+    for (let i = 0; i < (NHE ? 12 : 22); i++) { // hoa bỉ ngạn dọc hẻm (2026-12-17: trong hố do 19-dia-nguc.js rải dọc đường xuống)
+      const q = M.diemTai(M.HEM, (0.15 + 0.85 * rnd()) * M.HEM.dai), side = rnd() < 0.5 ? -1 : 1, e = side * (1.9 + rnd() * 2.2), x = q[0] - q[3] * e, z = q[1] + q[2] * e, s = 0.4 + rnd() * 0.25;
+      if (!DIA_NGUC.trong(x, z, 3)) them('bingan', x, z, s);
     }
-    for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU, r = 6.4 + rnd() * 0.8; them('bingan', M.DAO.x + Math.cos(a) * r, M.DAO.z + Math.sin(a) * r, 0.45 + rnd() * 0.2); }
     S.hoa = n;
   });
   safe('đèn đá', () => {
@@ -1034,8 +922,6 @@ function buildMienRong(G) {
     for (const s of [-1, 1]) den(M.NUI.x + 2.6 * s, M.NUI.z + 3.4);
     doc(M.loiTay, 24, 2.2, 10, M.loiTay.L[8] - 3);
     for (const L of [M.loiTay.L[8] - 1.6, M.loiTay.L[9] + 1.6]) { const q = M.diemTai(M.loiTay, L); for (const s of [-1, 1]) den(q[0] - q[3] * 1.95 * s, q[1] + q[2] * 1.95 * s); } // hai đầu cầu đá
-    doc(LOI_CHAO, 12, 2.0, 4, LOI_CHAO.dai - 3);
-    for (const s of [-1, 1]) den(M.DAO.x + 3.6, M.DAO.z + 3.4 * s);
   });
 
   // =====================================================================
@@ -1056,16 +942,14 @@ function buildMienRong(G) {
     bia(160.5, 1.6, 150, 1.6, ['RỪNG THIỀN LÂM', 'Đường mòn qua rừng ra hồ Tĩnh Tâm', 'rồi lên đỉnh núi Linh Thứu'], 1.7, 0.95);
     { const q = M.diemTai(VONG_HO, 2), dx = q[0] - M.HO.x, dz = q[1] - M.HO.z, l = Math.hypot(dx, dz); bia(q[0] + (dx / l) * 2.8, q[1] + (dz / l) * 2.8, q[0], q[1], ['HỒ TĨNH TÂM', 'Nước lặng thì trăng hiện rõ,', 'lòng lặng thì trí sáng ra'], 1.6, 0.9); }
     bia(M.NUI.x + 4.2, M.NUI.z + 3.6, M.NUI.x - 2, M.NUI.z + 12, ['ĐỈNH LINH THỨU', 'Mượn tên núi Linh Thứu, nơi Đức Phật', 'giảng kinh Pháp Hoa thuở trước'], 1.7, 0.9);
-    bia(-292, -15.2, -280, -15.2, ['CÕI U MINH', 'Hình ảnh tượng trưng cho cảnh khổ trong kinh Địa Tạng.', 'Bồ Tát Địa Tạng phát nguyện cứu độ chúng sinh', 'cả ở nơi tối tăm nhất.'], 2.1, 1.15);
-    { const q = M.diemTai(LOI_CHAO, LOI_CHAO.dai - 5); bia(q[0] - q[3] * 2.9, q[1] + q[2] * 2.9, q[0] + q[2] * 6, q[1] + q[3] * 6, ['CẦU NẠI HÀ'], 1.1, 0.42); }
+    bia(-292, -15.2, -280, -15.2, ['CÕI U MINH · CHÍN TẦNG ĐỊA NGỤC', 'Hình ảnh tượng trưng: chín tầng là chín thứ phiền não trong lòng người.', 'Dưới đáy, Bồ Tát Địa Tạng phát nguyện cứu độ chúng sinh', 'cả ở nơi tối tăm nhất. Đường xuống men vách, đi chậm.'], 2.3, 1.2);
   });
   safe('bệ tượng', () => {
     if (!KB) return;
     const B = U.batch();
     KB.box(B, M.NUI.x, M.NUI.dinh + 0.45, M.NUI.z, 2.6, 0.9, 2.6, 0x8d877c); KB.box(B, M.NUI.x, M.NUI.dinh + 1.0, M.NUI.z, 2.1, 0.2, 2.1, 0x9b958a);
-    KB.box(B, M.DAO.x, M.DAO.y + 0.55, M.DAO.z, 3.4, 1.1, 3.4, 0x3a3431); KB.box(B, M.DAO.x, M.DAO.y + 1.2, M.DAO.z, 2.8, 0.2, 2.8, 0x4a3a2c);
     const m = B.mesh(G.mats.vc, { cast: true, receive: true }); m.name = 'mienRong:be-tuong'; giu.add(m);
-    vatCan(M.NUI.x, M.NUI.z, 1.7); vatCan(M.DAO.x, M.DAO.z, 2.2);
+    vatCan(M.NUI.x, M.NUI.z, 1.7);
   });
 
   // =====================================================================
@@ -1281,15 +1165,13 @@ function buildMienRong(G) {
     // nút dày (8–12 m): dây cung giữa hai nút ở khúc cong phải còn nằm trong dải đi được (± 2,7 m) và tránh đèn đá hai bên đường
     nut(80.6, -3.4); doc(M.loiDong, 12, 4);
     doc(DUONG_RUNG, 10); doc(VONG_HO, 10); doc(DUONG_NUI, 9); nut(M.NUI.x + 3.2, M.NUI.z + 2.5);
-    nut(-70, -3.4); doc(M.loiTay, 8, 4); doc(M.HEM, 9); doc(LOI_CHAO, 8); nut(M.DAO.x + 4.2, M.DAO.z);
+    nut(-70, -3.4); doc(M.loiTay, 8, 4); doc(M.HEM, 9); // 2026-12-17: nút trong hố dọc đường xoắn xuống đáy do 19-dia-nguc.js thêm
     S.nut = n;
     // danh sách "Đi tới" (00-core.js) và bản đồ (26-ban-do.js chỉ vẽ điểm trong khung bản đồ)
     const PL = W.places || (W.places = []), qh = M.diemTai(VONG_HO, 6);
     PL.push({ label: 'Rừng Thiền Lâm', desc: 'Qua cổng đông sân Tàng Kinh Các, theo đường bờ ruộng vào rừng', icon: 'walk', x: 163, z: -3.2 },
       { label: 'Hồ Tĩnh Tâm', desc: 'Hồ lớn giữa rừng, lối dạo quanh hồ, sen và liễu ven bờ', icon: 'lotus', x: qh[0], z: qh[1] },
-      { label: 'Đỉnh Linh Thứu', desc: 'Đường mòn gấp khúc lên đỉnh núi, tượng Bồ Tát đứng nhìn xuống hồ', icon: 'stupa', x: M.NUI.x + 3.2, z: M.NUI.z + 2.5 },
-      { label: 'Cõi U Minh', desc: 'Qua cổng tây vườn Địa Tạng, cầu đá qua sông và hẻm núi lửa xuống lòng chảo dung nham', icon: 'gate', x: -370, z: -16.4 },
-      { label: 'Đài Địa Tạng', desc: 'Qua cầu Nại Hà ra đảo đá giữa hồ dung nham, nơi tượng Bồ Tát Địa Tạng', icon: 'lotus', x: M.DAO.x + 4.2, z: M.DAO.z });
+      { label: 'Đỉnh Linh Thứu', desc: 'Đường mòn gấp khúc lên đỉnh núi, tượng Bồ Tát đứng nhìn xuống hồ', icon: 'stupa', x: M.NUI.x + 3.2, z: M.NUI.z + 2.5 }); // 2026-12-17: Cõi U Minh, Điện Địa Tạng U Minh do 19-dia-nguc.js thêm
   });
   safe('nút đường vùng đất mở', () => { // đèo mỗi 10 m (lòng đèo hẹp), đường vòng mỗi 20 m, nhánh mỗi 15 m; nút đầu đèo nối với nút lối dạo quanh hồ
     const nav = G.nav; if (!nav || !nav.add) return;
@@ -1381,20 +1263,7 @@ function buildMienRong(G) {
     giu.add(g); return g;
   }
   viec('dong', 'bo-tat-dung', () => datTuong('assets/mo-hinh/' + (NHE ? 'bo-tat-dung-nhe' : 'bo-tat-dung') + '.glb', 4.6, M.NUI.x, M.NUI.dinh + 1.1, M.NUI.z, Math.atan2(M.HO.x - M.NUI.x, M.HO.z - M.NUI.z), null, 'bo-tat-dinh-nui'));
-  let quang = null;
-  viec('tay', 'dia-tang', async () => {
-    const h = 7.2, y0 = M.DAO.y + 1.3;
-    await datTuong('assets/mo-hinh/dia-tang.glb', h, M.DAO.x, y0, M.DAO.z, PI / 2, (m) => {
-      const n = m.clone(); if (n.color) n.color.multiply(C3(0xfff0c8)).multiplyScalar(1.25);
-      if ('metalness' in n) { n.metalness = 0.5; n.roughness = 0.45; }
-      if (n.emissive) { n.emissive.setRGB(0.32, 0.2, 0.06); n.emissiveIntensity = 0.45; }
-      return n;
-    }, 'dia-tang-dao');
-    // quầng sáng sau đầu (cộng sáng, nhịp chậm)
-    const tex = U.canvasTex(256, 256, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,230,160,0.95)'); gr.addColorStop(0.45, 'rgba(255,190,90,0.45)'); gr.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
-    quang = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    quang.position.set(M.DAO.x - 0.55, y0 + h * 0.77, M.DAO.z); quang.rotation.y = PI / 2; quang.name = 'mienRong:quang-dia-tang'; giu.add(quang);
-  });
+  // 2026-12-17: tượng Địa Tạng trên đảo đá cũ bỏ; tượng nay ở trong điện dưới đáy hố (19-dia-nguc.js)
 
   S.tai = (vung) => chay(vung); // kiểm thử: tải mô hình của một miền ngay ('dong' / 'tay')
   async function chay(vung) {
@@ -1409,7 +1278,7 @@ function buildMienRong(G) {
   // =====================================================================
   //  MỖI KHUNG HÌNH: thời gian shader, màu nước, ẩn khối xa, tải theo chỗ đứng, sương đỏ trong chảo
   // =====================================================================
-  const sg = { c: new THREE.Color(), n: 0, f: 0, ok: false }, daDat = { c: new THREE.Color(), n: -1, f: -1 }, DO_SUONG = C3(0x3b1a12), _v = new THREE.Vector2();
+  const sg = { c: new THREE.Color(), n: 0, f: 0, ok: false }, daDat = { c: new THREE.Color(), n: -1, f: -1 }, DO_SUONG = C3(0x3b1a12), VANG_SUONG = C3(0x5a3c18), _v = new THREE.Vector2();
   let nhip = 0, hien = true;
   S.show = (on) => { hien = !!on; giu.visible = hien; };
   G.onUpdate((dt, t) => {
@@ -1428,7 +1297,6 @@ function buildMienRong(G) {
         if (!xong.dong && (px > 40 || t > 45)) chay('dong');
         if (!xong.tay && (px < -40 || t > 50)) chay('tay');
       }
-      if (quang) quang.material.opacity = 0.75 + 0.2 * Math.sin(uT.value * 0.9);
     }
     // sương theo chỗ máy quay: miền đông (rừng, hồ, núi) nhìn xa hơn (sương lùi ra khoảng 2,3 lần); trong chảo U Minh ngả đỏ và gần lại.
     // 05-world.js đặt lại sương theo giờ: chỉ lấy làm gốc khi giá trị khác lần mình đặt. Hàm này chạy sau cùng (thứ tự 9500) để không bị ghi đè trước khi vẽ
@@ -1436,12 +1304,13 @@ function buildMienRong(G) {
     if (fog && cp) {
       if (!sg.ok || !fog.color.equals(daDat.c) || fog.near !== daDat.n || fog.far !== daDat.f) { sg.c.copy(fog.color); sg.n = fog.near; sg.f = fog.far; sg.ok = true; }
       let kH = 0, kE = 0;
-      if (cp.x < -280) { const u = M.uChao(cp.x, cp.z); kH = Math.max(1 - sst(70, 112, u), (1 - sst(6, 20, M.gan(M.HEM, cp.x, cp.z, o7).d)) * sst(-290, -340, cp.x) * 0.8); }
+      let kV = 0; // 2026-12-17: trong hố địa ngục sương đỏ; xuống gần đáy ngả vàng và nhìn xa hơn (ánh sáng của điện Địa Tạng)
+      if (cp.x < -280) { const u = M.uChao(cp.x, cp.z); kH = Math.max(1 - sst(M.CHAO.r - 8, M.CHAO.r + 30, u), (1 - sst(6, 20, M.gan(M.HEM, cp.x, cp.z, o7).d)) * sst(-290, -312, cp.x) * 0.8); kV = kH * sst(-24, -58, cp.y); }
       else if (cp.x > 150 && Math.abs(cp.z) < 300) kE = sst(160, 300, cp.x);
       if (M.ngoai(cp.x, cp.z)) kE = Math.max(kE, sst(0, 60, M.dBand(cp.x, cp.z))); // vùng đất mở: nhìn xa như miền đông
       if (kH > 0.001 || kE > 0.001 || fog.near !== sg.n || fog.far !== sg.f || !fog.color.equals(sg.c)) {
         const n0 = sg.n * (1 + 1.5 * kE), f0 = sg.f * (1 + 1.3 * kE);
-        fog.color.copy(sg.c).lerp(DO_SUONG, 0.72 * kH); fog.near = n0 + (14 - n0) * kH; fog.far = f0 + (175 - f0) * kH;
+        fog.color.copy(sg.c).lerp(DO_SUONG, 0.72 * kH).lerp(VANG_SUONG, 0.55 * kV); fog.near = n0 + (14 - n0) * kH; fog.far = f0 + (175 - f0) * kH + 70 * kV;
         daDat.c.copy(fog.color); daDat.n = fog.near; daDat.f = fog.far;
       }
       // đợt 3: nửa dưới quả cầu trời (màu bot của 05-world.js, đặt lại mỗi khung ở thứ tự 5) ngả về màu sương khi ở vùng đất mở hay ở cao,

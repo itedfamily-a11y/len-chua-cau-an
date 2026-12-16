@@ -62,7 +62,7 @@ function taoNenVung(G, opt) {
   function mauTay(x, z, y, s) {
     const n = M.vn(x * 0.06 + 3, z * 0.06 - 9), n2 = M.vn(x * 0.19, z * 0.19);
     dat(T_.bazan); tron(T_.bazan2, n); tron(T_.tro, sst(0.62, 0.8, n2) * (1 - s));
-    if (y < M.DUNG + 0.2) dat(T_.day);
+    if (y < -1.5) tron(T_.day, sst(-1.5, -60, y) * 0.6); // 2026-12-17: hố chín tầng địa ngục (19-dia-nguc.js): càng sâu càng tối
     tron(T_.do, s * 0.8);
     nhan(0.9 + 0.2 * n2);
     const w = sst(0, 30, -285 - x); if (w < 1) { chep(S1); mauNen(x, z); tron(S1, w); }
@@ -136,10 +136,17 @@ function taoNenVung(G, opt) {
   const hoMo = (L, k) => vong((a) => { const w = k * (1 + 0.09 * Math.sin(3 * a + L.p) + 0.05 * Math.sin(5 * a + 2.1 * L.p)); return [L.x + L.rx * w * Math.cos(a), L.z + L.rz * w * Math.sin(a)]; });
   for (const L of M.HO_MO) { const v = hoMo(L, 1); HO.push({ p: duongPath(v, true), bb: bbOf(v), mau: NUOC, vien: VIEN_NUOC, trong: duongPath(hoMo(L, 0.55), true), mauTrong: NUOC_SAU }); }
   { const H0 = M.HO, f = (k) => vong((t) => { const w = k * (1 + 0.1 * Math.sin(3 * t + 0.7) + 0.06 * Math.sin(5 * t + 2.1) + 0.035 * Math.sin(8 * t + 0.4)); return [H0.x + H0.rx * w * Math.cos(t), H0.z + H0.rz * w * Math.sin(t)]; }); const v = f(1); HO.push({ p: duongPath(v, true), bb: bbOf(v), mau: NUOC, vien: VIEN_NUOC, trong: duongPath(f(0.55), true), mauTrong: NUOC_SAU }); }
-  { const H0 = M.HDN, f = (k) => vong((t) => { const w = k * (1 + 0.09 * Math.sin(4 * t + 1.1) + 0.05 * Math.sin(7 * t + 0.3)); return [H0.x + H0.r * w * Math.cos(t), H0.z + H0.r * w * Math.sin(t)]; }); const v = f(1); HO.push({ p: duongPath(v, true), bb: bbOf(v), mau: LUA, trong: duongPath(f(0.62), true), mauTrong: LUA_SANG }); }
-  const SONG_LUA = M.SONG.map((T) => ({ p: duongPath(T.p), bb: bbOf(T.p) }));
+  // 2026-12-17: hố chín tầng địa ngục (DIA_NGUC, 19-dia-nguc.js) thay hồ dung nham, hai sông lửa, đảo đá cũ: hào dung nham quanh đảo, vũng dung nham, thác qua vách, đảo, điện
+  const DN = typeof DIA_NGUC !== 'undefined' ? DIA_NGUC : null;
+  if (DN) {
+    const C0 = DN.C, H0 = DN.HAO, p = new Path2D(); p.arc(C0.x, C0.z, H0.r1, 0, TAU, false); p.moveTo(C0.x + H0.r0, C0.z); p.arc(C0.x, C0.z, H0.r0, 0, TAU, true); // vòng hào (lỗ giữa)
+    const p2 = new Path2D(); p2.arc(C0.x, C0.z, (H0.r0 + H0.r1) / 2 + 0.9, 0, TAU, false); p2.moveTo(C0.x + (H0.r0 + H0.r1) / 2 - 0.9, C0.z); p2.arc(C0.x, C0.z, (H0.r0 + H0.r1) / 2 - 0.9, 0, TAU, true);
+    HO.push({ p, bb: [C0.x - H0.r1, C0.z - H0.r1, C0.x + H0.r1, C0.z + H0.r1], mau: LUA, trong: p2, mauTrong: LUA_SANG });
+    for (const V of DN.VUNG) { const g = Math.atan2(V.tz, V.tx), a = new Path2D(), b = new Path2D(); a.ellipse(V.x, V.z, V.rx, V.rz, g, 0, TAU); b.ellipse(V.x, V.z, V.rx * 0.55, V.rz * 0.5, g, 0, TAU); HO.push({ p: a, bb: [V.x - V.rx, V.z - V.rx, V.x + V.rx, V.z + V.rx], mau: LUA, trong: b, mauTrong: LUA_SANG }); }
+  }
+  const SONG_LUA = DN ? DN.THAC.map((F) => { const c = Math.cos(F.th), s2 = Math.sin(F.th), q = [[DN.C.x + c * F.r0, DN.C.z + s2 * F.r0], [DN.C.x + c * F.r1, DN.C.z + s2 * F.r1]]; return { p: duongPath(q), bb: bbOf(q), w: F.rong }; }) : [];
   const SONG = (() => { const rv = W.scenery && W.scenery.river; if (!Array.isArray(rv) || rv.length < 2) return null; const pts = rv.map((q) => [q.x, q.z]); return { rv, bb: bbOf(pts) }; })();
-  const DAO = M.DAO;
+  const DAO = DN ? { x: DN.C.x, z: DN.C.z, r: DN.DAO.r } : null, NEN_DIEN = DN ? DN.NEN.r0 : 0;
   const thayF = (bb) => (b) => b[2] >= bb.x0 && b[0] <= bb.x1 && b[3] >= bb.z0 && b[1] <= bb.z1;
   const cheF = (che) => (b) => { if (che) for (const r of che) if (r && b[0] >= r.x0 && b[2] <= r.x1 && b[1] >= r.z0 && b[3] <= r.z1) return true; return false; };
   function veNuoc(g, s, thay, che) {
@@ -154,15 +161,20 @@ function taoNenVung(G, opt) {
       g.strokeStyle = NUOC;
       for (let i = 1; i < SONG.rv.length; i++) { const a = SONG.rv[i - 1], b = SONG.rv[i]; g.lineWidth = Math.max((a.hw || 3.7) + (b.hw || 3.7), 1.2 / s); g.beginPath(); g.moveTo(a.x, a.z); g.lineTo(b.x, b.z); g.stroke(); }
     }
-    for (const t of SONG_LUA) { if (!thay(t.bb) || che(t.bb)) continue; g.strokeStyle = LUA; g.lineWidth = Math.max(6.5, 1.4 / s); g.stroke(t.p); g.strokeStyle = LUA_SANG; g.lineWidth = Math.max(2.4, 0.7 / s); g.stroke(t.p); }
-    const bd = [DAO.x - DAO.r, DAO.z - DAO.r, DAO.x + DAO.r, DAO.z + DAO.r];
-    if (thay(bd) && !che(bd)) { g.fillStyle = DA_DEN; g.beginPath(); g.arc(DAO.x, DAO.z, DAO.r, 0, TAU); g.fill(); }
+    for (const t of SONG_LUA) { if (!thay(t.bb) || che(t.bb)) continue; g.strokeStyle = LUA; g.lineWidth = Math.max(t.w, 1.4 / s); g.stroke(t.p); g.strokeStyle = LUA_SANG; g.lineWidth = Math.max(t.w * 0.4, 0.7 / s); g.stroke(t.p); }
+    const bd = DAO ? [DAO.x - DAO.r, DAO.z - DAO.r, DAO.x + DAO.r, DAO.z + DAO.r] : null;
+    if (bd && thay(bd) && !che(bd)) { // đảo đá giữa hào, nền tròn và mái điện Địa Tạng (vàng)
+      g.fillStyle = '#5e554c'; g.beginPath(); g.arc(DAO.x, DAO.z, DAO.r, 0, TAU); g.fill();
+      g.fillStyle = '#8f826c'; g.beginPath(); g.arc(DAO.x, DAO.z, NEN_DIEN, 0, TAU); g.fill();
+      g.fillStyle = '#d2a23c'; g.beginPath(); for (let i = 0; i <= 8; i++) { const a = ((i + 0.5) * TAU) / 8, r = 7.2; if (i) g.lineTo(DAO.x + Math.cos(a) * r, DAO.z + Math.sin(a) * r); else g.moveTo(DAO.x + Math.cos(a) * r, DAO.z + Math.sin(a) * r); } g.fill();
+    }
   }
   // lối đi: 'trong' = trong dải đất cũ (dưới ảnh chụp), 'ngoai' = vùng đất mở và ba đèo (trên ảnh chụp)
   const lo = (T, w, mau) => (T && T.p && T.p.length > 1 ? { p: duongPath(T.p), bb: bbOf(T.p), w, mau } : null);
   const MR = W.mienRong && W.mienRong.duongMR;
   const LOI_TRONG = [lo(M.loiDong, 2.6, '#b49c70'), lo(M.loiTay, 2.6, '#ad9670'), lo(MR && MR.rung, 2.4, '#a58f68'), lo(M.VONG_HO, 2.2, '#bfb39a'), lo(MR && MR.nui, 2.0, '#aea492'),
-    lo(M.HEM, 3.0, '#4a413d'), lo(M.LOI_CHAO, 2.6, '#4a413d'), lo({ p: [[M.CAU.x0, M.CAU.z0], [M.CAU.x1, M.CAU.z1]] }, M.CAU.rong, '#a39d92'), lo({ p: [[M.NAIHA.x0, M.NAIHA.z0], [M.NAIHA.x1, M.NAIHA.z1]] }, M.NAIHA.rong, '#4f4744')].filter(Boolean);
+    lo(M.HEM, 3.0, '#4a413d'), lo(DN && { p: DN.TUYEN.slice(0, -1) }, 2.2, '#6a5a50'), lo({ p: [[M.CAU.x0, M.CAU.z0], [M.CAU.x1, M.CAU.z1]] }, M.CAU.rong, '#a39d92'),
+    lo(DN && { p: [DN.P(DN.CAU.r0, DN.CAU.th), DN.P(DN.CAU.r1, DN.CAU.th)] }, DN ? DN.CAU.rong : 0, '#4f4744')].filter(Boolean); // 2026-12-17: đường xoắn xuống đáy hố, cầu Nại Hà qua hào
   const LOI_NGOAI = [lo(M.VONG_NGOAI, 3.2, '#cdb582'), lo(M.VONG_LON, 3.2, '#cdb582')]
     .concat(M.CHEO.map((T) => lo(T, 3.0, '#cdb582')), M.NHANH.map((T) => lo(T, 2.6, '#c4ab78')), M.LOI_HO.map((T) => lo(T, 2.2, '#c4ab78')), M.DEO.map((T) => lo(T, 2.8, '#b8a175'))).filter(Boolean);
   function veLoi(g, s, ds, thay, che) {
@@ -233,6 +245,7 @@ function taoNenVung(G, opt) {
   // bốn nơi trong dải đất cũ: thu nhỏ hẳn (cả vùng đất) thì chỗ đó chỉ còn tên chùa
   nh('Rừng Thiền Lâm', 392, -205, 'mien', 0.15, 2.6);
   nh('Cõi U Minh', M.CHAO.x, M.CHAO.z - 92, 'lua', 0.15, 2.6);
+  if (DN) nh('Điện Địa Tạng U Minh', DN.C.x, DN.C.z + 31, 'lua', 0.6, 8); // 2026-12-17
   nh('Hồ Tĩnh Tâm', M.HO.x, M.HO.z, 'ho', 0.15, 4);
   nh('Núi Linh Thứu · ' + Math.round(M.NUI.dinh) + ' m', M.NUI.x, M.NUI.z, 'nui', 0.15, 4);
   for (const N of M.NUI_MO) nh(N.ten + ' · ' + Math.round(dinh(N.x, N.z, N.r)) + ' m', N.x, N.z, 'nui', 0.04, 3);

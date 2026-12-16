@@ -799,7 +799,7 @@ function updateCamera(dt) {
   }
   cam.collDist = want < cam.collDist ? U.damp(cam.collDist, want, 25, dt) : U.damp(cam.collDist, want, 4, dt);
   _fp.copy(cam.target).addScaledVector(_dir, cam.collDist);
-  if (_fp.y < 0.4) _fp.y = 0.4;
+  if (_fp.y < 0.4 && !(cam.duoiDat && cam.duoiDat(_fp.x, _fp.z))) _fp.y = 0.4; // 2026-12-17: cam.duoiDat(x, z) = true ở nơi mặt đất thấp hơn 0 (hố Cõi U Minh, 19-dia-nguc.js); ở đó chỉ dò đất như trên
   // ngước nhìn mà cần đã rút hết cỡ vẫn nằm dưới mặt nền (lưng sát bậc cao): nâng máy quay lên trên nền, nâng dần cho khỏi giật
   cam.nang = U.damp(cam.nang || 0, ng > 0 ? Math.max(0, G.heightAt(_fp.x, _fp.z) + 0.3 - _fp.y) : 0, 6, dt);
   _fp.y += cam.nang;

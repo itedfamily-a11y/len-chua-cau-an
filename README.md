@@ -46,6 +46,15 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã gộp đỉnh, giảm số mặt, tô màu ngà cho tượng và màu gỗ sơn son cho đế, nướng bóng khe nếp (file gốc không có ảnh bề mặt),
   lưu thành `assets/mo-hinh/quan-am-go.glb` (0,9 MB, máy tính) và `assets/mo-hinh/quan-am-go-nhe.glb` (0,3 MB, điện thoại);
   chỉ tải khi người chơi tới gần chính điện, lỗi thì giữ pho dựng bằng mã.
+  Pho Phật ở giữa bàn thờ Chính điện (từ 16/12/2026) là mô hình
+  [The Buddha statue in a mountain](https://sketchfab.com/3d-models/the-buddha-statue-in-a-mountain-53d144d6c081439f9aa5dc1b753ce1ce) của AshSkag,
+  giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã bỏ ảnh nhám-kim loại, thu nhỏ ảnh bề mặt và thếp vàng khi vẽ (bề mặt gốc là đá phong hoá có rêu),
+  lưu thành `assets/mo-hinh/phat-giua.glb` (3,9 MB, máy tính) và `assets/mo-hinh/phat-giua-nhe.glb` (1,1 MB, điện thoại);
+  chỉ tải khi người chơi tới gần chính điện, lỗi thì giữ pho dựng bằng mã.
+  Tấm chắn hình giọt nước và vòng hào quang sau lưng pho ấy lấy từ mô hình
+  [Buddha](https://sketchfab.com/3d-models/buddha-ae0f992ba88842649d4655ba650c15d2) của Tomas Ibar,
+  giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), chỉ giữ tấm chắn (bỏ tượng, toà sen, đế và mặt lưng), gói lại và nén ảnh bề mặt,
+  lưu thành `assets/mo-hinh/tam-chan-phat.glb` (0,9 MB, máy tính) và `assets/mo-hinh/tam-chan-phat-nhe.glb` (0,5 MB, điện thoại); chỉ tải sau khi pho giữa đã hiện.
   Điện Dược Sư (lầu bát giác ba tầng mái trong vườn Dược Sư ngoài cánh tây tường trước, cửa quay về đông; trước ngày 30/11/2026 buổi tối là điện Địa Tạng) dựng từ mô hình
   [Chinese Temple – Sacred Peak Shrine](https://sketchfab.com/3d-models/chinese-temple-sacred-peak-shrine-fe474ef5e0ee4e8d808f6a65516da008) của ARTEL_3D,
   giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã giảm số mặt, bỏ tấm trần tầng trệt, mở lan can đầu bốn bậc chính

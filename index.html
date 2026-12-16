@@ -11585,7 +11585,31 @@ function installQuanAmQuet(G) {
 //  - Khi pho tải về hiện: nhóm mesh pho cũ bị ẩn (W.banTho.ben.*.grp), quầng sáng sau đầu dời ra sau đầu tượng mới, quầng minh châu tới viên ngọc trên tay Địa Tạng,
 //    bản đồ bóng đèn rọi dựng lại (W.banTho.veLaiBong); ghi công ở cuối bảng Cài đặt.
 //  - Cắt cảnh: nhóm "bọc" của mỗi pho nằm trong W.chinhDien.meshIn (setVis của 18-chinh-dien bật / tắt nó như nội thất); show() bật / tắt nhóm con bên trong.
-//  - Trạng thái: W.banTho.quet = { quanAm: S, diaTang: S }, S = { state: 'idle' | 'loading' | 'ready' | 'failed' | 'skipped', url, error, tris, tries, mesh, show(bool) }.
+//  - Trạng thái: W.banTho.quet = { giua: S, tamChan: S, quanAm: S, diaTang: S }, S = { state: 'idle' | 'loading' | 'ready' | 'failed' | 'skipped', url, error, tris, tries, mesh, show(bool) }.
+//  2026-12-16 — PHO GIỮA: chủ chùa gửi "the_buddha_statue_in_a_mountain.glb" với lời "thay tượng giữa trong đại hùng bảo điện bằng file này".
+//  - Mô hình "The Buddha statue in a mountain" (AshSkag, Sketchfab, CC BY 4.0): Đức Phật ngồi kiết già, tay phải thí vô uý, tay trái đặt trên gối, trên toà sen
+//    bốn phần + đế. Lưới thấp (21 nghìn mặt) + ảnh pháp tuyến giữ nếp áo, sóng tóc. Bề mặt gốc là đá phong hoá có rêu → trong điện THẾP VÀNG bằng shader
+//    (độ sáng ảnh màu gốc thành độ đậm nhạt của vàng: khe sâu, chỗ rêu hơi sẫm như vàng cũ); CFG.giua.mau = 'goc' để giữ màu đá gốc.
+//  - File dựng bằng tests-local/quan-am-tools/phat-tach.mjs + convert.mjs (lệnh ở LENH-TUONG-PHAT-GIUA.md): phat-giua.glb (ảnh 2048 / 1024, ~3,9 MB, máy tính),
+//    phat-giua-nhe.glb (1024 / 512, ~1,05 MB, máy cảm ứng / máy yếu / lần thử lại).
+//  - Đặt ở tâm toà sen cũ (W.banTho.giua.seat), cao CFG.giua.height (toà sen rộng 1,02 × chiều cao); đầu ở 0,89 chiều cao. Khi hiện: ẩn pho dựng bằng mã
+//    (W.banTho.giua.grp, cả toà sen ba hàng cánh), dời cả cụm hào quang (W.banTho.giua.halo) ra sau gáy pho mới, dựng lại bản đồ bóng; ghi công trong Cài đặt.
+//  2026-12-16 (lần 2) — TẤM CHẮN SAU LƯNG: chủ chùa gửi "buddha.glb" với lời "thêm tấm chắn đằng sau của file này cho tượng phật hiện tại".
+//  - Lấy từ mô hình "Buddha" (Tomas Ibar, Sketchfab, CC BY 4.0) đúng hai phần: tấm hình giọt nước ("tear_shape": nền gỗ nâu sẫm, hoa văn mây xoắn thếp vàng,
+//    đỉnh cong ra trước) và hai vòng hào quang đầu + thân ("back_circles"); bỏ tượng, toà sen, đế, bỏ mặt lưng (không ai thấy), gói lại vùng ảnh dùng tới
+//    (tests-local/quan-am-tools/phat-tach.mjs --bo-huong --uv-goi, lệnh ở LENH-TUONG-PHAT-GIUA.md): tam-chan-phat.glb (ảnh 1447, 0,93 MB), tam-chan-phat-nhe.glb (1024, 0,48 MB).
+//  - Chỉ tải SAU khi pho giữa tải về đã hiện (pho giữa hỏng / bỏ qua → tấm chắn bỏ qua). Đặt: tâm vòng hào quang đầu (0,49 chiều cao tấm) trùng tâm đầu pho giữa,
+//    mặt trước phần phẳng ở z tâm toà sen + CFG.tamChan.dz (sau lưng pho, trước vòm vàng z −88,6 khung v2). Cao CFG.tamChan.cao: 6,1 m (lần 3: 6,7) → đỉnh 7,75 m trên phiến đá
+//    (dưới đỉnh vòm vàng, dưới bảng hiệu); vì vậy pho giữa hạ từ 5,5 xuống 5,2 m để vòng hào quang (bán kính 0,82 m) ôm đầu cân như mô hình gốc.
+//  - Khi tấm chắn hiện: ẩn đĩa hào quang son + vầng cộng màu + quầng của bàn thờ (W.banTho.giua.halo) — vòng của tấm chắn thay chúng. Vật liệu giữ màu gốc
+//    (ảnh màu, nhám-kim loại, che khuất, pháp tuyến) + phản chiếu "phòng ấm" của bàn thờ, tự sáng nhẹ ban đêm. Một hàm capNhat() lo mọi bật / tắt (pho, tấm chắn, hào quang).
+//  2026-12-16 (lần 3) — chủ chùa hỏi tấm chắn có hợp màu và cỡ với tượng không, rồi bảo "Sửa cả hai":
+//  - MÀU: sơn son thếp vàng bằng shader (sonThep): phần kim loại của tấm giọt nước (kênh B ảnh nhám-kim loại = hoa văn mây) và phần gồ của vòng hào quang
+//    (u > 0,6 trong ảnh đã gói = vùng vòng; độ gồ = z của ảnh pháp tuyến: viền hạt châu, tia, gờ) → ĐÚNG màu vàng của pho giữa (uniform chung vangU.mau),
+//    còn lại (nền gỗ, mặt đĩa hào quang) → sơn son sẫm CFG.tamChan.son; độ đậm nhạt giữ theo độ sáng ảnh gốc. Gỗ nhám ≥ 0,7 cho hết ánh bạc khi nhìn chéo.
+//    Pho giữa để 'goc' (màu đá) thì tấm chắn cũng giữ màu gốc.
+//  - CỠ: cao 6,1 → 6,7 m (vòng đầu 0,82 → 0,9 m, tấm rộng 4,5 → 5 m); ngả đỉnh ra sau CFG.tamChan.nghieng độ quanh đáy tấm (đỉnh cong ra trước của file
+//    không lấn bảng hiệu), tâm vòng đầu vẫn ngang tâm đầu pho giữa. Đỉnh tấm ≈ 8 m trên phiến đá: che búp lửa trên đỉnh vòm vàng (chủ chùa đã được báo trước).
 // =====================================================================
 function installBanThoQuet(G) {
   const { THREE, world: W, util: U } = G;
@@ -11615,12 +11639,39 @@ function installBanThoQuet(G) {
     };
   }
 
-  const BT = W.banTho, BEN = BT && BT.ben;
-  if (!BEN || (!BEN.quanAm && !BEN.diaTang)) return;
+  const BT = W.banTho, BEN = (BT && BT.ben) || {}, GIUA = (BT && BT.giua) || null;
+  if (!BEN.quanAm && !BEN.diaTang && !(GIUA && GIUA.grp)) return;
 
   const CFG = {
     near: 45,            // m quanh bàn thờ (tâm hai pho): bắt đầu tải từ sân trước chính điện
     retryAfter: 45,      // giây
+    giua: {
+      url: 'assets/mo-hinh/phat-giua-nhe.glb', urlHi: 'assets/mo-hinh/phat-giua.glb',
+      height: 5.2,       // m, đáy toà sen → đỉnh nhục kế: toà sen bán kính 2,66 m (pho bên mép trong ≈ 3,1 m; lễ vật từ z −82,8), đầu ở 4,63 m (pho cũ 5,08);
+                         // 5,5 trước khi có tấm chắn (2026-12-16 lần 2: hạ để vòng hào quang của tấm chắn ôm đầu cân mà đỉnh tấm vẫn dưới đỉnh vòm vàng)
+      head: [0, 0.89, -0.13], headBack: -0.241, // tâm đầu và gáy (z sau cùng của đầu) trong hệ của file (cao 1; mặt +z), đo bằng phat-do.mjs
+      haloGap: 0.12,     // m: đĩa hào quang đặt sau gáy chừng này
+      dz: 0,             // m: dời cả pho tới trước (+) / lui sau (−) so với tâm toà sen cũ
+      mau: 'vang',       // 'vang': thếp vàng (shader); 'goc': giữ màu đá phong hoá có rêu của file
+      // vàng: màu vàng × clamp(nen + tuongPhan × √(độ sáng tuyến tính của ảnh gốc), 0,2, 1,25); glow: tự sáng theo màu vàng (đêm × 1,5)
+      vang: { mau: 0xe5bf69, nen: 0.55, tuongPhan: 1.05, rough: 0.42, metal: 0.9, env: 1.0, glow: 0.05, roughNoEnv: 0.7 },
+      goc: { col: [1.05, 1.05, 1.05], rough: 0.86, metal: 0.15, env: 0.4, glow: 0.08 },
+      minTris: 15000,
+    },
+    tamChan: {
+      url: 'assets/mo-hinh/tam-chan-phat-nhe.glb', urlHi: 'assets/mo-hinh/tam-chan-phat.glb',
+      cao: 6.7,          // m (đỉnh = tâm đầu + 0,51 × cao ≈ 8 m trên phiến đá; vòng đầu bán kính 0,135 × cao ≈ 0,9 m; tấm rộng nhất 0,74 × cao ≈ 5 m); 6,1 trước lần 3
+      nghieng: 4,        // độ: ngả đỉnh ra sau quanh đáy tấm (đỉnh file cong ra trước 0,1275 × cao so với mặt phẳng)
+      vong: 0.49,        // tâm vòng hào quang đầu, phần chiều cao tấm (hệ của file: cao 1, gốc = tâm đáy, mặt +z) — đo trên ảnh xem trước có lưới
+      matTruoc: -0.055,  // z mặt trước phần phẳng (dưới chỗ uốn ở 0,7 chiều cao) trong hệ của file
+      dz: -1.85,         // m: mặt trước phần phẳng ở z tâm toà sen + dz (lưng pho ≈ −1,72, gáy −1,25; vòm vàng −2,6)
+      mat: { env: 1.0, glow: 0.06, spec: 0.2 }, // phản chiếu phòng ấm (× 1,25 đêm); tự sáng theo màu đã tô (× 1,5 đêm); spec = specularFactor của file gốc
+      // sơn son thếp vàng (bỏ qua khi CFG.giua.mau 'goc'): vàng = vangU.mau (màu pho giữa) × clamp(vangNen + vangTuongPhan × √độ sáng ảnh gốc, 0,2, 1,25);
+      // son = son × clamp(sonNen + sonTuongPhan × √độ sáng, 0,1, sonMax); kim: ngưỡng smoothstep kênh kim loại (tấm giọt nước);
+      // go: ngưỡng smoothstep z pháp tuyến (vòng hào quang, u > vongU); nhamGo: độ nhám tối thiểu của nền gỗ; kim loại / độ nhám phần vàng lấy của pho giữa
+      son: { mau: 0x5a1a10, sonNen: 0.45, sonTuongPhan: 2.0, sonMax: 1.3, vangNen: 0.5, vangTuongPhan: 0.9, kim: [0.25, 0.6], go: [0.93, 0.8], vongU: 0.6, nhamGo: 0.7 },
+      minTris: 400,
+    },
     quanAm: {
       url: 'assets/mo-hinh/quan-am-go-nhe.glb', urlHi: 'assets/mo-hinh/quan-am-go.glb',
       height: 5.1,       // m, đáy đế hộp → đỉnh hào quang (đầu ở 0,655 chiều cao ≈ 3,35 m như đầu pho cũ; rộng 0,433 → 2,2 m; sâu 0,331 → 1,7 m)
@@ -11638,6 +11689,10 @@ function installBanThoQuet(G) {
     },
   };
   const CREDIT = [
+    { key: 'giua', text: 'Tượng Phật ở giữa bàn thờ Chính điện là mô hình 3D "The Buddha statue in a mountain" của AshSkag trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (thu nhỏ ảnh bề mặt, bỏ ảnh nhám-kim loại' + (CFG.giua.mau === 'goc' ? ').' : ', thếp vàng khi vẽ).'),
+      href: 'https://sketchfab.com/3d-models/the-buddha-statue-in-a-mountain-53d144d6c081439f9aa5dc1b753ce1ce', licence: 'https://creativecommons.org/licenses/by/4.0/' },
+    { key: 'tamChan', text: 'Tấm chắn hình giọt nước và vòng hào quang sau lưng tượng Phật giữa bàn thờ Chính điện lấy từ mô hình 3D "Buddha" của Tomas Ibar trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (chỉ giữ tấm chắn, bỏ mặt lưng, gói lại và nén ảnh bề mặt' + (CFG.giua.mau === 'goc' ? ').' : ', sơn son thếp vàng khi vẽ).'),
+      href: 'https://sketchfab.com/3d-models/buddha-ae0f992ba88842649d4655ba650c15d2', licence: 'https://creativecommons.org/licenses/by/4.0/' },
     { key: 'quanAm', text: 'Tượng Bồ Tát Quán Thế Âm bên trái bàn thờ Chính điện là mô hình 3D "Wood-carving" (bản quét Thunk3D scanner, tác giả Diana123456 trên Sketchfab), giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (gộp đỉnh, giảm số mặt, tô màu ngà và màu đế gỗ, nướng bóng khe nếp).',
       href: 'https://sketchfab.com/3d-models/wood-carving-3f19842305bc479ca65d92fb5d40d60a', licence: 'https://creativecommons.org/licenses/by/4.0/' },
     { key: 'diaTang', text: 'Tượng Bồ Tát Địa Tạng bên phải bàn thờ Chính điện là mô hình 3D "diZangPuSa_v2022-HiPory-4K-MaterialTest" của chiwei trên Sketchfab, giấy phép CC BY 4.0, đã chỉnh sửa cho vừa trò chơi (giảm số mặt, thu nhỏ ảnh bề mặt, chỉnh vật liệu).',
@@ -11654,11 +11709,14 @@ function installBanThoQuet(G) {
   const glowTo = (q, x, y, z, size) => { if (!q || !q.fx) return; q.fx.pts.set(q.fx.i, x, y, z, size, q.r, q.g, q.b, 1); q.fx.pts.commit(); };
   const glowBack = (q) => { if (q) glowTo(q, q.x, q.y, q.z, q.size); };
   const meshIn = (W.chinhDien && W.chinhDien.meshIn) || null;
-  const hallShown = () => { const B = BEN.quanAm || BEN.diaTang, m = B && B.grp && B.grp.children[0]; return m ? m.visible !== false : true; };
+  const hallShown = () => { const B = BEN.quanAm || BEN.diaTang || GIUA, m = B && B.grp && B.grp.children[0]; return m ? m.visible !== false : true; };
   const aniso = (() => { try { return Math.min(8, G.renderer.capabilities.getMaxAnisotropy()); } catch (e) { return 1; } })();
   const dtMats = []; // vật liệu Địa Tạng (ngày / đêm)
+  const giuaMats = []; // vật liệu pho giữa + tấm chắn (ngày / đêm); vangU: uniform dùng chung của shader thếp vàng
+  const HQ = { dy: 0, dz: 0 }; // độ dời cụm hào quang của bàn thờ ra sau gáy pho giữa tải về (THẾ GIỚI), đặt ở placeGiua
+  const vangU = { mau: { value: new THREE.Color(CFG.giua.vang.mau) }, k: { value: new THREE.Vector3(CFG.giua.vang.nen, CFG.giua.vang.tuongPhan, CFG.giua.vang.glow) } };
   const QUET = (BT.quet = {});
-  const center = (() => { let x = 0, z = 0, n = 0; for (const B of [BEN.quanAm, BEN.diaTang]) if (B) { x += B.seat.x; z += B.seat.z; n++; } return { x: x / n, z: z / n }; })();
+  const center = (() => { let x = 0, z = 0, n = 0; for (const B of [BEN.quanAm, BEN.diaTang, GIUA && GIUA.grp ? GIUA : null]) if (B) { x += B.seat.x; z += B.seat.z; n++; } return { x: x / n, z: z / n }; })();
 
   // ---------- đặt một pho ----------
   function place(key, gltf) {
@@ -11720,28 +11778,182 @@ function installBanThoQuet(G) {
     S.show(true);
   }
 
+  // ---------- pho giữa (2026-12-16) ----------
+  // thếp vàng: sau khi lấy mẫu ảnh màu, thay màu khuếch tán bằng màu vàng × độ đậm nhạt suy từ độ sáng ảnh gốc; tự sáng theo chính màu vàng ấy
+  const thepVang = (n) => {
+    n.onBeforeCompile = (sh) => {
+      sh.uniforms.uVang = vangU.mau; sh.uniforms.uVangK = vangU.k;
+      sh.fragmentShader = 'uniform vec3 uVang;\nuniform vec3 uVangK;\n' + sh.fragmentShader
+        .replace('#include <map_fragment>', '#include <map_fragment>\n\t{ float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)); diffuseColor.rgb = uVang * clamp(uVangK.x + uVangK.y * sqrt(max(l, 0.0)), 0.2, 1.25); }')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * uVangK.z;');
+    };
+    n.customProgramCacheKey = () => 'ban-tho-phat-giua-vang';
+  };
+  function placeGiua(gltf) {
+    const B = GIUA, C = CFG.giua, S = QUET.giua, H = B.halo;
+    const src = gltf && (gltf.scene || (gltf.scenes && gltf.scenes[0]));
+    if (!src) throw new Error('mô hình không có cảnh');
+    const root = src.clone(true);
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
+    if (!(size.y > 1e-6) || !isFinite(size.x + size.y + size.z)) throw new Error('mô hình rỗng');
+    const env = BT.envTex && BT.envTex(), vang = C.mau !== 'goc', M = vang ? C.vang : C.goc;
+    let tris = 0, withMap = 0; const swap = new Map();
+    const matOf = (m) => {
+      if (!m) return m;
+      if (!swap.has(m)) {
+        const n = new THREE.MeshStandardMaterial({ map: m.map || null, normalMap: m.normalMap || null, side: m.side });
+        if (n.normalMap && m.normalScale) n.normalScale.copy(m.normalScale);
+        for (const t of [n.map, n.normalMap]) if (t) { if (t.anisotropy !== aniso) { t.anisotropy = aniso; t.needsUpdate = true; } try { G.renderer.initTexture(t); } catch (e) { /* lần vẽ đầu tự đẩy ảnh lên */ } }
+        if (n.map) withMap++;
+        if (vang) {
+          n.roughness = env ? M.rough : M.roughNoEnv; n.metalness = env ? M.metal : 0;
+          if (n.map) thepVang(n); else n.color.copy(vangU.mau);
+        } else {
+          n.color.setRGB(M.col[0], M.col[1], M.col[2]); n.roughness = M.rough; n.metalness = M.metal;
+          if (n.map) { n.emissive.setHex(0xffffff); n.emissiveMap = n.map; n.emissiveIntensity = M.glow; }
+        }
+        if (env && M.env > 0) { n.envMap = env; n.envMapIntensity = M.env; if (BT.envMats) BT.envMats.push(n); } // 18-ban-tho.js gán lại khi khôi phục ngữ cảnh WebGL
+        n.userData.ngay = { env: env ? M.env : 0, glow: M.glow };
+        swap.set(m, n); giuaMats.push(n);
+      }
+      return swap.get(m);
+    };
+    root.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+      o.material = Array.isArray(o.material) ? o.material.map(matOf) : matOf(o.material);
+      o.castShadow = true; o.receiveShadow = true;
+    });
+    if (tris < C.minTris) throw new Error('mô hình quá ít mặt: ' + Math.round(tris));
+    if (!withMap) throw new Error('mô hình không có ảnh bề mặt'); // GLTFLoader nuốt lỗi giải mã ảnh: tượng trơn thì thà giữ pho cũ
+    const k = C.height / size.y, seat = B.seat;
+    root.position.y -= box.min.y; // gốc của file = tâm đáy toà sen (cao 1); lún 1 cm vào phiến đá
+    const hold = new THREE.Group(); hold.name = 'chinhDien:pho-quet-giua';
+    hold.add(root); hold.scale.setScalar(k); hold.position.set(seat.x, seat.y - 0.01, seat.z + C.dz); hold.rotation.y = seat.yaw;
+    const wrap = new THREE.Group(); wrap.name = 'chinhDien:pho-quet-boc-giua'; wrap.add(hold);
+    wrap.visible = hallShown(); G.scene.add(wrap); if (meshIn) meshIn.push(wrap);
+    wrap.updateMatrixWorld(true);
+    const wp = (p) => root.localToWorld(new THREE.Vector3(p[0], p[1], p[2]));
+    const head = wp(C.head), back = wp([C.head[0], C.head[1], C.headBack]);
+    HQ.dy = H ? head.y - H.y : 0; HQ.dz = H ? back.z - C.haloGap - H.z : 0; // tâm đĩa hào quang: ngang tâm đầu, sau gáy C.haloGap
+    S.head = head; S.mesh = hold; S.tris = Math.round(tris);
+    S.show = (scan) => { S.on = !!scan; capNhat(); }; // true: mô hình tải về; false: pho dựng bằng mã (so sánh / gỡ lỗi); tấm chắn đi theo
+    S.show(true);
+  }
+
+  // ---------- tấm chắn sau lưng pho giữa (2026-12-16 lần 2) ----------
+  // tấm chắn sơn son thếp vàng (2026-12-16 lần 3): sau khi có kênh kim loại, tô lại màu khuếch tán; phần vàng dùng đúng màu vàng của pho giữa (vangU.mau)
+  const sonThep = (n, kim, nham) => {
+    const T = CFG.tamChan.son, U = {
+      uVang: vangU.mau, uSon: { value: new THREE.Color(T.mau) }, uSonK: { value: new THREE.Vector4(T.sonNen, T.sonTuongPhan, T.sonMax, T.vongU) },
+      uVangT: { value: new THREE.Vector2(T.vangNen, T.vangTuongPhan) }, uMatNa: { value: new THREE.Vector4(T.kim[0], T.kim[1], T.go[0], T.go[1]) },
+      uKim: { value: new THREE.Vector3(kim, nham, T.nhamGo) },
+    };
+    n.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, U);
+      sh.fragmentShader = 'uniform vec3 uVang;\nuniform vec3 uSon;\nuniform vec4 uSonK;\nuniform vec2 uVangT;\nuniform vec4 uMatNa;\nuniform vec3 uKim;\n' + sh.fragmentShader
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n\t{ float l = sqrt(max(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0));\n' +
+          '\t  float k = smoothstep(uMatNa.x, uMatNa.y, metalnessFactor);\n' +
+          '\t  if (vMapUv.x > uSonK.w) k = smoothstep(uMatNa.z, uMatNa.w, texture2D(normalMap, vNormalMapUv).z * 2.0 - 1.0);\n' +
+          '\t  diffuseColor.rgb = mix(uSon * clamp(uSonK.x + uSonK.y * l, 0.1, uSonK.z), uVang * clamp(uVangT.x + uVangT.y * l, 0.2, 1.25), k);\n' +
+          '\t  metalnessFactor = uKim.x * k; roughnessFactor = mix(max(roughnessFactor, uKim.z), uKim.y, k); }')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance = diffuseColor.rgb * emissive;');
+    };
+    n.customProgramCacheKey = () => 'ban-tho-tam-chan-son-thep';
+  };
+  function placeTamChan(gltf) {
+    const C = CFG.tamChan, S = QUET.tamChan, SG = QUET.giua, B = GIUA;
+    if (!SG || SG.state !== 'ready' || !SG.head) throw new Error('pho giữa tải về chưa hiện');
+    const src = gltf && (gltf.scene || (gltf.scenes && gltf.scenes[0]));
+    if (!src) throw new Error('mô hình không có cảnh');
+    const root = src.clone(true);
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
+    if (!(size.y > 1e-6) || !isFinite(size.x + size.y + size.z)) throw new Error('mô hình rỗng');
+    const env = BT.envTex && BT.envTex(), son = CFG.giua.mau !== 'goc' && C.son;
+    let tris = 0, withMap = 0; const swap = new Map();
+    const matOf = (m) => {
+      if (!m) return m;
+      if (!swap.has(m)) {
+        // vật lý: file gốc có KHR_materials_specular (specularFactor 0,2: nền gỗ gần như không phản chiếu) mà convert.mjs bỏ → đặt lại specularIntensity,
+        // không thì nền gỗ nâu sẫm phản chiếu 'phòng ấm' thành xám bạc
+        const n = new THREE.MeshPhysicalMaterial({ map: m.map || null, normalMap: m.normalMap || null, roughnessMap: m.roughnessMap || null, metalnessMap: m.metalnessMap || null, aoMap: m.aoMap || null, side: m.side });
+        n.specularIntensity = C.mat.spec; n.roughness = m.roughness ?? 1; n.metalness = m.metalness ?? 1; if (n.aoMap) n.aoMapIntensity = m.aoMapIntensity ?? 1;
+        const thep = !!(son && n.map && n.metalnessMap && n.normalMap);
+        if (n.normalMap && m.normalScale) n.normalScale.copy(m.normalScale);
+        for (const t of new Set([n.map, n.normalMap, n.roughnessMap, n.aoMap])) if (t) { if (t.anisotropy !== aniso) { t.anisotropy = aniso; t.needsUpdate = true; } try { G.renderer.initTexture(t); } catch (e) { /* lần vẽ đầu tự đẩy ảnh lên */ } }
+        if (n.map) { withMap++; n.emissive.setHex(0xffffff); n.emissiveMap = n.map; n.emissiveIntensity = C.mat.glow; }
+        if (env && C.mat.env > 0) { n.envMap = env; n.envMapIntensity = C.mat.env; if (BT.envMats) BT.envMats.push(n); }
+        else if (!env && !thep) n.metalness = Math.min(n.metalness, 0.3); // không có bản đồ phản chiếu: kim loại sẽ đen
+        if (thep) sonThep(n, env ? CFG.giua.vang.metal : 0, env ? CFG.giua.vang.rough : CFG.giua.vang.roughNoEnv); // metalness giữ 1: kênh B là mặt nạ
+        n.userData.ngay = { env: env ? C.mat.env : 0, glow: C.mat.glow };
+        swap.set(m, n); giuaMats.push(n);
+      }
+      return swap.get(m);
+    };
+    root.traverse((o) => {
+      if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+      tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+      o.material = Array.isArray(o.material) ? o.material.map(matOf) : matOf(o.material);
+      o.castShadow = true; o.receiveShadow = true;
+    });
+    if (tris < C.minTris) throw new Error('mô hình quá ít mặt: ' + Math.round(tris));
+    if (!withMap) throw new Error('mô hình không có ảnh bề mặt');
+    const k = C.cao / size.y, seat = B.seat;
+    root.position.y -= box.min.y;
+    const hold = new THREE.Group(); hold.name = 'chinhDien:tam-chan-giua';
+    const ng = THREE.MathUtils.degToRad(C.nghieng || 0), rv = C.vong * C.cao; // ngả quanh đáy tấm: tâm vòng đầu lùi rv·sin, hạ rv·(1 − cos) → bù lại độ cao
+    hold.add(root); hold.scale.setScalar(k); hold.rotation.set(-ng, seat.yaw, 0, 'YXZ');
+    hold.position.set(seat.x, SG.head.y - rv * Math.cos(ng), seat.z + C.dz - C.matTruoc * C.cao); // tâm vòng đầu ngang tâm đầu pho giữa; đáy mặt trước phần phẳng ở seat.z + dz
+    const wrap = new THREE.Group(); wrap.name = 'chinhDien:tam-chan-boc-giua'; wrap.add(hold);
+    wrap.visible = hallShown(); G.scene.add(wrap); if (meshIn) meshIn.push(wrap);
+    wrap.updateMatrixWorld(true);
+    S.mesh = hold; S.tris = Math.round(tris);
+    S.show = (on) => { S.on = !!on; capNhat(); };
+    S.show(true);
+  }
+
+  // bật / tắt pho giữa tải về, tấm chắn và hào quang của bàn thờ theo trạng thái hiện tại (một chỗ duy nhất)
+  function capNhat() {
+    const SG = QUET.giua, ST = QUET.tamChan, H = GIUA && GIUA.halo;
+    const giuaOn = !!(SG && SG.mesh && SG.on), tcOn = giuaOn && !!(ST && ST.mesh && ST.on);
+    if (SG && SG.mesh) SG.mesh.visible = giuaOn;
+    if (GIUA && GIUA.grp) GIUA.grp.visible = !giuaOn;
+    if (ST && ST.mesh) ST.mesh.visible = tcOn;
+    if (H && H.grp) {
+      H.grp.position.set(0, giuaOn ? HQ.dy : 0, giuaOn ? HQ.dz : 0); H.grp.updateMatrix(); H.grp.visible = !tcOn;
+      const q = H.glow; if (q) { if (tcOn) glowTo(q, q.x, q.y, q.z, 0); else if (giuaOn) glowTo(q, q.x, q.y + HQ.dy, q.z + HQ.dz, q.size); else glowBack(q); }
+    }
+    if (BT.veLaiBong) BT.veLaiBong();
+  }
+
   async function load(key) {
     const C = CFG[key], S = QUET[key];
     S.state = 'loading'; S.tries++;
     try {
       S.url = (S.tries > 1 && S.url === C.urlHi) ? C.url : pickUrl(C); // lần thử lại sau khi bản nét hỏng: lùi về bản nhẹ
       const gltf = await W.ext.taiGLB(S.url);
-      try { place(key, gltf); } catch (e) { e.khongThuLai = true; throw e; }
+      try { if (key === 'giua') placeGiua(gltf); else if (key === 'tamChan') placeTamChan(gltf); else place(key, gltf); } catch (e) { e.khongThuLai = true; throw e; }
       S.state = 'ready'; S.error = null;
     } catch (e) {
       S.error = (e && e.message) || String(e);
       if (e && e.khongThuLai) S.tries = 99;
       if (S.tries < 2) { S.state = 'idle'; S.next = now + CFG.retryAfter; }
-      else { S.state = 'failed'; console.warn('[chính điện] không tải được tượng ' + (key === 'quanAm' ? 'Quan Âm' : 'Địa Tạng') + ' (mô hình 3D) — giữ pho dựng bằng mã: ' + S.error); }
+      else { S.state = 'failed'; console.warn('[chính điện] không tải được tượng ' + ({ giua: 'Phật ở giữa', tamChan: 'tấm chắn sau tượng Phật giữa', quanAm: 'Quan Âm', diaTang: 'Địa Tạng' }[key] || key) + ' (mô hình 3D) — giữ pho dựng bằng mã: ' + S.error); }
     }
   }
 
+  if (GIUA && GIUA.grp) QUET.giua = { state: 'idle', url: CFG.giua.urlHi, error: null, tris: 0, tries: 0, next: 0, mesh: null, show: null }; // pho giữa trước: thấy rõ nhất
+  if (GIUA && GIUA.grp) QUET.tamChan = { state: 'idle', url: CFG.tamChan.urlHi, error: null, tris: 0, tries: 0, next: 0, mesh: null, show: null }; // chờ pho giữa 'ready'
   for (const key of ['quanAm', 'diaTang']) if (BEN[key] && BEN[key].grp) QUET[key] = { state: 'idle', url: CFG[key].urlHi, error: null, tris: 0, tries: 0, next: 0, mesh: null, show: null };
   let now = 0;
   const near2 = CFG.near * CFG.near;
   G.onUpdate((dt, t) => {
     now = t || 0;
     // Địa Tạng ban đêm: phản chiếu + tự sáng nhẹ hơn ban ngày một chút (như vàng của bàn thờ, 18-ban-tho.js khối 'ngày đêm')
+    // pho giữa: như Địa Tạng (thếp vàng: tự sáng qua uniform dùng chung vangU.k.z)
+    if (giuaMats.length) { const n = (G.tod && G.tod.night) || 0; for (const m of giuaMats) { const d = m.userData.ngay; m.envMapIntensity = d.env * (1 + 0.25 * n); if (m.emissiveMap) m.emissiveIntensity = d.glow * (1 + 0.5 * n); } vangU.k.value.z = CFG.giua.vang.glow * (1 + 0.5 * n); }
     if (dtMats.length) { const n = (G.tod && G.tod.night) || 0; for (const m of dtMats) { const d = m.userData.ngay; m.envMapIntensity = d.env * (1 + 0.25 * n); m.emissiveIntensity = d.glow * (1 + 0.5 * n); } }
     let wait = false;
     for (const key in QUET) { const S = QUET[key]; if (S.state === 'idle') { wait = true; break; } }
@@ -11751,6 +11963,7 @@ function installBanThoQuet(G) {
     if (dx * dx + dz * dz > near2) return;
     for (const key in QUET) {
       const S = QUET[key]; if (S.state !== 'idle' || now < S.next) continue;
+      if (key === 'tamChan') { const g = QUET.giua; if (!g || g.state === 'failed' || g.state === 'skipped') { S.state = 'skipped'; continue; } if (g.state !== 'ready') continue; }
       const conn = navigator.connection;
       if (conn && conn.saveData) { S.state = 'skipped'; continue; }
       load(key);
@@ -11977,6 +12190,8 @@ function banThoAtlas(G, env) {
 //  Toạ độ KHUNG v2 như 18-chinh-dien. Mesh thêm vào hallGrp → push meshIn (cắt cảnh); tượng → statueMeshes (18 tự đưa vào meshIn).
 //  2026-12-03: hai pho bên (Quán Âm, Địa Tạng) dựng thành mesh riêng trong nhóm con (solo + khối 'gộp') → W.banTho.ben; 18-ban-tho-quet.js thay chúng bằng
 //  mô hình 3D tải về (Quan Âm gỗ chạm, Địa Tạng của Điện Địa Tạng) và ẩn nhóm; lỗi tải thì pho dựng ở đây vẫn hiện.
+//  2026-12-16: pho giữa (cả toà sen) cũng dựng bằng solo() thành nhóm riêng → W.banTho.giua.grp; hào quang sau đầu (đĩa, vầng cộng màu, quầng) nằm trong
+//  nhóm con W.banTho.giua.halo.grp để 18-ban-tho-quet.js dời ra sau đầu pho Phật tải về ("The Buddha statue in a mountain") khi thay pho giữa.
 // =====================================================================
 function buildBanTho(G, ctx) {
   const { THREE, util: U, world: W } = G;
@@ -12317,7 +12532,9 @@ function buildBanTho(G, ctx) {
   // =====================================================================
   const CGOLD = { skin: SKIN, hair: HAIR, lip: LIP, gold: GL, goldL: GLL, goldD: GLD };
   const CWHITE = { skin: WH, hair: 0xe0d0b8, lip: 0xc99a88, gold: WH, goldL: WHL, goldD: WHD }; // Quán Âm toàn sứ trắng ngà
-  safe('tượng giữa', () => figure(LG, mat4(0, SLABY, ZBUD, 0, FS), CGOLD, { bowl: true }));
+  // 2026-12-16: pho giữa dựng bằng solo() như hai pho bên (mesh riêng trong nhóm 'chinhDien:pho-giua', gộp ở khối 'gộp') → W.banTho.giua (18-ban-tho-quet.js thay bằng mô hình 3D)
+  const GIUA = { lists: null, grp: null, haloGrp: null, haloLists: null, haloGlow: null };
+  safe('tượng giữa', () => { GIUA.lists = solo(() => figure(LG, mat4(0, SLABY, ZBUD, 0, FS), CGOLD, { bowl: true })); });
   const TL = mat4(-SX, SLABY, SZ, 0.2, 0.6), TR = mat4(SX, SLABY, SZ, -0.2, 0.62); // mỗi pho bên một khối safe: pho này lỗi không kéo theo pho kia
   // 2026-12-03: hai pho bên dựng bằng solo() (mesh riêng, gộp ở khối 'gộp') và giữ bản ghi quầng sáng của mình → W.banTho.ben (18-ban-tho-quet.js thay bằng mô hình 3D)
   const BEN = { quanAm: null, diaTang: null };
@@ -12334,22 +12551,24 @@ function buildBanTho(G, ctx) {
   });
   safe('hào quang', () => {
     // đĩa ĐẶC sau đầu pho giữa (0,6 m sau đầu): đĩa son sẫm + tia vàng + vòng hạt (UV.haloDisc, alphaTest 0,5) — hoặc đĩa dự phòng bằng hình học; đầu hiện rõ trên nền sẫm
+    // 2026-12-16: cả cụm hào quang trong một nhóm con của hallGrp (dời được khi thay pho giữa); đĩa dự phòng bằng hình học dựng bằng solo() → gộp vào nhóm ở khối 'gộp'
+    const hg = new THREE.Group(); hg.name = 'chinhDien:hao-quang-giua'; hg.matrixAutoUpdate = false; hg.updateMatrix(); hallGrp.add(hg); GIUA.haloGrp = hg;
     if (discMat && UV.haloDisc) {
       const g = new THREE.CircleGeometry(RDISC, sg(64, 24)), uv = g.attributes.uv, d = UV.haloDisc;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, d[0] + uv.getX(i) * (d[2] - d[0]), d[1] + uv.getY(i) * (d[3] - d[1]));
-      g.translate(0, YHEAD, ZDISC); addMesh(g, discMat, 'dia-hao-quang', false, false);
-    } else {
+      g.translate(0, YHEAD, ZDISC); addMesh(g, discMat, 'dia-hao-quang', false, false, hg);
+    } else GIUA.haloLists = solo(() => {
       part(LM, new THREE.CircleGeometry(RDISC, sg(64, 24)), 0x5a0e10, { p: [0, YHEAD, ZDISC] });
       part(LG, new THREE.TorusGeometry(RDISC * 0.92, 0.05, sg(8), sg(64)), GLL, { p: [0, YHEAD, ZDISC + 0.03] });
       part(LG, new THREE.TorusGeometry(RDISC * 0.62, 0.025, sg(6), sg(48)), GL, { p: [0, YHEAD, ZDISC + 0.03] });
       for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU, r = RDISC * 0.77; part(LG, new THREE.ConeGeometry(0.045, 0.34, 5), GLL, { p: [Math.cos(a) * r, YHEAD + Math.sin(a) * r, ZDISC + 0.03], r: [0, 0, a - PI / 2], s: [1, 1, 0.5] }); }
-    }
+    });
     // vầng sáng cộng màu mềm quanh đĩa (yếu: bloom lo phần toả)
     const g2 = new THREE.PlaneGeometry(4.6, 4.6), uv2 = g2.attributes.uv;
     for (let i = 0; i < uv2.count; i++) uv2.setXY(i, UV.halo[0] + uv2.getX(i) * (UV.halo[2] - UV.halo[0]), UV.halo[1] + uv2.getY(i) * (UV.halo[3] - UV.halo[1]));
     g2.translate(0, YHEAD, ZDISC - 0.25);
-    if (haloMat) addMesh(g2, haloMat, 'hao-quang', false, false);
-    glow(0, YHEAD, ZDISC - 0.3, 4.2, [0.8, 0.58, 0.3], false);
+    if (haloMat) addMesh(g2, haloMat, 'hao-quang', false, false, hg);
+    GIUA.haloGlow = W.glows[glow(0, YHEAD, ZDISC - 0.3, 4.2, [0.8, 0.58, 0.3], false) - 1]; // bản ghi quầng (18-chinh-dien cộng DY, DZ vào chính bản ghi này)
   });
 
   // =====================================================================
@@ -12528,13 +12747,18 @@ function buildBanTho(G, ctx) {
     if (LO.length && ornMat) safe('gộp hoa-van', () => addMesh(mergeUV(LO), ornMat, 'hoa-van', false, false));
     // hai pho bên (2026-12-03): mesh riêng trong một nhóm con của hallGrp — ẩn nhóm là ẩn pho (setVis của 18-chinh-dien chỉ bật / tắt từng mesh, không đụng nhóm);
     // mesh vẫn vào statueMeshes → meshIn (cắt cảnh như cũ), đổ bóng đèn rọi như cũ. Thêm SAU các mesh chung: statueMeshes[0] vẫn là tượng vàng (khối 'ngày đêm' đọc nó)
-    for (const [key, B] of Object.entries(BEN)) if (B && B.lists) safe('gộp pho ' + key, () => {
-      const grp = new THREE.Group(); grp.name = 'chinhDien:pho-' + key; grp.matrixAutoUpdate = false; hallGrp.add(grp); B.grp = grp;
+    const gopVao = (tag, lists, grp) => {
       for (const [name, k, mat] of [['vang', 'LG', matGold], ['toc', 'LH', matHair], ['mat', 'LF', matFace], ['su', 'LW', whiteMat], ['bong', 'LX', matGloss], ['mo', 'LM', matMatte]]) {
-        const L = B.lists[k]; if (L.length) safe('gộp pho ' + key + '-' + name, () => addMesh(U.merge(L), mat, 'pho-' + key + '-' + name, true, true, grp));
+        const L = lists[k]; if (L.length) safe('gộp ' + tag + '-' + name, () => addMesh(U.merge(L), mat, tag + '-' + name, true, true, grp));
       }
+    };
+    // 2026-12-16: pho giữa ('chinhDien:pho-giua') đi cùng vòng này với hai pho bên
+    for (const [key, B] of Object.entries(Object.assign({ giua: GIUA }, BEN))) if (B && B.lists) safe('gộp pho ' + key, () => {
+      const grp = new THREE.Group(); grp.name = 'chinhDien:pho-' + key; grp.matrixAutoUpdate = false; hallGrp.add(grp); B.grp = grp;
+      gopVao('pho-' + key, B.lists, grp);
       B.lists = null;
     });
+    if (GIUA.haloLists && GIUA.haloGrp) safe('gộp hào quang', () => { gopVao('hao-quang-giua', GIUA.haloLists, GIUA.haloGrp); GIUA.haloLists = null; });
   });
   let blobMat = null;
   safe('bóng giả', () => {
@@ -12556,6 +12780,9 @@ function buildBanTho(G, ctx) {
     const benW = (B) => (B && B.grp ? { grp: B.grp, glows: B.glows, seat: { x: B.sx * SX, y: SLABY + DY, z: SZ + DZ, yaw: B.yaw } } : null);
     W.banTho.ben = { quanAm: benW(BEN.quanAm), diaTang: benW(BEN.diaTang) };
     W.banTho.whiteMat = whiteMat;
+    // 2026-12-16: pho giữa cho 18-ban-tho-quet.js — nhóm mesh pho dựng bằng mã (cả toà sen), chỗ đặt (THẾ GIỚI: tâm mặt phiến đá dưới toà sen),
+    // hào quang: nhóm con dời được (y / z: tâm đĩa THẾ GIỚI lúc dựng, r: bán kính đĩa) + bản ghi quầng sau đĩa
+    W.banTho.giua = GIUA.grp ? { grp: GIUA.grp, seat: { x: 0, y: SLABY + DY, z: ZBUD + DZ, yaw: 0 }, halo: GIUA.haloGrp ? { grp: GIUA.haloGrp, glow: GIUA.haloGlow, y: YHEAD + DY, z: ZDISC + DZ, r: RDISC } : null } : null;
   });
   const SPOT_I = 38; // cường độ đèn rọi ban ngày (một hằng cho cả lúc tạo lẫn bộ cập nhật ngày đêm)
   let spot = null, motes = null, moteMat = null, moteVel = null, lowFx = false; // lowFx: máy yếu đã tắt hạt bụi — giữ tắt dù setVis của điện bật lại khi vào/ra vùng 52 m

@@ -13,8 +13,10 @@
 //      Vành núi cao quanh mép đông (x 645) và hai mép bắc nam (z ±285) của miền B che chỗ hết đất.
 //    - Cổng U Minh: cổng ba gian mới trên tường tây vườn Địa Tạng (x −71,3; z −3,4), biển quay vào vườn.
 //      Đường đất men giữa sông và tường Vườn thuốc Lưu Ly, qua cầu đá vồng ở (−222; −29), tới hẻm núi lửa ở x −285.
-//    - Cõi U Minh: miền H x −545…−285, z −285…285. 2026-12-17: lòng chảo, hồ dung nham, hai sông lửa, cầu Nại Hà, đảo đá có tượng Địa Tạng cũ bỏ hết;
-//      thay bằng HỐ CHÍN TẦNG ĐỊA NGỤC của 19-dia-nguc.js (DIA_NGUC: tâm (−427; −18), miệng hố bán kính 117 m, đáy sâu 63 m, điện Địa Tạng dưới đáy).
+//    - Cõi U Minh: miền H x −845…−285, z −285…285 (cùng ngày mở rộng gấp bốn: trước là x −545…−285). 2026-12-17: lòng chảo, hồ dung nham, hai sông lửa, cầu Nại Hà,
+//      đảo đá có tượng Địa Tạng cũ bỏ hết; thay bằng HỐ CHÍN TẦNG ĐỊA NGỤC của 19-dia-nguc.js (DIA_NGUC: tâm (−544; −18), miệng hố bán kính 234 m, đáy sâu 81 m,
+//      điện Địa Tạng dưới đáy; lần đầu tâm (−427; −18), bán kính 117 m). Mở rộng gấp bốn: dải đất cũ BAND và H nới 300 m về tây; nhánh đường, bãi cỏ phía Tây,
+//      núi phía Tây của vùng đất mở dời theo 300 m; đường vòng, đường chéo tự dời theo BAND. Lưới đất H bỏ các khối 50 m nằm hẳn trong miệng hố.
 //      Tệp này còn giữ: vành núi quanh miệng hố (thoTayNgoai), hẻm ngắn từ x −287 tới miệng hố (HEM), lối đi hẻm, đá vách hẻm, bia CÕI U MINH, sương đỏ;
 //      trong miệng hố thoTay / sangTay đọc DIA_NGUC, đất của tệp này khoét tròn (HO_DAT) để đất hố của 19-dia-nguc.js hiện ra.
 //      Sương ngả đỏ khi đứng trong hố, xuống gần đáy thì ngả vàng (ánh sáng của Bồ Tát). Cảnh tượng trưng (bia ở cửa hẻm ghi rõ), không tả hình phạt.
@@ -84,7 +86,7 @@ const MIEN_RONG = (() => {
   };
 
   // ---------- các miền đất riêng ----------
-  const A = { x0: 155, x1: 345, z0: -25, z1: 45 }, B = { x0: 345, x1: 645, z0: -285, z1: 285 }, H = { x0: -545, x1: -285, z0: -285, z1: 285 };
+  const A = { x0: 155, x1: 345, z0: -25, z1: 45 }, B = { x0: 345, x1: 645, z0: -285, z1: 285 }, H = { x0: -845, x1: -285, z0: -285, z1: 285 }; // H: 2026-12-17 nới từ −545 (hố gấp bốn)
   const R1 = { x0: 158, x1: 380, z0: -21, z1: 41 }, R2 = { x0: 370, x1: 598, z0: -212, z1: 212 }; // phần đi bộ được của miền đông
   const trong = (R, x, z, m = 0) => x >= R.x0 - m && x <= R.x1 + m && z >= R.z0 - m && z <= R.z1 + m;
   const CANH_DONG = [[155, -25, 155, 45], [155, -25, 345, -25], [155, 45, 345, 45], [345, -285, 345, -25], [345, 45, 345, 285]]; // cạnh giáp mặt cỏ chung
@@ -130,10 +132,10 @@ const MIEN_RONG = (() => {
   function thoTayNgoai(x, z) { // đất ngoài miệng hố
     const n1 = fbm(x * 0.021 + 7.3, z * 0.021 - 3.1), n2 = vn(x * 0.09 + 2.2, z * 0.09 - 6.6), u = uChao(x, z), R = CHAO.r;
     let y = 0.35 + 1.1 * (n1 - 0.5) + 0.35 * (n2 - 0.5);
-    y += (16 + 12 * n1) * sst(R - 6, R + 1, u) * (1 - 0.6 * sst(R + 40, R + 110, u));       // mép miệng hố: vách hố cao 16…28 m tính từ tầng một
-    y += 30 * sst(R, R + 22, u) * (1 - 0.55 * sst(R + 30, R + 85, u)) * (0.75 + 0.5 * n1);   // vành núi quanh miệng hố
+    y += (20 + 14 * n1) * sst(R - 6, R + 1, u) * (1 - 0.6 * sst(R + 40, R + 110, u));       // mép miệng hố: vách hố cao 20…34 m tính từ tầng một
+    y += 38 * sst(R, R + 24, u) * (1 - 0.55 * sst(R + 30, R + 85, u)) * (0.75 + 0.5 * n1);   // vành núi quanh miệng hố
     y += 20 * sst(R + 60, R + 120, u) * (n2 - 0.3);                                           // đồi đá ngoài vành
-    const e = Math.max(sst(-500, -528, x) * (1 - 0.45 * sst(-528, -545, x)), sst(-240, -268, z) * (1 - 0.45 * sst(-268, -285, z)), sst(240, 268, z) * (1 - 0.45 * sst(268, 285, z)));
+    const e = Math.max(sst(-800, -828, x) * (1 - 0.45 * sst(-828, -845, x)), sst(-258, -276, z) * (1 - 0.45 * sst(-276, -285, z)), sst(258, 276, z) * (1 - 0.45 * sst(276, 285, z))); // núi biên miền tây (miệng hố bắc ở z −252)
     if (e > 0) y += 70 * e * (0.75 + 0.5 * n1);
     const g = gan(HEM, x, z, o5);
     if (g.d < 26) { const gm = 1 - sst(6, 24, g.d); y = y * (1 - gm) + (0.25 + 0.4 * (n2 - 0.5)) * gm; } // hẻm núi xuyên vành
@@ -175,7 +177,7 @@ const MIEN_RONG = (() => {
   const vungLoiTay = (x, z, m) => x < -71.8 && x > -292 && z > -48 && z < 8 && gan(loiTay, x, z, o3).d < m;
 
   // ---------- VÙNG ĐẤT MỞ BAO QUANH (đợt 2) ----------
-  const BAND = { x0: -545, x1: 645, z0: -285, z1: 285 }, OUT = { x0: -3545, x1: 3645, z0: -3285, z1: 3285 }; // đợt 3: 3 km mỗi phía (đợt 2: 1 km)
+  const BAND = { x0: -845, x1: 645, z0: -285, z1: 285 }, /* x0: 2026-12-17 nới từ −545 (Cõi U Minh gấp bốn) */ OUT = { x0: -3545, x1: 3645, z0: -3285, z1: 3285 }; // đợt 3: 3 km mỗi phía (đợt 2: 1 km)
   const VAO = 140, MEP = 165, DEO_W = 7; // đi được: cách dải đất cũ ≥ VAO, cách mép thế giới ≥ MEP; lòng đèo ± DEO_W quanh tim đường
   const ngoai = (x, z) => x < BAND.x0 || x > BAND.x1 || z < BAND.z0 || z > BAND.z1;
   const dBand = (x, z) => Math.hypot(Math.max(0, BAND.x0 - x, x - BAND.x1), Math.max(0, BAND.z0 - z, z - BAND.z1));
@@ -212,7 +214,7 @@ const MIEN_RONG = (() => {
     tuyen([bam(50, -475), [62, -560], [40, -650], [58, -740], [50, -820]]),
     tuyen([bam(50, 475), [38, 560], [60, 650], [42, 740], [50, 820]]),
     tuyen([bam(835, -150), [920, -138], [1010, -160], [1100, -142], [1180, -150]]),
-    tuyen([bam(-735, 0), [-820, 12], [-910, -10], [-1000, 8], [-1080, 0]]),
+    tuyen([bam(-1035, 0), [-1120, 12], [-1210, -10], [-1300, 8], [-1380, 0]]), // 2026-12-17: dời 300 m về tây theo BAND
   ];
   // ---------- đợt 3: bốn đường chéo nối hai đường vòng; nhánh tới bốn bãi xa và bốn bãi góc ----------
   const muot = (c, buoc) => { // đường cong Catmull-Rom qua các điểm điều khiển, khoảng buoc m một điểm
@@ -242,7 +244,7 @@ const MIEN_RONG = (() => {
     { x: 50, z: -820, r: 45, nhanh: 0, ten: 'Bãi cỏ phía Bắc', tho: 'Gió đồng thổi mát, lòng nhẹ như mây', mo: 'Qua Đèo Bắc bên hồ Tĩnh Tâm, theo đường vòng ra bãi đất phẳng giữa đồng cỏ phía Bắc' },
     { x: 50, z: 820, r: 45, nhanh: 1, ten: 'Bãi cỏ phía Nam', tho: 'Cỏ non xanh mướt, bước chậm thong dong', mo: 'Qua Đèo Nam bên hồ Tĩnh Tâm, theo đường vòng ra bãi đất phẳng giữa đồng cỏ phía Nam' },
     { x: 1180, z: -150, r: 45, nhanh: 2, ten: 'Bãi cỏ phía Đông', tho: 'Đồi xa nắng sớm, ngắm trời bao la', mo: 'Qua Đèo Đông bên hồ Tĩnh Tâm, theo đường vòng ra bãi đất phẳng giữa đồi cỏ phía Đông' },
-    { x: -1080, z: 0, r: 45, nhanh: 3, ten: 'Bãi cỏ phía Tây', tho: 'Chiều tà đồi vắng, lặng nghe tiếng gió', mo: 'Theo đường vòng quanh vùng đất mở ra bãi đất phẳng giữa đồi cỏ phía Tây' },
+    { x: -1380, z: 0, r: 45, nhanh: 3, ten: 'Bãi cỏ phía Tây', tho: 'Chiều tà đồi vắng, lặng nghe tiếng gió', mo: 'Theo đường vòng quanh vùng đất mở ra bãi đất phẳng giữa đồi cỏ phía Tây' },
   ];
   const BAI_XA = [ // đợt 3: bốn bãi xa cuối NHANH[4…7]
     ['Bắc', 'Đường xa thong thả, lòng an mỗi bước'], ['Nam', 'Trời rộng đất dài, thở chậm mà đi'],
@@ -259,7 +261,7 @@ const MIEN_RONG = (() => {
   // ---------- đợt 3: tám khối núi (cộng vào hTho), ba hồ (đào trong hN) ----------
   const NUI_MO = [ // { x, z, r: bán kính chân, h: cao đỉnh, p: pha mép chân, ten }; chân núi cách đường, bãi, hồ ít nhất khoảng 60 m
     { x: 120, z: -1310, r: 300, h: 200, p: 0.4, ten: 'Núi phía Bắc' }, { x: -60, z: 1300, r: 300, h: 185, p: 1.9, ten: 'Núi phía Nam' },
-    { x: 1660, z: -180, r: 280, h: 190, p: 3.1, ten: 'Núi phía Đông' }, { x: -1560, z: 30, r: 280, h: 180, p: 5.2, ten: 'Núi phía Tây' },
+    { x: 1660, z: -180, r: 280, h: 190, p: 3.1, ten: 'Núi phía Đông' }, { x: -1860, z: 30, r: 280, h: 180, p: 5.2, ten: 'Núi phía Tây' }, /* x: 2026-12-17 dời 300 m về tây theo BAND */
     { x: 1500, z: -2450, r: 420, h: 280, p: 2.6, ten: 'Núi Đông Bắc' }, { x: 2650, z: 1350, r: 380, h: 250, p: 0.9, ten: 'Núi Đông Nam' },
     { x: -1400, z: 2400, r: 420, h: 270, p: 4.4, ten: 'Núi Tây Nam' }, { x: -2600, z: -1500, r: 380, h: 240, p: 3.7, ten: 'Núi Tây Bắc' },
   ];
@@ -610,13 +612,14 @@ function buildMienRong(G) {
     const w = sst(0, 30, -285 - x); if (w < 1) _c.lerp(mauNen(x, z), 1 - w);
     out[o] = _c.r; out[o + 1] = _c.g; out[o + 2] = _c.b;
   }
-  function dungDat(D, hF, mat, mauF, sangF, ten) {
+  function dungDat(D, hF, mat, mauF, sangF, ten, boKhoi) { // boKhoi(x0, z0, x1, z1): true thì không dựng khối ấy (độ cao vẫn tính đủ)
     const c = OL, nx = Math.round((D.x1 - D.x0) / c), nz = Math.round((D.z1 - D.z0) / c), W1 = nx + 1, Hs = new Float32Array(W1 * (nz + 1));
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) Hs[j * W1 + i] = hF(D.x0 + i * c, D.z0 + j * c);
     const hAt = (i, j) => (i >= 0 && i <= nx && j >= 0 && j <= nz ? Hs[j * W1 + i] : hF(D.x0 + i * c, D.z0 + j * c));
     const K = Math.round(50 / c);
     for (let cj = 0; cj < nz; cj += K) for (let ci = 0; ci < nx; ci += K) {
       const ni = Math.min(K, nx - ci), nj = Math.min(K, nz - cj), vw = ni + 1, vc = vw * (nj + 1);
+      if (boKhoi && boKhoi(D.x0 + ci * c, D.z0 + cj * c, D.x0 + (ci + ni) * c, D.z0 + (cj + nj) * c)) continue;
       const pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3), mau = new Float32Array(vc * 3), sang = sangF ? new Float32Array(vc) : null;
       for (let b = 0; b <= nj; b++) for (let a = 0; a <= ni; a++) {
         const i = ci + a, j = cj + b, v = b * vw + a, x = D.x0 + i * c, z = D.z0 + j * c, y = Hs[j * W1 + i];
@@ -649,7 +652,8 @@ function buildMienRong(G) {
   safe('đất', () => {
     LA = dungDat(M.A, M.hDong, matDong, mauDong, null, 'dat-a');
     LB = dungDat(M.B, M.hDong, matDong, mauDong, null, 'dat-b');
-    LH = dungDat(M.H, M.hTay, matTay, mauTay, M.sangTay, 'dat-h');
+    const C0 = DIA_NGUC.C, R0 = DIA_NGUC.R_LIP - 4, trongMieng = (x, z) => Math.hypot(x - C0.x, z - C0.z) < R0; // 2026-12-17: khối nằm hẳn trong miệng hố (đất hố của 19-dia-nguc.js phủ) thì bỏ
+    LH = dungDat(M.H, M.hTay, matTay, mauTay, M.sangTay, 'dat-h', (x0, z0, x1, z1) => trongMieng(x0, z0) && trongMieng(x1, z0) && trongMieng(x0, z1) && trongMieng(x1, z1));
   });
   const luoiTai = (x, z) => (LA && M.trong(M.A, x, z) ? LA : LB && M.trong(M.B, x, z) ? LB : LH && M.trong(M.H, x, z) ? LH : null);
   const yCau = (x, z) => { const v = M.cauY(M.CAU, x, z, M.nenNoi(M.CAU.x0, M.CAU.z0), M.nenNoi(M.CAU.x1, M.CAU.z1)); return v; };
@@ -1305,12 +1309,13 @@ function buildMienRong(G) {
       if (!sg.ok || !fog.color.equals(daDat.c) || fog.near !== daDat.n || fog.far !== daDat.f) { sg.c.copy(fog.color); sg.n = fog.near; sg.f = fog.far; sg.ok = true; }
       let kH = 0, kE = 0;
       let kV = 0; // 2026-12-17: trong hố địa ngục sương đỏ; xuống gần đáy ngả vàng và nhìn xa hơn (ánh sáng của điện Địa Tạng)
-      if (cp.x < -280) { const u = M.uChao(cp.x, cp.z); kH = Math.max(1 - sst(M.CHAO.r - 8, M.CHAO.r + 30, u), (1 - sst(6, 20, M.gan(M.HEM, cp.x, cp.z, o7).d)) * sst(-290, -312, cp.x) * 0.8); kV = kH * sst(-24, -58, cp.y); }
+      let kD = 0; // 2026-12-17 (hố gấp bốn): 0 ở miệng hố … 1 gần đáy: sương đỏ dày dần; ánh vàng chỉ từ tầng tám xuống
+      if (cp.x < -280) { const u = M.uChao(cp.x, cp.z), DY = DIA_NGUC.DAY.y; kH = Math.max(1 - sst(M.CHAO.r - 8, M.CHAO.r + 30, u), (1 - sst(6, 20, M.gan(M.HEM, cp.x, cp.z, o7).d)) * sst(-290, -312, cp.x) * 0.8); kD = kH * sst(-2, DY + 14, cp.y); kV = kH * sst(DY + 22, DY + 5, cp.y); }
       else if (cp.x > 150 && Math.abs(cp.z) < 300) kE = sst(160, 300, cp.x);
       if (M.ngoai(cp.x, cp.z)) kE = Math.max(kE, sst(0, 60, M.dBand(cp.x, cp.z))); // vùng đất mở: nhìn xa như miền đông
       if (kH > 0.001 || kE > 0.001 || fog.near !== sg.n || fog.far !== sg.f || !fog.color.equals(sg.c)) {
         const n0 = sg.n * (1 + 1.5 * kE), f0 = sg.f * (1 + 1.3 * kE);
-        fog.color.copy(sg.c).lerp(DO_SUONG, 0.72 * kH).lerp(VANG_SUONG, 0.55 * kV); fog.near = n0 + (14 - n0) * kH; fog.far = f0 + (175 - f0) * kH + 70 * kV;
+        fog.color.copy(sg.c).lerp(DO_SUONG, 0.72 * kH + 0.2 * kD).lerp(VANG_SUONG, 0.55 * kV); fog.near = n0 + (60 - 48 * kD - n0) * kH; fog.far = f0 + (720 - 560 * kD - f0) * kH + 120 * kV; /* trên vành nhìn được bờ bên kia (468 m); xuống sâu sương khép dần còn 150 m */
         daDat.c.copy(fog.color); daDat.n = fog.near; daDat.f = fog.far;
       }
       // đợt 3: nửa dưới quả cầu trời (màu bot của 05-world.js, đặt lại mỗi khung ở thứ tự 5) ngả về màu sương khi ở vùng đất mở hay ở cao,

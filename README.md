@@ -291,6 +291,32 @@ gõ mõ tụng kinh, ngồi thiền trên bồ đoàn, viết lời cầu an và
   dùng giấy phép [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (**phi thương mại**: phải gỡ nếu trò chơi có quảng cáo, thu tiền hoặc nhận quyên góp).
   Sáu mẫu đầu chọn làm nhân vật được (31 lựa chọn, kể cả các màu áo); mẫu tóc đỏ có tay dính thân nên chỉ dùng cho khách AI.
   Tệp "Black Myth Wukong" chủ trò chơi đưa không dùng: đó là nhân vật lấy ra từ một trò chơi thương mại, không có giấy phép dùng lại hợp lệ.
+- Cõi U Minh chín tầng địa ngục (17/12/2026, `src/19-dia-nguc.js`): quỷ quái và cảnh vật là 23 mô hình trong bộ sưu tập Sketchfab "Dia tang vuong bo tat" chủ chùa đưa,
+  đã chỉnh sửa cho vừa trò chơi (giảm số mặt, thu nhỏ ảnh bề mặt sang WebP, đổi cỡ, quay mặt, bỏ hoạt ảnh tấn công; bỏ lá và đất dưới gốc cây; kéo giãn địa hình),
+  lưu trong `assets/mo-hinh/` (bản `-nhe` cho điện thoại). Giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+  chó ngục — [Hellhound](https://sketchfab.com/3d-models/hellhound-2b661389de024343b17cab26e75c108f) của Kolbaca (`quy-cho-nguc`);
+  trâu lửa — [FLAME BULL // The Infernal Beast](https://sketchfab.com/3d-models/flame-bull-the-infernal-beast-0f6ac3ada7e648c7b727ba22c67bb684) của Atahan3D (`quy-trau-lua`, thêm ảnh phát sáng lấy từ các vết nứt lửa trong ảnh màu);
+  quỷ ba đầu — [Three-headed Beast](https://sketchfab.com/3d-models/three-headed-beast-739953b21079401ca3ef56f2b014c7a0) của Chenchanchong (`quy-ba-dau`, tư thế nghỉ ép thành hình tĩnh);
+  mắt quỷ — [Eyebeast - Animated](https://sketchfab.com/3d-models/eyebeast-animated-b458af2e4e6f4c61849ad4e1d69e89b1) của nodoxi (`quy-mat`);
+  dơi quỷ — [Bat Attack](https://sketchfab.com/3d-models/bat-attack-c6abf0e73f904f959522f7d9da6891a7) của LostBoyz2078 (`quy-doi`);
+  quỷ dung nham — [lava monster](https://sketchfab.com/3d-models/lava-monster-2e2a1eac6f834857af5347a0662b075d) của Satwik.Bandi (`quy-dung-nham`);
+  người cây — [Treeman](https://sketchfab.com/3d-models/treeman-e3a094316a8c4820a94d271afffe497c) của DJMaesen (`quy-cay`);
+  quỷ canh thành — [GORETHRAX // The Infernal Three- Headed Hound](https://sketchfab.com/3d-models/gorethrax-the-infernal-three-headed-hound-90f3e2338d6f41b8a94f376fbc3db3e4) của Atahan3D (`quy-canh-thanh`);
+  dơi một mắt — [Eye Bat Creature](https://sketchfab.com/3d-models/eye-bat-creature-a8be08606f7b42c494aee0c2ded6d697) của Voodoodoo (`quy-doi-mat`);
+  đấu trường lửa tầng năm và đài lửa đen tầng tám — [Hell arena](https://sketchfab.com/3d-models/hell-arena-14b8a6e3cba342f5a952ca5488180489) và [HELL ARENA](https://sketchfab.com/3d-models/hell-arena-9db7838c98ab4ae5a6a783dda03115eb) của 3DMAN (`dau-truong-lua`, `dau-truong-den`);
+  cây chết — [3 English Oak Set (Quercus Robur) *Updated](https://sketchfab.com/3d-models/3-english-oak-set-quercus-robur-updated-750fac732a8c453e9dd748f1396275fa) của yag1z (đã xoá lá; `cay-soi-chet-nhe`),
+  [Tree](https://sketchfab.com/3d-models/tree-c25e5fc2bfa54d24a165a8a207c0a6d7), [Tree Scan Free](https://sketchfab.com/3d-models/tree-scan-free-5f669cbd4a624c648e1bbc1598086a60) và [Free Tree fullsize photogrammetry scan 2 Draft](https://sketchfab.com/3d-models/free-tree-fullsize-photogrammetry-scan-2-draft-fabc5ef137854b369152062b59444159) của Epic_Tree_Store
+  (`cay-kho-lon-nhe`, `cay-quet-1-nhe`, `cay-quet-2-nhe`), [Old Tree With Vine 3d model free](https://sketchfab.com/3d-models/old-tree-with-vine-3d-model-free-7d883d233be94b1f8569d489baa4c9bf) và [Rootbound Majesty Tree Free](https://sketchfab.com/3d-models/rootbound-majesty-tree-free-f55b7b6e55664368af78990594b06b00) của iGauravRajput
+  (`cay-gia-day-leo-nhe`, `cay-re-co-nhe`); khối đá lớn trên vành núi — [Stone Rock(part11)](https://sketchfab.com/3d-models/stone-rockpart11-a2acbcb6b767467483459be6ccaa4534) của YN14R (`da-nui-nhe`, đã bỏ cây);
+  núi nền ngoài vành — [Rocky hell terrain](https://sketchfab.com/3d-models/rocky-hell-terrain-6a4c6f4bd2f24cb1a3f63adf426b2774) của Nicothin (`nui-dia-nguc-nhe`);
+  vân dung nham — [Lava](https://sketchfab.com/3d-models/lava-845ca6b3b5854b19b69db54e1a840b0b) của Beccasaurus (`dung-nham-mau.webp`).
+  Ba mô hình của ArachnoBoy dùng giấy phép **phi thương mại** (phải gỡ nếu trò chơi có quảng cáo, thu tiền hoặc nhận quyên góp):
+  bọ rừng quỷ — [Forest Monster Beetle](https://sketchfab.com/3d-models/forest-monster-beetle-83d36d4a6d20450c80224ad825393d17) ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), `quy-bo-rung`);
+  ong quỷ — [Stealth Wasp 2.0](https://sketchfab.com/3d-models/stealth-wasp-20-ff8037fd20e746679a1016b58d561cb3) và nhện mắt quỷ — [Arachnoseeker](https://sketchfab.com/3d-models/arachnoseeker-c194bb09ab064109a009027f29eaf614)
+  ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), `quy-ong`, `quy-nhen-mat`: hoạt ảnh tấn công thay bằng hoạt ảnh bay, đi êm; các tệp đã chỉnh sửa này **cũng theo CC BY-NC-SA 4.0**).
+  Tám mô hình khác trong bộ sưu tập không dùng (lấy từ trò chơi của hãng khác hoặc giấy phép Sketchfab Standard); ba mô hình địa hình, dung nham (Lava Chunk, FREE Lava Zone Vulcan,
+  FREE Lava Zone Environment) đã tải và chuyển nhưng không đưa vào trò chơi. Tệp nào lỗi thì chỗ ấy giữ hình dựng bằng mã
+  (quỷ, cây khô, vòng đá đấu trường) hoặc để trống (núi nền, khối đá). Công cụ chuyển tệp: tests-local/dia-nguc-tools.
 - Bầu trời, bề mặt, dáng đi (2026-11-29), đều giấy phép [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (dùng tự do; game vẫn ghi nguồn trong *Cài đặt*):
   bầu trời hoàng hôn → đêm là bốn ảnh trời 360° bản "Pure Sky" của [Poly Haven](https://polyhaven.com/hdris/skies) — Evening Road 01 (Jarod Guest, Sergej Majboroda),
   Belfast Sunset (Greg Zaal, Dimitrios Savva, Jarod Guest), Qwantani Dusk 2 và Qwantani Night (Greg Zaal, Jarod Guest) — đã xoay cho khớp hướng mặt trời, chỉnh màu theo giờ trong game,

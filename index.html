@@ -14518,11 +14518,13 @@ function installBuom(G) {
 //      GLB"), bay đúng ba vòng W.storks ở 9–17 m, lúc vỗ lúc liệng; tải xong thì W.coCu.an(true) ẩn cò tam giác, tệp lỗi thì cò tam giác vẫn bay.
 //  ĐÊM (G.tod.night > 0,9, dậy khi < 0,8 — từ 2026-12-18; trước là G.denDem.dem > 0,6 / < 0,4): chim nhỏ và hạc đi ngủ (ẩn), ngỗng nổi yên; phượng hoàng vẫn bay;
 //  cò bay qua hoàng hôn, ẩn khi G.tod.night > 0,9. Lý do đổi: từ khi giờ trong game là giờ chung (05-world.js, 2026-12-15) người chơi vào giữa vòng ngày đêm, mà
-//  ngưỡng cũ (đèn đêm lên từ tod.t 0,4) cho chim ngủ ~69% vòng 640 giây nên chủ chùa vào thường không thấy con nào; ngưỡng mới chỉ ngủ lúc tối hẳn (~49%). Máy bật "giảm chuyển động": không tải và
-//  không có chim bay (cò, hạc, hồng y, chim ruồi, phượng hoàng; cò tam giác của 13-scenery.js vẫn bay như trước), chim cổ đỏ chỉ đứng, ngỗng nổi yên.
+//  ngưỡng cũ (đèn đêm lên từ tod.t 0,4) cho chim ngủ ~69% vòng 640 giây nên chủ chùa vào thường không thấy con nào; ngưỡng mới chỉ ngủ lúc tối hẳn (~49%). Máy bật "giảm chuyển động": từ 2026-12-18
+//  chim bay như mọi máy (trước đó không tải loài bay mà cò tam giác của 13-scenery.js vẫn bay, nên máy ấy chỉ thấy chim dựng bằng mã — chủ chùa: "trên
+//  github bị mất hết chim, chỉ còn chim bằng code bay").
 //  Chim không phải vật cản, không đổ bóng; chim cổ đỏ / chim ruồi chỉ vẽ và chạy hoạt ảnh khi máy quay ở gần.
-//  BỘ TẢI: tám tệp tải lần lượt, 7 giây sau khi game chạy (qua W.ext.taiGLB nếu có); tệp lỗi thử lại một lần sau 45 giây bằng bản nhẹ, vẫn lỗi thì
-//  bỏ loài ấy (một dòng console.warn). Máy bật "tiết kiệm dữ liệu" thì không tải.
+//  BỘ TẢI: chín tệp tải lần lượt, 7 giây sau khi game chạy (qua W.ext.taiGLB nếu có), tệp chim nhỏ trước (cò 140 KB đầu tiên), sư tử / cột rồng đá
+//  (4 MB) sau cùng; tệp lỗi thử lại một lần sau 45 giây bằng bản nhẹ, vẫn lỗi thì bỏ loài ấy (một dòng console.warn). Máy bật "tiết kiệm dữ liệu" tải
+//  bản nhẹ (trước 2026-12-18: không tải gì). Cò tam giác ẩn ngay khi cò mô hình vào hàng tải, chỉ hiện lại nếu tệp cò lỗi hẳn.
 //  Trạng thái: G.world.chimThu = { state: 'idle' | 'loading' | 'ready' | 'failed' | 'skipped', tep: { <tên tệp>: { state, url, error, count } }, count, tris,
 //  con: { <loài>: [từng con] }, show(bool), credit, cfg }. Ghi công ở cuối bảng Cài đặt (chỉ những tệp đã tải được).
 // =====================================================================
@@ -14533,17 +14535,18 @@ function installChimThu(G) {
   const SF = 'https://sketchfab.com/3d-models/', BY = 'https://creativecommons.org/licenses/by/4.0/';
   const CFG = {
     dir: 'assets/mo-hinh/',
-    // thứ tự tải: hai linh thú đá ở sân chính điện (thay bản code càng sớm càng đỡ thấy đổi) rồi tới chim. bay: loài chỉ bay (máy bật "giảm chuyển động" thì không tải)
+    // thứ tự tải (2026-12-18): chim trước, tệp nhỏ trước (cò 140 KB đầu tiên để cò tam giác không bay một mình lâu trên mạng chậm), hai linh thú đá ở sân
+    // chính điện (4 MB, bản code vẫn đứng đó tới lúc thay) sau cùng; trước đó hai linh thú đá tải đầu. bay: loài chỉ bay (nay không còn dùng để bỏ tải)
     tep: [
-      { ten: 'su-tu-da', loai: 'sutu', la: 'đôi sư tử đá trước chính điện', goc: 'Stone Big Lion 01', tg: 'Game industry veteran', href: SF + 'stone-big-lion-01-68e7b4db10214d12bf4ae6ec53bf1e4f' },
-      { ten: 'cot-rong-da', loai: 'cotrong', la: 'đôi cột rồng đá ở sân chính điện', goc: 'Stone Dragon Pillar 02', tg: 'Game industry veteran', href: SF + 'stone-dragon-pillar-02-af12c8a1150a4e00add098e3e5f8d6ea' },
       { ten: 'co-trang', loai: 'co', xuong: true, bay: true, la: 'đàn cò trắng bay vòng trên đồng', goc: 'stork', tg: 'chernyi.r', href: SF + 'stork-224ec84e92424611a1ba9178b663be0b' },
       { ten: 'ngong-tuyet', loai: 'ngong', la: 'ngỗng trắng trên hồ', goc: 'Snow goose Bird 3d model free', tg: 'iRahulRajput', href: SF + 'snow-goose-bird-3d-model-free-d2719a2573c348379310eb27d55e9745' },
-      { ten: 'chim-co-do', loai: 'codo', xuong: true, la: 'chim cổ đỏ trên sân', goc: 'Eurasian Robin ( Free download )', tg: 'Nestaeric', href: SF + 'eurasian-robin-free-download-1fe1c2ba2c854eaca7703cce3c296b57' },
       { ten: 'chim-hong-y', loai: 'hongy', bay: true, la: 'chim hồng y giữa các tán cây', goc: 'Northern cardinal Bird 3d model free', tg: 'iRahulRajput', href: SF + 'northern-cardinal-bird-3d-model-free-5c7f1e2c718641c0bf139384082b5ae0' },
       { ten: 'hac-bay', loai: 'hac', bay: true, la: 'đàn hạc bay trên chùa', goc: 'Whooping Crane – Flying Rigged Bird', tg: 'Pigcraft', href: SF + 'whooping-crane-flying-rigged-bird-c207f839b5ad4f8eb5605c166fe6d790' },
-      { ten: 'chim-ruoi', loai: 'ruoi', xuong: true, bay: true, la: 'chim ruồi bên khóm cúc vườn Quan Âm', goc: 'LowPoly humming-bird animated', tg: 'alexi.smnd', href: SF + 'lowpoly-humming-bird-animated-abc35c5c30fc44c282188c3065a6daf0' },
       { ten: 'phuong-hoang', loai: 'phuong', xuong: true, bay: true, la: 'chim phượng hoàng bay cao trên chùa', goc: 'phoenix bird', tg: 'NORBERTO-3D', href: SF + 'phoenix-bird-844ba0cf144a413ea92c779f18912042' },
+      { ten: 'chim-ruoi', loai: 'ruoi', xuong: true, bay: true, la: 'chim ruồi bên khóm cúc vườn Quan Âm', goc: 'LowPoly humming-bird animated', tg: 'alexi.smnd', href: SF + 'lowpoly-humming-bird-animated-abc35c5c30fc44c282188c3065a6daf0' },
+      { ten: 'chim-co-do', loai: 'codo', xuong: true, la: 'chim cổ đỏ trên sân', goc: 'Eurasian Robin ( Free download )', tg: 'Nestaeric', href: SF + 'eurasian-robin-free-download-1fe1c2ba2c854eaca7703cce3c296b57' },
+      { ten: 'su-tu-da', loai: 'sutu', la: 'đôi sư tử đá trước chính điện', goc: 'Stone Big Lion 01', tg: 'Game industry veteran', href: SF + 'stone-big-lion-01-68e7b4db10214d12bf4ae6ec53bf1e4f' },
+      { ten: 'cot-rong-da', loai: 'cotrong', la: 'đôi cột rồng đá ở sân chính điện', goc: 'Stone Dragon Pillar 02', tg: 'Game industry veteran', href: SF + 'stone-dragon-pillar-02-af12c8a1150a4e00add098e3e5f8d6ea' },
     ],
     start: 7, cach: 0.6,     // giây sau khi game chạy thì tải tệp đầu; nghỉ giữa hai tệp
     retryAfter: 45,          // giây; lần thử lại dùng bản nhẹ
@@ -14570,7 +14573,10 @@ function installChimThu(G) {
   const S = (W.chimThu = { state: 'idle', tep: {}, count: 0, tris: 0, con: {}, show: null, shown: true, credit: null, cfg: CFG, small: false, error: null });
   const lowSaved = () => { const a = Date.now() - ((G.save && G.save.data && +G.save.data.lowQ) || 0); return a >= 0 && a < 7 * 864e5; };
   const nhe = () => !!G.isTouch || lowSaved() || !!(G.quality && G.quality.low);
-  const dungYen = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // 2026-12-18: không còn theo "giảm chuyển động" của máy (cò tam giác, diều, cá, khách hành hương vẫn chuyển động trên máy ấy; bỏ chim mô hình chỉ để lại
+  // chim dựng bằng mã). Giữ tên biến cho các nhánh cũ; muốn bật lại: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const dungYen = false;
+  const tietKiem = () => !!(navigator.connection && navigator.connection.saveData);   // máy bật "tiết kiệm dữ liệu": tải bản nhẹ
   const TAU = Math.PI * 2, PI = Math.PI, col = G.collide, cp = G.camera.position;
   const rn = U.rng(120801), rr = (a, b) => a + (b - a) * rn();
   const hAt = (x, z) => { const h = G.heightAt ? G.heightAt(x, z) : 0; return Number.isFinite(h) ? h : 0; };
@@ -15077,11 +15083,12 @@ function installChimThu(G) {
     T.next = CFG.start; CHO.push(T);
   }
   if (!CHO.length) { S.state = 'skipped'; return; }
+  if (CHO.some((T) => T.loai === 'co') && W.coCu && W.coCu.an) { W.coCu.an(true); coThay = true; }   // đợi cò mô hình thì không cho cò tam giác bay
 
   async function load(T) {
     const tt = T.tt; busy = true; tt.state = 'loading'; tt.tries++; S.state = 'loading';
     try {
-      const small = tt.tries > 1 || nhe();                                                 // lần thử lại: bản nhẹ
+      const small = tt.tries > 1 || nhe() || tietKiem();                                   // lần thử lại / tiết kiệm dữ liệu: bản nhẹ
       S.small = S.small || small; tt.url = CFG.dir + T.ten + (small ? '-nhe' : '') + '.glb';
       let gltf;
       try { gltf = await (W.ext && typeof W.ext.taiGLB === 'function' ? W.ext.taiGLB(tt.url) : taiRieng(tt.url)); } catch (e) { if (e && e.khongThuLai) tt.tries = 99; throw e; }
@@ -15091,7 +15098,9 @@ function installChimThu(G) {
     } catch (e) {
       tt.error = (e && e.message) || String(e);
       if (tt.tries < 2) { tt.state = 'idle'; T.next = now + CFG.retryAfter; CHO.push(T); }
-      else { tt.state = 'failed'; S.error = tt.error; console.warn('[chim] không tải được ' + T.ten + ' (' + T.la + ') — bỏ loài này: ' + tt.error); }
+      else {
+        if (T.loai === 'co' && coThay && W.coCu && W.coCu.an) { W.coCu.an(false); coThay = false; }   // cò mô hình lỗi hẳn: cò tam giác bay lại
+        tt.state = 'failed'; S.error = tt.error; console.warn('[chim] không tải được ' + T.ten + ' (' + T.la + ') — bỏ loài này: ' + tt.error); }
     }
     busy = false;
     if (CHO.length) { if (CHO[0].next < now + CFG.cach) CHO[0].next = now + CFG.cach; }
@@ -15118,8 +15127,6 @@ function installChimThu(G) {
       }
     }
     if (busy || !CHO.length || now < CHO[0].next) return;
-    const conn = navigator.connection;
-    if (conn && conn.saveData) { for (const T of CHO) T.tt.state = 'skipped'; CHO.length = 0; if (!S.count) S.state = 'skipped'; return; }   // máy bật "tiết kiệm dữ liệu"
     load(CHO.shift());
   }, 58);
 

@@ -633,3 +633,11 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - Cause: birds went to sleep as soon as the night lanterns came on, which is about 69 % of each 640-second day–night cycle. Since the time of day became the same for everyone (2026-12-15), players arrive at any point of the cycle, so most of the time no bird was out.
 - Now robins, cardinals, hummingbirds, cranes and the white storks stay out through the sunset glow and the early evening and only sleep once it is fully dark (about half the cycle). Geese still rest on the ponds at night and the phoenix still flies.
 - Files: `src/19-chim-thu.js`. Details in API.md (birds, Night).
+
+## Chim mô hình trên mọi máy (2026-12-18, lần 2)
+
+- Owner: "trên github bị mất hết chim, chỉ còn chim bằng code bay". On this PC the live site showed all 47 model birds, so the device the owner used must have hit one of three cases.
+- A device with "reduce motion" turned on skipped every flying bird, yet the flat code-built storks still flew. Now the model birds fly on every device.
+- A device with "data saver" turned on loaded no bird at all. Now it loads the light versions.
+- On a slow connection the stone lions and dragon pillars (4 MB) loaded before any bird, so for a while only the code storks were in the sky. Now the birds load first (storks first, 140 KB), and the code storks never appear while the model storks are on their way; they come back only if the stork file cannot be loaded at all.
+- Files: `src/19-chim-thu.js`. Details in API.md (white storks, "Every machine gets the model birds").

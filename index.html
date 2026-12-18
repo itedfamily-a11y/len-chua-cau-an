@@ -14516,7 +14516,9 @@ function installBuom(G) {
 //    - phượng hoàng 1: bay vòng rất cao (~68 m) quanh chùa, ngược chiều đàn hạc; đêm xuống lông sáng lên.
 //    - cò trắng 12 / 6 (ba đàn): thay đàn cò tam giác của 13-scenery.js (chủ chùa chụp từ sân đỉnh núi Quan Âm: "tìm kiếm thay các con chim này bằng các con chim
 //      GLB"), bay đúng ba vòng W.storks ở 9–17 m, lúc vỗ lúc liệng; tải xong thì W.coCu.an(true) ẩn cò tam giác, tệp lỗi thì cò tam giác vẫn bay.
-//  ĐÊM (G.denDem.dem > 0,6, dậy khi < 0,4): chim nhỏ và hạc đi ngủ (ẩn), ngỗng nổi yên; phượng hoàng vẫn bay; cò bay qua hoàng hôn, ẩn khi G.tod.night > 0,6. Máy bật "giảm chuyển động": không tải và
+//  ĐÊM (G.tod.night > 0,9, dậy khi < 0,8 — từ 2026-12-18; trước là G.denDem.dem > 0,6 / < 0,4): chim nhỏ và hạc đi ngủ (ẩn), ngỗng nổi yên; phượng hoàng vẫn bay;
+//  cò bay qua hoàng hôn, ẩn khi G.tod.night > 0,9. Lý do đổi: từ khi giờ trong game là giờ chung (05-world.js, 2026-12-15) người chơi vào giữa vòng ngày đêm, mà
+//  ngưỡng cũ (đèn đêm lên từ tod.t 0,4) cho chim ngủ ~69% vòng 640 giây nên chủ chùa vào thường không thấy con nào; ngưỡng mới chỉ ngủ lúc tối hẳn (~49%). Máy bật "giảm chuyển động": không tải và
 //  không có chim bay (cò, hạc, hồng y, chim ruồi, phượng hoàng; cò tam giác của 13-scenery.js vẫn bay như trước), chim cổ đỏ chỉ đứng, ngỗng nổi yên.
 //  Chim không phải vật cản, không đổ bóng; chim cổ đỏ / chim ruồi chỉ vẽ và chạy hoạt ảnh khi máy quay ở gần.
 //  BỘ TẢI: tám tệp tải lần lượt, 7 giây sau khi game chạy (qua W.ext.taiGLB nếu có); tệp lỗi thử lại một lần sau 45 giây bằng bản nhẹ, vẫn lỗi thì
@@ -14545,7 +14547,7 @@ function installChimThu(G) {
     ],
     start: 7, cach: 0.6,     // giây sau khi game chạy thì tải tệp đầu; nghỉ giữa hai tệp
     retryAfter: 45,          // giây; lần thử lại dùng bản nhẹ
-    ngu: [0.6, 0.4],         // G.denDem.dem vượt số đầu thì chim đi ngủ, xuống dưới số sau thì dậy
+    ngu: [0.9, 0.8],         // G.tod.night vượt số đầu thì chim đi ngủ, xuống dưới số sau thì dậy (tối hẳn mới ngủ; xem đầu tệp)
     // linh thú đá (2026-12-08, chủ chùa: "Cột và sư tử đá ko phải để đây mà là thay cho con sư tử và cột đá" ở sân chính điện): thay đúng chỗ đôi sư tử
     // đồng (cu 'sutu') và đôi hoa biểu (cu 'hoaBieu') của 19-cung-dinh.js, đọc ở G.cungDinh.linhThu; cho = [x, z, 1 = nguyên / −1 = soi gương] chỉ dùng
     // khi không có G.cungDinh. Đầu nhìn +z (về phía cổng), con bên x > 0 soi gương. s: thu phóng (sư tử 2,3 → 2,65 m như sư tử đồng trên bệ; cột 6,2 → 7,4 m)
@@ -14561,8 +14563,8 @@ function installChimThu(G) {
     // cò trắng (2026-12-08): thay đàn cò tam giác của 13-scenery.js, bay đúng ba vòng W.storks ([tâm x, tâm z, bán kính, độ cao, tốc độ góc]; dan chỉ dùng khi
     // không có W.storks). s: sải cánh tệp 4,47 đơn vị → 2 m. Clip "Take 001" (8,3 giây) là MỘT nhịp vỗ chậm: cánh nâng → ngang (giây 2,4) → hạ (4,8) → ngang (6,8)
     // → nâng; nhip: chơi nhanh gấp mấy lần (≈ 1,3 giây một nhịp), ngang: giây clip giữ cánh khi liệng; vo / lieng: số giây vỗ / liệng mỗi lượt; xa: ngoài
-    // khoảng này (m) quanh máy quay thì không vẽ; dem: G.tod.night vượt số này thì cò ẩn (như cò tam giác; không theo CFG.ngu vì đèn đêm lên từ hoàng hôn)
-    co: { s: 0.45, so: 4, soNhe: 2, nhip: 6.5, ngang: 2.4, vo: [3, 6], lieng: [2.5, 6], nghieng: 0.22, xa: 260, dem: 0.6,
+    // khoảng này (m) quanh máy quay thì không vẽ; dem: G.tod.night vượt số này thì cò ẩn (trước 0,6 như cò tam giác; 2026-12-18 lên 0,9 cùng ngưỡng ngủ CFG.ngu)
+    co: { s: 0.45, so: 4, soNhe: 2, nhip: 6.5, ngang: 2.4, vo: [3, 6], lieng: [2.5, 6], nghieng: 0.22, xa: 260, dem: 0.9,
       dan: [[40, 40, 38, 14, 0.09], [-50, 10, 46, 9, -0.075], [84.3, -72, 44, 12, 0.08]] },
   };
   const S = (W.chimThu = { state: 'idle', tep: {}, count: 0, tris: 0, con: {}, show: null, shown: true, credit: null, cfg: CFG, small: false, error: null });
@@ -15106,7 +15108,8 @@ function installChimThu(G) {
     now = t || 0;
     if (S.count && S.shown) {
       dem = G.denDem && G.denDem.dem ? +G.denDem.dem.value || 0 : 0;
-      ngu = ngu ? dem > CFG.ngu[1] : dem > CFG.ngu[0];
+      const toi = G.tod ? +G.tod.night || 0 : dem;   // dem (đèn đêm) chỉ còn để phượng hoàng sáng lông
+      ngu = ngu ? toi > CFG.ngu[1] : toi > CFG.ngu[0];
       for (const q of SANG) q[0].emissiveIntensity = q[1] + (q[2] - q[1]) * dem;
       const d = Math.min(dt || 0, 0.05);
       for (const k in CAP) {

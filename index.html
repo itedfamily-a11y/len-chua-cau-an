@@ -86,6 +86,16 @@ body.touch #actionBtn .lbl{max-width:calc(100vw - 150px);overflow:hidden;text-ov
 #keysHint{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);font-size:12px;color:var(--muted);
   background:rgba(42,24,14,.6);padding:5px 12px;border-radius:20px;white-space:nowrap;transition:opacity 1s;pointer-events:none}
 body.touch #keysHint{display:none}
+/* nút Nhảy (2026-12-19): chỉ trên máy cảm ứng, tròn, ở góc phải phía trên nút hành động */
+#nhayBtn{display:none;position:absolute;right:calc(26px + var(--sr));bottom:calc(122px + var(--sb));width:62px;height:62px;border-radius:50%;padding:0;
+  border:2px solid rgba(247,215,147,.85);background:rgba(42,24,14,.62);box-shadow:0 6px 18px rgba(0,0,0,.35);place-items:center;touch-action:none;-webkit-tap-highlight-color:transparent}
+#nhayBtn svg{width:30px;height:30px;fill:none;stroke:#f7d793;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#nhayBtn:active{transform:scale(.92);background:rgba(232,184,92,.55)}
+body.touch #nhayBtn{display:grid}
+/* đang chơi chung (22-di-chua-chung.js, body.chung-bar): điện thoại dọc — cột nút chơi chung chiếm mép phải từ 114px trở lên, nút Nhảy lùi sang trái cột;
+   điện thoại ngang — nút hành động nhích lên 70–138px, nút Nhảy lên theo */
+@media (max-width:560px){body.touch.chung-bar #nhayBtn{right:calc(84px + var(--sr))}}
+@media (max-height:500px) and (orientation:landscape){body.touch.chung-bar #nhayBtn{bottom:calc(152px + var(--sb))}}
 
 /* Cài đặt âm thanh: công tắc + thanh trượt (vùng chạm ≥ 44px) */
 .snd{gap:10px}
@@ -146,7 +156,7 @@ body.touch #keysHint{display:none}
 .nv-gc-d summary{color:var(--gold2)}
 
 /* Khi đang làm hoạt động thì ẩn điều khiển */
-body.in-activity #joy,body.in-activity #actionBtn,body.in-activity #poiLabels,body.in-activity #keysHint{opacity:0!important;pointer-events:none!important}
+body.in-activity #joy,body.in-activity #actionBtn,body.in-activity #nhayBtn,body.in-activity #poiLabels,body.in-activity #keysHint{opacity:0!important;pointer-events:none!important}
 body.in-activity .tools .ibtn:not(#btnMute){visibility:hidden;pointer-events:none!important}
 body.in-activity #btnMute{pointer-events:auto!important;opacity:.85}
 /* Lớp trò nhỏ (#overlay, z 30) phủ kín màn và nằm trên HUD (z 10), nên chạm vào nút loa thành gõ chuông / gõ mõ / lần hạt.
@@ -317,7 +327,8 @@ textarea.field{resize:none;min-height:96px;line-height:1.45}
   <div id="bubbles"></div>
   <div id="joy"><div id="joyHint">Kéo để đi</div><div id="joyKnob"></div></div>
   <button id="actionBtn" aria-live="polite"><span class="ico"></span><span class="lbl">Hành động</span><span class="key">E</span></button>
-  <div id="keysHint">W A S D / phím mũi tên để đi · kéo chuột để xoay · E để làm</div>
+  <div id="keysHint">W A S D / phím mũi tên để đi · phím cách để nhảy · kéo chuột để xoay · E để làm</div>
+  <button id="nhayBtn" type="button" aria-label="Nhảy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/><path d="M8 21h8" opacity=".55"/></svg></button><!-- 06-player.js: chạm để nhảy (chỉ hiện trên máy cảm ứng) -->
 </div>
 <div id="overlay"></div>
 <div id="panels"></div>
@@ -1046,6 +1057,7 @@ window.addEventListener('keydown', (e) => {
     const inPanel = e.target && e.target.closest && e.target.closest('.panel, #tut');
     if (tutOpen() || inPanel) return; // để nút đang được chọn tự xử lý phím
     if (G.activity.current || G.ui.panelOpen) { G.events.emit('key:action', e.code); if (e.code === 'Space') e.preventDefault(); return; }
+    if (e.code === 'Space') { e.preventDefault(); if (G.started && G.player && G.player.nhay) G.player.nhay(); return; } // 2026-12-19: phím cách = nhảy (06-player.js); E / Enter làm hoạt động ở vòng sáng
     if (G.poi.current) { e.preventDefault(); triggerPoi(G.poi.current); }
   }
   if (e.code === 'KeyM') G.setMuted(!G.save.data.muted);
@@ -1535,7 +1547,7 @@ G.openMap = openMap;
 //  HƯỚNG DẪN 3 BƯỚC
 // =====================================================================
 const TUT = [
-  { t: 'Đi lại', p: G.isTouch ? 'Kéo cần điều khiển ở góc trái để đi. Kéo vào khoảng trống trên màn hình để xoay góc nhìn (kéo lên để ngước nhìn trời, mái tháp), chụm hai ngón để thu phóng.' : 'Dùng W A S D hoặc phím mũi tên để đi. Giữ chuột và kéo để xoay góc nhìn (kéo lên để ngước nhìn trời, mái tháp), lăn chuột để thu phóng.',
+  { t: 'Đi lại', p: G.isTouch ? 'Kéo cần điều khiển ở góc trái để đi. Kéo vào khoảng trống trên màn hình để xoay góc nhìn (kéo lên để ngước nhìn trời, mái tháp), chụm hai ngón để thu phóng. Chạm nút tròn mũi tên ở góc phải để nhảy.' : 'Dùng W A S D hoặc phím mũi tên để đi, phím cách để nhảy. Giữ chuột và kéo để xoay góc nhìn (kéo lên để ngước nhìn trời, mái tháp), lăn chuột để thu phóng.',
     i: '<svg viewBox="0 0 120 80"><circle cx="40" cy="44" r="28" fill="none" stroke="#f7d793" stroke-width="3" opacity=".6"/><circle cx="52" cy="34" r="12" fill="#e8b85c"/><path d="M80 44h26M98 36l8 8-8 8" stroke="#f7d793" stroke-width="3" fill="none" stroke-linecap="round"/></svg>' },
   { t: 'Tới gần nơi có vòng sáng', p: 'Lư hương, gác chuông, chính điện và bàn xin quẻ đều có một hoạt động nhỏ. Qua hai cổng nhỏ hai bên phía sau chính điện là tới vườn sau chùa: treo dải lụa cầu an trên cây bồ đề, thả hoa đăng trên hồ sen. Bản đồ ở góc trên giúp bạn tự đi tới.',
     i: '<svg viewBox="0 0 120 80"><ellipse cx="60" cy="62" rx="40" ry="10" fill="none" stroke="#ffd27a" stroke-width="3"/><path d="M48 60V30l12-10 12 10v30" fill="#b8322a"/><path d="M40 32h40l-20-16z" fill="#a7422c"/></svg>' },
@@ -2729,7 +2741,7 @@ const NV_TOAN = (() => {
     return [qU, qF];
   }
   // Cả người. R: số đo của mô hình (vai, khuyu, coTay của bên TRÁI trong hệ cao 1; voi, truoc, buoc, goi, nhun).
-  // a: { lx, lz, rx, rz, hip, head, pha (pha bước), di (0…1 đang đi) }. Trả về góc xoay (x, y, z, w) từng xương + độ nhún của hông.
+  // a: { lx, lz, rx, rz, hip, head, pha (pha bước), di (0…1 đang đi), nhay, dap (0…1, nhảy: co chân trên không / khuỵu gối; thiếu = 0) }. Trả về góc xoay (x, y, z, w) từng xương + độ nhún của hông.
   // Đường cong động tác (2026-11-29) lấy từ thư viện "Universal Animation Library" của Quaternius (CC0): Walk_Loop (một vòng bước đủ hai chân 1,33 s)
   // và Idle_Loop (2,5 s), 32 mẫu mỗi vòng (công cụ: tests-local/be-mat-tools/dong-tac.mjs, lệnh trong LENH-BAU-TROI-BE-MAT.md). Thay cho các đường sin cũ.
   //   di.dui : đùi trái, đã bỏ độ gập trung bình, chuẩn hoá ±1 (+ = đưa ra trước); pha π/2 = ra trước nhiều nhất (như sin(pha) cũ); chân phải = pha + π
@@ -2757,9 +2769,10 @@ const NV_TOAN = (() => {
   const vungTay = (pha) => [vong(DT.di.tay, pha), vong(DT.di.tay, pha + Math.PI)];
   function tuThe(R, a) {
     const di = a.di || 0, ph = a.pha || 0, nghi = 1 - di, th = a.tho || 0;
+    const nh = a.nhay || 0, dp = a.dap || 0, co = 1 - nh; // 2026-12-19 nhảy (06-player.js): nh = co hai chân trên không, dp = khuỵu gối lúc lấy đà / chạm đất
     const T = tay(R, 1, a.lx, a.lz), P = tay(R, -1, a.rx, a.rz);
-    const aT = -R.buoc * vong(DT.di.dui, ph) * di, aP = -R.buoc * vong(DT.di.dui, ph + Math.PI) * di;     // âm = bàn chân ra trước
-    const kT = R.goi * vong(DT.di.goi, ph) * di, kP = R.goi * vong(DT.di.goi, ph + Math.PI) * di;
+    const aT = -R.buoc * vong(DT.di.dui, ph) * di * co - 0.55 * nh - 0.6 * dp, aP = -R.buoc * vong(DT.di.dui, ph + Math.PI) * di * co - 0.4 * nh - 0.6 * dp; // âm = bàn chân ra trước
+    const kT = R.goi * vong(DT.di.goi, ph) * di * co + 1.15 * nh + 1.2 * dp, kP = R.goi * vong(DT.di.goi, ph + Math.PI) * di * co + 1.0 * nh + 1.2 * dp;
     const l1 = R.dui || 0.245, l2 = R.ong || 0.245;
     const xoay = vong(DT.di.xoay, ph) * 0.45 * di;                                                          // vặn vai dịu hơn bản gốc (đi trong chùa)
     const ngucTho = vong(DT.dung.nguc, th) * nghi, nghieng = vong(DT.dung.nghieng, th) * 2 * nghi, quayDau = vong(DT.dung.dau, th) * 3 * nghi;
@@ -2769,7 +2782,7 @@ const NV_TOAN = (() => {
       tayTrenT: T[0], tayDuoiT: T[1], tayTrenP: P[0], tayDuoiP: P[1],
       duiT: qAxis(1, 0, 0, aT), ongT: qAxis(1, 0, 0, kT),
       duiP: qAxis(1, 0, 0, aP), ongP: qAxis(1, 0, 0, kP),
-      nhun: -Math.min(nang(l1, l2, aT, kT), nang(l1, l2, aP, kP)),                                          // hạ hông đúng bằng chỗ chân trụ bị ngắn đi: bàn chân trụ luôn chạm đất
+      nhun: -Math.min(nang(l1, l2, aT, kT), nang(l1, l2, aP, kP)) * co,                                     // hạ hông đúng bằng chỗ chân trụ bị ngắn đi: bàn chân trụ luôn chạm đất (trên không thì không hạ: bàn chân co lên)
     };
   }
   // Số đo R của một mẫu từ bảng NV_MAU + vị trí gốc của vai, khuỷu, cổ tay, đầu ngón tay (bên trái, hệ cao 1). Game và nv-thu.mjs cùng gọi.
@@ -2939,13 +2952,13 @@ function installNhanVat(G) {
     const dui = khach ? null : new THREE.Mesh(G.chibi.geos.sitLegs, new THREE.MeshLambertMaterial({ color: new THREE.Color(c[0], c[1], c[2]) })); // khách AI dùng lớp khối đùi sẵn có của 20-crowd.js
     if (dui) { dui.visible = false; dui.castShadow = false; }
     const LB = [(R.coTay[0] + R.dauTay[0]) / 2 - R.khuyu[0], (R.coTay[1] + R.dauTay[1]) / 2 - R.khuyu[1], (R.coTay[2] + R.dauTay[2]) / 2 - R.khuyu[2]]; // giữa lòng bàn tay trái so với khuỷu (hệ của xương cẳng tay)
-    const a2 = { lx: 0, lz: 0, rx: 0, rz: 0, hip: 0, head: 0, pha: 0, di: 0, tho: 0 };
+    const a2 = { lx: 0, lz: 0, rx: 0, rz: 0, hip: 0, head: 0, pha: 0, di: 0, tho: 0, nhay: 0, dap: 0 };
     const thoLech = Math.random() * 6.2832; // mỗi thân thở lệch nhịp nhau
     return {
       d, M, R, hold, dui, bone, mesh, mat,
-      // a: bảy số tư thế; pha, di: pha bước và mức đang đi (0…1)
-      tuThe(a, pha, di) {
-        a2.lx = a.lx; a2.lz = a.lz; a2.rx = a.rx; a2.rz = a.rz; a2.hip = a.hip; a2.head = a.head; a2.pha = pha; a2.di = a.sit > 0.3 ? 0 : di;
+      // a: bảy số tư thế; pha, di: pha bước và mức đang đi (0…1); nhay, dap: co chân khi nhảy (0…1, thiếu = 0)
+      tuThe(a, pha, di, nhay, dap) {
+        a2.lx = a.lx; a2.lz = a.lz; a2.rx = a.rx; a2.rz = a.rz; a2.hip = a.hip; a2.head = a.head; a2.pha = pha; a2.di = a.sit > 0.3 ? 0 : di; a2.nhay = nhay || 0; a2.dap = dap || 0;
         a2.tho = ((G.time || 0) * 6.2832) / NV_TOAN.THO_GIAY + thoLech;
         const o = NV_TOAN.tuThe(R, a2);
         for (let i = 1; i < XUONG.length; i++) { const q = o[XUONG[i]]; bone[XUONG[i]].quaternion.set(q[0], q[1], q[2], q[3]); }
@@ -3022,7 +3035,7 @@ function installNhanVat(G) {
     if (!than) return;
     const a = C.A, M = than.M;
     diK = U.damp(diK, C.di ? 1 : 0, 10, dt);
-    than.tuThe(a, C.pha, diK);
+    than.tuThe(a, C.pha, diK, C.nhay, C.dap);
     const sit = a.sit, chim = sit * (SEAT + M.ngoi * M.cao); // ngồi: hạ cả người cho đáy hông chạm mặt ngồi của dáng chibi
     than.hold.position.y = -chim / K;
     than.cat(P.pos.y - SEAT - 0.004, sit < 0.03);
@@ -3054,7 +3067,7 @@ function installNhanVat(G) {
     const t = p.nv ? than_(p, p.nv) : (xa.has(p) && bo(p), null);
     if (!t) { p.nvCao = 0; return false; }
     const M = t.M, a = p.a, sit = a.sit;
-    t.tuThe(a, p.phase, p.walkAmt);
+    t.tuThe(a, p.phase, p.walkAmt, p.nhayK || 0, 0); // nhayK: người kia đang nhảy (22-di-chua-chung.js, trường j)
     t.hold.visible = k > 0.002;
     t.hold.position.set(p.x, p.y - sit * (SEAT + M.ngoi * M.cao), p.z); t.hold.rotation.y = p.yaw; t.hold.scale.setScalar(M.cao * Math.max(0.001, k));
     t.cat(p.y - SEAT - 0.004, sit < 0.03);
@@ -3302,7 +3315,7 @@ function installPlayer(G) {
     colors: COL,
     setPose(name) { if (name !== this.pose) { this.pose = name; this.poseT = 0; } },
     lock(b) { this.locked = !!b; if (b) this.vel.set(0, 0, 0); },
-    placeAt(x, z, yaw) { this.pos.x = x; this.pos.z = z; this.pos.y = G.heightAt(x, z); if (yaw != null) this.yaw = yaw; this.vel.set(0, 0, 0); },
+    placeAt(x, z, yaw) { J.h = J.vy = J.da = J.dap = 0; J.bay = false; this.pos.x = x; this.pos.z = z; this.pos.y = G.heightAt(x, z); if (yaw != null) this.yaw = yaw; this.vel.set(0, 0, 0); },
     faceTo(yaw, dur = 0.35) { const y0 = this.yaw, d = U.angleDiff(y0, yaw); return G.tween(dur, (k) => { this.yaw = y0 + d * k; }, G.ease.inOut); },
     tap() { tapT = 0; },
     setName(n) { this.name = n; drawTag(n); },
@@ -3311,6 +3324,21 @@ function installPlayer(G) {
     get walking() { return !!walk; },
   });
   let walk = null, tapT = 9, phase = 0, lastStepSign = 1;
+
+  // ---------- Nhảy (2026-12-19, chủ chùa: "thêm chuyển động nhảy cho nhân vật") ----------
+  // Phím cách (máy tính, 00-core.js) hoặc nút tròn "Nhảy" ở góc phải (điện thoại, #nhayBtn). Lấy đà NHAY.da giây (khuỵu gối) → bật lên cao NHAY.cao m
+  // (trên không chừng 0,5 s, vẫn lái được như đi bộ) → chạm đất khuỵu gối NHAY.dap giây, có tiếng bước chân. Độ cao trên mặt đất J.h cộng vào P.pos.y
+  // (mặt đất vẫn theo G.heightAt, lên bậc thì đáp sớm hơn); tường, lan can vẫn chặn như cũ (va chạm chỉ xét mặt bằng). Không nhảy khi đang làm hoạt động,
+  // đang tự đi tới chỗ hoạt động, đang ngồi hay đang ở tư thế khác 'idle'. Hai mức co chân P.than.nhay (trên không) / P.than.dap (khuỵu, chân vẫn chạm đất)
+  // đưa sang mô hình 3D (06-nhan-vat.js NV_TOAN.tuThe); người chơi khác nhận độ cao qua trường j (22-di-chua-chung.js).
+  const NHAY = { cao: 0.55, g: 17, da: 0.08, dap: 0.18 };
+  const J = (P.nhayTT = { h: 0, vy: 0, bay: false, da: 0, dap: 0, lan: 0 });
+  P.nhay = () => {
+    if (!G.started || P.locked || walk || G.activity.current || (G.ui && G.ui.panelOpen) || P.pose !== 'idle' || A.sit > 0.1 || J.bay || J.da > 0) return false;
+    J.da = NHAY.da; J.dap = 0; J.lan++;
+    return true;
+  };
+  { const nb = document.getElementById('nhayBtn'); if (nb) nb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); P.nhay(); }); }
 
   function drawTag(n) {
     const g = tagCanvas.getContext('2d'), w = tagCanvas.width, h = tagCanvas.height;
@@ -3329,7 +3357,7 @@ function installPlayer(G) {
   const Tg = { ...A };
   // 06-nhan-vat.js (nhân vật mô hình 3D chọn được, 2026-11-28) đọc các phần bên trong của dáng chibi: nhóm thân, bảng tên, hai tay, bảy số tư thế A;
   // di / pha (đang bước, pha bước) ghi lại mỗi khung ở dưới. Dáng chibi vẫn tính tư thế như cũ, chỉ bị giấu khi mô hình đang hiện.
-  P.than = { inner, tag, armL, armR, A, tagY: tag.position.y, di: false, pha: 0 };
+  P.than = { inner, tag, armL, armR, A, tagY: tag.position.y, di: false, pha: 0, nhay: 0, dap: 0 }; // nhay / dap: co chân khi nhảy (xem khối Nhảy ở trên)
   const set = (lx, lz, rx, rz, hipv = 0, headv = 0, sit = 0) => { Tg.lx = lx; Tg.lz = lz; Tg.rx = rx; Tg.rz = rz; Tg.hip = hipv; Tg.head = headv; Tg.sit = sit; };
   function poseTargets(t) {
     const prm = P.poseParam;
@@ -3387,12 +3415,19 @@ function installPlayer(G) {
     }
     P.moving = sp > 0.25; P.speedK = U.clamp(sp / maxSpeed(), 0, 1);
     if (P.moving) P.yaw = U.angleDamp(P.yaw, Math.atan2(P.vel.x, P.vel.z), 12, dt);
-    if (!P.locked || walk) P.pos.y = U.damp(P.pos.y, G.heightAt(P.pos.x, P.pos.z), 14, dt);
+    // nhảy: lấy đà → bay → chạm đất (chạy cả khi vừa bị khoá giữa chừng để rơi xuống cho hết)
+    if (J.da > 0) { J.da -= dt; if (J.da <= 0) { J.da = 0; J.bay = true; J.vy = Math.sqrt(2 * NHAY.g * NHAY.cao); G.events.emit('player:nhay', P.pos); } }
+    if (J.bay) {
+      J.vy -= NHAY.g * dt; J.h += J.vy * dt;
+      if (J.h <= 0 && J.vy < 0) { J.h = 0; J.vy = 0; J.bay = false; J.dap = NHAY.dap; G.events.emit('footstep', P.pos); }
+    } else if (J.dap > 0) J.dap = Math.max(0, J.dap - dt);
+    if (J.bay) P.pos.y = G.heightAt(P.pos.x, P.pos.z) + J.h;
+    else if (!P.locked || walk) P.pos.y = U.damp(P.pos.y, G.heightAt(P.pos.x, P.pos.z), 14, dt);
     root.rotation.y = P.yaw;
 
     // 2) hoạt ảnh tư thế
     poseTargets(P.poseT);
-    const walking = P.moving && (P.pose === 'idle' || P.locked);
+    const walking = P.moving && (P.pose === 'idle' || P.locked) && !J.bay;
     if (walking) {
       phase += G.nhipBuoc(sp) * dt * 2.6;
       const s = Math.sin(phase);
@@ -3402,19 +3437,28 @@ function installPlayer(G) {
       if (Math.sign(s) !== lastStepSign) { lastStepSign = Math.sign(s); G.events.emit('footstep', P.pos); }
     }
     P.than.di = walking; P.than.pha = phase;
+    // nhảy: trên không dang hai tay ra (nh), lúc lấy đà / chạm đất khuỵu gối, cúi người, hai tay ra sau (dk)
+    const nhK = J.bay ? U.clamp(0.35 + J.h / NHAY.cao, 0, 1) : 0, dk = J.da > 0 ? 1 - J.da / NHAY.da : J.dap > 0 ? J.dap / NHAY.dap : 0;
+    P.than.nhay = U.damp(P.than.nhay, nhK, 18, dt); P.than.dap = U.damp(P.than.dap, dk, 24, dt);
+    if (P.pose === 'idle' && (J.bay || dk > 0.01)) {
+      if (J.bay) { Tg.lx = Tg.rx = -0.5 * nhK; Tg.lz = 0.3 + 0.5 * nhK; Tg.rz = -Tg.lz; Tg.hip = 0.06 * nhK; }
+      else { Tg.lx = Tg.rx = 0.45 * dk; Tg.hip = 0.28 * dk; }
+    }
     const k = 12;
     for (const key in A) A[key] = U.damp(A[key], Tg[key], key === 'sit' ? 6 : k, dt);
     if (tapT < 0.26) { tapT += dt; const p = tapT / 0.26; const o = p < 0.22 ? p / 0.22 : 1 - (p - 0.22) / 0.78; A.rx = Tg.rx + 0.62 * o; }
     armL.piv.rotation.set(A.lx, 0, A.lz); armR.piv.rotation.set(A.rx, 0, A.rz);
     hip.rotation.x = A.hip; neck.rotation.x = A.head;
     const bob = walking ? Math.abs(Math.sin(phase)) * 0.045 : Math.sin(time * 1.6) * 0.006;
-    inner.position.y = bob - A.sit * 0.34;
+    inner.position.y = bob - A.sit * 0.34 - P.than.dap * 0.07;
     const fs = walking ? Math.sin(phase) : 0;
     footL.position.z = 0.04 + fs * 0.1; footR.position.z = 0.04 - fs * 0.1;
     footL.position.y = 0.05 + Math.max(0, fs) * 0.05; footR.position.y = 0.05 + Math.max(0, -fs) * 0.05;
+    if (P.than.nhay > 0.01) { const u = P.than.nhay; footL.position.y += 0.13 * u; footR.position.y += 0.1 * u; footL.position.z -= 0.05 * u; footR.position.z -= 0.03 * u; } // co chân khi nhảy
     footL.visible = footR.visible = A.sit < 0.5; sitLegs.visible = A.sit > 0.15;
     sitLegs.scale.setScalar(Math.max(0.01, A.sit));
     blob.visible = true;
+    blob.position.y = 0.02 - J.h / K; { const b = 0.95 * (1 - 0.3 * Math.min(1, J.h / NHAY.cao)); blob.scale.set(b, 1, b); } // bóng nằm lại trên mặt đất, nhỏ đi khi nhảy cao
     tag.visible = !G.activity.current; // ẩn tên khi đang làm hoạt động cho khỏi che cảnh
     // điểm giữa hai bàn tay (để gắn nén hương, ống xăm…)
     root.updateMatrixWorld(true);
@@ -30508,6 +30552,7 @@ function installDiChuaChung(G) {
     }
     if (yaw !== null) { p.tyaw = yaw; if (!p.got) p.yaw = yaw; }
     if (h !== null) { p.h = h; p.hGot = true; } else p.hGot = false;
+    { const j = num(data.j); p.j = j !== null ? clamp(j, 0, 1.5) : 0; } // 2026-12-19: người kia đang nhảy cao bao nhiêu trên mặt đất (06-player.js); thiếu = 0
     const pose = typeof data.p === 'string' && POSES.has(data.p) ? data.p : 'idle';
     if (pose !== p.pose) { p.pose = pose; p.poseT = 0; }
     p.act = typeof data.a === 'string' ? data.a.replace(/[^a-zA-Z]/g, '').slice(0, 16) : '';
@@ -30648,9 +30693,9 @@ function installDiChuaChung(G) {
     }
     if (sit > 0.5) { mFeet.setMatrixAt(sl * 2, ZERO); mFeet.setMatrixAt(sl * 2 + 1, ZERO); }
     else {
-      const fs = Math.sin(p.phase) * p.walkAmt;
-      _tmp.multiplyMatrices(_rootM, _loc.compose(_pv.set(0.11, 0.05 + Math.max(0, fs) * 0.05, 0.04 + fs * 0.1), _qI, _one)); mFeet.setMatrixAt(sl * 2, _tmp);
-      _tmp.multiplyMatrices(_rootM, _loc.compose(_pv.set(-0.11, 0.05 + Math.max(0, -fs) * 0.05, 0.04 - fs * 0.1), _qI, _one)); mFeet.setMatrixAt(sl * 2 + 1, _tmp);
+      const fs = Math.sin(p.phase) * p.walkAmt * (1 - (p.nhayK || 0)), fu = (p.nhayK || 0) * 0.12; // fu: co chân khi nhảy
+      _tmp.multiplyMatrices(_rootM, _loc.compose(_pv.set(0.11, 0.05 + Math.max(0, fs) * 0.05 + fu, 0.04 + fs * 0.1), _qI, _one)); mFeet.setMatrixAt(sl * 2, _tmp);
+      _tmp.multiplyMatrices(_rootM, _loc.compose(_pv.set(-0.11, 0.05 + Math.max(0, -fs) * 0.05 + fu, 0.04 - fs * 0.1), _qI, _one)); mFeet.setMatrixAt(sl * 2 + 1, _tmp);
     }
     if (sit > 0.12) { _tmp.multiplyMatrices(_rootM, _loc.compose(_zeroV, _qI, _sv.setScalar(Math.max(0.01, sit)))); mLegs.setMatrixAt(sl, _tmp); }
     else mLegs.setMatrixAt(sl, ZERO);
@@ -30916,12 +30961,12 @@ function installDiChuaChung(G) {
     let seat = -1;
     if (act === 'ngoi' && G.crowd && G.crowd.seats) seat = G.crowd.seats.held;
     const r2 = (v) => Math.round(v * 100) / 100;
-    return { v: 1, n: myName(), x: r2(P.pos.x), z: r2(P.pos.z), h: r2(P.pos.y), y: r2(P.yaw), p: P.pose, a: act, s: seat, vo: voFlags(), c: G.nhanVat ? G.nhanVat.id : '' }; // c: nhân vật đã chọn (06-nhan-vat.js); máy bản cũ bỏ qua trường lạ
+    return { v: 1, n: myName(), x: r2(P.pos.x), z: r2(P.pos.z), h: r2(P.pos.y), j: P.nhayTT && P.nhayTT.bay ? r2(Math.max(0.01, P.nhayTT.h)) : 0, y: r2(P.yaw), p: P.pose, a: act, s: seat, vo: voFlags(), c: G.nhanVat ? G.nhanVat.id : '' }; // c: nhân vật đã chọn (06-nhan-vat.js); máy bản cũ bỏ qua trường lạ
   }
   function maybeSend(force, target) {
     if (!G.started || (!room && !tram)) return;
     const st = myState(), t = now();
-    const changed = force || !lastSent || st.x !== lastSent.x || st.z !== lastSent.z || st.h !== lastSent.h || st.y !== lastSent.y || st.p !== lastSent.p || st.a !== lastSent.a || st.s !== lastSent.s || st.n !== lastSent.n || st.vo !== lastSent.vo || st.c !== lastSent.c || t - lastSentAt > HEARTBEAT;
+    const changed = force || !lastSent || st.x !== lastSent.x || st.z !== lastSent.z || st.h !== lastSent.h || st.j !== lastSent.j || st.y !== lastSent.y || st.p !== lastSent.p || st.a !== lastSent.a || st.s !== lastSent.s || st.n !== lastSent.n || st.vo !== lastSent.vo || st.c !== lastSent.c || t - lastSentAt > HEARTBEAT;
     if (changed) {
       if (!target) { lastSent = st; lastSentAt = t; tramCho = true; }
       if (room && sendSt) { try { sendSt(st, target); } catch (e) { /* mất kết nối thì bỏ qua, lần sau gửi lại */ } }
@@ -31433,11 +31478,13 @@ function installDiChuaChung(G) {
       // tư thế
       p.poseT += dt; p.gestT += dt;
       poseTargets(p, time);
+      p.nhayK = damp(p.nhayK || 0, p.j > 0 && p.a.sit < 0.3 ? 1 : 0, 14, dt); // nhảy: co chân, dang tay (như 06-player.js)
       if (moving && (p.pose === 'idle' || p.pose === 'wave') && !p.gest) { // 2026-11-29: nhịp vung tay theo động tác đi của Quaternius (06-nhan-vat.js)
         if (typeof NV_TOAN !== 'undefined' && NV_TOAN.vungTay) { const vt = NV_TOAN.vungTay(p.phase); T.lx = -vt[0] * 0.6; T.rx = -vt[1] * 0.6; }
         else { const s = Math.sin(p.phase); T.lx = s * 0.6; T.rx = -s * 0.6; }
         T.lz = 0.3; T.rz = -0.3;
       }
+      if (p.nhayK > 0.02 && (p.pose === 'idle' || p.pose === 'wave') && !p.gest) { const u = p.nhayK; T.lx = T.rx = -0.5 * u; T.lz = 0.3 + 0.5 * u; T.rz = -T.lz; }
       const a = p.a;
       a.lx = damp(a.lx, T.lx, 12, dt); a.lz = damp(a.lz, T.lz, 12, dt); a.rx = damp(a.rx, T.rx, 12, dt); a.rz = damp(a.rz, T.rz, 12, dt);
       a.hip = damp(a.hip, T.hip, 12, dt); a.head = damp(a.head, T.head, 12, dt); a.sit = damp(a.sit, T.sit, 6, dt);

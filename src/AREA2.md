@@ -652,3 +652,12 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - The automatic quality checks only measure after entering, so slow frames while loading never lower the picture quality.
 - Measured after the change: one slow frame of about 0.3 s at the moment of pressing the button (part of it is starting the sound, which needs the press), then smooth, with nothing left to load.
 - Files: `src/98-nap-truoc.js` (new), `src/99-boot.js` (one step), `src/00-core.js`, `src/07-hau-ky.js`, `src/17-duoc-su-thap.js`, `src/18-ban-tho-quet.js`. Details in API.md ("Preload before entering").
+
+## Nhảy (2026-12-19)
+
+- Owner: "thêm nhân vật này vào khung chọn nhân vật vào chùa, thêm chuyển động nhảy cho nhân vật" (with a Spider-Man GLB from Sketchfab). The model was NOT added: it is a Marvel character taken from a commercial game, so the uploader's CC BY label cannot license it for a public game. The jump was added for every character.
+- Space jumps on a computer; a round arrow button at the right edge jumps on a phone (above the action button; moved left of the multiplayer column, or up in landscape, while playing together). E and Enter still start activities at a glowing spot.
+- The jump: a short crouch, up about half a metre, half a second in the air with legs tucked and arms out, then a landing crouch with a footstep sound. The player can still steer in the air; walls and railings still block. No jump while sitting, during an activity, with a panel open or while walking to an activity.
+- Works on every 3D character and the cartoon figure. Other players see the jump (new field `j` in the multiplayer state).
+- The tutorial's first step and the key hint at the bottom mention the jump.
+- Files: `src/06-player.js`, `src/06-nhan-vat.js`, `src/00-core.js`, `src/22-di-chua-chung.js`, `src/shell.html`. Details in API.md (under `G.player`, "Jump").

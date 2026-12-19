@@ -69,7 +69,7 @@ const NV_TOAN = (() => {
     return [qU, qF];
   }
   // Cả người. R: số đo của mô hình (vai, khuyu, coTay của bên TRÁI trong hệ cao 1; voi, truoc, buoc, goi, nhun).
-  // a: { lx, lz, rx, rz, hip, head, pha (pha bước), di (0…1 đang đi) }. Trả về góc xoay (x, y, z, w) từng xương + độ nhún của hông.
+  // a: { lx, lz, rx, rz, hip, head, pha (pha bước), di (0…1 đang đi), nhay, dap (0…1, nhảy: co chân trên không / khuỵu gối; thiếu = 0) }. Trả về góc xoay (x, y, z, w) từng xương + độ nhún của hông.
   // Đường cong động tác (2026-11-29) lấy từ thư viện "Universal Animation Library" của Quaternius (CC0): Walk_Loop (một vòng bước đủ hai chân 1,33 s)
   // và Idle_Loop (2,5 s), 32 mẫu mỗi vòng (công cụ: tests-local/be-mat-tools/dong-tac.mjs, lệnh trong LENH-BAU-TROI-BE-MAT.md). Thay cho các đường sin cũ.
   //   di.dui : đùi trái, đã bỏ độ gập trung bình, chuẩn hoá ±1 (+ = đưa ra trước); pha π/2 = ra trước nhiều nhất (như sin(pha) cũ); chân phải = pha + π
@@ -97,9 +97,10 @@ const NV_TOAN = (() => {
   const vungTay = (pha) => [vong(DT.di.tay, pha), vong(DT.di.tay, pha + Math.PI)];
   function tuThe(R, a) {
     const di = a.di || 0, ph = a.pha || 0, nghi = 1 - di, th = a.tho || 0;
+    const nh = a.nhay || 0, dp = a.dap || 0, co = 1 - nh; // 2026-12-19 nhảy (06-player.js): nh = co hai chân trên không, dp = khuỵu gối lúc lấy đà / chạm đất
     const T = tay(R, 1, a.lx, a.lz), P = tay(R, -1, a.rx, a.rz);
-    const aT = -R.buoc * vong(DT.di.dui, ph) * di, aP = -R.buoc * vong(DT.di.dui, ph + Math.PI) * di;     // âm = bàn chân ra trước
-    const kT = R.goi * vong(DT.di.goi, ph) * di, kP = R.goi * vong(DT.di.goi, ph + Math.PI) * di;
+    const aT = -R.buoc * vong(DT.di.dui, ph) * di * co - 0.55 * nh - 0.6 * dp, aP = -R.buoc * vong(DT.di.dui, ph + Math.PI) * di * co - 0.4 * nh - 0.6 * dp; // âm = bàn chân ra trước
+    const kT = R.goi * vong(DT.di.goi, ph) * di * co + 1.15 * nh + 1.2 * dp, kP = R.goi * vong(DT.di.goi, ph + Math.PI) * di * co + 1.0 * nh + 1.2 * dp;
     const l1 = R.dui || 0.245, l2 = R.ong || 0.245;
     const xoay = vong(DT.di.xoay, ph) * 0.45 * di;                                                          // vặn vai dịu hơn bản gốc (đi trong chùa)
     const ngucTho = vong(DT.dung.nguc, th) * nghi, nghieng = vong(DT.dung.nghieng, th) * 2 * nghi, quayDau = vong(DT.dung.dau, th) * 3 * nghi;
@@ -109,7 +110,7 @@ const NV_TOAN = (() => {
       tayTrenT: T[0], tayDuoiT: T[1], tayTrenP: P[0], tayDuoiP: P[1],
       duiT: qAxis(1, 0, 0, aT), ongT: qAxis(1, 0, 0, kT),
       duiP: qAxis(1, 0, 0, aP), ongP: qAxis(1, 0, 0, kP),
-      nhun: -Math.min(nang(l1, l2, aT, kT), nang(l1, l2, aP, kP)),                                          // hạ hông đúng bằng chỗ chân trụ bị ngắn đi: bàn chân trụ luôn chạm đất
+      nhun: -Math.min(nang(l1, l2, aT, kT), nang(l1, l2, aP, kP)) * co,                                     // hạ hông đúng bằng chỗ chân trụ bị ngắn đi: bàn chân trụ luôn chạm đất (trên không thì không hạ: bàn chân co lên)
     };
   }
   // Số đo R của một mẫu từ bảng NV_MAU + vị trí gốc của vai, khuỷu, cổ tay, đầu ngón tay (bên trái, hệ cao 1). Game và nv-thu.mjs cùng gọi.
@@ -279,13 +280,13 @@ function installNhanVat(G) {
     const dui = khach ? null : new THREE.Mesh(G.chibi.geos.sitLegs, new THREE.MeshLambertMaterial({ color: new THREE.Color(c[0], c[1], c[2]) })); // khách AI dùng lớp khối đùi sẵn có của 20-crowd.js
     if (dui) { dui.visible = false; dui.castShadow = false; }
     const LB = [(R.coTay[0] + R.dauTay[0]) / 2 - R.khuyu[0], (R.coTay[1] + R.dauTay[1]) / 2 - R.khuyu[1], (R.coTay[2] + R.dauTay[2]) / 2 - R.khuyu[2]]; // giữa lòng bàn tay trái so với khuỷu (hệ của xương cẳng tay)
-    const a2 = { lx: 0, lz: 0, rx: 0, rz: 0, hip: 0, head: 0, pha: 0, di: 0, tho: 0 };
+    const a2 = { lx: 0, lz: 0, rx: 0, rz: 0, hip: 0, head: 0, pha: 0, di: 0, tho: 0, nhay: 0, dap: 0 };
     const thoLech = Math.random() * 6.2832; // mỗi thân thở lệch nhịp nhau
     return {
       d, M, R, hold, dui, bone, mesh, mat,
-      // a: bảy số tư thế; pha, di: pha bước và mức đang đi (0…1)
-      tuThe(a, pha, di) {
-        a2.lx = a.lx; a2.lz = a.lz; a2.rx = a.rx; a2.rz = a.rz; a2.hip = a.hip; a2.head = a.head; a2.pha = pha; a2.di = a.sit > 0.3 ? 0 : di;
+      // a: bảy số tư thế; pha, di: pha bước và mức đang đi (0…1); nhay, dap: co chân khi nhảy (0…1, thiếu = 0)
+      tuThe(a, pha, di, nhay, dap) {
+        a2.lx = a.lx; a2.lz = a.lz; a2.rx = a.rx; a2.rz = a.rz; a2.hip = a.hip; a2.head = a.head; a2.pha = pha; a2.di = a.sit > 0.3 ? 0 : di; a2.nhay = nhay || 0; a2.dap = dap || 0;
         a2.tho = ((G.time || 0) * 6.2832) / NV_TOAN.THO_GIAY + thoLech;
         const o = NV_TOAN.tuThe(R, a2);
         for (let i = 1; i < XUONG.length; i++) { const q = o[XUONG[i]]; bone[XUONG[i]].quaternion.set(q[0], q[1], q[2], q[3]); }
@@ -362,7 +363,7 @@ function installNhanVat(G) {
     if (!than) return;
     const a = C.A, M = than.M;
     diK = U.damp(diK, C.di ? 1 : 0, 10, dt);
-    than.tuThe(a, C.pha, diK);
+    than.tuThe(a, C.pha, diK, C.nhay, C.dap);
     const sit = a.sit, chim = sit * (SEAT + M.ngoi * M.cao); // ngồi: hạ cả người cho đáy hông chạm mặt ngồi của dáng chibi
     than.hold.position.y = -chim / K;
     than.cat(P.pos.y - SEAT - 0.004, sit < 0.03);
@@ -394,7 +395,7 @@ function installNhanVat(G) {
     const t = p.nv ? than_(p, p.nv) : (xa.has(p) && bo(p), null);
     if (!t) { p.nvCao = 0; return false; }
     const M = t.M, a = p.a, sit = a.sit;
-    t.tuThe(a, p.phase, p.walkAmt);
+    t.tuThe(a, p.phase, p.walkAmt, p.nhayK || 0, 0); // nhayK: người kia đang nhảy (22-di-chua-chung.js, trường j)
     t.hold.visible = k > 0.002;
     t.hold.position.set(p.x, p.y - sit * (SEAT + M.ngoi * M.cao), p.z); t.hold.rotation.y = p.yaw; t.hold.scale.setScalar(M.cao * Math.max(0.001, k));
     t.cat(p.y - SEAT - 0.004, sit < 0.03);

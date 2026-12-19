@@ -379,6 +379,7 @@ function installDiChuaChung(G) {
     }
     if (yaw !== null) { p.tyaw = yaw; if (!p.got) p.yaw = yaw; }
     if (h !== null) { p.h = h; p.hGot = true; } else p.hGot = false;
+    { const j = num(data.j); p.j = j !== null ? clamp(j, 0, 1.5) : 0; } // 2026-12-19: người kia đang nhảy cao bao nhiêu trên mặt đất (06-player.js); thiếu = 0
     const pose = typeof data.p === 'string' && POSES.has(data.p) ? data.p : 'idle';
     if (pose !== p.pose) { p.pose = pose; p.poseT = 0; }
     p.act = typeof data.a === 'string' ? data.a.replace(/[^a-zA-Z]/g, '').slice(0, 16) : '';
@@ -519,9 +520,9 @@ function installDiChuaChung(G) {
     }
     if (sit > 0.5) { mFeet.setMatrixAt(sl * 2, ZERO); mFeet.setMatrixAt(sl * 2 + 1, ZERO); }
     else {
-      const fs = Math.sin(p.phase) * p.walkAmt;
-      _tmp.multiplyMatrices(_rootM, _loc.compose(_pv.set(0.11, 0.05 + Math.max(0, fs) * 0.05, 0.04 + fs * 0.1), _qI, _one)); mFeet.setMatrixAt(sl * 2, _tmp);
-      _tmp.multiplyMatrices(_rootM, _loc.compose(_pv.set(-0.11, 0.05 + Math.max(0, -fs) * 0.05, 0.04 - fs * 0.1), _qI, _one)); mFeet.setMatrixAt(sl * 2 + 1, _tmp);
+      const fs = Math.sin(p.phase) * p.walkAmt * (1 - (p.nhayK || 0)), fu = (p.nhayK || 0) * 0.12; // fu: co chân khi nhảy
+      _tmp.multiplyMatrices(_rootM, _loc.compose(_pv.set(0.11, 0.05 + Math.max(0, fs) * 0.05 + fu, 0.04 + fs * 0.1), _qI, _one)); mFeet.setMatrixAt(sl * 2, _tmp);
+      _tmp.multiplyMatrices(_rootM, _loc.compose(_pv.set(-0.11, 0.05 + Math.max(0, -fs) * 0.05 + fu, 0.04 - fs * 0.1), _qI, _one)); mFeet.setMatrixAt(sl * 2 + 1, _tmp);
     }
     if (sit > 0.12) { _tmp.multiplyMatrices(_rootM, _loc.compose(_zeroV, _qI, _sv.setScalar(Math.max(0.01, sit)))); mLegs.setMatrixAt(sl, _tmp); }
     else mLegs.setMatrixAt(sl, ZERO);
@@ -787,12 +788,12 @@ function installDiChuaChung(G) {
     let seat = -1;
     if (act === 'ngoi' && G.crowd && G.crowd.seats) seat = G.crowd.seats.held;
     const r2 = (v) => Math.round(v * 100) / 100;
-    return { v: 1, n: myName(), x: r2(P.pos.x), z: r2(P.pos.z), h: r2(P.pos.y), y: r2(P.yaw), p: P.pose, a: act, s: seat, vo: voFlags(), c: G.nhanVat ? G.nhanVat.id : '' }; // c: nhân vật đã chọn (06-nhan-vat.js); máy bản cũ bỏ qua trường lạ
+    return { v: 1, n: myName(), x: r2(P.pos.x), z: r2(P.pos.z), h: r2(P.pos.y), j: P.nhayTT && P.nhayTT.bay ? r2(Math.max(0.01, P.nhayTT.h)) : 0, y: r2(P.yaw), p: P.pose, a: act, s: seat, vo: voFlags(), c: G.nhanVat ? G.nhanVat.id : '' }; // c: nhân vật đã chọn (06-nhan-vat.js); máy bản cũ bỏ qua trường lạ
   }
   function maybeSend(force, target) {
     if (!G.started || (!room && !tram)) return;
     const st = myState(), t = now();
-    const changed = force || !lastSent || st.x !== lastSent.x || st.z !== lastSent.z || st.h !== lastSent.h || st.y !== lastSent.y || st.p !== lastSent.p || st.a !== lastSent.a || st.s !== lastSent.s || st.n !== lastSent.n || st.vo !== lastSent.vo || st.c !== lastSent.c || t - lastSentAt > HEARTBEAT;
+    const changed = force || !lastSent || st.x !== lastSent.x || st.z !== lastSent.z || st.h !== lastSent.h || st.j !== lastSent.j || st.y !== lastSent.y || st.p !== lastSent.p || st.a !== lastSent.a || st.s !== lastSent.s || st.n !== lastSent.n || st.vo !== lastSent.vo || st.c !== lastSent.c || t - lastSentAt > HEARTBEAT;
     if (changed) {
       if (!target) { lastSent = st; lastSentAt = t; tramCho = true; }
       if (room && sendSt) { try { sendSt(st, target); } catch (e) { /* mất kết nối thì bỏ qua, lần sau gửi lại */ } }
@@ -1304,11 +1305,13 @@ function installDiChuaChung(G) {
       // tư thế
       p.poseT += dt; p.gestT += dt;
       poseTargets(p, time);
+      p.nhayK = damp(p.nhayK || 0, p.j > 0 && p.a.sit < 0.3 ? 1 : 0, 14, dt); // nhảy: co chân, dang tay (như 06-player.js)
       if (moving && (p.pose === 'idle' || p.pose === 'wave') && !p.gest) { // 2026-11-29: nhịp vung tay theo động tác đi của Quaternius (06-nhan-vat.js)
         if (typeof NV_TOAN !== 'undefined' && NV_TOAN.vungTay) { const vt = NV_TOAN.vungTay(p.phase); T.lx = -vt[0] * 0.6; T.rx = -vt[1] * 0.6; }
         else { const s = Math.sin(p.phase); T.lx = s * 0.6; T.rx = -s * 0.6; }
         T.lz = 0.3; T.rz = -0.3;
       }
+      if (p.nhayK > 0.02 && (p.pose === 'idle' || p.pose === 'wave') && !p.gest) { const u = p.nhayK; T.lx = T.rx = -0.5 * u; T.lz = 0.3 + 0.5 * u; T.rz = -T.lz; }
       const a = p.a;
       a.lx = damp(a.lx, T.lx, 12, dt); a.lz = damp(a.lz, T.lz, 12, dt); a.rx = damp(a.rx, T.rx, 12, dt); a.rz = damp(a.rz, T.rz, 12, dt);
       a.hip = damp(a.hip, T.hip, 12, dt); a.head = damp(a.head, T.head, 12, dt); a.sit = damp(a.sit, T.sit, 6, dt);

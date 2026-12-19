@@ -659,6 +659,7 @@ window.addEventListener('keydown', (e) => {
     const inPanel = e.target && e.target.closest && e.target.closest('.panel, #tut');
     if (tutOpen() || inPanel) return; // để nút đang được chọn tự xử lý phím
     if (G.activity.current || G.ui.panelOpen) { G.events.emit('key:action', e.code); if (e.code === 'Space') e.preventDefault(); return; }
+    if (e.code === 'Space') { e.preventDefault(); if (G.started && G.player && G.player.nhay) G.player.nhay(); return; } // 2026-12-19: phím cách = nhảy (06-player.js); E / Enter làm hoạt động ở vòng sáng
     if (G.poi.current) { e.preventDefault(); triggerPoi(G.poi.current); }
   }
   if (e.code === 'KeyM') G.setMuted(!G.save.data.muted);
@@ -1148,7 +1149,7 @@ G.openMap = openMap;
 //  HƯỚNG DẪN 3 BƯỚC
 // =====================================================================
 const TUT = [
-  { t: 'Đi lại', p: G.isTouch ? 'Kéo cần điều khiển ở góc trái để đi. Kéo vào khoảng trống trên màn hình để xoay góc nhìn (kéo lên để ngước nhìn trời, mái tháp), chụm hai ngón để thu phóng.' : 'Dùng W A S D hoặc phím mũi tên để đi. Giữ chuột và kéo để xoay góc nhìn (kéo lên để ngước nhìn trời, mái tháp), lăn chuột để thu phóng.',
+  { t: 'Đi lại', p: G.isTouch ? 'Kéo cần điều khiển ở góc trái để đi. Kéo vào khoảng trống trên màn hình để xoay góc nhìn (kéo lên để ngước nhìn trời, mái tháp), chụm hai ngón để thu phóng. Chạm nút tròn mũi tên ở góc phải để nhảy.' : 'Dùng W A S D hoặc phím mũi tên để đi, phím cách để nhảy. Giữ chuột và kéo để xoay góc nhìn (kéo lên để ngước nhìn trời, mái tháp), lăn chuột để thu phóng.',
     i: '<svg viewBox="0 0 120 80"><circle cx="40" cy="44" r="28" fill="none" stroke="#f7d793" stroke-width="3" opacity=".6"/><circle cx="52" cy="34" r="12" fill="#e8b85c"/><path d="M80 44h26M98 36l8 8-8 8" stroke="#f7d793" stroke-width="3" fill="none" stroke-linecap="round"/></svg>' },
   { t: 'Tới gần nơi có vòng sáng', p: 'Lư hương, gác chuông, chính điện và bàn xin quẻ đều có một hoạt động nhỏ. Qua hai cổng nhỏ hai bên phía sau chính điện là tới vườn sau chùa: treo dải lụa cầu an trên cây bồ đề, thả hoa đăng trên hồ sen. Bản đồ ở góc trên giúp bạn tự đi tới.',
     i: '<svg viewBox="0 0 120 80"><ellipse cx="60" cy="62" rx="40" ry="10" fill="none" stroke="#ffd27a" stroke-width="3"/><path d="M48 60V30l12-10 12 10v30" fill="#b8322a"/><path d="M40 32h40l-20-16z" fill="#a7422c"/></svg>' },

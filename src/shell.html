@@ -86,6 +86,16 @@ body.touch #actionBtn .lbl{max-width:calc(100vw - 150px);overflow:hidden;text-ov
 #keysHint{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);font-size:12px;color:var(--muted);
   background:rgba(42,24,14,.6);padding:5px 12px;border-radius:20px;white-space:nowrap;transition:opacity 1s;pointer-events:none}
 body.touch #keysHint{display:none}
+/* nút Nhảy (2026-12-19): chỉ trên máy cảm ứng, tròn, ở góc phải phía trên nút hành động */
+#nhayBtn{display:none;position:absolute;right:calc(26px + var(--sr));bottom:calc(122px + var(--sb));width:62px;height:62px;border-radius:50%;padding:0;
+  border:2px solid rgba(247,215,147,.85);background:rgba(42,24,14,.62);box-shadow:0 6px 18px rgba(0,0,0,.35);place-items:center;touch-action:none;-webkit-tap-highlight-color:transparent}
+#nhayBtn svg{width:30px;height:30px;fill:none;stroke:#f7d793;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#nhayBtn:active{transform:scale(.92);background:rgba(232,184,92,.55)}
+body.touch #nhayBtn{display:grid}
+/* đang chơi chung (22-di-chua-chung.js, body.chung-bar): điện thoại dọc — cột nút chơi chung chiếm mép phải từ 114px trở lên, nút Nhảy lùi sang trái cột;
+   điện thoại ngang — nút hành động nhích lên 70–138px, nút Nhảy lên theo */
+@media (max-width:560px){body.touch.chung-bar #nhayBtn{right:calc(84px + var(--sr))}}
+@media (max-height:500px) and (orientation:landscape){body.touch.chung-bar #nhayBtn{bottom:calc(152px + var(--sb))}}
 
 /* Cài đặt âm thanh: công tắc + thanh trượt (vùng chạm ≥ 44px) */
 .snd{gap:10px}
@@ -146,7 +156,7 @@ body.touch #keysHint{display:none}
 .nv-gc-d summary{color:var(--gold2)}
 
 /* Khi đang làm hoạt động thì ẩn điều khiển */
-body.in-activity #joy,body.in-activity #actionBtn,body.in-activity #poiLabels,body.in-activity #keysHint{opacity:0!important;pointer-events:none!important}
+body.in-activity #joy,body.in-activity #actionBtn,body.in-activity #nhayBtn,body.in-activity #poiLabels,body.in-activity #keysHint{opacity:0!important;pointer-events:none!important}
 body.in-activity .tools .ibtn:not(#btnMute){visibility:hidden;pointer-events:none!important}
 body.in-activity #btnMute{pointer-events:auto!important;opacity:.85}
 /* Lớp trò nhỏ (#overlay, z 30) phủ kín màn và nằm trên HUD (z 10), nên chạm vào nút loa thành gõ chuông / gõ mõ / lần hạt.
@@ -317,7 +327,8 @@ textarea.field{resize:none;min-height:96px;line-height:1.45}
   <div id="bubbles"></div>
   <div id="joy"><div id="joyHint">Kéo để đi</div><div id="joyKnob"></div></div>
   <button id="actionBtn" aria-live="polite"><span class="ico"></span><span class="lbl">Hành động</span><span class="key">E</span></button>
-  <div id="keysHint">W A S D / phím mũi tên để đi · kéo chuột để xoay · E để làm</div>
+  <div id="keysHint">W A S D / phím mũi tên để đi · phím cách để nhảy · kéo chuột để xoay · E để làm</div>
+  <button id="nhayBtn" type="button" aria-label="Nhảy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/><path d="M8 21h8" opacity=".55"/></svg></button><!-- 06-player.js: chạm để nhảy (chỉ hiện trên máy cảm ứng) -->
 </div>
 <div id="overlay"></div>
 <div id="panels"></div>

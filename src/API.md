@@ -445,6 +445,17 @@ Hard rules
   `faceTo(yaw,dur) → Promise`, `walkTo(x,z) → Promise<bool>` (auto-walk with pathfinding, works while locked),
   `stopWalk()`, `handR`/`handL` (Object3D at each hand tip — child objects follow the hand), `handsMid` (Object3D at the
   midpoint between hands, child of player.root, updated every frame), `handsWorld` (Vector3), `colors`.
+  - **Jump (2026-12-19)**: `G.player.nhay() → bool` (false = refused: not started, locked, auto-walking, an activity or panel open,
+    pose ≠ 'idle', sitting, or already jumping). Space key (00-core keydown, outside activities / panels; E and Enter stay the
+    action keys) and the round touch button `#nhayBtn` (shell.html, `body.touch` only, hidden by `body.in-activity`) call it.
+    State `G.player.nhayTT = { h, vy, bay, da, dap, lan }`: 0.08 s crouch (`da`), flight with `NHAY` = 0.55 m apex and
+    g 17 m/s² (≈ 0.47 s airborne, steering as when walking, walls still block), landing crouch 0.18 s (`dap`) + `'footstep'`;
+    `'player:nhay'(pos)` on take-off. While airborne `P.pos.y = G.heightAt + h` (a step up ends the jump early); `placeAt`
+    cancels a jump. `P.than.nhay` / `P.than.dap` (0…1, smoothed) = tucked legs in the air / bent knees, passed to
+    `NV_TOAN.tuThe` (06-nhan-vat.js: `a.nhay`, `a.dap`, `than.tuThe(a, pha, di, nhay, dap)`; airborne the hip is not
+    lowered). Chibi: feet lifted, body lowered on the crouch, ground shadow stays down and shrinks. Multiplayer: state field
+    `j` = height above ground while airborne (0 otherwise, clamped 0…1.5 on receipt) → `p.j`, `p.nhayK` (22-di-chua-chung.js),
+    legs tucked and arms out on both the 3D model and the chibi; seen at the send rate (10/s direct, sparser through a relay).
 - `G.cam`: `focus({pos:[x,y,z], look:[x,y,z], dur, fov})` smooth close-up (optional `fov` in degrees: tweened from `G.cam.baseFov` — the portrait/landscape fov set by `resize()` — with the same blend factor as the position, `release(dur)` returns it; omitted or ≤ 0 = `baseFov`; every `focus()` call replaces the previous fov target; `updateCamera` (order 50) sets `camera.fov = baseFov + (focusFov − baseFov)·k` with the position blend factor k and calls `updateProjectionMatrix` when it changes; `G.cam.baseFov` = 52 landscape / 64 portrait (initial 52), refreshed by `resize()` in 00-core before the 'resize' event; 07-fx re-reads `camera.fov` every frame (order 60) and rescales its glow / smoke point sizes when it changed), `release(dur)` back to follow, `shake(amount=0.12, dur=0.4)`. `G.renderFrame(cam = G.camera)` is the ONLY per-frame render call (`tick()` calls it; default = `renderer.render(scene, cam)`); 07-hau-ky.js replaces it. `G.snapshot` still calls `renderer.render` directly (plain, never through the post chain).
 - `G.activity`: `begin(name, {cam}) → bool` (false if another activity runs; locks player, hides joystick/action button,
   focuses camera), `end()` (unlocks, pose idle, camera back). ALWAYS end() on every exit path (close button, Escape, finish).

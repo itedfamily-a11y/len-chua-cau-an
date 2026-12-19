@@ -369,7 +369,7 @@ function installHauKy(G) {
   const D = { buf: [], t0: 0, last: 0, cho: 2, buoc: 0 };
   function doSucMay(nowMs) {
     const raw = D.last ? (nowMs - D.last) / 1000 : 0; D.last = nowMs;
-    if (!P.ngoai) { D.buf.length = 0; D.t0 = nowMs; D.cho = 2; return; }
+    if (!P.ngoai || !G.started) { D.buf.length = 0; D.t0 = nowMs; D.cho = 2; return; } // 2026-12-18: chưa vào chùa (đang nạp trước, 98-nap-truoc.js) thì chưa đo
     if (!(raw > 0 && raw < 0.25) || document.hidden || (document.hasFocus && !document.hasFocus())) return;
     if (D.cho > 0) { D.cho -= raw; D.t0 = nowMs; return; }
     D.buf.push(raw);

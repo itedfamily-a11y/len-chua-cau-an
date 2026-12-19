@@ -392,7 +392,7 @@ function installBanThoQuet(G) {
     if (!wait) return;
     const P = G.player; if (!P || !P.pos) return;
     const dx = P.pos.x - center.x, dz = P.pos.z - center.z;
-    if (dx * dx + dz * dz > near2) return;
+    if (dx * dx + dz * dz > near2 && !(G.napTruoc && G.napTruoc.dang)) return; // 2026-12-18: lúc nạp trước khi vào chùa (98-nap-truoc.js) thì tải luôn, khỏi giật khi tới bàn thờ
     for (const key in QUET) {
       const S = QUET[key]; if (S.state !== 'idle' || now < S.next) continue;
       if (key === 'tamChan') { const g = QUET.giua; if (!g || g.state === 'failed' || g.state === 'skipped') { S.state = 'skipped'; continue; } if (g.state !== 'ready') continue; }

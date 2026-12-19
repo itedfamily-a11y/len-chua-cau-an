@@ -315,6 +315,7 @@ canvas.addEventListener('webglcontextrestored', () => { renderer.shadowMap.needs
 
 let qAcc = 0, qN = 0, qT = 0, qWarm = 0, qCap = 0;
 function qualityTick(raw) {
+  if (!G.started) return; // 2026-12-18: chỉ đo sau khi vào chùa (lúc nạp trước 98-nap-truoc.js khung chậm vì tải, không phải vì máy yếu)
   qWarm += raw; if (qWarm < 4 || raw > 0.25 || document.hidden) return;
   qAcc += raw; qN++; qT += raw;
   if (raw > 0.031 && raw < 0.036) qCap++; // khung đều 33 ms: máy đang tự khoá 30 hình/giây

@@ -378,13 +378,18 @@ function buildDuocSuThap(G, A, O) {
   }, 57);
 
   // ---------- nâng ảnh bề mặt lên 8192 px (2026-12-01, chủ chùa: tháp "vẫn rất mờ") ----------
-  // Tháp hiện bằng ảnh 4096 px trước. Trên MÁY TÍNH đang chạy mượt — trang đang được chọn, trung bình một khung dưới 1/50 giây suốt 4 giây, không ở chế độ máy yếu, card nhận ảnh
+  // Tháp hiện bằng ảnh 4096 px trước. Trên MÁY TÍNH đang chạy mượt — trang đang được chọn, trung vị thời gian khung dưới 1/50 giây suốt 4 giây, không ở chế độ máy yếu, card nhận ảnh
   // 8192 px, máy báo từ 8 GB RAM, không bật tiết kiệm dữ liệu — thì tải thêm riêng tấm ảnh SITE.anh8k (7,4 MB) rồi thay vào: số điểm ảnh gấp đôi mỗi chiều (1 cm một điểm), đứng trên thềm
   // thấy rõ ngói, đấu củng, hoạ tiết dưới mái. Ảnh 8192 px chiếm chừng 340 MB bộ nhớ đồ hoạ nên máy cảm ứng và máy yếu không dùng. Đẩy ảnh lên card xong, GL không báo lỗi mới thay;
   // thay xong mới huỷ ảnh 4096 px. Hỏng ở bước nào cũng giữ nguyên ảnh đang có. V.nang = { state: 'cho' | 'tai' | 'xong' | 'thoi', px, error }.
   // Lúc đẩy ảnh lên card game khựng MỘT lần chừng nửa giây (đo trên RTX 4060 Ti: 0,48 s). Vì thế không đợi người chơi bấm "Vào chùa": máy mượt thì thay ngay khi còn ở màn chào,
   // lúc ấy khựng không ai thấy; ai vào nhanh quá thì thấy khựng một lần ở mấy giây đầu.
   const NANG = (V.nang = { state: G.isTouch ? 'thoi' : 'cho', px: 0, error: null, t: 0, n: 0 });
+  // 2026-12-18: đo bằng TRUNG VỊ thời gian khung trong 4 giây, không phải trung bình: lúc nạp trước ở màn chào (98-nap-truoc.js) các khung khựng vì giải nén mô hình kéo
+  // trung bình lên, ảnh 8192 px không được tải ở màn chào mà rơi vào mấy giây đầu sau khi vào chùa (đo: khựng 0,39 s). Máy yếu chạy đều 30 hình/giây thì trung vị vẫn 33 ms → không nâng.
+  const khungNang = [];
+  // màn chào nạp trước (98-nap-truoc.js) đợi tới khi đã xét ảnh 8192 px ít nhất một lần (và tải xong nếu được nâng), để khỏi khựng sau khi vào chùa
+  (G.napGiu = G.napGiu || []).push(() => NANG.state === 'tai' || (NANG.state === 'cho' && !NANG.xet && V.state !== 'failed' && V.state !== 'skipped' && nangDuoc()));
   const nangDuoc = () => {
     const cap = G.renderer.capabilities, conn = navigator.connection;
     return !G.isTouch && cap.maxTextureSize >= 8192 && !(navigator.deviceMemory && navigator.deviceMemory < 8) && !(conn && conn.saveData) && !(G.quality && G.quality.low) && V.url === SITE.url;
@@ -413,10 +418,11 @@ function buildDuocSuThap(G, A, O) {
     }, undefined, (e) => thoi('không tải được ảnh 8192 px' + (e && e.message ? ': ' + e.message : '')));
   }
   G.onUpdate((dt) => {
-    if (NANG.state !== 'cho' || V.state !== 'ready' || document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus())) { NANG.t = NANG.n = 0; return; }
-    NANG.t += dt; NANG.n++;
+    if (NANG.state !== 'cho' || V.state !== 'ready' || document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus())) { NANG.t = NANG.n = 0; khungNang.length = 0; return; }
+    NANG.t += dt; NANG.n++; khungNang.push(dt);
     if (NANG.t < 4) return;
-    const tb = NANG.t / NANG.n; NANG.t = NANG.n = 0;
+    khungNang.sort((x, y) => x - y);
+    const tb = khungNang[khungNang.length >> 1]; NANG.t = NANG.n = 0; khungNang.length = 0; NANG.xet = (NANG.xet || 0) + 1; // trung vị (tên cũ tb); số lần đã xét
     if (!nangDuoc()) { if (V.url !== SITE.url) NANG.state = 'thoi'; return; } // đang dùng bản nhẹ: thôi hẳn; máy yếu / tiết kiệm dữ liệu: cửa sổ sau xét lại
     if (tb < 1 / 50) nangTai();
   }, 58);

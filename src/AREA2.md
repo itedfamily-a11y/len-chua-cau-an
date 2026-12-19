@@ -641,3 +641,14 @@ Not part of the Bút Tháp / Phật Tích layout: the owner supplied a 3D model 
 - A device with "data saver" turned on loaded no bird at all. Now it loads the light versions.
 - On a slow connection the stone lions and dragon pillars (4 MB) loaded before any bird, so for a while only the code storks were in the sky. Now the birds load first (storks first, 140 KB), and the code storks never appear while the model storks are on their way; they come back only if the stork file cannot be loaded at all.
 - Files: `src/19-chim-thu.js`. Details in API.md (white storks, "Every machine gets the model birds").
+
+## Nạp trước khi vào chùa (2026-12-18)
+
+- Owner: "game giờ vào bị giật giật, cho load trước khoảng 30s để nạp dữ liệu trước khi chơi để tránh giật".
+- Cause: about twenty model and texture loaders start between 1 and 9 seconds after the page is ready, and the birds, flowers and garden items load one file after another until about 20 s. A player who pressed "Vào chùa" at once walked through all of it: 33 frames over 50 ms in the first 20 s, 6.9 s in total, the worst 0.9 s.
+- Now the "Vào chùa" button stays locked as a progress bar ("Đang nạp cảnh chùa… N%", then "Đang dựng hình…") until every file has loaded and the scene is warmed up: shaders compiled for every material, textures sent to the graphics card (computers only), and the court drawn once from eight directions and from the high fly-in view. The wait is 16–23 s on this PC and never more than 30 s.
+- The four statues at the main-hall altar now load during this wait instead of when the player walks up to them.
+- The Dược Sư pagoda's sharp 8192 px texture is judged by the median frame time, so it loads on the splash screen instead of a few seconds after entering, and the splash waits for it.
+- The automatic quality checks only measure after entering, so slow frames while loading never lower the picture quality.
+- Measured after the change: one slow frame of about 0.3 s at the moment of pressing the button (part of it is starting the sound, which needs the press), then smooth, with nothing left to load.
+- Files: `src/98-nap-truoc.js` (new), `src/99-boot.js` (one step), `src/00-core.js`, `src/07-hau-ky.js`, `src/17-duoc-su-thap.js`, `src/18-ban-tho-quet.js`. Details in API.md ("Preload before entering").
